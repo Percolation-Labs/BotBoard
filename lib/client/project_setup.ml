@@ -41,17 +41,11 @@ let ensure_source () =
       true
 
 let scaffold_files id =
-  let guidance =
-    "Read .botboard/bundle/skills/work.md before working. Inspect the registered map and rules \
-     with bb board status and bb board open. Local edits to .botboard/project.json or bundle files \
-     take effect only after bb project configure. Work in the shared tree, program against small \
-     interfaces, and use explicit card and resource claims. Do not create agent worktrees or \
-     overwrite other workers' changes.\n"
-  in
-  ( guidance,
+  ( Starter_defaults.start,
     [
       ("project-id", id ^ "\n");
-      ("README.md", guidance);
+      ("README.md", Starter_defaults.start);
+      ("audit.py", Starter_defaults.audit);
       ("bundle/manifest.json", Starter_defaults.manifest);
       ("bundle/settings.json", Starter_defaults.settings);
       ("bundle/skills/work.md", Starter_defaults.work);
@@ -125,6 +119,14 @@ let register_project operation root id =
   ignore (call ~operation (Request.Register (local_project root id)));
   created
 
+let next_steps ~fresh ~scaffold id =
+  if fresh then
+    List.hd (String.split_on_char '\n' Starter_defaults.start)
+    ^ "\n  Read .botboard/README.md and run bb agent guide " ^ id ^ " you"
+  else if scaffold then
+    "bb board open; edit .botboard/project.json and run bb project configure to apply changes"
+  else "bb board open; bb project --help"
+
 let setup operation requested remote =
   (match requested with
   | Some id ->
@@ -151,14 +153,7 @@ let setup operation requested remote =
         ("project", Json.str id);
         ("project_created", `Bool (not registered));
         ("source_initialized", `Bool source_initialized);
-        ( "next",
-          Json.str
-            ((if fresh then List.hd (String.split_on_char '\n' Starter_defaults.work) ^ "\n" else "")
-            ^
-            if exists marker then
-              "bb board open; edit .botboard/project.json and run bb project configure to apply \
-               changes"
-            else "bb board open; bb project --help") );
+        ("next", Json.str (next_steps ~fresh ~scaffold:(exists marker) id));
       ])
 
 let run ~operation args =

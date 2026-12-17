@@ -45,7 +45,7 @@ Alternatively, `opam install .` installs `bb` into the current opam switch. Pyth
 A matching-platform binary package requires Git but no OCaml toolchain:
 
 ```sh
-sh ci/install.sh --archive /path/to/botboard-0.0.14-darwin-arm64.tar.gz --prefix "$HOME/.local"
+sh ci/install.sh --archive /path/to/botboard-0.0.15-darwin-arm64.tar.gz --prefix "$HOME/.local"
 ```
 
 Keep the adjacent `.sha256` file with the archive. Build a package using `sh ci/release.sh pack dist`. Hosted binary downloads are not published; Homebrew builds from the pinned public Git source. See [installation details](docs/install.md).
@@ -66,10 +66,18 @@ bb board open
 If Git has no source history, init creates an empty root commit to establish project identity. It does not stage or commit your files, touch your index, or replace an existing source commit. Review and commit the scaffold with ordinary Git when ready.
 
 ```sh
-bb card create my-project first 'Make the first change' 'The check passes' project
-bb --operation first-1 card claim my-project first you
-bb board status
+bb agent guide my-project you
+cat .botboard/README.md
+# Map the proposed files and apply configuration before claiming cards.
+bb card create my-project design 'Sketch the project' 'Owners agree on the design' project
+bb --operation design-1 card claim my-project design you
 ```
+
+Follow the [starter workflow](defaults/start.md) for parallel design, agreement,
+delegation and integrated checks. Each new scaffold includes the offline planning
+audit. From a trusted project root with a local board and Python 3.10+, run
+`python3 .botboard/audit.py my-project` after recording agreement. The script
+reports incomplete planning and exits nonzero until the design is opened.
 
 ### Change the project configuration
 

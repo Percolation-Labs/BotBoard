@@ -32,7 +32,30 @@ class Setup(unittest.TestCase):
         self.assertIn("plan.v1", skill)
         (bundle / first).write_text("Custom policy")
         self.call("project", "configure")
-        self.assertNotIn("PLAN-1", self.call("init")["next"])
+        self.assertNotIn("Start with a schematic", self.call("init")["next"])
+
+    def test_delegation_and_audit_ship_with_all_init_forms(self):
+        for command in (["init"], ["board", "init"], ["project", "init"]):
+            with self.subTest(command=command), tempfile.TemporaryDirectory() as directory:
+                self.repo = Path(directory)
+                result = self.call(*command, "team")
+                self.assertIn("bb agent guide team you", result["next"])
+                local = self.repo / ".botboard"
+                guide = (self.repo / "AGENTS.md").read_text()
+                self.assertEqual(guide, (local / "README.md").read_text())
+                for item in ("schematic", "interface-workflow.md", "helpers", "audit.py"):
+                    self.assertIn(item, guide)
+                briefing = self.call("agent", "guide", "team", "you")
+                bundle = briefing["project_instructions"]["bundle"]
+                workflow = self.git("show", bundle + ":interface-workflow.md")
+                for kind in ("delegate", "accept", "result", "confirm"):
+                    self.assertIn("surface." + kind, workflow)
+                project = self.call("board", "status")["state"]["projects"][0]
+                self.assertIn(".botboard/audit.py", project["modules"]["project"])
+                script = local / "audit.py"
+                script.write_text("# Local customization")
+                self.call(*command, "team")
+                self.assertEqual("# Local customization", script.read_text())
 
     def test_defaults_repeat_configure_and_claim(self):
         (self.repo / "notes.txt").write_text("unique draft")

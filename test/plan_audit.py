@@ -15,6 +15,7 @@ class Audit(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.path = Path(tmp.name)
         self.bb("init", "demo")
+        self.assertEqual(Path(AUDIT).read_bytes(), (self.path / ".botboard/audit.py").read_bytes())
         self.rev = self.git("rev-parse", "HEAD")
         self.bb("agent", "register", "demo", "dev", "Dev")
         for agent in ["you", "dev"]:
@@ -35,7 +36,7 @@ class Audit(unittest.TestCase):
 
     def audit(self, error=None):
         before = self.git("show-ref")
-        result = subprocess.run([sys.executable, AUDIT, "demo", "dev"], cwd=self.path,
+        result = subprocess.run([sys.executable, ".botboard/audit.py", "demo", "dev"], cwd=self.path,
                                 capture_output=True, text=True)
         self.assertEqual(before, self.git("show-ref"))
         self.assertEqual(int(error is not None), result.returncode, result.stderr)
