@@ -42,7 +42,7 @@ let ensure_source () =
 
 let scaffold_files id =
   let guidance =
-    "Read .botboard/bundle/skills/WORK.md before working. Inspect the registered map and rules \
+    "Read .botboard/bundle/skills/work.md before working. Inspect the registered map and rules \
      with bb board status and bb board open. Local edits to .botboard/project.json or bundle files \
      take effect only after bb project configure. Work in the shared tree, program against small \
      interfaces, and use explicit card and resource claims. Do not create agent worktrees or \
@@ -54,7 +54,7 @@ let scaffold_files id =
       ("README.md", guidance);
       ("bundle/manifest.json", Starter_defaults.manifest);
       ("bundle/settings.json", Starter_defaults.settings);
-      ("bundle/skills/WORK.md", Starter_defaults.work);
+      ("bundle/skills/work.md", Starter_defaults.work);
       ("bundle/language-policy.md", Starter_defaults.language_policy);
       ("bundle/python-policy.md", Starter_defaults.python_policy);
       ("bundle/ocaml-policy.md", Starter_defaults.ocaml_policy);

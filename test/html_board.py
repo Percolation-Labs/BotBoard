@@ -38,7 +38,7 @@ class HtmlBoard(unittest.TestCase):
             subprocess.run(["git", *args], cwd=self.repo, check=True, capture_output=True)
         config = self.root / "map.json"
         config.write_text('{"modules":{"app":[]}}')
-        self.call("project", "register", "demo", str(ROOT / "examples/v0/bundle"), str(config))
+        self.call("project", "register", "demo", str(ROOT / "defaults/bundle"), str(config))
         self.call("agent", "register", "demo", "ada", "Ada")
         payload = '<script>alert("unsafe")</script><img src=x onerror=alert(1)>'
         self.call("message", "send", "demo", "ada", "all", payload)

@@ -25,4 +25,4 @@ Reference inspected: p8-build commit `63acfc45d939c488aee25dc7f8cb940f343a6ca6`.
 
 P8's lesson is not that every mechanism must survive. Its coordination guarantees and failure cases must survive or have an explicit disposition. A lighter v1 is acceptable; forgetting why P8 needed ownership, evidence, lifecycle cleanup or central integration checks is not.
 
-The complete preserved classification, including deliberate differences and representation gaps, is in [surface-policy.md](../examples/v0/bundle/surface-policy.md). The import-only view is not the definition of surface engineering.
+The complete preserved classification, including deliberate differences and representation gaps, is in [surface-policy.md](../defaults/bundle/surface-policy.md). The import-only view is not the definition of surface engineering.

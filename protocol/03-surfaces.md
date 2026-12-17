@@ -1,6 +1,6 @@
 # 03 · Surface engineering
 
-The full [surface-engineering classification](../examples/v0/bundle/surface-policy.md) is the preserved theory and working-policy reference: culture is project-wide and not drawn; topology includes modules, shared types/things and directed flows; private implementation stays internal. The following authority requirements are an orthogonal concern, not a replacement classification.
+The full [surface-engineering classification](../defaults/bundle/surface-policy.md) is the preserved theory and working-policy reference: culture is project-wide and not drawn; topology includes modules, shared types/things and directed flows; private implementation stays internal. The following authority requirements are an orthogonal concern, not a replacement classification.
 
 The project map defines modules, exact file ownership, interface boundaries, allowed dependencies and declared shared resources. A resource records its owner and allowed readers, writers or runners. A card names modules rather than inventing an unrelated file-pattern language.
 

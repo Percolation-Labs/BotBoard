@@ -19,6 +19,6 @@ The interface is deliberately a small JSON contract, not an implementation of pa
 
 The example also observes refusal of a competing contract acquisition. Proposal and projection cards remain reachable after completion; private scratch stays in the retained example's `.git/flow-scratch` for inspection. No worktrees, branches or persistent services are created. The retained output includes `report.json` and a standalone `board.html`.
 
-Read [the pattern](protocol.md) and [the shipped agent procedure](../v0/bundle/interface-workflow.md) for stale bases, supersession, holder handoff, disconnection and the boundary between working conventions and actual client enforcement.
+Read [the pattern](protocol.md) and [the shipped agent procedure](../../defaults/bundle/interface-workflow.md) for stale bases, supersession, holder handoff, disconnection and the boundary between working conventions and actual client enforcement.
 
 The runner itself has annotated boundaries and was checked with `mypy --strict examples/interface-flow/run.py`. That static check concerns the orchestration script; it is separate from proving a real provider implements a projected API.

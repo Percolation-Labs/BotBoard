@@ -59,4 +59,4 @@ Use the checked-in `.ocamlformat` configuration (0.30.0). Format OCaml source ra
 
 Program against `Request`, `Response` and `Action` records rather than reconstructing positional command lists in library code. `Client.run` is retained only as the CLI/compatibility boundary. Keep a historical accepted receipt's JSON payload unchanged on replay.
 
-Read [surface-policy.md](../examples/v0/bundle/surface-policy.md) before reducing a surface to module imports. It preserves culture versus topology, shared resources, typed flows, aspect conventions and private implementation detail. Prefer established tooling selected through language policy; describe missing coverage explicitly.
+Read [surface-policy.md](../defaults/bundle/surface-policy.md) before reducing a surface to module imports. It preserves culture versus topology, shared resources, typed flows, aspect conventions and private implementation detail. Prefer established tooling selected through language policy; describe missing coverage explicitly.

@@ -66,7 +66,7 @@ class Board(unittest.TestCase):
         return json.loads(p.stdout) if ok else p
 
     def register(self):
-        self.bb("project", "register", "demo", str(ROOT / "examples/v0/bundle"), str(self.map))
+        self.bb("project", "register", "demo", str(ROOT / "defaults/bundle"), str(self.map))
         self.bb("agent", "register", "demo", "ada", "Ada")
         self.bb("agent", "register", "demo", "bob", "Bob")
 
@@ -147,7 +147,7 @@ class Board(unittest.TestCase):
         self.card()
         attempt = self.claim()
         self.map.write_text(json.dumps({"modules":{"app":["hello.txt"]}, "finish_policy":"commit"}))
-        self.bb("project", "configure", "demo", str(ROOT / "examples/v0/bundle"), str(self.map))
+        self.bb("project", "configure", "demo", str(ROOT / "defaults/bundle"), str(self.map))
         self.assertEqual(3, self.bb("finish", "demo", "one", "ada", attempt, self.commit, ok=False).returncode)
         self.bb("evidence", "demo", "one", "ada", attempt, self.commit, "test", "passed")
         self.bb("evidence", "demo", "one", "ada", attempt, self.commit, "test", "failed")
@@ -262,7 +262,7 @@ class Board(unittest.TestCase):
         self.bb("init", "--bare")
         bad = self.root / "bad.json"
         bad.write_text('{"modules":{"app":["../escape"]}}')
-        self.assertEqual(2, self.bb("project", "register", "demo", str(ROOT / "examples/v0/bundle"), str(bad), ok=False).returncode)
+        self.assertEqual(2, self.bb("project", "register", "demo", str(ROOT / "defaults/bundle"), str(bad), ok=False).returncode)
         self.assertEqual(2, self.bb("project", "register", "demo", str(ROOT / "examples/bundles/shared-tree"), str(self.map), ok=False).returncode)
         self.map.write_text(json.dumps({"modules":{"app":["hello.txt"]}, "finish_policy":"commit", "max_active_cards":1}))
         self.register()

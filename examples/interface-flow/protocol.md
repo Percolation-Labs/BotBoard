@@ -62,7 +62,7 @@ A future first-class UI can derive a holder inbox and projection/adopter view fr
 
 ## Ready to use today
 
-The full procedure and message envelope are shipped in [interface-workflow.md](../v0/bundle/interface-workflow.md). New `bb init` scaffolds copy it into `.botboard/bundle/interface-workflow.md` and register it as a bundle entrypoint. Change the cadence and project-specific review rules there, then run `bb project configure`. Language-specific rules remain separately editable in `language-policy.md`.
+The full procedure and message envelope are shipped in [interface-workflow.md](../../defaults/bundle/interface-workflow.md). New `bb init` scaffolds copy it into `.botboard/bundle/interface-workflow.md` and register it as a bundle entrypoint. Change the cadence and project-specific review rules there, then run `bb project configure`. Language-specific rules remain separately editable in `language-policy.md`.
 
 The [executable example](readme.md) drives three scripted actors through concurrent requests, contested contract acquisition, combined projection, two consumer adoptions and source publication. It uses real bb commands, checkpoints and Git commits in one shared tree. It exercises the coordination mechanism using JSON interface bytes; it does not claim to implement a language-specific provider or prove typed API compatibility.
 

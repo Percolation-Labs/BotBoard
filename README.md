@@ -63,7 +63,7 @@ bb board status
 
 ### Change the project configuration
 
-Edit `.botboard/project.json` and, if needed, `.botboard/bundle/skills/WORK.md`, then apply them:
+Edit `.botboard/project.json` and, if needed, `.botboard/bundle/skills/work.md`, then apply them:
 
 ```sh
 bb project configure
@@ -134,7 +134,7 @@ Terminal output is automatic on a terminal. Pipes and redirects remain JSON. Glo
 
 Groups: `board`, `project`, `agent`, `card`, `resource`, `check`, `message`, `instructions`. Earlier flat spellings remain compatibility aliases and retain the same retry identity. Presentation adds no new board state or authority.
 
-The [surface-engineering policy](examples/v0/bundle/surface-policy.md) preserves culture, shared resources, typed flows and aspects as well as module interfaces. It is included in new project bundles; the current DAG is explicitly a partial view.
+The [surface-engineering policy](defaults/bundle/surface-policy.md) preserves culture, shared resources, typed flows and aspects as well as module interfaces. It is included in new project bundles; the current DAG is explicitly a partial view.
 
 ### Coordinate interface changes
 
@@ -182,7 +182,7 @@ dune runtest                    # Python 3; real disposable Git repositories
 python3 test/integration.py "$HOME/.local/bin/bb"  # installed-client acceptance
 ```
 
-The v0 bundle is in `examples/v0/bundle`. The richer `.botboard/working-protocol` remains repository guidance: its v1 capabilities are intentionally rejected by the v0 registration client. Do not claim it is already dogfooded on a live board.
+The canonical shipped default is in `defaults/bundle`, including `python-policy.md`. `bb init` copies it into the project-owned `.botboard/bundle/`; edit that copy and run `bb project configure` to select it. The richer `.botboard/working-protocol` remains repository guidance: its v1 capabilities are intentionally rejected by the v0 registration client. Do not claim it is already dogfooded on a live board.
 
 ## Layout
 
@@ -195,13 +195,14 @@ The v0 bundle is in `examples/v0/bundle`. The richer `.botboard/working-protocol
 | `bin/` | CLI arguments, JSON output, help and exit codes |
 | `protocol/` | Current contract and bounded destination |
 | `docs/install.md` | Installation and removal guidance |
-| `examples/v0/` | Runnable project and working-protocol example |
+| `defaults/bundle/` | Canonical policies and instructions embedded by `bb init` |
+| `examples/v0/` | Runnable walkthrough using the default bundle |
 | `test/` | V0 executable acceptance and future v1 case matrix |
 | `ci/`, `.github/workflows/`, `Formula/` | Local packaging/install, CI acceptance and inactive hosted release templates |
 
 [Release contracts](ci/release-contract.md) describe the wider distribution destination. Local packaging is implemented; hosted binary publishing and promotion remain future work; the Homebrew source formula is implemented. License terms have not been selected; no public registry release is claimed.
 
 
-Source commits state behavioral specifications; PRs carry ADR decisions, acceptance criteria and observed evidence. See the shipped [delivery policy](examples/v0/bundle/delivery-policy.md). Current contracts live beside their owners; change history stays in Git.
+Source commits state behavioral specifications; PRs carry ADR decisions, acceptance criteria and observed evidence. See the shipped [delivery policy](defaults/bundle/delivery-policy.md). Current contracts live beside their owners; change history stays in Git.
 
 Publish an inspected read-only board using the [GitHub Pages recipe](examples/github-pages/readme.md). [Open the scripted public demo](https://percolation-labs.github.io/BotBoard/). Hosting is optional; Pages adds no board authority or live messaging.

@@ -32,6 +32,11 @@ class Setup(unittest.TestCase):
             self.assertTrue((self.repo / f".botboard/bundle/{language}-policy.md").is_file())
         self.assertTrue((self.repo / ".botboard/bundle/surface-policy.md").is_file())
         self.assertTrue((self.repo / ".botboard/bundle/delivery-policy.md").is_file())
+        defaults = Path(__file__).resolve().parents[1] / "defaults/bundle"
+        for source in defaults.rglob("*"):
+            if source.is_file():
+                copied = self.repo / ".botboard/bundle" / source.relative_to(defaults)
+                self.assertEqual(source.read_bytes(), copied.read_bytes())
         self.assertEqual("", self.git("ls-files"))
         self.assertEqual("", self.git("ls-tree", "-r", "--name-only", "HEAD"))
         self.assertEqual("unique draft", (self.repo / "notes.txt").read_text())
