@@ -10,6 +10,20 @@ This is project culture supporting surface engineering: agreements stay next to 
 - What changed, why and the observed acceptance: spec commits and an ADR-shaped PR. Keep essential decisions in Git so a host is not required.
 - Getting started and installation: concise user guidance. Do not delete useful instructions merely because they are prose.
 
+## Commit now; verify at the appropriate boundary
+
+Follow [fast feedback at surface boundaries](surface-policy.md#fast-feedback-at-the-right-boundary-se-feedback-1).
+Commits must stay effectively instant: checkpoint coherent owned work without
+waiting for tests, builds or network operations. Push checks target affected
+surfaces and consumers, ideally returning actionable results in under a minute.
+Fast trunk builds provide broader integration coverage. Keep both paths measured
+and improve check placement when failures reveal a gap.
+
+A specification commit states intended obligations; its acceptance evidence states
+only what was actually observed. Mark unrun checks pending and add their results
+through ordinary CI, PR acceptance and exact-revision board evidence. Committing
+or pushing does not imply verification or waive the selected finish policy.
+
 ## A commit states what is now true
 
 Use `<module>: <observable behavior>` rather than “update”, “fix bug” or a file inventory. Explain the behavior to someone who has not read the diff. Introduce durable obligations with stable clause IDs, cite clauses implemented, and retire changed promises explicitly:

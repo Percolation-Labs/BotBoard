@@ -62,6 +62,37 @@ Choose checks for their support of small comprehensible responsibilities, explic
 
 Every claimed gate needs an observed negative case. Report culture faults, contract/topology faults, missing coverage and authority faults distinctly. Record actual outcomes for exact contents in bb; a message saying “lint passed” is not a substitute for running it. No language tool proves every dynamic resource crossing, runtime ordering or effect.
 
+## Fast feedback at the right boundary (SE-FEEDBACK-1)
+
+Feedback latency is part of surface engineering. Keep parallel workers moving and
+catch errors at the earliest boundary with enough context to diagnose them.
+
+- Commits are immediate checkpoints of coherent, owned changes. Do not make
+  `git commit` wait for builds, test suites, network checks or agent review. Keep
+  hooks out of that critical path. A commit is not a claim that checks passed.
+- On push, select fast checks using the changed surfaces and their affected
+  consumers: types, import boundaries and relevant behavioral contracts. Target
+  less than one minute from push to an actionable result, preferably seconds;
+  include queue and setup time. A filename-only selection is insufficient for
+  shared interfaces, settings, toolchains and other cross-cutting changes.
+- Trunk builds check the integrated system and catch interactions missed by
+  local selection. Keep them fast too: use the existing build tool's incremental
+  work, caching and parallelism. Set and measure a project-specific latency budget.
+  Unknown impact widens coverage; speed is not a reason to silently skip it.
+- Turn failures into learning: identify the violated contract and responsible
+  surface, fix the cause, and add the smallest useful regression check at the
+  earliest reliable stage. Preserve integration coverage where it adds evidence.
+  Repeated slow checks are a design problem to address, not a reason to move all
+  checks onto every commit.
+
+Keep check selection and timing in normal project/CI configuration. Report the
+exact revision, selected coverage, result and elapsed time; distinguish pending
+checks from passed ones. Longer suites may run separately with explicit scope and
+ownership, without disguising incomplete required verification as success.
+See [delivery policy](delivery-policy.md) for how this fits commit and PR evidence.
+These are configurable working-policy expectations; bb does not run checks or
+provide automatic impact selection, timing enforcement or learning machinery.
+
 ## 7. Theory, policy, representation and enforcement
 
 The theory above is preserved in full. The selected bundle makes it working policy. V0 stores exact file ownership, card scope, cooperative file/contract claims, messages, checkpoints and evidence. Its optional surfaces.json format 1 displays module uses, interface paths, clauses and check names. It does not represent typed flows or the complete type/ref/file/setting/env/command topology as first-class nodes, and it does not automatically enforce these policies.

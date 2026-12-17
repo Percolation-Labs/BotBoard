@@ -12,7 +12,7 @@ Each policy is project-editable. A configured bundle applies to future attempts;
 
 Define public inputs, outputs, errors, invariants and effects before dividing provider and consumer work. Consumers use published interfaces, not private implementations. Declare interface files, dependencies and check obligations in surfaces.json. Put acceptance on the card and acquire file and contract claims for interface changes.
 
-Use established ecosystem tools and standard configuration files. Pin the development environment. Run the same gates locally and in CI, checking consumers of changed interfaces. Prove relevant rejection cases before claiming a gate works. Complexity scores supplement boundary review; they do not prove semantic independence.
+Use established ecosystem tools and standard configuration files. Pin the development environment. Use the same check definitions locally and in CI, selecting affected surfaces and consumers according to [the fast-feedback policy](surface-policy.md#fast-feedback-at-the-right-boundary-se-feedback-1). Do not put the full suite on the commit path. Prove relevant rejection cases before claiming a gate works. Complexity scores supplement boundary review; they do not prove semantic independence.
 
 Record actual commands, configuration, exact source revisions and outcomes in bb evidence and commit/PR acceptance. A configured check, a local pass and a remote CI pass are separate observations. Skipped checks are not passes.
 

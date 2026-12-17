@@ -74,6 +74,8 @@ For this development bundle, finish requires central combined-build evidence app
 
 Run the checks the change owes. Do not use repeated full-suite runs as a substitute for knowing the affected surface. Broaden testing when a change crosses a boundary or a failure gives a reason.
 
+Follow [fast feedback at the right boundary](surface-policy.md#fast-feedback-at-the-right-boundary-se-feedback-1): instant commits, targeted push checks aiming below one minute, fast trunk integration builds, and regression checks placed where failures can be caught earliest. Feedback latency and learning are part of surface design.
+
 ## 9. Leave work easy to continue
 
 A card should outlive its current worker. Preserve the base, draft, relevant published contents, pinned working-protocol revision and exact evidence at the agreed checkpoint boundary.
