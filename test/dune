@@ -12,3 +12,14 @@
  (alias runtest)
  (deps project_setup.py)
  (action (run python3 %{dep:project_setup.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps state_validation.py)
+ (action (run python3 %{dep:state_validation.py} %{exe:../bin/main.exe})))
+
+(test
+ (name typed_client)
+ (libraries botboard)
+ (deps (source_tree ../examples))
+ (action (run %{test} %{dep:../examples/v0/bundle/manifest.json})))

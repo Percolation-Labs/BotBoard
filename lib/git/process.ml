@@ -1,25 +1,80 @@
-let read path = let ch=open_in_bin path in Fun.protect ~finally:(fun () -> close_in_noerr ch) (fun () -> really_input_string ch (in_channel_length ch))
-let write path data = let ch=open_out_bin path in Fun.protect ~finally:(fun () -> close_out_noerr ch) (fun () -> output_string ch data)
+type result = { status : Unix.process_status; stdout : string; stderr : string }
+
+let read path =
+  let channel = open_in_bin path in
+  Fun.protect
+    ~finally:(fun () -> close_in_noerr channel)
+    (fun () -> really_input_string channel (in_channel_length channel))
+
+let write path data =
+  let channel = open_out_bin path in
+  Fun.protect ~finally:(fun () -> close_out_noerr channel) (fun () -> output_string channel data)
+
 let environment pairs =
-  let names=List.map fst pairs in
-  let keep s = not (List.mem (List.hd (String.split_on_char '=' s)) names) in
-  Array.of_list (List.filter keep (Array.to_list (Unix.environment ())) @ List.map (fun (k,v)->k^"="^v) pairs)
-let run ?(env=[]) ?(input="") args =
-  let paths=List.init 3 (fun _ -> Filename.temp_file "bb-process-" "") in
-  let cleanup () = List.iter (fun p -> try Sys.remove p with Sys_error _ -> ()) paths in
-  Fun.protect ~finally:cleanup (fun () ->
-    let src=List.nth paths 0 and dst=List.nth paths 1 and err=List.nth paths 2 in
-    write src input;
-    let fds=[Unix.openfile src [Unix.O_RDONLY] 0;Unix.openfile dst [Unix.O_WRONLY;Unix.O_TRUNC] 0;Unix.openfile err [Unix.O_WRONLY;Unix.O_TRUNC] 0] in
-    let pid=Fun.protect ~finally:(fun ()->List.iter Unix.close fds) (fun () ->
-      Unix.create_process_env (List.hd args) (Array.of_list args) (environment env) (List.nth fds 0) (List.nth fds 1) (List.nth fds 2)) in
-    let _,status=Unix.waitpid [] pid in
-    let code=match status with Unix.WEXITED n -> n | _ -> 128 in code,read dst,read err)
-let git_raw ?env ?input args =
-  match run ?env ?input ("git"::args) with 0,out,_ -> out | _,_,err -> Fault.io (String.trim err)
+  let names = List.map fst pairs in
+  let keep item = not (List.mem (List.hd (String.split_on_char '=' item)) names) in
+  Array.of_list
+    (List.filter keep (Array.to_list (Unix.environment ()))
+    @ List.map (fun (key, value) -> key ^ "=" ^ value) pairs)
+
+let with_temp callback =
+  let path = Filename.temp_file "bb-process-" "" in
+  Fun.protect
+    ~finally:(fun () -> try Sys.remove path with Sys_error _ -> ())
+    (fun () -> callback path)
+
+let with_fd path flags callback =
+  let fd = Unix.openfile path flags 0 in
+  Fun.protect ~finally:(fun () -> Unix.close fd) (fun () -> callback fd)
+
+let rec wait pid =
+  try snd (Unix.waitpid [] pid) with Unix.Unix_error (Unix.EINTR, _, _) -> wait pid
+
+let capture env input args src dst err =
+  write src input;
+  let pid =
+    with_fd src [ Unix.O_RDONLY ] (fun stdin ->
+        with_fd dst [ Unix.O_WRONLY; Unix.O_TRUNC ] (fun stdout ->
+            with_fd err [ Unix.O_WRONLY; Unix.O_TRUNC ] (fun stderr ->
+                Unix.create_process_env (List.hd args) (Array.of_list args) (environment env) stdin
+                  stdout stderr)))
+  in
+  let status = wait pid in
+  { status; stdout = read dst; stderr = read err }
+
+let run ?(env = []) ?(input = "") args =
+  if args = [] then Fault.invalid "Expected a command";
+  try
+    with_temp (fun src ->
+        with_temp (fun dst -> with_temp (fun err -> capture env input args src dst err)))
+  with
+  | Unix.Unix_error (error, fn, _) ->
+      Fault.io (List.hd args ^ ": " ^ fn ^ ": " ^ Unix.error_message error)
+  | Sys_error message -> Fault.io (List.hd args ^ ": " ^ message)
+
+let succeeded result = result.status = Unix.WEXITED 0
+
+let diagnostic result =
+  let status =
+    match result.status with
+    | Unix.WEXITED code -> "exit " ^ string_of_int code
+    | Unix.WSIGNALED signal -> "signal " ^ string_of_int signal
+    | Unix.WSTOPPED signal -> "stopped by signal " ^ string_of_int signal
+  in
+  let message = String.trim result.stderr in
+  if message = "" then status else message ^ " (" ^ status ^ ")"
+
+let output ?env ?input args =
+  let result = run ?env ?input args in
+  if succeeded result then result.stdout else Fault.io (List.hd args ^ ": " ^ diagnostic result)
+
+let git_raw ?env ?input args = output ?env ?input ("git" :: args)
 let git ?env ?input args = String.trim (git_raw ?env ?input args)
+
 let uid () =
-  let ch=open_in_bin "/dev/urandom" in
-  Fun.protect ~finally:(fun ()->close_in_noerr ch) (fun () ->
-    let bytes=really_input_string ch 16 in
-    String.concat "" (List.init 16 (fun i -> Printf.sprintf "%02x" (Char.code bytes.[i]))))
+  let channel = open_in_bin "/dev/urandom" in
+  Fun.protect
+    ~finally:(fun () -> close_in_noerr channel)
+    (fun () ->
+      let bytes = really_input_string channel 16 in
+      String.concat "" (List.init 16 (fun i -> Printf.sprintf "%02x" (Char.code bytes.[i]))))

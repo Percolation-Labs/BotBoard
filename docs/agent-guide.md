@@ -52,3 +52,9 @@ Use the [v1 destination](../protocol/v1-destination.md) as the scope boundary an
 Follow [the implementation order](implementation-plan.md). First settle schemas and implement project/bundle registration and inspection. Prove two-clone competition rejects stale state and the accepted bundle can be retrieved exactly. Only then add claims, workspace effects and recovery. Do not make every module, daemon or release mechanism at once.
 
 The [conformance plan](../test/README.md) specifies intended evidence. A build proves compilation only. V0 integration tests prove their listed observations; unimplemented v1 guarantees remain planned. The [release plan](releases.md) separately specifies whether a package can actually be installed.
+
+## Readable implementation
+
+Use the checked-in `.ocamlformat` configuration (0.30.0). Format OCaml source rather than compressing expressions to satisfy line counts. Runtime modules remain below the 300-line review trigger; functions stay below 40 lines. The command-help declaration and test case matrices are data tables, not dispatch functions. Static HTML styling and navigation are editable CSS/JavaScript sources embedded by Dune; they add no runtime files or network dependencies.
+
+Program against `Request`, `Response` and `Action` records rather than reconstructing positional command lists in library code. `Client.run` is retained only as the CLI/compatibility boundary. Keep a historical accepted receipt's JSON payload unchanged on replay.

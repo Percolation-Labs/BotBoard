@@ -30,6 +30,10 @@ jobs:
         run: python3 test/html_board.py "$RUNNER_TEMP/bb-installed/bin/bb"
       - name: Default project setup acceptance
         run: python3 test/project_setup.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Snapshot and publication failure boundaries
+        run: python3 test/state_validation.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Typed client API
+        run: opam exec -- dune exec test/typed_client.exe -- examples/v0/bundle/manifest.json
       - name: Installer failure boundaries
         run: python3 test/install.py "$(find dist -name 'botboard-*.tar.gz' -type f)"
       - uses: actions/upload-artifact@v4

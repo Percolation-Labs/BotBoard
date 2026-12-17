@@ -2,7 +2,7 @@
 
 See the [complete V1 acceptance matrix](v1-acceptance.md) for requirement coverage and the installed-client journey.
 
-`dune runtest` executes `integration.py` through the real CLI using disposable Git repositories. It covers the implemented [v0 contract](../protocol/v0.md). Run the same suite against an installed binary with `python3 test/integration.py /path/to/bb`. The table below is the broader v1 destination; do not add dummy green tests for its unimplemented promises.
+`dune runtest` executes the CLI integration, setup, HTML, state-validation and typed-client suites using disposable Git repositories. The validation suite corrupts snapshots across 27 identity/reference/authority cases and checks that both reads and mutations fail closed; it also covers historical evidence and failed-push diagnostics/retry. The typed-client test drives real Git through `Client.execute` and checks compatibility replay through `Client.run`. It covers the implemented [v0 contract](../protocol/v0.md). Run the same suite against an installed binary with `python3 test/integration.py /path/to/bb`. The table below is the broader v1 destination; do not add dummy green tests for its unimplemented promises.
 
 | Concern | First observable case |
 | --- | --- |

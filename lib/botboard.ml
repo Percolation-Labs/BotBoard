@@ -1,6 +1,11 @@
 let version = Version.value
 let status = "v0: explicit Git-backed coordination"
+
 module Client = Client
 module Fault = Fault
-
 module Project_setup = Project_setup
+module Domain = Domain
+module Action = Action
+module Request = Request
+module Response = Response
+module Process = Process

@@ -1,5 +1,6 @@
-(** Escaped HTML primitives shared by pure board views. Table cells are trusted markup. *)
 val get : string -> Yojson.Basic.t -> Yojson.Basic.t
+(** Escaped HTML primitives shared by pure board views. Table cells are trusted markup. *)
+
 val string : Yojson.Basic.t -> string
 val value : string -> Yojson.Basic.t -> string
 val list : Yojson.Basic.t -> Yojson.Basic.t list
