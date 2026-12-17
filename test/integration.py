@@ -211,6 +211,14 @@ class Board(unittest.TestCase):
         help_text = run(self.repo, BB, "card", "--help").stdout
         self.assertIn("bb card claim <project>", help_text)
         self.assertNotIn("PROJECT", help_text)
+        self.assertIn("does not execute", run(self.repo, BB, "check", "--help").stdout)
+        self.assertIn("working rules", run(self.repo, BB, "instructions", "--help").stdout)
+        check_args = ["demo", "one", "ada", "grouped-claim", self.commit, "unit-tests", "passed"]
+        result = self.bb("--operation", "check-retry", "check", "record", *check_args)
+        self.assertEqual(result, self.bb("--operation", "check-retry", "evidence", "record", *check_args))
+        exported = self.root / "instructions"
+        self.bb("instructions", "export", "demo", str(exported))
+        self.assertTrue((exported / "manifest.json").is_file())
         self.bb("message", "send", "demo", "ada", "all", "Unsafe \x1b]52;c;secret\a")
         safe = run(self.repo, BB, "--pretty", "--color", "never", "message", "list", "demo").stdout
         self.assertNotIn("\x1b", safe)

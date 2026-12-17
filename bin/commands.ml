@@ -16,22 +16,28 @@ let groups = [
    "restore <project> <card> <new-dir>", "Restore a checkpoint into private scratch"];
  "resource", "Hold an exact file or interface", [
    "acquire <project> <card> <agent> <attempt> <file|contract> <resource>", "Record resource ownership"];
- "evidence", "Record what was checked", [
-   "record <project> <card> <agent> <attempt> <commit> <check> <passed|failed|skipped>", "Record an exact-commit observation"];
+ "check", "Record results of checks you have run", [
+   "record <project> <card> <agent> <attempt> <commit> <check> <passed|failed|skipped>", "Save passed, failed or skipped for an exact commit; does not run checks"];
  "message", "Communicate through durable board records", [
    "send <project> <agent> <target> <text>", "Send to an agent or all";
    "list <project>", "Read durable messages"];
- "bundle", "Inspect the working instructions", [
-   "export <project> <new-dir>", "Export the selected instruction bundle"]
+ "instructions", "Read the project’s working rules and skills", [
+   "export <project> <new-dir>", "Copy the registered rules into a new directory for reading"]
 ]
 let group_help name =
+ let name=match name with "evidence"->"check" | "bundle"->"instructions" | x->x in
  match List.find_opt (fun (g,_,_)->g=name) groups with
  | None -> None
  | Some (g,description,rows) ->
    let rows=List.map (fun (usage,meaning)->"  bb "^g^" "^usage^"\n     "^meaning) rows in
-   Some ("bb "^g^" — "^description^"\n\n"^String.concat "\n\n" rows^"\n\nGlobal options go before the command; see bb --help.\n")
+   let guidance=match g with
+   | "check" -> "\nHow it fits\n  Run your project’s checks against the committed source first.\n  Record the actual outcome for that commit and your current attempt.\n  The card’s completion policy uses these results when you finish.\n\nExample\n  git rev-parse HEAD\n  bb check record demo greeting ada greeting-1 <commit> unit-tests passed\n\nThis records your report; bb does not execute or authenticate the check.\n"
+   | "instructions" -> "\nWhat you get\n  The project’s selected working rules, settings and skill documents.\n  They explain how agents should coordinate and work on this project.\n\nExample\n  bb instructions export demo ../demo-instructions\n\nRead manifest.json for the skill entrypoints. The destination must be new.\nThis exports the current project selection; existing attempts may pin older rules.\n"
+   | _ -> "" in
+   let guidance=if guidance="" then "" else "\n\n"^String.trim guidance in
+   Some ("bb "^g^" — "^description^"\n\n"^String.concat "\n\n" rows^guidance^"\n\nGlobal options go before the command; see bb --help.\n")
 let overview () =
- let rows=List.map (fun (g,d,_)->Printf.sprintf "  %-10s %s" g d) groups in
+ let rows=List.map (fun (g,d,_)->Printf.sprintf "  %-13s %s" g d) groups in
  "bb — a Git-backed board for shared work\n\nUsage: bb [options] <group> <command>\n\n"^
  String.concat "\n" rows^
  "\n\nStart here\n  bb board init\n  bb board status\n  bb card --help\n\nOutput\n  --json                 Stable JSON for scripts\n  --pretty               Readable text, including when piped\n  --color auto|always|never\n                         Auto uses colour in a terminal; NO_COLOR is respected\n  --operation <id>       Stable mutation ID for safe retries\n  --help, -h             Help for this command group\n  --version              Installed version\n\nTerminal output is readable by default; pipes retain JSON.\nLegacy commands such as bb status and bb claim remain aliases.\nNo worktrees, automatic expiry or implicit source edits.\n"
@@ -43,8 +49,8 @@ let normalize = function
  | "board"::("init"|"status" as command)::args -> command::args
  | "card"::("claim"|"wait"|"resume"|"finish"|"hand-back"|"restore" as command)::args -> command::args
  | "resource"::"acquire"::args -> "acquire"::args
- | "evidence"::"record"::args -> "evidence"::args
+ | ("check"|"evidence")::"record"::args -> "evidence"::args
  | "message"::"send"::args -> "say"::args
  | "message"::"list"::args -> "messages"::args
- | "bundle"::"export"::args -> "bundle"::args
+ | ("instructions"|"bundle")::"export"::args -> "bundle"::args
  | args -> args

@@ -35,7 +35,7 @@ Alternatively, `opam install .` installs `bb` into the current opam switch. Pyth
 A matching-platform binary package requires Git but no OCaml toolchain:
 
 ```sh
-sh ci/install.sh --archive /path/to/botboard-0.0.3-darwin-arm64.tar.gz --prefix "$HOME/.local"
+sh ci/install.sh --archive /path/to/botboard-0.0.4-darwin-arm64.tar.gz --prefix "$HOME/.local"
 ```
 
 Keep the adjacent `.sha256` file with the archive. Build a package using `sh ci/release.sh pack dist`. Hosted binary downloads are not published; Homebrew builds from the pinned private Git source. See [installation details](docs/install.md).
@@ -121,7 +121,15 @@ bb --color never board status
 
 Terminal output is automatic on a terminal. Pipes and redirects remain JSON. Global options go before the group. `--color always` deliberately carries ANSI colours through a pipe; nonempty `NO_COLOR` still disables them. Stored control characters are escaped for display.
 
-Groups: `board`, `project`, `agent`, `card`, `resource`, `evidence`, `message`, `bundle`. Earlier flat spellings remain compatibility aliases and retain the same retry identity. Presentation adds no new board state or authority.
+Groups: `board`, `project`, `agent`, `card`, `resource`, `check`, `message`, `instructions`. Earlier flat spellings remain compatibility aliases and retain the same retry identity. Presentation adds no new board state or authority.
+
+### Checks and working instructions
+
+`bb check record` saves the result of a check you already ran, tied to the exact source commit and your current attempt. It reports verification; it does not run tests. The completion policy uses that record when you finish a card. See `bb check --help` for an example.
+
+`bb instructions export demo ../demo-instructions` copies the project's selected working rules, settings and skills into a new directory. Read `manifest.json` for the skill entrypoints. These are the instructions agents share, called a “working-protocol bundle” in the storage format. Existing attempts may pin an earlier revision.
+
+The older `evidence record` and `bundle export` spellings remain aliases.
 
 ## What works in v0
 

@@ -19,7 +19,7 @@ bb resource acquire demo greeting ada greeting-1 file hello.txt
 commit=$(git rev-parse HEAD)
 git show "$commit:hello.txt" | grep -qx hello
 # Record passed only after that check succeeded.
-bb evidence record demo greeting ada greeting-1 "$commit" greeting passed
+bb check record demo greeting ada greeting-1 "$commit" greeting passed
 bb card finish demo greeting ada greeting-1 "$commit"
 bb board status
 ```

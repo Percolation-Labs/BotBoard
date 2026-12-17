@@ -38,7 +38,7 @@ let project color state project =
  let messages=owned (field_rows "messages" state) |> List.rev in
  heading^p "2" counts^"\n  "^p "2" ("agents: "^(if agents="" then "none" else agents))^"\n"^
  section color "Cards" (List.map (card color) cards)^
- section color "Recent evidence · latest 5" (List.map (evidence color) (take 5 ev))^
+ section color "Recent check results · latest 5" (List.map (evidence color) (take 5 ev))^
  section color "Recent messages · latest 3" (List.map (message color) (take 3 messages))
 let status color j =
  let p=Terminal.paint color in let state=get "state" j in
