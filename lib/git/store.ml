@@ -1,5 +1,18 @@
 type t = { remote:string option; reference:string }
 let config key = match Process.run ["git";"config";"--get";key] with 0,s,_ -> Some (String.trim s) | 1,_,_ -> None | _,_,e -> Fault.io e
+let rec has_metadata directory =
+  let marker=Filename.concat directory ".git" in
+  let exists=try ignore (Unix.lstat marker); true with Unix.Unix_error (Unix.ENOENT,_,_) -> false in
+  let parent=Filename.dirname directory in
+  exists || (parent<>directory && has_metadata parent)
+let ensure_repository ~create =
+  match Process.run ["git";"rev-parse";"--git-dir"] with
+  | 0,_,_ -> false
+  | _,_,error ->
+    let explicit=List.exists (fun key->Sys.getenv_opt key<>None) ["GIT_DIR";"GIT_WORK_TREE";"GIT_COMMON_DIR"] in
+    if explicit || has_metadata (Sys.getcwd ()) then Fault.io (String.trim error);
+    if not create then Fault.invalid "Remote initialization needs a Git repository and configured remote. Run bb board init first, then git remote add origin <url>.";
+    ignore (Process.git ["init";"--quiet"]); true
 let connect () =
   ignore (Process.git ["rev-parse";"--git-dir"]);
   let reference=Option.value ~default:"refs/heads/botboard" (config "botboard.ref") in

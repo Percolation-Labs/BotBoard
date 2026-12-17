@@ -20,16 +20,17 @@ let mutate store operation request action trees =
       | Some r->r | None->Fault.conflict ("Board moved; inspect and retry with --operation "^operation)
      with Fault.E (Fault.Io _) -> Fault.io ("Publication outcome unknown; retry with --operation "^operation))
 let init remote =
+  let git_initialized=Store.ensure_repository ~create:(remote=None) in
   Store.configure remote;
   let store=Store.connect () in
   match Store.read store with
-  | Some (_,state) -> ignore state; Json.obj ["authority",Json.str (Store.authority store);"initialized",`Bool false]
+  | Some (_,state) -> ignore state; Json.obj ["authority",Json.str (Store.authority store);"initialized",`Bool false;"git_initialized",`Bool git_initialized]
   | None ->
     let event=Json.obj ["kind",Json.str "initialized";"format",`Int 0] in
     let candidate=Store.commit store ~parent:None ~state:Domain.empty ~event ~trees:[] in
     if not (Store.publish store ~parent:None ~candidate) then
       (match Store.read store with Some _ -> () | None -> Fault.io "Initialization was not accepted; inspect authority and retry");
-    Json.obj ["authority",Json.str (Store.authority store);"initialized",`Bool true]
+    Json.obj ["authority",Json.str (Store.authority store);"initialized",`Bool true;"git_initialized",`Bool git_initialized]
 let source () = Store.source_commit "HEAD"
 let bound_commit project_id spec =
   let oid=Store.source_commit spec in

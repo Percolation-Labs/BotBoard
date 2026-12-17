@@ -1,6 +1,6 @@
 let groups = [
  "board", "Inspect and connect to a board", [
-   "init [--remote origin]", "Initialize local or remote authority";
+   "init [--remote origin]", "Create Git if needed, then initialize the board";
    "status", "Show cards, holders, evidence and messages"];
  "project", "Register a project and its policy", [
    "register <project> <bundle-dir> <map.json>", "Register or update project configuration"];

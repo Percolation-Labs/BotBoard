@@ -6,12 +6,11 @@ Install `bb`, then set `BB_SOURCE` to this BotBoard checkout's absolute path. Al
 export BB_SOURCE=/absolute/path/to/BotBoard
 mkdir bb-demo
 cd bb-demo
-git init
+bb board init
 printf 'hello\n' > hello.txt
 git add hello.txt
 git commit -m 'Add greeting'
 # Git needs your normal user.name and user.email for source commits.
-bb board init
 bb project register demo "$BB_SOURCE/examples/v0/bundle" "$BB_SOURCE/examples/v0/project.json"
 bb agent register demo ada Ada
 bb card create demo greeting 'Deliver greeting' 'Committed greeting reads hello' app

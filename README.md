@@ -35,7 +35,7 @@ Alternatively, `opam install .` installs `bb` into the current opam switch. Pyth
 A matching-platform binary package requires Git but no OCaml toolchain:
 
 ```sh
-sh ci/install.sh --archive /path/to/botboard-0.0.2-darwin-arm64.tar.gz --prefix "$HOME/.local"
+sh ci/install.sh --archive /path/to/botboard-0.0.3-darwin-arm64.tar.gz --prefix "$HOME/.local"
 ```
 
 Keep the adjacent `.sha256` file with the archive. Build a package using `sh ci/release.sh pack dist`. Hosted binary downloads are not published; Homebrew builds from the pinned private Git source. See [installation details](docs/install.md).
@@ -50,11 +50,10 @@ From the BotBoard checkout, create a fresh sibling project (Git needs your usual
 BB_SOURCE="$PWD"
 mkdir ../my-bb-project
 cd ../my-bb-project
-git init
+bb board init                    # creates Git here if needed
 printf 'hello\n' > hello.txt
 git add hello.txt
 git commit -m 'Add greeting'
-bb board init                         # local authority, explicit in status
 # For shared authority, configure origin first, then use:
 # bb board init --remote origin
 bb project register demo "$BB_SOURCE/examples/v0/bundle" "$BB_SOURCE/examples/v0/project.json"
@@ -104,6 +103,8 @@ esac
 ```
 
 Close running `bb` commands first. This removes binaries, bundled documentation and retained rollback versions only. Your source repositories, board refs, project configuration and scratch remain intact. Keep a shared `~/.local/bin` PATH entry if other tools use it. See [installation and removal details](docs/install.md).
+
+`bb board init` works in a fresh directory without a preceding `git init`. It leaves existing files untracked, makes no source commit, and reuses an existing repository (including when run in a subdirectory). Project registration still requires a committed source HEAD. To use `--remote origin`, configure that Git remote first.
 
 ## Terminal output and command groups
 

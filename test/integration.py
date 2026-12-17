@@ -216,6 +216,39 @@ class Board(unittest.TestCase):
         self.assertNotIn("\x1b", safe)
         self.assertIn(r"\x1b]52", safe)
 
+
+    def test_init_creates_git_without_touching_source(self):
+        fresh = self.root / "fresh project"
+        fresh.mkdir()
+        (fresh / "notes.txt").write_text("keep this draft")
+        initial = self.bb("board", "init", repo=fresh)
+        self.assertTrue(initial["git_initialized"])
+        self.assertTrue((fresh / ".git").is_dir())
+        self.assertEqual("keep this draft", (fresh / "notes.txt").read_text())
+        self.assertEqual("", run(fresh, "git", "ls-files").stdout)
+        self.assertNotEqual(0, run(fresh, "git", "rev-parse", "--verify", "HEAD", ok=False).returncode)
+        tip = self.bb("board", "status", repo=fresh)["board_commit"]
+        nested = fresh / "nested"
+        nested.mkdir()
+        again = self.bb("board", "init", repo=nested)
+        self.assertFalse(again["git_initialized"])
+        self.assertFalse(again["initialized"])
+        self.assertFalse((nested / ".git").exists())
+        self.assertEqual(tip, self.bb("board", "status", repo=nested)["board_commit"])
+
+    def test_init_refuses_broken_metadata_and_missing_remote(self):
+        broken = self.root / "broken"
+        broken.mkdir()
+        (broken / ".git").write_text("gitdir: missing-repository")
+        self.assertNotEqual(0, self.bb("board", "init", repo=broken, ok=False).returncode)
+        self.assertEqual("gitdir: missing-repository", (broken / ".git").read_text())
+        fresh = self.root / "remote-without-git"
+        fresh.mkdir()
+        error = self.bb("board", "init", "--remote", "origin", repo=fresh, ok=False)
+        self.assertEqual(2, error.returncode)
+        self.assertIn("git remote add", error.stderr)
+        self.assertFalse((fresh / ".git").exists())
+
     def test_validation_and_policy(self):
         self.bb("init")
         bad = self.root / "bad.json"

@@ -19,7 +19,7 @@ The reference was P8's release workflow, `core/ci/release.sh`, `release-accept.s
 
 ## Package identity and contents
 
-Package: `botboard`. Executable: `bb`. Source: `https://github.com/Percolation-Labs/BotBoard`. `VERSION` is the executable version input, currently `0.0.2`; Dune generates the version module. Public opam release metadata remains part of publication work.
+Package: `botboard`. Executable: `bb`. Source: `https://github.com/Percolation-Labs/BotBoard`. `VERSION` is the executable version input, currently `0.0.3`; Dune generates the version module. Public opam release metadata remains part of publication work.
 
 Proposed binary archive: `botboard-<version>-<platform>.tar.gz`, containing one `botboard-<version>/` directory:
 

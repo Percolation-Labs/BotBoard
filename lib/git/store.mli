@@ -1,4 +1,9 @@
 type t
+
+(** Reuse an existing repository, or initialize the current directory if allowed.
+    Never hide broken metadata or explicit Git environment errors. Returns true
+    only when a new repository was created; source files/index remain untouched. *)
+val ensure_repository : create:bool -> bool
 val connect : unit -> t
 val configure : string option -> unit
 val read : t -> (string * Domain.t) option
