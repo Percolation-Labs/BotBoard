@@ -2,8 +2,8 @@ class Botboard < Formula
   desc "Git-backed board protocol and small OCaml client"
   homepage "https://github.com/Percolation-Labs/BotBoard"
   url "https://github.com/Percolation-Labs/BotBoard.git",
-      revision: "48ca5987d2a370aa7157ab59c7a1a9da7eccf84f"
-  version "0.0.3"
+      revision: "f9240e0770bb5551994ce9284eb327bce77a0c19"
+  version "0.0.4"
 
   depends_on "dune" => :build
   depends_on "ocaml" => :build
