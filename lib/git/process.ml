@@ -15,8 +15,9 @@ let run ?(env=[]) ?(input="") args =
       Unix.create_process_env (List.hd args) (Array.of_list args) (environment env) (List.nth fds 0) (List.nth fds 1) (List.nth fds 2)) in
     let _,status=Unix.waitpid [] pid in
     let code=match status with Unix.WEXITED n -> n | _ -> 128 in code,read dst,read err)
-let git ?env ?input args =
-  match run ?env ?input ("git"::args) with 0,out,_ -> String.trim out | _,_,err -> Fault.io (String.trim err)
+let git_raw ?env ?input args =
+  match run ?env ?input ("git"::args) with 0,out,_ -> out | _,_,err -> Fault.io (String.trim err)
+let git ?env ?input args = String.trim (git_raw ?env ?input args)
 let uid () =
   let ch=open_in_bin "/dev/urandom" in
   Fun.protect ~finally:(fun ()->close_in_noerr ch) (fun () ->

@@ -12,6 +12,6 @@ let e k j = escape (value k j)
 let tag text = "<span class=tag>"^escape text^"</span>"
 let table headers rows =
  if rows=[] then "<p class=empty>No records yet.</p>" else
- "<div class=table><table><thead><tr>"^String.concat "" (List.map (fun h->"<th>"^escape h^"</th>") headers)^
+ "<div class=table tabindex=0 role=region aria-label=\"Scrollable data table\"><table><thead><tr>"^String.concat "" (List.map (fun h->"<th>"^escape h^"</th>") headers)^
  "</tr></thead><tbody>"^String.concat "" (List.map (fun cells->"<tr>"^String.concat "" (List.map (fun c->"<td>"^c^"</td>") cells)^"</tr>") rows)^"</tbody></table></div>"
 let code text = "<code>"^escape text^"</code>"

@@ -47,7 +47,7 @@ let prepare args =
     let settings=Json.parse (Process.read map) in
     let root=Process.git ["rev-list";"--max-parents=0";source ()] in
     let project=Domain.project_input p root tree settings in
-    let tracked=Process.git ["ls-tree";"-r";"--name-only";source ()] |> String.split_on_char '\n' in
+    let tracked=Process.git_raw ["ls-tree";"-rz";"--name-only";source ()] |> String.split_on_char '\000' in
     let owned=List.concat_map snd project.modules in
     List.iter (fun path->if path<>"" && not (List.mem path owned) then Fault.invalid ("Unmapped tracked file: "^path)) tracked;
     (if command="register" then Project project else Configure project),["bundles/"^tree,tree],[Json.str tree;Codec.project project]

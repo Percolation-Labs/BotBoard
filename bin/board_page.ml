@@ -1,8 +1,10 @@
-let output args =
+let output ?(trim=true) args =
  let channel=Unix.open_process_args_in (List.hd args) (Array.of_list args) in
  let text=Buffer.create 128 in
- (try while true do Buffer.add_string text (input_line channel); Buffer.add_char text '\n' done with End_of_file -> ());
- match Unix.close_process_in channel with Unix.WEXITED 0->String.trim (Buffer.contents text) | _->Botboard.Fault.io ("Command failed: "^List.hd args)
+ let bytes=Bytes.create 4096 in
+ let rec read () = let n=input channel bytes 0 4096 in if n>0 then (Buffer.add_subbytes text bytes 0 n;read ()) in
+ read ();
+ match Unix.close_process_in channel with Unix.WEXITED 0->let value=Buffer.contents text in if trim then String.trim value else value | _->Botboard.Fault.io ("Command failed: "^List.hd args)
 let absolute path = if Filename.is_relative path then Filename.concat (Sys.getcwd ()) path else path
 let write_new path html =
  let fd=Unix.openfile path [Unix.O_WRONLY;Unix.O_CREAT;Unix.O_EXCL] 0o600 in
@@ -28,9 +30,9 @@ let with_instructions snapshot =
  let open Board_markup in
  let enrich project =
   let tree=value "bundle" project in
-  let files=output ["git";"ls-tree";"-rz";"--name-only";tree] |> String.split_on_char '\000' in
+  let files=output ~trim:false ["git";"ls-tree";"-rz";"--name-only";tree] |> String.split_on_char '\000' in
   let contents=List.filter (fun path->path<>"") files |> List.map (fun path->
-   `Assoc ["path",`String path;"content",`String (output ["git";"show";tree^":"^path])]) in
+   `Assoc ["path",`String path;"content",`String (output ~trim:false ["git";"show";tree^":"^path])]) in
   match project with `Assoc fields->`Assoc (("instruction_files",`List contents)::fields) | _->project in
  match snapshot with `Assoc fields->
  let state=get "state" snapshot in

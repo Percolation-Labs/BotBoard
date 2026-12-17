@@ -78,6 +78,25 @@ class Setup(unittest.TestCase):
         self.assertEqual("staged work", (self.repo / "existing.txt").read_text())
         self.assertIn("existing.txt", self.call("board", "status")["state"]["projects"][0]["modules"]["project"])
 
+    def test_git_filenames_are_preserved_exactly(self):
+        self.git("init", "-q")
+        self.git("config", "user.name", "Test")
+        self.git("config", "user.email", "test@localhost")
+        names = [" leading.txt", "café.txt", 'quote"file.txt']
+        for name in names:
+            (self.repo / name).write_text("preserve these bytes")
+        self.git("add", "--", *names)
+        self.git("commit", "-qm", "Unusual but valid paths")
+        self.call("init", "paths")
+        project = self.call("board", "status")["state"]["projects"][0]
+        for name in names:
+            self.assertIn(name, project["modules"]["project"])
+        self.call("project", "configure")
+        self.call("card", "create", "paths", "files", "Exact paths", "Names preserved", "project")
+        attempt = self.call("card", "claim", "paths", "files", "you")["operation_id"]
+        for name in names:
+            self.call("resource", "acquire", "paths", "files", "you", attempt, "file", name)
+
     def test_existing_scaffold_is_preserved(self):
         directory = self.repo / ".botboard"
         directory.mkdir()

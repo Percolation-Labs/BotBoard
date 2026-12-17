@@ -35,7 +35,7 @@ let checkpoint root =
   Store.tree ["040000",draft,"draft";"040000",base,"base"]
 let restore oid destination =
   if Sys.file_exists destination then Fault.conflict "Restore destination already exists";
-  let listing=Process.git ["ls-tree";"-r";"-z";oid^":draft"] in
+  let listing=Process.git_raw ["ls-tree";"-r";"-z";oid^":draft"] in
   let entries=String.split_on_char '\000' listing |> List.filter (fun s->s<>"") in
   let parsed=List.map (fun row ->
     let tab=String.index row '\t' in

@@ -41,7 +41,7 @@ let evidence rows =
   let style=if List.mem outcome ["passed";"failed";"skipped"] then outcome else "" in
   "<tr><td>"^e "card" j^"</td><td>"^e "check" j^"</td><td><code>"^e "commit" j^"</code></td><td class=\""^style^"\">"^escape outcome^"</td></tr>" in
  if rows=[] then "<p class=empty>No reported checks.</p>" else
- "<div class=table><table><thead><tr><th>Card</th><th>Check</th><th>Commit</th><th>Result</th></tr></thead><tbody>"^String.concat "" (List.map row rows)^"</tbody></table></div>"
+ "<div class=table tabindex=0 role=region aria-label=\"Scrollable check results\"><table><thead><tr><th>Card</th><th>Check</th><th>Commit</th><th>Result</th></tr></thead><tbody>"^String.concat "" (List.map row rows)^"</tbody></table></div>"
 let messages rows =
  let row j="<li><strong>"^e "actor" j^" → "^e "target" j^"</strong><p>"^e "text" j^"</p><span class=id>"^e "id" j^"</span></li>" in
  if rows=[] then "<p class=empty>No messages yet.</p>" else "<ul>"^String.concat "" (List.map row (List.rev rows))^"</ul>"

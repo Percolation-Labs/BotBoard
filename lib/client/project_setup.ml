@@ -28,7 +28,7 @@ let write_scaffold root id =
  let add_agent=not (exists agent_path) in
  let files=["project-id",id^"\n";"README.md",guidance;"bundle/manifest.json",Starter_defaults.manifest;
   "bundle/settings.json",Starter_defaults.settings;"bundle/skills/WORK.md",Starter_defaults.work] in
- let tracked=Process.git ["ls-tree";"-rz";"--name-only";"HEAD"] |> String.split_on_char '\000' |> List.filter ((<>) "") in
+ let tracked=Process.git_raw ["ls-tree";"-rz";"--name-only";"HEAD"] |> String.split_on_char '\000' |> List.filter ((<>) "") in
  let owned=List.sort_uniq String.compare ((if add_agent then ["AGENTS.md"] else []) @ tracked @ List.map (fun (p,_)->".botboard/"^p) files @ [".botboard/project.json"]) in
  let config=Json.obj ["modules",Json.obj ["project",Json.arr (List.map Json.str owned)];
   "finish_policy",Json.str "verified";"max_active_cards",`Int 20] in
