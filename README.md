@@ -6,6 +6,20 @@ V0 now implements the basic coordination path. It uses the existing shared worki
 
 ## Install
 
+With Homebrew and GitHub access to this private repository:
+
+```sh
+gh auth login                    # if not already authenticated
+gh auth setup-git --hostname github.com
+brew tap percolation-labs/botboard https://github.com/Percolation-Labs/BotBoard.git
+brew install percolation-labs/botboard/botboard
+bb --version
+```
+
+The formula builds pinned source; Homebrew supplies OCaml, Dune and the checksummed JSON dependency. After tapping, `brew install botboard` also works. [Homebrew details](Formula/README.md) cover authentication, examples and removal.
+
+### Without Homebrew
+
 From a fresh checkout, install Git 2.30+, OCaml 4.14+, Dune 3+ and Yojson through opam, then:
 
 ```sh
@@ -24,7 +38,7 @@ A matching-platform binary package requires Git but no OCaml toolchain:
 sh ci/install.sh --archive /path/to/botboard-0.0.1-darwin-arm64.tar.gz --prefix "$HOME/.local"
 ```
 
-Keep the adjacent `.sha256` file with the archive. Build a package using `sh ci/release.sh pack dist`. There are no hosted downloads or published Homebrew packages yet. See [installation details](docs/install.md).
+Keep the adjacent `.sha256` file with the archive. Build a package using `sh ci/release.sh pack dist`. Hosted binary downloads are not published; Homebrew builds from the pinned private Git source. See [installation details](docs/install.md).
 
 ## Start a project
 
@@ -64,6 +78,16 @@ bb status
 `finish_policy` is `verified` (default), `commit`, or `central`. Active claims pin their policy and instruction bundle; later configuration changes affect new attempts. Unknown settings fail rather than being ignored. Evidence is an attributed report of checks you actually ran, not automatic execution or authentication of those checks.
 
 ## Uninstall
+
+For Homebrew:
+
+```sh
+brew uninstall botboard
+# Optional, once uninstalled:
+brew untap percolation-labs/botboard
+```
+
+Homebrew removes its own installation and leaves project data intact. Separate archive/opam installations remain separate.
 
 For an opam installation, use `opam remove botboard` in the switch where you installed it.
 
@@ -123,4 +147,4 @@ The v0 bundle is in `examples/v0/bundle`. The richer `.botboard/working-protocol
 | `test/` | V0 executable acceptance and future v1 case matrix |
 | `ci/`, `.github/workflows/`, `Formula/` | Local packaging/install, CI acceptance and inactive hosted release templates |
 
-[Release contracts](docs/releases.md) describe the wider distribution destination. Local packaging is implemented; publishing, promotion and Homebrew remain future work. License terms have not been selected; no public registry release is claimed.
+[Release contracts](docs/releases.md) describe the wider distribution destination. Local packaging is implemented; hosted binary publishing and promotion remain future work; the Homebrew source formula is implemented. License terms have not been selected; no public registry release is claimed.

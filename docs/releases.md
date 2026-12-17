@@ -1,6 +1,6 @@
 # Packaging and release contract
 
-Status: v0 local packaging and installation work; see [current install contract](install.md). CI builds and tests installed packages. Hosted downloads, Homebrew distribution and promotion remain unimplemented; the release template stays inactive. The remaining sections define the broader distribution destination.
+Status: v0 local packaging and installation work; see [current install contract](install.md). CI builds and tests installed packages. Hosted downloads and promotion remain unimplemented; [Homebrew source installation](../Formula/README.md) is available independently; the release template stays inactive. The remaining sections define the broader distribution destination.
 
 ## What P8 taught us
 
