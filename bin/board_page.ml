@@ -24,11 +24,25 @@ let open_browser path =
 let timestamp () =
  let t=Unix.gmtime (Unix.time ()) in
  Printf.sprintf "%04d-%02d-%02d %02d:%02d:%02d UTC" (1900+t.Unix.tm_year) (1+t.Unix.tm_mon) t.Unix.tm_mday t.Unix.tm_hour t.Unix.tm_min t.Unix.tm_sec
+let with_instructions snapshot =
+ let open Board_markup in
+ let enrich project =
+  let tree=value "bundle" project in
+  let files=output ["git";"ls-tree";"-rz";"--name-only";tree] |> String.split_on_char '\000' in
+  let contents=List.filter (fun path->path<>"") files |> List.map (fun path->
+   `Assoc ["path",`String path;"content",`String (output ["git";"show";tree^":"^path])]) in
+  match project with `Assoc fields->`Assoc (("instruction_files",`List contents)::fields) | _->project in
+ match snapshot with `Assoc fields->
+ let state=get "state" snapshot in
+ let state=match state with `Assoc fields->`Assoc (List.map (fun (k,v)->
+  if k="projects" then k,`List (List.map enrich (list v)) else k,v) fields) | _->state in
+ `Assoc (List.map (fun (k,v)->k,(if k="state" then state else v)) fields)
+ | _->snapshot
 let run args =
  let request=match args with ["board";"open"]->Some None | ["board";"export";path]->Some (Some path) | _->None in
  match request with None->None | Some destination ->
  let snapshot=Botboard.Client.run ~operation:None ["status"] in
- let html=Board_html.render ~generated_at:(timestamp ()) snapshot in
+ let html=Board_html.render ~generated_at:(timestamp ()) (with_instructions snapshot) in
  let path=match destination with None->cache html | Some path->
    let path=absolute path in
    (try write_new path html with Unix.Unix_error (Unix.EEXIST,_,_)->Botboard.Fault.conflict "Export destination exists; choose a new HTML filename"); path in

@@ -35,7 +35,7 @@ Alternatively, `opam install .` installs `bb` into the current opam switch. Pyth
 A matching-platform binary package requires Git but no OCaml toolchain:
 
 ```sh
-sh ci/install.sh --archive /path/to/botboard-0.0.5-darwin-arm64.tar.gz --prefix "$HOME/.local"
+sh ci/install.sh --archive /path/to/botboard-0.0.6-darwin-arm64.tar.gz --prefix "$HOME/.local"
 ```
 
 Keep the adjacent `.sha256` file with the archive. Build a package using `sh ci/release.sh pack dist`. Hosted binary downloads are not published; Homebrew builds from the pinned private Git source. See [installation details](docs/install.md).
@@ -127,7 +127,7 @@ Groups: `board`, `project`, `agent`, `card`, `resource`, `check`, `message`, `in
 
 ### Open the HTML board
 
-`bb board open` reads the configured board, generates a self-contained HTML snapshot and launches your default browser (`open` on macOS, `xdg-open` on Linux). The page includes card columns, holders, expandable work details, reported check results and messages for each project. It has no scripts, server or external assets.
+`bb board open` reads the configured board, generates a self-contained HTML snapshot and launches your default browser (`open` on macOS, `xdg-open` on Linux). Each project has compact tabs for Work, Surfaces, Agents, Working protocol, Checks, Recovery and Activity. Surface schematics show registered module/file ownership alongside permitted scope and held resources. Instruction files, pinned agreements, checkpoints and operation receipts are inspectable. Dependency/impact analysis is explicitly unavailable in v0. Keyboard arrows, Home and End navigate tabs; printing includes every section. A small hash-authorized script switches views locally; there is no server or external asset.
 
 The managed snapshot lives at Git's `botboard-view.html` path, normally `.git/botboard-view.html`. Re-run the command to fetch and render current state; browser reload alone does not fetch Git. `bb board export ../board.html` writes the same page to a new file for sharing and refuses an existing destination. Both commands leave board records and source files unchanged. Generated files are readable only by your account by default; exports contain the board information shown on the page.
 

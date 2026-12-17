@@ -1,2 +1,2 @@
-(** Self-contained, script-free snapshot. Every stored value is HTML-escaped. *)
+(** Self-contained, snapshot with hash-authorized static tab navigation. Every stored value is HTML-escaped. *)
 val render : generated_at:string -> Yojson.Basic.t -> string

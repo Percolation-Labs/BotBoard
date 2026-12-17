@@ -1,4 +1,7 @@
 """HTML presentation through the CLI; no real browser or network required."""
+import base64
+import hashlib
+import re
 import json
 import os
 from pathlib import Path
@@ -39,13 +42,29 @@ class HtmlBoard(unittest.TestCase):
         self.call("agent", "register", "demo", "ada", "Ada")
         payload = '<script>alert("unsafe")</script><img src=x onerror=alert(1)>'
         self.call("message", "send", "demo", "ada", "all", payload)
+        self.call("card", "create", "demo", "surface-card", "Map the surface", "Visible claims", "app")
+        attempt = self.call("card", "claim", "demo", "surface-card", "ada")["operation_id"]
+        self.call("resource", "acquire", "demo", "surface-card", "ada", attempt, "contract", "app")
         before = self.call("board", "status")
         target = self.root / "board with spaces.html"
         result = self.call("board", "export", str(target))
         self.assertFalse(result["opened"])
         html = target.read_text()
         self.assertIn("&lt;script&gt;", html)
-        self.assertNotIn("<script>", html)
+        self.assertNotIn(payload, html)
+        script = re.search(r"<script>(.*?)</script>", html, re.S).group(1)
+        digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+        self.assertIn("sha256-" + digest, html)
+        self.assertEqual(1, html.count("<script>"))
+        self.assertEqual(7, html.count("role=tab "))
+        self.assertIn("Surface", html)
+        self.assertIn("Held resources · 1", html)
+        self.assertIn(attempt, html)
+        self.assertIn("Pinned policy", html)
+        self.assertIn("No worktree or server is required", html)
+        self.assertIn("manifest.json", html)
+        self.assertIn("Operation receipts", html)
+        self.assertIn(before["state"]["receipts"][0]["id"], html)
         self.assertNotIn("<img", html)
         self.assertIn(before["board_commit"], html)
         self.assertIn("Read-only snapshot", html)

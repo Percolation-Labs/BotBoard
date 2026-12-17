@@ -1,15 +1,4 @@
-let get name = function `Assoc fields -> Option.value ~default:`Null (List.assoc_opt name fields) | _ -> `Null
-let string = function `String s -> s | `Int n -> string_of_int n | _ -> ""
-let value k j = string (get k j)
-let list = function `List xs -> xs | _ -> []
-let rows k j = list (get k j)
-let escape text =
- let b=Buffer.create (String.length text) in
- String.iter (function '&'->Buffer.add_string b "&amp;" | '<'->Buffer.add_string b "&lt;" | '>'->Buffer.add_string b "&gt;"
- | '"'->Buffer.add_string b "&quot;" | '\''->Buffer.add_string b "&#39;" | c->Buffer.add_char b c) text;
- Buffer.contents b
-let e k j = escape (value k j)
-let tag text = "<span class=tag>"^escape text^"</span>"
+open Board_markup
 let css = {|
 :root{--paper:#f8f6ef;--ink:#172b3c;--blue:#254dce;--muted:#687580;--line:#d9dfde;--green:#226443;--amber:#945c0b}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
@@ -59,20 +48,28 @@ let messages rows =
 let project state index j =
  let id=value "id" j in
  let owned k=List.filter (fun x->value "project" x=id) (rows k state) in
- let cards=owned "cards" and resources=owned "resources" in
- let agents=String.concat ", " (List.map (value "id") (owned "agents")) in
- "<section class=project id=\"project-"^string_of_int index^"\"><div class=project-head><h2>"^escape id^"</h2><span class=muted>Completion policy · "^e "finish_policy" j^"</span></div>"^
- "<div class=summary><span><b>"^string_of_int (List.length cards)^"</b> cards</span><span><b>"^string_of_int (List.length resources)^"</b> held resources</span><span>Agents · "^escape agents^"</span></div>"^
- "<div class=board>"^String.concat "" (List.map (column cards) ["open","Ready";"doing","In progress";"waiting","Waiting";"done","Completed"])^"</div>"^
- "<div class=two><section class=box><h3>Check results</h3>"^evidence (owned "evidence")^"<p class=empty>Reported outcomes for exact commits; bb does not run the checks.</p></section>"^
- "<section class=box><h3>Messages</h3>"^messages (owned "messages")^"</section></div></section>"
+ let cards=owned "cards" in
+ let work="<div class=board>"^String.concat "" (List.map (column cards) ["open","Ready";"doing","In progress";"waiting","Waiting";"done","Completed"])^"</div>" in
+ let sections=["work","Work",work; "surfaces","Surfaces",Board_views.surfaces j cards (owned "resources");
+  "agents","Agents",Board_views.agents (owned "agents") cards;
+  "protocol","Working protocol",Board_views.protocol j cards;
+  "checks","Checks",evidence (owned "evidence")^"<p class=empty>Reported outcomes for exact commits; bb does not run the checks.</p>";
+  "recovery","Recovery",Board_views.recovery cards;
+  "activity","Activity",messages (owned "messages")^Board_views.activity id (rows "receipts" state)] in
+ let prefix="project-"^string_of_int index in
+ let tabs=List.map (fun (key,label,_)->"<button type=button role=tab id=\""^prefix^"-tab-"^key^
+  "\" aria-controls=\""^prefix^"-"^key^"\" aria-selected=false tabindex=-1>"^label^"</button>") sections |> String.concat "" in
+ let panels=List.map (fun (key,label,body)->"<section class=panel role=tabpanel tabindex=0 id=\""^prefix^"-"^key^
+  "\" aria-labelledby=\""^prefix^"-tab-"^key^"\"><h3>"^label^"</h3>"^body^"</section>") sections |> String.concat "" in
+ "<section class=project id=\""^prefix^"\"><div class=project-head><h2>"^escape id^"</h2><span class=muted>"^
+ string_of_int (List.length cards)^" cards · "^e "finish_policy" j^" completion</span></div><div role=tablist aria-label=\""^
+ escape id^" board views\">"^tabs^"</div>"^panels^"</section>"
 let render ~generated_at snapshot =
  let state=get "state" snapshot in let projects=rows "projects" state in
- let nav=List.mapi (fun i p->"<a href=\"#project-"^string_of_int i^"\">"^e "id" p^"</a>") projects |> String.concat "" in
  "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\">"^
- "<meta http-equiv=Content-Security-Policy content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\">"^
- "<title>BotBoard · shared work</title><style>"^css^"</style><main><header><strong>bb / board</strong><span>Git-backed coordination</span></header>"^
- "<h1>Shared work.<br><em>A clear view.</em></h1><p class=intro>Cards, responsibility and the checks behind completed work. One inspectable snapshot of your board.</p>"^
- "<div class=notice>Read-only snapshot · "^escape generated_at^". Run <code>bb board open</code> again to fetch the latest state; browser reload alone does not fetch Git.</div>"^
- "<nav>"^nav^"</nav>"^(if projects=[] then "<p>No projects yet. Start with <code>bb project --help</code>.</p>" else String.concat "" (List.mapi (project state) projects))^
- "<footer>Authority · "^e "authority" snapshot^"<br>Board commit · <code>"^e "board_commit" snapshot^"</code><br>Generated locally. No server, scripts or external assets.</footer></main></html>"
+ "<meta http-equiv=Content-Security-Policy content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-OhN4tsnqkOiLGKqSI5IZlZR6OIz3SHv66jvXOjE9Y/s='; base-uri 'none'; form-action 'none'\">"^
+ "<title>BotBoard · shared work</title><style>"^css^Board_tabs.css^"</style><main><header><strong>bb / board</strong><span>Git-backed coordination</span></header>"^
+ "<div class=notice>Read-only snapshot · "^escape generated_at^" · Refresh with <code>bb board open</code></div>"^
+ (if projects=[] then "<p>No projects yet. Start with <code>bb project --help</code>.</p>" else String.concat "" (List.mapi (project state) projects))^
+ "<footer>Authority · "^e "authority" snapshot^"<br>Board commit · <code>"^e "board_commit" snapshot^
+ "</code><br>Browser reload does not fetch Git. Generated locally; no server or external assets.</footer></main><script>"^Board_tabs.script^"</script></html>"
