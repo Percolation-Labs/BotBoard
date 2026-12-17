@@ -1,0 +1,3 @@
+(library
+ (name botboard)
+ (public_name botboard))

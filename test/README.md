@@ -1,0 +1,17 @@
+# Planned conformance suite
+
+No protocol tests exist yet. Do not add dummy green tests for these promises.
+
+| Concern | First observable case |
+| --- | --- |
+| Registration | Two clones race to select a bundle; one stale update is rejected and the exact accepted tree is retrievable. |
+| Identity | Renaming preserves identity; a stale attempt cannot borrow a successor's claim. |
+| Allocation | Competing claims converge to one accepted holder; expiry never implies the former process has stopped. |
+| Surfaces | Separate-file work proceeds; out-of-scope and unauthorized interface publication are refused. |
+| Transitions | A lost push response can be reconciled; identical operation retries do not duplicate effects. |
+| Preparation | Default editing completes without try; interruption between filesystem effects and board recording is recoverable. |
+| Recovery | A fresh clone resumes a handed-back draft and preserves newer shared work. |
+| Communication | Reader restart preserves durable delivery semantics; dropping optional signals does not erase authority. |
+| Policy changes | Existing attempts retain pinned rules; unsupported mandatory settings are rejected. |
+
+Exercise real Git repositories and two independent clones. Inject rejection, disconnection and interruption at defined boundaries. Tests must go red on the fault they claim to detect. Report implemented coverage separately from planned cases.

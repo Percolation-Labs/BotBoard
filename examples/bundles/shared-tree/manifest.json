@@ -1,0 +1,21 @@
+{
+  "bundle_format": "0.1-draft",
+  "id": "botboard.shared-tree",
+  "title": "Shared tree, private scratch, explicit responsibility",
+  "protocol_major": 0,
+  "settings": "settings.json",
+  "required_policy_capabilities": [
+    "surface-ownership/v1",
+    "file-and-contract-claims/v1",
+    "exact-content-evidence/v1",
+    "checkpoint-handoff/v1"
+  ],
+  "entrypoints": [
+    "skills/00-start/SKILL.md",
+    "skills/01-surface-engineering/SKILL.md",
+    "skills/02-working/SKILL.md",
+    "skills/03-coordination/SKILL.md",
+    "skills/04-verification/SKILL.md",
+    "skills/05-handoff/SKILL.md"
+  ]
+}

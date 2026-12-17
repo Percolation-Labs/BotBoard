@@ -1,0 +1,19 @@
+# 03 · Surface engineering
+
+The project map defines modules, exact file ownership, interface boundaries, allowed dependencies and declared shared resources. A resource records its owner and allowed readers, writers or runners. A card names modules rather than inventing an unrelated file-pattern language.
+
+Three sets MUST be distinguished:
+
+| Set | Meaning |
+| --- | --- |
+| Permitted surface | Modules the card may change. |
+| Held surface | Files and contracts its current attempt holds. |
+| Impact surface | Dependencies and behaviors the proposed change may affect. |
+
+Opening a file requires it to be in scope and its claim to be available. An interface change requires contract authority. Two cards can hold different files within one module. An import dependency grants no write authority over the dependency.
+
+The core represents surfaces and dependency relations. Language-specific analysis and evidence providers report what changed; the protocol records their identity and input version. The client MUST NOT present a heuristic impact estimate as complete proof of semantic independence.
+
+The selected bundle defines check-selection policy. The shared-tree example recommends checking changed modules and known consumers of changed interfaces, with a central combined build as the final net.
+
+Acceptance: allow separate-file concurrency; reject out-of-scope publication; require contract authority for a declared interface change; show that affected modules can exceed the edited modules.
