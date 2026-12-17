@@ -16,6 +16,16 @@ Use established ecosystem tools and standard configuration files. Pin the develo
 
 Record actual commands, configuration, exact source revisions and outcomes in bb evidence and commit/PR acceptance. A configured check, a local pass and a remote CI pass are separate observations. Skipped checks are not passes.
 
+## Small, separable units for parallel work
+
+Small files are a coordination requirement. Give each file one coherent responsibility and an identifiable owner; expose a narrow interface so another agent can implement a consumer without editing the provider. Split independent responsibilities into separate files before distributing work. Avoid shared utility dumping grounds and central dispatch files that make unrelated agents contend for the same edit surface.
+
+Default caps are 300 physical lines per hand-maintained source file, 40 physical lines per function/method, and cyclomatic complexity 10 where the selected language tool measures it. Physical lines include comments and blank lines; function spans include their body and nested definitions. These are maxima, not targets or optional review prompts. Low complexity does not excuse an oversized file, and short files do not prove independent ownership.
+
+Split at meaningful interface boundaries before exceeding a cap; do not compress formatting or scatter fragments to satisfy a number. Put project-specific thresholds in normal tool configuration. A narrowly scoped exception must name the file/function, responsible owner, rationale and compensating check in its owning contract or card before delivery; no blanket exemption for tests or generated-looking code. Generated output needs a named generator and separate review of its source.
+
+Enforce measurable caps with established language tools in local checks and CI. Do not equate statement count with function lines or a formatter with a size checker. Where no checker is selected, measure and record the cap check explicitly before delivery; it is still a policy requirement. The bb client does not enforce code caps, and its current OCaml CI has no automatic file/function-length gate.
+
 ## Exceptions and other languages
 
 Put each language's rules in its own policy file and link it here. Keep shared rules here once. Name an exception's scope, owner, reason and compensating check in the owning contract or card; do not weaken a global gate to complete one task. Use the language's existing tools instead of adding language branches to bb.

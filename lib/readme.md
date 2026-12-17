@@ -41,7 +41,7 @@ No prescribed module names or empty source stubs are needed before implementatio
 4. Verify the affected contract and negative case. For distributed behavior, use disposable test repos and two clones; clean only directories the test created.
 5. Update affected interfaces and module-local usage guidance. Record the behavioral specification, decision and observed acceptance in commits and the PR; do not add a review report. Preserve unfinished work for the next agent.
 
-Review source files at 300 lines and functions at 40. Split by responsibility; do not shorten names or move code into arbitrary fragments to evade review. Record any exception with its reason and follow-up boundary. These limits are review guidance until a useful checker exists.
+Apply the caps and measurement rules in [.botboard/working-protocol/language-policy.md](../.botboard/working-protocol/language-policy.md). Split by independently owned responsibility, not arbitrary fragments; record scoped exceptions before delivery. File/function lengths currently require explicit measurement rather than an automated OCaml gate.
 
 ## Contractive work
 
@@ -53,7 +53,7 @@ V0 implements registration, manual claims, evidence and explicit checkpoint hand
 
 ## Readable implementation
 
-Use the checked-in `.ocamlformat` configuration (0.30.0). Format OCaml source rather than compressing expressions to satisfy line counts. Runtime modules remain below the 300-line review trigger; functions stay below 40 lines. The command-help declaration and test case matrices are data tables, not dispatch functions. Static HTML styling and navigation are editable CSS/JavaScript sources embedded by Dune; they add no runtime files or network dependencies.
+Use the checked-in `.ocamlformat` configuration (0.30.0). Format OCaml source rather than compressing expressions to satisfy line counts. Keep source files within the 300-line cap and functions within the 40-line cap. The command-help declaration and test case matrices are data tables, not dispatch functions. Static HTML styling and navigation are editable CSS/JavaScript sources embedded by Dune; they add no runtime files or network dependencies.
 
 Program against `Request`, `Response` and `Action` records rather than reconstructing positional command lists in library code. `Client.run` is retained only as the CLI/compatibility boundary. Keep a historical accepted receipt's JSON payload unchanged on replay.
 

@@ -18,4 +18,4 @@ The JSON plan and workflow templates communicate intended sequencing. They are n
 
 ## Standard source formatting
 
-`sh ci/format.sh` checks OCaml sources and interfaces under bin, lib and test using ocamlformat 0.30.0 and the checked-in .ocamlformat. The build workflow installs that version and runs the gate. File/function size thresholds remain review rules, not formatter guarantees.
+`sh ci/format.sh` checks OCaml sources and interfaces under bin, lib and test using ocamlformat 0.30.0 and the checked-in .ocamlformat. The build workflow installs that version and runs the gate. File/function caps are delivery requirements, checked explicitly until a size gate is selected; ocamlformat does not enforce them.

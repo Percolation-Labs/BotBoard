@@ -26,7 +26,7 @@ An interface change affects every consumer. Preserve compatibility where practic
 
 Keep files and functions short enough to understand and change independently. Split by responsibility, not arbitrary line counts. A large central file makes every agent queue for the same surface; excessive fragments make the agreement harder to follow.
 
-Use 300 lines per source file and 40 lines per function as review triggers, inherited from the lean approach in P8. They are not implemented BotBoard gates. If a change crosses a trigger, first look for a natural interface boundary; document a justified exception rather than obscure the code to satisfy a number.
+Use the [shared caps](language-policy.md): 300 physical lines per source file, 40 per function and cyclomatic complexity 10 where measured. Split independent responsibilities behind narrow interfaces before distributing work or exceeding a cap. These are delivery requirements, not review suggestions. A scoped exception names its owner, rationale and compensating check; measure explicitly where no automated gate exists.
 
 Avoid catch-all utility modules, large command dispatchers containing business rules, and shared mutable configuration bags. A shared abstraction needs a clear owner, a small contract and actual consumers.
 

@@ -1,6 +1,6 @@
 # Python policy
 
-Apply the [shared interface rules](language-policy.md). This file owns Python model, typing, documentation, tooling and delivery requirements. Configure project-specific choices here.
+Apply the [shared interface rules and size caps](language-policy.md). This file owns Python model, typing, documentation, tooling and delivery requirements. Configure project-specific choices here.
 
 - Put public protocols and data types in a small `interface.py` (or the project's documented equivalent). Use `typing.Protocol` for interchangeable providers, Pydantic models for public records and explicit typed errors. Import public interfaces across module boundaries; inject providers instead of importing their private implementation.
 - Annotate all public parameters and returns, including test fakes at boundaries. Avoid `Any`, untyped dictionaries and unchecked casts crossing an interface. Validate untrusted input before constructing domain types. Document and isolate any necessary type suppression.

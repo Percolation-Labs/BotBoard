@@ -10,7 +10,7 @@ Reference inspected: p8-build commit `63acfc45d939c488aee25dc7f8cb940f343a6ca6`.
 | `skills/code-quality.md`, CON-1–4: consumers shape small interfaces | Retain `.mli` contracts and private representations; no duplicated protocol logic | Manifesto, agent guide |
 | Philosophy PHIL-48: culture is imposed project-wide and is not drawn | Retain culture/topology distinction, soft contracts and culture faults; include aspects and private-detail classification | Shipped surface-policy.md |
 | Philosophy PHIL-28: shared types have one definition, JSON is encoding | Retain single typed owner and derived codecs where appropriate; hand-built JSON is not the domain contract | Records; C1 |
-| Philosophy QLT-4: small files enable concurrent work | Retain 300/40 review triggers, no arbitrary fragmentation; enforcement is honestly pending | Project bundle |
+| Philosophy QLT-4: small files enable concurrent work | Retain 300/40 size caps and independent responsibility boundaries; automatic length enforcement remains unimplemented | Project bundle |
 | Philosophy PHIL-49: extend Git instead of replacing it | Retain standard objects/refs/transport/merging; no custom Git machinery | Protocol boundaries |
 | Philosophy PHIL-18 and LEASE-1/2: small frequent outcomes and explicit endings | Retain acquisition/release, hand-back, takeover and cleanup contracts | Operation catalog; C3/C4 |
 | `core/test/board/test_board.ml`: races, failed reads, ref guards, reachability | Retain observable competing-clone and failure cases; no empty-success fallback | Transitions, conformance plan |
