@@ -11,7 +11,9 @@ let write_new path content =
   let ch = Unix.out_channel_of_descr fd in
   Fun.protect ~finally:(fun () -> close_out_noerr ch) (fun () -> output_string ch content)
 
-let root () = Process.git [ "rev-parse"; "--show-toplevel" ]
+let root () =
+  let path = Process.git_raw [ "rev-parse"; "--show-toplevel" ] in
+  if String.ends_with ~suffix:"\n" path then String.sub path 0 (String.length path - 1) else path
 
 let default_id root =
   let name =
@@ -57,7 +59,7 @@ let scaffold_files id =
 
 let scaffold_config files add_agent =
   let tracked =
-    Process.git_raw [ "ls-tree"; "-rz"; "--name-only"; "HEAD" ]
+    Process.git_raw [ "ls-tree"; "--full-tree"; "-rz"; "--name-only"; "HEAD" ]
     |> String.split_on_char '\000'
     |> List.filter (( <> ) "")
   in
@@ -67,6 +69,7 @@ let scaffold_config files add_agent =
       ((if add_agent then [ "AGENTS.md" ] else [])
       @ tracked @ generated @ [ ".botboard/project.json" ])
   in
+  List.iter Domain.path owned;
   Json.obj
     [
       ("modules", Json.obj [ ("project", Json.arr (List.map Json.str owned)) ]);
@@ -110,6 +113,7 @@ let register_project operation root id =
   if exists marker && project_id root <> id then
     Fault.conflict "Local scaffold belongs to another project; use explicit project register paths";
   let created = ensure_source () in
+  ignore (Store.source_identity (Store.source_commit "HEAD"));
   if not (exists marker) then write_scaffold root id;
   ignore (call ~operation (Request.Register (local_project root id)));
   created

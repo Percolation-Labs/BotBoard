@@ -32,6 +32,24 @@ jobs:
         run: python3 test/project_setup.py "$RUNNER_TEMP/bb-installed/bin/bb"
       - name: Snapshot and publication failure boundaries
         run: python3 test/state_validation.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Paths and checkpoint durability
+        run: python3 test/review_boundaries.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Source isolation and preparation boundaries
+        run: python3 test/review_protocol_edges.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Transport and setup side effects
+        run: python3 test/review_transport.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Finite protocol matrix and batch invariants
+        run: |
+          python3 test/stability_matrix.py "$RUNNER_TEMP/bb-installed/bin/bb"
+          python3 test/stability_batches.py "$RUNNER_TEMP/bb-installed/bin/bb"
+          python3 test/stability_faults.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: SHA-256 protocol matrix and batch invariants
+        env:
+          GIT_DEFAULT_HASH: sha256
+        run: |
+          python3 test/stability_matrix.py "$RUNNER_TEMP/bb-installed/bin/bb"
+          python3 test/stability_batches.py "$RUNNER_TEMP/bb-installed/bin/bb"
+          python3 test/stability_faults.py "$RUNNER_TEMP/bb-installed/bin/bb"
       - name: Typed client API
         run: opam exec -- dune exec test/typed_client.exe -- examples/v0/bundle/manifest.json
       - name: Installer failure boundaries

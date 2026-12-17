@@ -51,44 +51,76 @@ let bundle root =
   List.iter
     (fun p ->
       Domain.path p;
-      ignore (Store.content (oid ^ ":" ^ p)))
+      if Process.git [ "cat-file"; "-t"; oid ^ ":" ^ p ] <> "blob" then
+        Fault.invalid ("Bundle entry must be a regular file: " ^ p))
     entries;
   let settings = Json.parse (Store.content (oid ^ ":" ^ List.hd entries)) in
   if Json.fields settings <> [ ("workspace", `String "shared-tree") ] then
     Fault.invalid "V0 bundle settings must be {workspace: shared-tree}";
   oid
 
-let checkpoint root =
+let checkpoint ~base root =
   let draft = directory root in
-  let base = Process.git [ "rev-parse"; "HEAD^{tree}" ] in
+  let base = Process.git [ "rev-parse"; base ^ "^{tree}" ] in
   Store.tree [ ("040000", draft, "draft"); ("040000", base, "base") ]
 
+type entry = Directory of string | File of { path : string; mode : int; blob : string }
+
+let exists path =
+  try
+    ignore (Unix.lstat path);
+    true
+  with Unix.Unix_error (Unix.ENOENT, _, _) -> false
+
+let restore_entries oid =
+  let listing = Process.git_raw [ "ls-tree"; "--full-tree"; "-r"; "-t"; "-z"; oid ^ ":draft" ] in
+  String.split_on_char '\000' listing
+  |> List.filter (fun row -> row <> "")
+  |> List.map (fun row ->
+      let tab = String.index row '\t' in
+      let header = String.sub row 0 tab |> String.split_on_char ' ' in
+      let path = String.sub row (tab + 1) (String.length row - tab - 1) in
+      Domain.path path;
+      match header with
+      | [ "040000"; "tree"; _ ] -> Directory path
+      | [ mode; "blob"; blob ] when mode = "100644" || mode = "100755" ->
+          File { path; mode = (if mode = "100755" then 0o755 else 0o644); blob }
+      | _ -> Fault.invalid "Checkpoint contains unsupported entries")
+
+let rec restore_directory path =
+  if exists path then (
+    if (Unix.lstat path).Unix.st_kind <> Unix.S_DIR then
+      Fault.conflict ("Restore path is not a directory: " ^ path))
+  else (
+    restore_directory (Filename.dirname path);
+    Unix.mkdir path 0o700)
+
+let restore_file target mode content =
+  let fd =
+    try Unix.openfile target [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_EXCL ] mode
+    with Unix.Unix_error (Unix.EEXIST, _, _) ->
+      Fault.conflict ("Restore path already exists: " ^ target)
+  in
+  let channel = Unix.out_channel_of_descr fd in
+  Fun.protect
+    ~finally:(fun () -> close_out_noerr channel)
+    (fun () ->
+      output_string channel content;
+      flush channel;
+      Unix.fchmod fd mode)
+
 let restore oid destination =
-  if Sys.file_exists destination then Fault.conflict "Restore destination already exists";
-  let listing = Process.git_raw [ "ls-tree"; "-r"; "-z"; oid ^ ":draft" ] in
-  let entries = String.split_on_char '\000' listing |> List.filter (fun s -> s <> "") in
-  let parsed =
-    List.map
-      (fun row ->
-        let tab = String.index row '\t' in
-        let header = String.sub row 0 tab |> String.split_on_char ' ' in
-        let path = String.sub row (tab + 1) (String.length row - tab - 1) in
-        Domain.path path;
-        match header with
-        | [ mode; "blob"; hash ] when mode = "100644" || mode = "100755" -> (path, mode, hash)
-        | _ -> Fault.invalid "Checkpoint contains unsupported entries")
-      entries
-  in
-  let rec mkdir p =
-    if not (Sys.file_exists p) then (
-      mkdir (Filename.dirname p);
-      Unix.mkdir p 0o700)
-  in
+  if exists destination then Fault.conflict "Restore destination already exists";
+  let entries = restore_entries oid in
   Unix.mkdir destination 0o700;
-  List.iter
-    (fun (p, mode, hash) ->
-      let target = Filename.concat destination p in
-      mkdir (Filename.dirname target);
-      Process.write target (Store.content hash);
-      Unix.chmod target (if mode = "100755" then 0o755 else 0o644))
-    parsed
+  try
+    List.iter
+      (function
+        | Directory path -> restore_directory (Filename.concat destination path)
+        | File { path; mode; blob } ->
+            let target = Filename.concat destination path in
+            restore_directory (Filename.dirname target);
+            restore_file target mode (Store.content blob))
+      entries
+  with Fault.E (Fault.Io message) ->
+    Fault.io ("Restore incomplete; destination retained at " ^ destination ^ ": " ^ message)

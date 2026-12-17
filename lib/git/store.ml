@@ -1,4 +1,5 @@
 type t = { remote : string option; reference : string }
+type publication = Accepted | Verify
 
 let config key =
   match Process.run [ "git"; "config"; "--get"; key ] with
@@ -35,7 +36,7 @@ let ensure_repository ~create =
       ignore (Process.git [ "init"; "--quiet" ]);
       true
 
-let connect () =
+let connect ?remote () =
   ignore (Process.git [ "rev-parse"; "--git-dir" ]);
   let reference = Option.value ~default:"refs/heads/botboard" (config "botboard.ref") in
   if
@@ -43,20 +44,24 @@ let connect () =
     || reference = "refs/heads/main" || reference = "refs/heads/master"
   then Fault.invalid "Board ref must be a dedicated branch";
   ignore (Process.git [ "check-ref-format"; reference ]);
+  (match Process.run [ "git"; "symbolic-ref"; "-q"; reference ] with
+  | { status = Unix.WEXITED 0; _ } -> Fault.invalid "Board ref must not be symbolic"
+  | { status = Unix.WEXITED 1; _ } -> ()
+  | result -> Fault.io (Process.diagnostic result));
   (match Process.run [ "git"; "symbolic-ref"; "-q"; "HEAD" ] with
   | { status = Unix.WEXITED 0; stdout = current; _ } when String.trim current = reference ->
       Fault.invalid "Board ref cannot be the checked-out source branch"
   | _ -> ());
-  { remote = config "botboard.remote"; reference }
+  let remote = match remote with Some _ -> remote | None -> config "botboard.remote" in
+  Option.iter
+    (fun name ->
+      Domain.id name;
+      ignore (Process.git [ "remote"; "get-url"; "--"; name ]))
+    remote;
+  { remote; reference }
 
 let configure remote =
-  (match remote with
-  | None -> ()
-  | Some name ->
-      Domain.id name;
-      ignore (Process.git [ "remote"; "get-url"; name ]);
-      ignore (Process.git [ "config"; "botboard.remote"; name ]));
-  ignore (connect ())
+  Option.iter (fun name -> ignore (Process.git [ "config"; "botboard.remote"; name ])) remote
 
 let authority t = Option.value ~default:"local" t.remote ^ ":" ^ t.reference
 
@@ -95,7 +100,9 @@ let tree entries =
          (fun (mode, oid, name) ->
            if String.contains name '/' || String.contains name '\000' then
              Fault.invalid "Invalid tree entry";
-           let kind = if mode = "040000" then "tree" else "blob" in
+           let kind =
+             if mode = "040000" then "tree" else if mode = "160000" then "commit" else "blob"
+           in
            mode ^ " " ^ kind ^ " " ^ oid ^ "\t" ^ name ^ "\000")
          entries)
   in
@@ -106,46 +113,68 @@ let source_commit spec =
   if String.contains oid '\n' then Fault.invalid "Expected one source commit";
   oid
 
+let source_identity commit =
+  if Process.git [ "rev-parse"; "--is-shallow-repository" ] = "true" then
+    Fault.invalid "Source identity requires complete history; run git fetch --unshallow first";
+  let root = Process.git [ "rev-list"; "--max-parents=0"; commit ] in
+  if String.contains root '\n' then Fault.invalid "Source history must have one root commit";
+  Domain.oid root;
+  root
+
+let members oid =
+  Process.git_raw [ "ls-tree"; "--full-tree"; "-z"; oid ]
+  |> String.split_on_char '\000'
+  |> List.filter (fun row -> row <> "")
+  |> List.map (fun row ->
+      let tab = String.index row '\t' in
+      let name = String.sub row (tab + 1) (String.length row - tab - 1) in
+      match String.sub row 0 tab |> String.split_on_char ' ' with
+      | [ mode; _; oid ] -> (mode, oid, name)
+      | _ -> Fault.invalid "Invalid board tree entry")
+
+let replace name mode oid entries =
+  (mode, oid, name) :: List.filter (fun (_, _, key) -> key <> name) entries
+
+let attach entries (prefix, oid) =
+  match String.split_on_char '/' prefix with
+  | [ container; name ] ->
+      let children =
+        match List.find_opt (fun (_, _, key) -> key = container) entries with
+        | None -> []
+        | Some ("040000", existing, _) -> members existing
+        | Some _ -> Fault.invalid "Board attachment container must be a tree"
+      in
+      let child = tree (replace name "040000" oid children) in
+      replace container "040000" child entries
+  | _ -> Fault.invalid "Invalid board attachment path"
+
 let commit t ~parent ~state ~event ~trees =
-  let index = Filename.temp_file "bb-index-" "" in
-  Sys.remove index;
-  Fun.protect
-    ~finally:(fun () -> if Sys.file_exists index then Sys.remove index)
-    (fun () ->
-      let env = [ ("GIT_INDEX_FILE", index) ] in
-      ignore
-        (Process.git ~env
-           (match parent with None -> [ "read-tree"; "--empty" ] | Some p -> [ "read-tree"; p ]));
-      let add path data =
-        ignore
-          (Process.git ~env [ "update-index"; "--add"; "--cacheinfo"; "100644"; blob data; path ])
-      in
-      add "state.json" (Json.encode (Codec.encode state));
-      add "event.json" (Json.encode event);
-      List.iter
-        (fun (prefix, oid) ->
-          ignore (Process.git ~env [ "read-tree"; "--prefix=" ^ prefix ^ "/"; oid ]))
-        trees;
-      let root = Process.git ~env [ "write-tree" ] in
-      let identity =
-        [
-          ("GIT_AUTHOR_NAME", "BotBoard");
-          ("GIT_AUTHOR_EMAIL", "bb@localhost");
-          ("GIT_COMMITTER_NAME", "BotBoard");
-          ("GIT_COMMITTER_EMAIL", "bb@localhost");
-        ]
-      in
-      let args = [ "commit-tree"; root ] @ match parent with None -> [] | Some p -> [ "-p"; p ] in
-      ignore t;
-      Process.git ~env:identity ~input:"BotBoard transition\n" args)
+  let entries = Option.fold ~none:[] ~some:members parent in
+  let entries = replace "state.json" "100644" (blob (Json.encode (Codec.encode state))) entries in
+  let entries = replace "event.json" "100644" (blob (Json.encode event)) entries in
+  let root = tree (List.fold_left attach entries trees) in
+  let identity =
+    [
+      ("GIT_AUTHOR_NAME", "BotBoard");
+      ("GIT_AUTHOR_EMAIL", "bb@localhost");
+      ("GIT_COMMITTER_NAME", "BotBoard");
+      ("GIT_COMMITTER_EMAIL", "bb@localhost");
+    ]
+  in
+  let args = [ "commit-tree"; root ] @ match parent with None -> [] | Some p -> [ "-p"; p ] in
+  ignore t;
+  Process.git ~env:identity ~input:"BotBoard transition\n" args
 
 let publish t ~parent ~candidate =
   let args =
     match t.remote with
-    | Some remote -> [ "push"; "--quiet"; remote; candidate ^ ":" ^ t.reference ]
-    | None -> [ "update-ref"; t.reference; candidate; Option.value ~default:"" parent ]
+    | Some remote ->
+        [ "push"; "--quiet"; "--no-follow-tags"; remote; candidate ^ ":" ^ t.reference ]
+    | None ->
+        [ "update-ref"; "--no-deref"; t.reference; candidate; Option.value ~default:"" parent ]
   in
   try
     let result = Process.run ("git" :: args) in
-    if Process.succeeded result then Ok () else Error (Process.diagnostic result)
+    if Process.succeeded result then Ok (match t.remote with None -> Accepted | Some _ -> Verify)
+    else Error (Process.diagnostic result)
   with Fault.E (Fault.Io message) -> Error message

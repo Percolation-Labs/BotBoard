@@ -28,6 +28,6 @@ Every implementation card names a V0/V1 requirement and a settled interface. The
 
 ## Verification and handoff
 
-Build with `dune build`; check the shell with `dune exec bb -- --help` and `dune exec bb -- --version`. `dune runtest` runs the v0 CLI integration suite with Python 3. It is evidence only for those implemented cases, not full v1 conformance. See [planned cases](test/README.md).
+Build with `dune build`; check the shell with `dune exec bb -- --help` and `dune exec bb -- --version`. `dune runtest` runs the v0 CLI, typed-client and finite stabilization suites with Python 3. For protocol/client/Git/workspace changes, use the invariants and coverage boundaries in [the stabilization plan](test/stability-plan.md); preserve its matrix and batch/failure-stage coverage. Each new failure should name the violated invariant and extend the smallest relevant partition. It is evidence only for those implemented cases, not full v1 conformance. See [planned cases](test/README.md).
 
 Report changed surfaces, checks actually run, remaining uncertainty and recoverable local state. Run relevant checks once, broaden for a real dependency or failure, and keep moving on routine decisions within scope. Publishing and license decisions are described in the release contract; do not activate placeholder workflows as if implemented.

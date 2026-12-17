@@ -6,7 +6,9 @@ let defaults = { output = Auto; color = Terminal.Auto; operation = None }
 let rec options config = function
   | "--json" :: rest -> options { config with output = Json } rest
   | "--pretty" :: rest -> options { config with output = Pretty } rest
-  | "--operation" :: id :: rest -> options { config with operation = Some id } rest
+  | "--operation" :: id :: rest ->
+      Botboard.Domain.id id;
+      options { config with operation = Some id } rest
   | "--color" :: mode :: rest ->
       let color =
         match mode with

@@ -2,6 +2,10 @@
 
 Status: v0 local packaging and installation work; see [current install contract](install.md). CI builds and tests installed packages. Hosted downloads and promotion remain unimplemented; [Homebrew source installation](../Formula/README.md) is available independently; the release template stays inactive. The remaining sections define the broader distribution destination.
 
+## 0.0.11
+
+Includes the checkpoint durability, path handling, source isolation and transport fixes from review rounds two through four, plus the finite stabilization gate. Successful remote writes now confirm receipts at the read authority. See [stabilization evidence](stabilization.md) for coverage and limits. That report records the pre-release build; installed-package acceptance is performed separately.
+
 ## What P8 taught us
 
 The reference was P8's release workflow, `core/ci/release.sh`, `release-accept.sh`, `install.sh` and `Formula/p8.rb`. This document contains the decisions needed here; contributors do not need a P8 checkout.
@@ -19,7 +23,7 @@ The reference was P8's release workflow, `core/ci/release.sh`, `release-accept.s
 
 ## Package identity and contents
 
-Package: `botboard`. Executable: `bb`. Source: `https://github.com/Percolation-Labs/BotBoard`. `VERSION` is the executable version input, currently `0.0.10`; Dune generates the version module. Public opam release metadata remains part of publication work.
+Package: `botboard`. Executable: `bb`. Source: `https://github.com/Percolation-Labs/BotBoard`. `VERSION` is the executable version input, currently `0.0.11`; Dune generates the version module. Public opam release metadata remains part of publication work.
 
 Proposed binary archive: `botboard-<version>-<platform>.tar.gz`, containing one `botboard-<version>/` directory:
 

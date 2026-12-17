@@ -23,3 +23,33 @@
  (libraries botboard)
  (deps (source_tree ../examples))
  (action (run %{test} %{dep:../examples/v0/bundle/manifest.json})))
+
+(rule
+ (alias runtest)
+ (deps review_boundaries.py)
+ (action (run python3 %{dep:review_boundaries.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps review_protocol_edges.py)
+ (action (run python3 %{dep:review_protocol_edges.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps review_transport.py)
+ (action (run python3 %{dep:review_transport.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps stability_matrix.py stability_support.py)
+ (action (run python3 %{dep:stability_matrix.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps stability_batches.py stability_support.py)
+ (action (run python3 %{dep:stability_batches.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps stability_faults.py stability_support.py)
+ (action (run python3 %{dep:stability_faults.py} %{exe:../bin/main.exe})))

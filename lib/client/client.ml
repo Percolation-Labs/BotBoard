@@ -10,18 +10,19 @@ let receipt state operation request =
 
 let require = function None -> Fault.invalid "No board; run bb init first" | Some x -> x
 
-let tree_missing parent prefix =
+let tree_missing parent prefix expected =
   match parent with
   | None -> true
   | Some p -> (
-      match Process.run [ "git"; "cat-file"; "-e"; p ^ ":" ^ prefix ] with
-      | { status = Unix.WEXITED 0; _ } -> false
+      match Process.run [ "git"; "rev-parse"; "--verify"; p ^ ":" ^ prefix ] with
+      | { status = Unix.WEXITED 0; stdout; _ } -> String.trim stdout <> expected
       | _ -> true)
 
 let reconcile store tip operation request diagnostic =
   let fresh =
     try Store.read store
-    with Fault.E (Fault.Io message) ->
+    with Fault.E fault ->
+      let _, message = Fault.explain fault in
       Fault.io
         ("Publication outcome unknown: " ^ diagnostic ^ "; reconciliation failed: " ^ message
        ^ "; retry with --operation " ^ operation)
@@ -60,35 +61,43 @@ let mutate store operation request action trees =
             ("request", Json.parse request);
           ]
       in
-      let trees = List.filter (fun (prefix, _) -> tree_missing (Some tip) prefix) trees in
+      let trees = List.filter (fun (prefix, oid) -> tree_missing (Some tip) prefix oid) trees in
       let candidate = Store.commit store ~parent:(Some tip) ~state ~event ~trees in
       match Store.publish store ~parent:(Some tip) ~candidate with
-      | Ok () -> result
+      | Ok Store.Accepted -> result
+      | Ok Store.Verify ->
+          reconcile store tip operation request
+            "Remote push completed; read authority must confirm acceptance"
       | Error diagnostic -> reconcile store tip operation request diagnostic)
+
+let confirm_init store diagnostic =
+  match Store.read store with
+  | Some _ -> ()
+  | None ->
+      Fault.io ("Initialization was not accepted: " ^ diagnostic ^ "; inspect authority and retry")
 
 let init remote =
   let git_initialized = Store.ensure_repository ~create:(remote = None) in
+  let store = Store.connect ?remote () in
+  let result =
+    match Store.read store with
+    | Some (_, state) ->
+        ignore state;
+        Response.Initialized
+          { authority = Store.authority store; initialized = false; git_initialized }
+    | None ->
+        let event = Json.obj [ ("kind", Json.str "initialized"); ("format", `Int 0) ] in
+        let candidate = Store.commit store ~parent:None ~state:Domain.empty ~event ~trees:[] in
+        (match Store.publish store ~parent:None ~candidate with
+        | Ok Store.Accepted -> ()
+        | Ok Store.Verify ->
+            confirm_init store "Remote push completed but read authority has no board"
+        | Error diagnostic -> confirm_init store diagnostic);
+        Response.Initialized
+          { authority = Store.authority store; initialized = true; git_initialized }
+  in
   Store.configure remote;
-  let store = Store.connect () in
-  match Store.read store with
-  | Some (_, state) ->
-      ignore state;
-      Response.Initialized
-        { authority = Store.authority store; initialized = false; git_initialized }
-  | None ->
-      let event = Json.obj [ ("kind", Json.str "initialized"); ("format", `Int 0) ] in
-      let candidate = Store.commit store ~parent:None ~state:Domain.empty ~event ~trees:[] in
-      (match Store.publish store ~parent:None ~candidate with
-      | Ok () -> ()
-      | Error diagnostic -> (
-          match Store.read store with
-          | Some _ -> ()
-          | None ->
-              Fault.io
-                ("Initialization was not accepted: " ^ diagnostic ^ "; inspect authority and retry")
-          ));
-      Response.Initialized
-        { authority = Store.authority store; initialized = true; git_initialized }
+  result
 
 let snapshot () =
   let store = Store.connect () in
@@ -118,14 +127,17 @@ let execute_request ~operation request =
   | Request.Init remote -> init remote
   | Status -> Response.Snapshot (snapshot ())
   | Messages project ->
-      Response.Messages
-        (List.filter (fun (m : message) -> m.project = project) (snapshot ()).state.messages)
+      let state = (snapshot ()).state in
+      if not (List.exists (fun (p : project) -> p.id = project) state.projects) then
+        Fault.invalid "Unknown project";
+      Response.Messages (List.filter (fun (m : message) -> m.project = project) state.messages)
   | Restore r -> restore r
   | Bundle r -> instructions r
   | request ->
       let operation = Option.value ~default:(Process.uid ()) operation in
       Domain.id operation;
-      let prepared = Prepare.mutation request in
+      let store = Store.connect () in
+      let prepared = Prepare.mutation store request in
       let identity =
         Json.encode
           (Json.obj
@@ -134,8 +146,7 @@ let execute_request ~operation request =
                ("attached", Json.arr prepared.attached);
              ])
       in
-      mutate (Store.connect ()) operation identity prepared.action prepared.trees
-      |> Response.accepted
+      mutate store operation identity prepared.action prepared.trees |> Response.accepted
 
 let execute ~operation request =
   try execute_request ~operation request with

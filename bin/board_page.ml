@@ -48,7 +48,7 @@ let with_instructions snapshot =
   let enrich project =
     let tree = value "bundle" project in
     let files =
-      output ~trim:false [ "git"; "ls-tree"; "-rz"; "--name-only"; tree ]
+      output ~trim:false [ "git"; "ls-tree"; "--full-tree"; "-rz"; "--name-only"; tree ]
       |> String.split_on_char '\000'
     in
     let contents =
