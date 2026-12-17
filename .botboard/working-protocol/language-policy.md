@@ -3,7 +3,7 @@
 Read the policy for the language of the surface you are changing:
 
 - [Python](python-policy.md): validated data, protocols, docstrings, tools and packaging.
-- [OCaml](ocaml-policy.md): module interfaces, effects, formatting and builds.
+- [OCaml](ocaml-policy.md) covers project structure, public signatures, dependency checks and behavioral tests.
 - [TypeScript](typescript-policy.md): strict types, runtime validation and dependency checks.
 
 Each policy is project-editable. A configured bundle applies to future attempts; active attempts retain their pinned revision. The bb client stores instructions and reported evidence; it does not run language tools or attest their results.
