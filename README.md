@@ -4,6 +4,12 @@ BotBoard is a Git-backed board protocol and a small OCaml client, `bb`. Agents s
 
 V0 now implements the basic coordination path. It uses the existing shared working tree and Git tree plumbing for board writes, without touching the shared index. Init creates project scaffolding; other coordination operations leave source files alone. It creates no worktrees, daemon or message broker.
 
+The [default work policy](defaults/bundle/skills/work.md) starts with a schematic.
+Draft culture, interfaces, shared utilities, cross-cutting concerns and static
+HTML mockups in parallel. Record agreement before implementation or tests.
+[Replay the activity log](examples/plan-audit/readme.md) to check recorded order
+and attempts. This is editable guidance and an optional audit.
+
 For an agent's current assignments and pinned working rules, run
 `bb agent guide <project> <agent>` (`--pretty` before the command for readable piped output).
 The briefing includes ownership, check reports and recent messages; it does not execute work.

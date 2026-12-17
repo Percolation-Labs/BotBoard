@@ -22,6 +22,18 @@ class Setup(unittest.TestCase):
     def git(self, *args):
         return subprocess.check_output(["git", *args], cwd=self.repo, text=True).strip()
 
+    def test_plan_first_only_on_new_scaffold(self):
+        result = self.call("init", "demo")
+        self.assertIn("Start with a schematic", result["next"])
+        bundle = self.repo / ".botboard/bundle"
+        first = json.loads((bundle / "manifest.json").read_text())["entrypoints"][0]
+        skill = (bundle / first).read_text()
+        self.assertTrue(skill.startswith("# Start with a schematic"))
+        self.assertIn("plan.v1", skill)
+        (bundle / first).write_text("Custom policy")
+        self.call("project", "configure")
+        self.assertNotIn("PLAN-1", self.call("init")["next"])
+
     def test_defaults_repeat_configure_and_claim(self):
         (self.repo / "notes.txt").write_text("unique draft")
         result = self.call("init", "demo")

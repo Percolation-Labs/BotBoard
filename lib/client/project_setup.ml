@@ -138,6 +138,7 @@ let setup operation requested remote =
   let marker = local root "project-id" in
   let id = selected_id root projects requested in
   let registered = List.exists (fun (p : Domain.project) -> p.id = id) projects in
+  let fresh = (not registered) && not (exists (local root "")) in
   let source_initialized = if registered then false else register_project operation root id in
   let agents = state.agents in
   if
@@ -152,10 +153,12 @@ let setup operation requested remote =
         ("source_initialized", `Bool source_initialized);
         ( "next",
           Json.str
-            (if exists marker then
-               "bb board open; edit .botboard/project.json and run bb project configure to apply \
-                changes"
-             else "bb board open; bb project --help") );
+            ((if fresh then List.hd (String.split_on_char '\n' Starter_defaults.work) ^ "\n" else "")
+            ^
+            if exists marker then
+              "bb board open; edit .botboard/project.json and run bb project configure to apply \
+               changes"
+            else "bb board open; bb project --help") );
       ])
 
 let run ~operation args =

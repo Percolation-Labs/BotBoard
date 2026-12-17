@@ -10,13 +10,13 @@
     "commit-evidence/v0"
   ],
   "entrypoints": [
+    "skills/work.md",
     "surface-policy.md",
     "delivery-policy.md",
     "language-policy.md",
     "python-policy.md",
     "ocaml-policy.md",
     "typescript-policy.md",
-    "interface-workflow.md",
-    "skills/work.md"
+    "interface-workflow.md"
   ]
 }

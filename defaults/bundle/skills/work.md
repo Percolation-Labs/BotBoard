@@ -1,8 +1,45 @@
+# Start with a schematic (PLAN-1)
+
+1. **Schematic first.** Sketch the user journey, owners, data and control flows,
+   effect boundaries, dependencies and failure paths. Name the acceptance and
+   participants on the board. Reuse a current diagram for a small change and
+   mark what moves. Claim the relevant cards and surfaces before shared edits.
+2. **Design in parallel.** Agree project culture (language, vocabulary, styling,
+   tools and review rules). Propose interfaces with types, invariants, errors,
+   effects and recovery. Assign cross-cutting aspects such as accessibility and
+   privacy. List shared utilities with owners and consumers. For a UI, commit
+   static HTML mockups of success and failure before implementation. Explain
+   any inapplicable deliverable. No implementation or test code in this phase.
+3. **Agree together.** The coordinator publishes a single design commit covering
+   the schematic, culture, contracts, aspects, utilities and mockups. Each owner
+   and affected consumer reviews that exact revision and explicitly agrees or
+   objects. Resolve objections and repeat review on changed terms. Silence,
+   claims and a green check do not imply agreement.
+4. **Open implementation only after all agree.** Record the decision before
+   writing low-level code or tests. Pause affected work and repeat agreement
+   when the boundary changes. Iterate with small spec commits and record each
+   review, correction and observed result, including failed checks.
+
+## Replayable activity (PLAN-1)
+
+Use durable `bb message send PROJECT AGENT all 'plan.v1 PHASE CARD ATTEMPT COMMIT DETAIL'`.
+Use full Git commit IDs, current attempts and meaningful details. The coordinator
+records `schematic`, then `design` (detail is the space-separated list of required
+agent IDs), then `open`. Contributors record `proposal`, `object`, `agree` and
+`iteration` as applicable. Agreement and opening must reference the same design.
+Keep the coordinator's attempt active through opening. Include paths, decisions
+and remaining risks in the log. Use `bb check record` separately for real results.
+
+Inspect `bb message list PROJECT` and `git log --reverse --first-parent botboard`.
+Compare each event with its parent state, pinned bundle and source history.
+Preserve both refs. This is a cooperative review rule. V0 cannot authenticate
+actors, prove when private work began or enforce these phases.
+
 # Shared-tree v0 work
 
 Read the registered project map, pinned policy and [editable language policy](../language-policy.md). Use the existing shared tree; no per-agent worktrees. Program against small explicit interfaces. Keep files and functions short and finish one coherent outcome at a time.
 
-Start or resume with `bb agent guide <project> <agent>`. Read the manifest at the
+If available, use `bb agent guide <project> <agent>` to start or resume. Otherwise use `bb board status` and `bb message list <project>`. Read the manifest at the
 reported pinned bundle and follow its entrypoints for the surface you are changing.
 Use the briefing's card acceptance, file scope and exact attempt IDs; refresh after
 coordination changes. Its recent messages are history, not an approval queue.
