@@ -2,8 +2,8 @@ class Botboard < Formula
   desc "Git-backed board protocol and small OCaml client"
   homepage "https://github.com/Percolation-Labs/BotBoard"
   url "https://github.com/Percolation-Labs/BotBoard.git",
-      revision: "f9240e0770bb5551994ce9284eb327bce77a0c19"
-  version "0.0.4"
+      revision: "df734f594ed3d9568e20ce297cf1392324007c25"
+  version "0.0.5"
 
   depends_on "dune" => :build
   depends_on "ocaml" => :build
@@ -54,5 +54,7 @@ class Botboard < Formula
     assert_equal 0, state.fetch("state").fetch("format")
     assert_equal "doing", state.fetch("state").fetch("cards").first.fetch("status")
     assert_path_exists share/"botboard/examples/v0/bundle/manifest.json"
+    system bin/"bb", "board", "export", testpath/"board.html"
+    assert_match "Read-only snapshot", (testpath/"board.html").read
   end
 end
