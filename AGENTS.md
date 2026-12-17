@@ -5,13 +5,15 @@ BotBoard is a Git-backed protocol and a small OCaml client named `bb`. V0 implem
 ## Read before editing
 
 1. [Development manifesto](.botboard/working-protocol/MANIFESTO.md) and the ordered skills in [our bundle](.botboard/working-protocol/manifest.json).
-2. [V1 destination](protocol/v1-destination.md), [operation catalog](protocol/operation-catalog.md), [closure register](protocol/contract-closure.md) and [P8 lessons](docs/p8-lessons.md). Then [protocol overview](protocol/README.md), then the specifications for the affected transition. Read [wire layout](protocol/wire-layout.md) and [records](protocol/records.md) before adding stored state.
-3. [Agent implementation guide](docs/agent-guide.md): boundaries, dependency direction, scope and evidence.
-4. For packaging, [release contract](docs/releases.md) and [CI interfaces](ci/README.md).
+2. [V1 destination](protocol/v1-destination.md), [operation catalog](protocol/operation-catalog.md), [closure register](protocol/contract-closure.md) and [P8 lessons](protocol/p8-compatibility.md). Then [protocol overview](protocol/README.md), then the specifications for the affected transition. Read [wire layout](protocol/wire-layout.md) and [records](protocol/records.md) before adding stored state.
+3. [Agent implementation guide](lib/readme.md): boundaries, dependency direction, scope and evidence.
+4. For packaging, [release contract](ci/release-contract.md) and [CI interfaces](ci/README.md).
 
 These instructions select our working protocol locally. The richer development bundle is not registered: its v1 capabilities are intentionally unsupported by v0. V0 project policy and manual claims do work; do not confuse those with v1 expiry or workspace publication.
 
 ## Rules for this repository
+
+- Use lowercase filenames for new project files, including policies, documentation and generated artifacts. Never introduce all-caps filenames.
 
 - Work in the existing shared working tree. Do not create a Git worktree, per-agent clone or branch workspace for ordinary development, review, packaging or handoff. Never create one merely to avoid coordinating edits. A user explicitly requesting an isolated experiment is the exception; `try` must remain outside the default flow. Disposable clones in tests may model different machines; they are test fixtures, not agent workspaces.
 - Keep unfinished edits in small private scratch files when useful. Preserve other workers' edits and unique local work. Do not reset, stash, clean or overwrite shared work to obtain a clean build.
@@ -31,3 +33,7 @@ Every implementation card names a V0/V1 requirement and a settled interface. The
 Build with `dune build`; check the shell with `dune exec bb -- --help` and `dune exec bb -- --version`. `dune runtest` runs the v0 CLI, typed-client and finite stabilization suites with Python 3. For protocol/client/Git/workspace changes, use the invariants and coverage boundaries in [the stabilization plan](test/stability-plan.md); preserve its matrix and batch/failure-stage coverage. Each new failure should name the violated invariant and extend the smallest relevant partition. It is evidence only for those implemented cases, not full v1 conformance. See [planned cases](test/README.md).
 
 Report changed surfaces, checks actually run, remaining uncertainty and recoverable local state. Run relevant checks once, broaden for a real dependency or failure, and keep moving on routine decisions within scope. Publishing and license decisions are described in the release contract; do not activate placeholder workflows as if implemented.
+
+## Specifications and delivery history
+
+Follow [.botboard/working-protocol/delivery-policy.md](.botboard/working-protocol/delivery-policy.md). Source commits state observable specifications with Clause/Supersedes references. PRs use ADR context, decision, consequences and alternatives plus explicit user acceptance and observed evidence. Keep the essential Decision block in the last substantive commit; preserve spec commits without squashing. Keep current contracts beside interfaces and module guidance beside code. Do not create review-round reports, ADR files or docs that restate Git history. These are working-policy obligations, not automatic bb enforcement.

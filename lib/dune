@@ -16,4 +16,8 @@
   (progn
    (echo "let manifest = {|%{read:../examples/v0/bundle/manifest.json}|}\n")
    (echo "let settings = {|%{read:../examples/v0/bundle/settings.json}|}\n")
+   (echo "let delivery_policy = {|%{read:../examples/v0/bundle/delivery-policy.md}|}\n")
+   (echo "let surface_policy = {|%{read:../examples/v0/bundle/surface-policy.md}|}\n")
+   (echo "let interface_workflow = {|%{read:../examples/v0/bundle/interface-workflow.md}|}\n")
+   (echo "let language_policy = {|%{read:../examples/v0/bundle/language-policy.md}|}\n")
    (echo "let work = {|%{read:../examples/v0/bundle/skills/WORK.md}|}\n")))))

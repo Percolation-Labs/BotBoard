@@ -13,6 +13,7 @@
       item.tabIndex = selected ? 0 : -1;
       document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
     });
+    BoardPages.show(document.getElementById(tab.getAttribute('aria-controls')));
     if (focus) tab.focus();
   }
 
@@ -56,10 +57,14 @@
       });
       bindKeyboard(tab, index, items);
     });
-    activate(items[0]);
+    items.forEach((item, index) => {
+      item.setAttribute('aria-selected', String(index === 0));
+      item.tabIndex = index === 0 ? 0 : -1;
+      document.getElementById(item.getAttribute('aria-controls')).hidden = index !== 0;
+    });
   });
 
-  if (projects.length && !fromHash()) show(projects[0]);
+  if (projects.length && !fromHash()) { show(projects[0]); activate(tabs(projects[0])[0]); }
   if (picker) {
     picker.parentElement.hidden = false;
     picker.addEventListener('change', () => {

@@ -53,3 +53,18 @@
  (alias runtest)
  (deps stability_faults.py stability_support.py)
  (action (run python3 %{dep:stability_faults.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps large_board.py large_board_fixture.py)
+ (action (run python3 %{dep:large_board.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps surface_board.py)
+ (action (run python3 %{dep:surface_board.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps ../examples/interface-flow/run.py)
+ (action (run python3 %{dep:../examples/interface-flow/run.py} %{exe:../bin/main.exe})))

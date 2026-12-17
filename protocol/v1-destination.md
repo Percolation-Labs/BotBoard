@@ -52,4 +52,4 @@ Durable messaging is in v1; replaceable signals are not. Exact evidence is in v1
 
 The [acceptance matrix](../test/v1-acceptance.md) assigns a positive and failure observation to every V1 row. Every V1 row has a settled contract, implemented public interface and observed acceptance with a failing negative case where a guard is claimed. A clean two-workspace journey exercises registration through handoff and finish using the installed client. Documentation describes actual commands and errors. No closure item remains unresolved for shipped behavior. No placeholder, empty test or successful compilation substitutes for that evidence.
 
-A v2 insight may improve this destination through a recorded scope change; it cannot silently become a prerequisite for finishing v1. Keep the [P8 lessons](../docs/p8-lessons.md) and [closure register](contract-closure.md) alongside the implementation plan.
+A v2 insight may improve this destination through a recorded scope change; it cannot silently become a prerequisite for finishing v1. Keep the [P8 lessons](p8-compatibility.md) and [closure register](contract-closure.md) alongside the implementation plan.

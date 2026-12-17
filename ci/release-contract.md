@@ -1,14 +1,6 @@
 # Packaging and release contract
 
-Status: v0 local packaging and installation work; see [current install contract](install.md). CI builds and tests installed packages. Hosted downloads and promotion remain unimplemented; [Homebrew source installation](../Formula/README.md) is available independently; the release template stays inactive. The remaining sections define the broader distribution destination.
-
-## 0.0.12
-
-Corrects the release acceptance test for newer Git versions that refuse a dangling symbolic ref inserted immediately before publication. Both refusal and a direct board-ref update are valid when the source ref remains untouched. Runtime behavior is unchanged from 0.0.11.
-
-## 0.0.11
-
-Includes the checkpoint durability, path handling, source isolation and transport fixes from review rounds two through four, plus the finite stabilization gate. Successful remote writes now confirm receipts at the read authority. See [stabilization evidence](stabilization.md) for coverage and limits. That report records the pre-release build; installed-package acceptance is performed separately.
+Status: v0 local packaging and installation work; see [current install contract](../docs/install.md). CI builds and tests installed packages. Hosted downloads and promotion remain unimplemented; [Homebrew source installation](../Formula/README.md) is available independently; the release template stays inactive. The remaining sections define the broader distribution destination.
 
 ## What P8 taught us
 
@@ -27,7 +19,7 @@ The reference was P8's release workflow, `core/ci/release.sh`, `release-accept.s
 
 ## Package identity and contents
 
-Package: `botboard`. Executable: `bb`. Source: `https://github.com/Percolation-Labs/BotBoard`. `VERSION` is the executable version input, currently `0.0.12`; Dune generates the version module. Public opam release metadata remains part of publication work.
+Package: `botboard`. Executable: `bb`. Source: `https://github.com/Percolation-Labs/BotBoard`. `VERSION` is the executable version input, currently `0.0.13`; Dune generates the version module. Public opam release metadata remains part of publication work.
 
 Proposed binary archive: `botboard-<version>-<platform>.tar.gz`, containing one `botboard-<version>/` directory:
 
@@ -50,7 +42,7 @@ exact source → build → pack + checksums → candidate upload
                                 accepted tag → default install + formula
 ```
 
-[CI interfaces](../ci/README.md) name commands, inputs, outputs and failures. `ci/release-plan.json` records the intended target matrix and stage dependencies. It is planning data, not a scheduler or implemented config parser.
+[CI interfaces](README.md) name commands, inputs, outputs and failures. `release-plan.json` records the intended target matrix and stage dependencies. It is planning data, not a scheduler or implemented config parser.
 
 Use `v<version>` for the immutable candidate source and `accepted/v<version>` for its acceptance mark. Acceptance must also bind artifact checksums; a source tag alone cannot identify a binary. Never replace accepted assets. Before promotion, verify every expected target's downloaded artifact and preserve the verdicts. A missing, failed or interrupted verdict blocks promotion. An upload is not acceptance.
 

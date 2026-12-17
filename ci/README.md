@@ -12,6 +12,10 @@ Implemented v0: `release.sh pack OUT`, `release.sh sums OUT` and `install.sh --p
 | `release.sh formula <assets> <output>` | Accepted version, real URLs and checksums | Reviewable formula file; no source branch or worktree creation |
 | `install.sh --prefix <dir> [--archive <file>]` | Local source or checksummed archive, target platform | Verified staged install, preserve previous install on failure; unsupported platform fails clearly |
 
-Local packing/install should work without GitHub; hosting belongs only at the publication boundary. Use standard Git, archive, checksum and host tools; do not add a service or generic plugin framework. Split implementation scripts by responsibility when needed, not one growing dispatcher. See [release contract](../docs/releases.md).
+Local packing/install should work without GitHub; hosting belongs only at the publication boundary. Use standard Git, archive, checksum and host tools; do not add a service or generic plugin framework. Split implementation scripts by responsibility when needed, not one growing dispatcher. See [release contract](release-contract.md).
 
 The JSON plan and workflow templates communicate intended sequencing. They are not runnable release machinery. Do not add empty green jobs for missing stages. Real acceptance must download published bytes rather than testing the producer's build directory.
+
+## Standard source formatting
+
+`sh ci/format.sh` checks OCaml sources and interfaces under bin, lib and test using ocamlformat 0.30.0 and the checked-in .ocamlformat. The build workflow installs that version and runs the gate. File/function size thresholds remain review rules, not formatter guarantees.

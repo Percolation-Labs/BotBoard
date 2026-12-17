@@ -35,7 +35,7 @@ Alternatively, `opam install .` installs `bb` into the current opam switch. Pyth
 A matching-platform binary package requires Git but no OCaml toolchain:
 
 ```sh
-sh ci/install.sh --archive /path/to/botboard-0.0.12-darwin-arm64.tar.gz --prefix "$HOME/.local"
+sh ci/install.sh --archive /path/to/botboard-0.0.13-darwin-arm64.tar.gz --prefix "$HOME/.local"
 ```
 
 Keep the adjacent `.sha256` file with the archive. Build a package using `sh ci/release.sh pack dist`. Hosted binary downloads are not published; Homebrew builds from the pinned private Git source. See [installation details](docs/install.md).
@@ -134,9 +134,15 @@ Terminal output is automatic on a terminal. Pipes and redirects remain JSON. Glo
 
 Groups: `board`, `project`, `agent`, `card`, `resource`, `check`, `message`, `instructions`. Earlier flat spellings remain compatibility aliases and retain the same retry identity. Presentation adds no new board state or authority.
 
+The [surface-engineering policy](examples/v0/bundle/surface-policy.md) preserves culture, shared resources, typed flows and aspects as well as module interfaces. It is included in new project bundles; the current DAG is explicitly a partial view.
+
+### Coordinate interface changes
+
+Consumers can request changes from the current contract holder and work in parallel against an exact checkpointed projection. The holder reviews simultaneous requests, agrees a combined contract and publishes through ordinary Git; consumers verify the real provider before finishing. New projects receive editable `interface-workflow.md` and `language-policy.md` in their registered bundle. See [the lifecycle and tested example](examples/interface-flow/protocol.md).
+
 ### Open the HTML board
 
-`bb board open` reads the configured board, generates a self-contained HTML snapshot and launches your default browser (`open` on macOS, `xdg-open` on Linux). A project selector shows one project at a time, with compact tabs for Work, Surfaces, Agents, Working protocol, Checks, Recovery and Activity. Switching projects retains the selected view; links identify the project and tab. Activity uses readable action summaries, with exact receipts available on expansion. Surface schematics show registered module/file ownership alongside permitted scope and held resources. Instruction files, pinned agreements, checkpoints and operation receipts are inspectable. Dependency/impact analysis is explicitly unavailable in v0. Keyboard arrows, Home and End navigate tabs; printing includes every section. A small hash-authorized script switches views locally; there is no server or external asset.
+`bb board open` reads the configured board, generates a self-contained HTML snapshot and launches your default browser (`open` on macOS, `xdg-open` on Linux). A project selector shows one project at a time, with compact tabs for Work, Surfaces, Agents, Working protocol, Checks, Recovery and Activity. Switching projects retains the selected view; links identify the project and tab. Activity uses readable action summaries, with exact receipts available on expansion. Surface schematics show registered module/file ownership alongside permitted scope and held resources. Instruction files, pinned agreements, checkpoints and operation receipts are inspectable. An optional registered `surfaces.json` supplies a selectable dependency DAG and interface contracts. Cards expose uses/used-by relationships, claims, recovery context and historical check evidence. These are declarations, not inferred impact or import enforcement; see [surface declarations and editable policy](bin/readme.md). Keyboard arrows, Home and End navigate tabs. Collections have local search and pages of 10–100 records; search includes records beyond the current page. Completed work starts collapsed, and only the selected tab is mounted. Printing includes the selected project’s sections at their current pages and filters. Without JavaScript, first-page previews remain readable. Instruction previews are capped at 16 KiB per file; `bb instructions export` retrieves complete files. Hash-authorized scripts switch views and pages locally; there is no server or external asset.
 
 The managed snapshot lives at Git's `botboard-view.html` path, normally `.git/botboard-view.html`. Re-run the command to fetch and render current state; browser reload alone does not fetch Git. `bb board export ../board.html` writes the same page to a new file for sharing and refuses an existing destination. Both commands leave board records and source files unchanged. Generated files are readable only by your account by default; exports contain the board information shown on the page.
 
@@ -162,13 +168,13 @@ Claims have no automatic expiry or takeover. Coordination assumes cooperating ag
 
 ## Protocol and destination
 
-Read [the executable v0 contract](protocol/v0.md) for current behavior. The [v1 destination](protocol/v1-destination.md), [operation catalog](protocol/operation-catalog.md) and [closure register](protocol/contract-closure.md) define the bounded next version. They are not claims that all v1 operations already exist. [P8 lessons](docs/p8-lessons.md) records what survives from the experiment.
+Read [the executable v0 contract](protocol/v0.md) for current behavior. The [v1 destination](protocol/v1-destination.md), [operation catalog](protocol/operation-catalog.md) and [closure register](protocol/contract-closure.md) define the bounded next version. They are not claims that all v1 operations already exist. [P8 lessons](protocol/p8-compatibility.md) records what survives from the experiment.
 
 The [interactive guide](PROTOCOL.html) describes the destination with diagrams and tabs. Its v0 status links distinguish implemented behavior from the ideal. Open it with `open PROTOCOL.html` on macOS.
 
 ## Developing BotBoard
 
-Start with [AGENTS.md](AGENTS.md), the [manifesto](.botboard/working-protocol/MANIFESTO.md) and [agent guide](docs/agent-guide.md). Divide responsibility through small `.mli` contracts, keep files/functions small, and reuse Git. No per-agent worktrees. Each implementation fills a named requirement; new v2 ideas must not become hidden prerequisites.
+Start with [AGENTS.md](AGENTS.md), the [manifesto](.botboard/working-protocol/MANIFESTO.md) and [agent guide](lib/readme.md). Divide responsibility through small `.mli` contracts, keep files/functions small, and reuse Git. No per-agent worktrees. Each implementation fills a named requirement; new v2 ideas must not become hidden prerequisites.
 
 ```sh
 dune build
@@ -187,9 +193,13 @@ The v0 bundle is in `examples/v0/bundle`. The richer `.botboard/working-protocol
 | `lib/workspace/` | Explicit capture and private restore; no shared-file mutation |
 | `lib/client/` | Orchestration and receipt reconciliation |
 | `bin/` | CLI arguments, JSON output, help and exit codes |
-| `protocol/`, `docs/` | Current contract, bounded destination and implementation guidance |
+| `protocol/` | Current contract and bounded destination |
+| `docs/install.md` | Installation and removal guidance |
 | `examples/v0/` | Runnable project and working-protocol example |
 | `test/` | V0 executable acceptance and future v1 case matrix |
 | `ci/`, `.github/workflows/`, `Formula/` | Local packaging/install, CI acceptance and inactive hosted release templates |
 
-[Release contracts](docs/releases.md) describe the wider distribution destination. Local packaging is implemented; hosted binary publishing and promotion remain future work; the Homebrew source formula is implemented. License terms have not been selected; no public registry release is claimed.
+[Release contracts](ci/release-contract.md) describe the wider distribution destination. Local packaging is implemented; hosted binary publishing and promotion remain future work; the Homebrew source formula is implemented. License terms have not been selected; no public registry release is claimed.
+
+
+Source commits state behavioral specifications; PRs carry ADR decisions, acceptance criteria and observed evidence. See the shipped [delivery policy](examples/v0/bundle/delivery-policy.md). Current contracts live beside their owners; change history stays in Git.

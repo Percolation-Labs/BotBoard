@@ -1,0 +1,49 @@
+# Inspect the system, not just the queue
+
+The Surfaces tab connects a declared module DAG with ownership and card scope. Select a node to inspect its responsibility, public interface files, providers, consumers, contract clauses and check obligations. Arrows run from consumer to provider. The overview shows at most 40 nodes; focusing any registered module shows its immediate neighborhood, with the same explicit limit. All modules remain selectable and all owned files remain searchable below the graph.
+
+Work cards show permitted modules, uses and used-by relationships. Expand the interface contract or work details to inspect clauses, held resources, pinned instructions and policy, recovery context and recorded checks against exact commits. Completed cards retain these details and their historical evidence. Original actors, attempt IDs, pinned bundles and policies are recovered from accepted receipt snapshots where available; an absent history is not invented. The current project declaration is shown; it is not retroactively substituted for an old attempt's pinned bundle. The board has no trustworthy completion timestamp or elapsed-time field, so it does not fabricate these P8-era details.
+
+## Declare the map in the selected bundle
+
+Add `surfaces.json` beside your bundle's `manifest.json`, then run `bb project configure`. The viewer reads it from the immutable bundle selected in the board snapshot, never from unregistered local edits. This is optional presentation metadata in an ordinary bundle file; it adds no fields to the v0 board wire format and grants no authority.
+
+```json
+{
+  "format": 1,
+  "modules": {
+    "api": {
+      "summary": "Translate requests into domain operations.",
+      "interfaces": ["src/api/interface"],
+      "uses": ["store"],
+      "checks": ["api-contracts", "consumer-compatibility"],
+      "clauses": ["A rejected request leaves stored values unchanged."]
+    },
+    "store": {
+      "summary": "Own durable values behind a small storage boundary.",
+      "interfaces": ["src/store/interface"],
+      "uses": [],
+      "checks": ["store-contracts"]
+    }
+  }
+}
+```
+
+Module IDs must already exist in the registered project map. Interface paths must be exact files owned by that module. `uses` names registered modules. `summary` is text; `interfaces`, `uses`, `checks` and `clauses` are optional string lists. Undeclared modules remain visible and are labelled undeclared. Missing declarations do not mean independence. The graph does not discover imports or prove semantic impact completeness.
+
+Format 1 requires an acyclic dependency graph. Invalid JSON, unknown fields or modules, foreign interface files and cycles produce a visible diagnostic and no DAG. The underlying board and ownership explorer remain available. The display parser limits a declaration to 1 MiB; Git reading still loads full bundle blobs. Check names are obligations for agents and CI, not executable commands interpreted by the viewer.
+
+## Editable language policy
+
+New scaffolds include `.botboard/bundle/language-policy.md`, embedded in the installed executable and also shipped in the example bundle. Edit this file for language-specific interface conventions, checker selection, strictness and exceptions, then run `bb project configure`. The startup skill and bundle entrypoints direct agents to read it. Existing projects can copy the shipped file into their bundle and add it to their working instructions before configuring.
+
+The client contains no language-specific policy engine. Keep these details in the policy file. Dependencies and interface clauses belong in `surfaces.json`; acceptance belongs on the card; observed checks belong in evidence.
+
+The Working protocol tab distinguishes three mechanisms:
+
+- Client-enforced: registered scope, cooperative resource claims and the selected completion policy.
+- Project-instructed: interface discipline and the editable language policy.
+- Externally checked: static typing, import boundaries and behavior tests run by the project's existing tools and CI.
+
+V0 `verified` completion requires its existing exact-commit evidence condition. It does not require every name in `surfaces.json`, execute a checker, inspect edits or attest a reported result. A stricter mandatory check-set gate is not silently implemented by this viewer change. A green card is therefore not proof that every declared policy has been enforced.
+

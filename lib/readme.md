@@ -39,22 +39,24 @@ No prescribed module names or empty source stubs are needed before implementatio
 2. Describe the outcome, permitted/held/impact surfaces and evidence owed. Until claims exist, coordinate explicitly with collaborators.
 3. Make one coherent change. Use private scratch as needed; publish finished edits deliberately. Do not create worktrees or duplicate agent checkouts.
 4. Verify the affected contract and negative case. For distributed behavior, use disposable test repos and two clones; clean only directories the test created.
-5. Update docs and examples, state actual results and preserve unfinished work for the next agent.
+5. Update affected interfaces and module-local usage guidance. Record the behavioral specification, decision and observed acceptance in commits and the PR; do not add a review report. Preserve unfinished work for the next agent.
 
 Review source files at 300 lines and functions at 40. Split by responsibility; do not shorten names or move code into arbitrary fragments to evade review. Record any exception with its reason and follow-up boundary. These limits are review guidance until a useful checker exists.
 
 ## Contractive work
 
-Use the [v1 destination](../protocol/v1-destination.md) as the scope boundary and [closure register](../protocol/contract-closure.md) as the finite list of missing precision. Each card names a V1 outcome, owned interfaces and its evidence. Close dependent contract items before runtime code. Preserve [P8 lessons](p8-lessons.md), especially complete surfaces, explicit lifecycle endings and observed negative cases. New insights may repair contracts; new subsystems need a separate scope change.
+Use the [v1 destination](../protocol/v1-destination.md) as the scope boundary and [closure register](../protocol/contract-closure.md) as the finite list of missing precision. Each card names a V1 outcome, owned interfaces and its evidence. Close dependent contract items before runtime code. Preserve [P8 lessons](../protocol/p8-compatibility.md), especially complete surfaces, explicit lifecycle endings and observed negative cases. New insights may repair contracts; new subsystems need a separate scope change.
 
 ## First complete slice
 
-Follow [the implementation order](implementation-plan.md). First settle schemas and implement project/bundle registration and inspection. Prove two-clone competition rejects stale state and the accepted bundle can be retrieved exactly. Only then add claims, workspace effects and recovery. Do not make every module, daemon or release mechanism at once.
+Follow [the implementation order](../protocol/implementation-plan.md). First settle schemas and implement project/bundle registration and inspection. Prove two-clone competition rejects stale state and the accepted bundle can be retrieved exactly. Only then add claims, workspace effects and recovery. Do not make every module, daemon or release mechanism at once.
 
-The [conformance plan](../test/README.md) specifies intended evidence. A build proves compilation only. V0 integration tests prove their listed observations; unimplemented v1 guarantees remain planned. The [release plan](releases.md) separately specifies whether a package can actually be installed.
+The [conformance plan](../test/README.md) specifies intended evidence. A build proves compilation only. V0 integration tests prove their listed observations; unimplemented v1 guarantees remain planned. The [release plan](../ci/release-contract.md) separately specifies whether a package can actually be installed.
 
 ## Readable implementation
 
 Use the checked-in `.ocamlformat` configuration (0.30.0). Format OCaml source rather than compressing expressions to satisfy line counts. Runtime modules remain below the 300-line review trigger; functions stay below 40 lines. The command-help declaration and test case matrices are data tables, not dispatch functions. Static HTML styling and navigation are editable CSS/JavaScript sources embedded by Dune; they add no runtime files or network dependencies.
 
 Program against `Request`, `Response` and `Action` records rather than reconstructing positional command lists in library code. `Client.run` is retained only as the CLI/compatibility boundary. Keep a historical accepted receipt's JSON payload unchanged on replay.
+
+Read [surface-policy.md](../examples/v0/bundle/surface-policy.md) before reducing a surface to module imports. It preserves culture versus topology, shared resources, typed flows, aspect conventions and private implementation detail. Prefer established tooling selected through language policy; describe missing coverage explicitly.

@@ -1,5 +1,5 @@
 # INACTIVE structural template. Stubs fail; cross-job asset transfer is TODO.
-# Do not activate until docs/releases.md prerequisites and acceptance exist.
+# Do not activate until ci/release-contract.md prerequisites and acceptance exist.
 name: bb-release
 on:
   workflow_dispatch:

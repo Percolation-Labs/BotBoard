@@ -55,6 +55,10 @@ let scaffold_files id =
       ("bundle/manifest.json", Starter_defaults.manifest);
       ("bundle/settings.json", Starter_defaults.settings);
       ("bundle/skills/WORK.md", Starter_defaults.work);
+      ("bundle/language-policy.md", Starter_defaults.language_policy);
+      ("bundle/interface-workflow.md", Starter_defaults.interface_workflow);
+      ("bundle/surface-policy.md", Starter_defaults.surface_policy);
+      ("bundle/delivery-policy.md", Starter_defaults.delivery_policy);
     ] )
 
 let scaffold_config files add_agent =

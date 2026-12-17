@@ -11,6 +11,10 @@
     "checkpoint-handoff/v1"
   ],
   "entrypoints": [
+    "surface-policy.md",
+    "delivery-policy.md",
+    "language-policy.md",
+    "interface-workflow.md",
     "skills/00-start/SKILL.md",
     "skills/01-interfaces/SKILL.md",
     "skills/02-lean-work/SKILL.md"

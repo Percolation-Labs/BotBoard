@@ -14,3 +14,5 @@ Check the affected contracts and real failure paths. Run relevant checks once, b
 Before handing work over, explain the current outcome, changed surface, evidence and remaining uncertainty. Preserve unique drafts and bases. Once implemented, use the board's checkpoint and hand-back transition; until then describe actual local state honestly.
 
 Update the interface, protocol draft and example when the change affects them. Remove obsolete paths. Leave the next agent less to reconstruct than you had to reconstruct.
+
+Follow [spec commits and ADR delivery](../../delivery-policy.md). Preserve clauses, decisions and observed acceptance in Git/PRs; update module contracts rather than adding review reports.

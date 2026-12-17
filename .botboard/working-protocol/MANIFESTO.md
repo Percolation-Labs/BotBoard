@@ -12,7 +12,7 @@ Keep the permitted surface explicit. Separate what you may change, what you curr
 
 ## 2. Divide responsibility through interfaces
 
-Always program against declared interfaces. Give each module one coherent responsibility and a narrow public contract. In OCaml, expose that contract in an `.mli`; keep representation and helpers private unless callers need them.
+Always program against declared interfaces. Give each module one coherent responsibility and a narrow public contract. Follow [the editable language policy](language-policy.md) for the language-specific contract and checking rules. Keep representation and helpers private unless callers need them.
 
 Agree the inputs, outputs, typed errors, invariants, effects and recovery behavior before dividing dependent work. A signature without semantics is not enough. An interface is the agreement that lets one agent implement a provider while another implements its consumer.
 
@@ -91,3 +91,9 @@ State what is implemented, what was verified and what remains proposed. Do not d
 Choose ordinary implementation details within the agreed scope and keep moving. When a real interface dependency blocks progress, identify the missing agreement and continue independent work rather than silently bypassing the boundary.
 
 We want agents to spend their effort on small useful changes, not navigating layers, reconstructing intent or repairing avoidable collisions. The design succeeds when the next worker can understand the surface, trust the evidence and continue the work.
+
+Use lowercase filenames for new project files, policies, documentation and generated artifacts. Do not introduce all-caps filenames.
+
+Preserve the complete [surface classification](surface-policy.md): culture, topology, shared things, typed flows and aspects. Use normal ecosystem tools under [language policy](language-policy.md); distinguish implemented gates from review-only rules.
+
+A source commit says what must now be true; a PR records the decision and observed user acceptance. Follow [delivery policy](delivery-policy.md). Keep contracts with their owners and historical decisions in Git, not duplicate ADR or review documents.

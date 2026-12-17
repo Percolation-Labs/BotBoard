@@ -45,4 +45,9 @@ let render selected receipts =
    and exact result. These are accepted records, not a timestamped event timeline.</p>"
   ^
   if relevant = [] then "<p class=empty>No accepted operations yet.</p>"
-  else String.concat "" (List.map receipt relevant)
+  else
+    Board_paging.list ~label:"Accepted operations"
+      (List.map
+         (fun r ->
+           (description (arguments r) ^ " " ^ value "id" r ^ " " ^ value "request" r, receipt r))
+         relevant)

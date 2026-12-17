@@ -1,53 +1,33 @@
 open Board_markup
 
-let card j =
-  let holding = get "holding" j in
-  let owner = if holding = `Null then "unheld" else "@" ^ value "agent" holding in
-  let modules = String.concat ", " (List.map string (rows "modules" j)) in
-  let checkpoint = get "checkpoint" j <> `Null in
-  let details =
-    (if holding = `Null then "" else "<p>Attempt <code>" ^ e "attempt" holding ^ "</code></p>")
-    ^ (if checkpoint then "<p>Checkpoint <code>" ^ e "checkpoint" j ^ "</code></p>" else "")
-    ^ if value "reason" j = "" then "" else "<p>" ^ e "reason" j ^ "</p>"
-  in
-  "<article class=card><div class=id>" ^ e "id" j ^ "</div><h4>" ^ e "title" j ^ "</h4><p>"
-  ^ e "acceptance" j ^ "</p>" ^ "<div class=tags>" ^ tag owner ^ tag modules
-  ^ (if checkpoint then tag "checkpoint retained" else "")
-  ^ "</div>"
-  ^ (if details = "" then ""
-     else "<details><summary>Work details</summary>" ^ details ^ "</details>")
-  ^ "</article>"
-
-let column cards (state, label) =
+let column render_card cards (state, label) =
   let selected = List.filter (fun c -> value "status" c = state) cards in
   "<section class=\"column " ^ state ^ "\"><h3>" ^ label ^ "<span class=count>"
   ^ string_of_int (List.length selected)
   ^ "</span></h3>"
   ^ (if selected = [] then "<p class=empty>No cards here.</p>"
-     else String.concat "" (List.map card selected))
+     else
+       Board_paging.list ~size:10 ~label
+         (List.map (fun c -> (Yojson.Basic.to_string c, render_card c)) selected))
   ^ "</section>"
 
-let evidence rows =
-  let row j =
-    let outcome = value "outcome" j in
-    let style = if List.mem outcome [ "passed"; "failed"; "skipped" ] then outcome else "" in
-    "<tr><td>" ^ e "card" j ^ "</td><td>" ^ e "check" j ^ "</td><td><code>" ^ e "commit" j
-    ^ "</code></td><td class=\"" ^ style ^ "\">" ^ escape outcome ^ "</td></tr>"
-  in
-  if rows = [] then "<p class=empty>No reported checks.</p>"
-  else
-    "<div class=table tabindex=0 role=region aria-label=\"Scrollable check \
-     results\"><table><thead><tr><th>Card</th><th>Check</th><th>Commit</th><th>Result</th></tr></thead><tbody>"
-    ^ String.concat "" (List.map row rows)
-    ^ "</tbody></table></div>"
+let evidence records =
+  Board_paging.table ~label:"Checks"
+    [ "Card"; "Check"; "Commit"; "Result" ]
+    (List.map
+       (fun j ->
+         ( Yojson.Basic.to_string j,
+           [ e "card" j; e "check" j; code (value "commit" j); e "outcome" j ] ))
+       records)
 
-let messages rows =
-  let row j =
-    "<li><strong>" ^ e "actor" j ^ " → " ^ e "target" j ^ "</strong><p>" ^ e "text" j
-    ^ "</p><span class=id>" ^ e "id" j ^ "</span></li>"
-  in
-  if rows = [] then "<p class=empty>No messages yet.</p>"
-  else "<ul>" ^ String.concat "" (List.map row (List.rev rows)) ^ "</ul>"
+let messages records =
+  Board_paging.list ~label:"Messages"
+    (List.map
+       (fun j ->
+         ( Yojson.Basic.to_string j,
+           "<article><strong>" ^ e "actor" j ^ " → " ^ e "target" j ^ "</strong><p>" ^ e "text" j
+           ^ "</p><span class=id>" ^ e "id" j ^ "</span></article>" ))
+       (List.rev records))
 
 let tab_navigation prefix sections =
   List.map
@@ -62,25 +42,30 @@ let tab_panels prefix sections =
   List.map
     (fun (key, label, body) ->
       "<section class=panel role=tabpanel tabindex=0 id=\"" ^ prefix ^ "-" ^ key
-      ^ "\" aria-labelledby=\"" ^ prefix ^ "-tab-" ^ key ^ "\"><h3>" ^ label ^ "</h3>" ^ body
-      ^ "</section>")
+      ^ "\" aria-labelledby=\"" ^ prefix ^ "-tab-" ^ key ^ "\"><h3>" ^ label ^ "</h3>"
+      ^ Board_paging.panel body ^ "</section>")
     sections
   |> String.concat ""
 
-let work_columns cards =
+let work_columns render_card cards =
   "<div class=board>"
   ^ String.concat ""
-      (List.map (column cards)
-         [
-           ("open", "Ready"); ("doing", "In progress"); ("waiting", "Waiting"); ("done", "Completed");
-         ])
-  ^ "</div>"
+      (List.map (column render_card cards)
+         [ ("open", "Ready"); ("doing", "In progress"); ("waiting", "Waiting") ])
+  ^ "</div><details class=completed><summary>Completed · "
+  ^ string_of_int (List.length (List.filter (fun c -> value "status" c = "done") cards))
+  ^ "</summary>"
+  ^ column render_card cards ("done", "Completed")
+  ^ "</details>"
 
 let project state j =
   let id = value "id" j in
   let owned k = List.filter (fun x -> value "project" x = id) (rows k state) in
   let cards = owned "cards" in
-  let work = work_columns cards in
+  let render_card =
+    Board_cards.renderer j (owned "resources") (owned "evidence") (rows "receipts" state)
+  in
+  let work = work_columns render_card cards in
   let sections =
     [
       ("work", "Work", work);
@@ -104,7 +89,7 @@ let project state j =
   ^ "</h2><span class=muted>"
   ^ string_of_int (List.length cards)
   ^ (if List.length cards = 1 then " card · " else " cards · ")
-  ^ e "finish_policy" j ^ " completion</span></div><div role=tablist aria-label=\"" ^ escape id
+  ^ "policy: " ^ e "finish_policy" j ^ "</span></div><div role=tablist aria-label=\"" ^ escape id
   ^ " board views\">" ^ tabs ^ "</div>" ^ panels ^ "</section>"
 
 let picker projects =
@@ -124,7 +109,7 @@ let render ~generated_at snapshot =
   "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport \
    content=\"width=device-width,initial-scale=1\">"
   ^ "<meta http-equiv=Content-Security-Policy content=\"default-src 'none'; style-src \
-     'unsafe-inline'; script-src 'sha256-wA49TsG8nbwH1FdUskcbrcJT6TFnVFeS9VMpxSXhV8Y='; base-uri \
+     'unsafe-inline'; script-src 'sha256-RaQb36qE8vXO8w5kN0FEP+I7SGzCi/2wgu4CyvGSDi4='; base-uri \
      'none'; form-action 'none'\">" ^ "<title>BotBoard · shared work</title><style>"
   ^ Board_assets.css
   ^ "</style><main><header><strong>bb / board</strong><span>Git-backed coordination</span></header>"
@@ -132,7 +117,8 @@ let render ~generated_at snapshot =
   ^ " · Refresh with <code>bb board open</code></div>"
   ^ (if projects = [] then "<p>No projects yet. Start with <code>bb project --help</code>.</p>"
      else picker projects ^ String.concat "" (List.map (project state) projects))
-  ^ "<footer>Authority · " ^ e "authority" snapshot ^ "<br>Board commit · <code>"
-  ^ e "board_commit" snapshot
+  ^ "<p class=print-note>Print includes the selected project and current pages only. Search and \
+     paginate in the HTML snapshot for further records.</p><footer>Authority · "
+  ^ e "authority" snapshot ^ "<br>Board commit · <code>" ^ e "board_commit" snapshot
   ^ "</code><br>Browser reload does not fetch Git. Generated locally; no server or external \
      assets.</footer></main><script>" ^ Board_assets.script ^ "</script></html>"

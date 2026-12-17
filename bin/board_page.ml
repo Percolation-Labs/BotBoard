@@ -45,23 +45,21 @@ let timestamp () =
 
 let with_instructions snapshot =
   let open Board_markup in
+  let cache = Hashtbl.create 8 in
   let enrich project =
     let tree = value "bundle" project in
-    let files =
-      output ~trim:false [ "git"; "ls-tree"; "--full-tree"; "-rz"; "--name-only"; tree ]
-      |> String.split_on_char '\000'
-    in
     let contents =
-      List.filter (fun path -> path <> "") files
-      |> List.map (fun path ->
-          `Assoc
-            [
-              ("path", `String path);
-              ("content", `String (output ~trim:false [ "git"; "show"; tree ^ ":" ^ path ]));
-            ])
+      match Hashtbl.find_opt cache tree with
+      | Some files -> files
+      | None ->
+          let files = Board_instructions.load tree in
+          Hashtbl.add cache tree files;
+          files
     in
     match project with
-    | `Assoc fields -> `Assoc (("instruction_files", `List contents) :: fields)
+    | `Assoc fields ->
+        Board_contracts.enrich ~source:contents.surfaces
+          (`Assoc (("instruction_files", `List contents.previews) :: fields))
     | _ -> project
   in
   match snapshot with

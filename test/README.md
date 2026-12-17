@@ -19,3 +19,19 @@ See the [complete V1 acceptance matrix](v1-acceptance.md) for requirement covera
 | Policy changes | Existing attempts retain pinned rules; unsupported mandatory settings are rejected. |
 
 Exercise real Git repositories and two independent clones. Inject rejection, disconnection and interruption at defined boundaries. Tests must go red on the fault they claim to detect. Report implemented coverage separately from planned cases.
+
+## Large offline boards
+
+`large_board.py` verifies complete snapshot data, CSP escaping, immutable source/board refs and complete instruction export despite capped previews. `large_board_fixture.py` builds a valid real-Git snapshot efficiently, without thousands of CLI setup mutations. The full browser fixture has 5,000 primary cards, 50,000 exact files, 1,000 agents, 10,000 checks/messages and 10,500 receipts, plus a second small project.
+
+`board_paging.cjs` checks all seven tabs, page boundaries/sizes, off-page search, project isolation, rapid tab changes, completed-work disclosure, receipt details, empty results, all 50,000 owned paths, Unicode previews, mobile overflow, print and script-disabled fallback. Linux CI installs pinned Playwright for this development-only test; the product remains a standalone offline HTML file with no browser-library dependency.
+
+To run locally, generate a fresh fixture with `python3 test/large_board_fixture.py /tmp/new-bb-scale /path/to/bb`, export `board.html` from that repo, then run `node test/board_paging.cjs /path/to/playwright /tmp/new-bb-scale/board.html /tmp/new-bb-scale`. Set `BB_CHROME` only when using an existing Chrome executable instead of Playwright's managed Chromium.
+
+`surface_board.py` covers immutable surface declarations, editable language policy scaffolding, historical card checks and invalid dependency/ownership partitions. `board_surface.cjs` is an additional browser journey for the retained team demo; the generic large-board browser acceptance covers bounded DAG selection in CI.
+
+`examples/interface-flow/run.py` exercises three scripted actors with concurrent request publication, guarded conflict retry, contested contract acquisition, separate projection checkpointing, pinned consumer adoption, actual source publication and complete release. It does not substitute for language-specific provider/type tests.
+
+## Acceptance records
+
+Keep reusable scenarios and coverage limits here; put execution results, exact revisions and decisions in the source commit/PR and bb evidence. Do not maintain review-round reports. The large-board journey and fixture assembly exceed the 40-line function review trigger to preserve an ordered acceptance scenario and declarative setup; production functions retain separate responsibilities. Pagination bounds mounted DOM, not snapshot size, export memory or search cost.
