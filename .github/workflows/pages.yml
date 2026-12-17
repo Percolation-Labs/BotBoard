@@ -1,0 +1,41 @@
+name: public board demo
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "4.14"
+      - name: Build bb
+        run: |
+          opam install . --deps-only --yes
+          opam exec -- dune build --profile release bin/main.exe
+      - name: Generate the public scripted demonstration
+        run: |
+          python3 examples/interface-flow/run.py "$PWD/_build/default/bin/main.exe" "$RUNNER_TEMP/board-demo"
+          mkdir "$RUNNER_TEMP/board-site"
+          cp "$RUNNER_TEMP/board-demo/board.html" "$RUNNER_TEMP/board-site/index.html"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/board-site
+      - uses: actions/deploy-pages@v4
+        id: deployment

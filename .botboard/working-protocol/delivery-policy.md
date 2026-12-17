@@ -50,3 +50,7 @@ These are agent/reviewer obligations, not a commit-message parser or an ADR engi
 Delivery/merge and CI timing remain project policy. This convention does not import P8's automatic merge, no-PR-tests or custom commit wrapper. Do not rewrite another worker's index/history. An existing user instruction to push or deliver governs authorization.
 
 Preserved from p8-build skills/adr-pull-request.md, philosophy PHIL-16 and ADR-2/3, and language.md at revision 63acfc45d939c488aee25dc7f8cb940f343a6ca6. The ADR shape and Git residence come from that source; the explicit acceptance sections apply its observed-user-outcome principle to PR review.
+
+## Optional public board publication
+
+For a public repository, publish an inspected `bb board export` snapshot with GitHub's standard Pages actions. Follow the shipped examples/github-pages recipe (https://github.com/Percolation-Labs/BotBoard/tree/main/examples/github-pages). Export includes every project's messages, evidence and instruction previews; pagination is not redaction. Upload only the intended HTML, never the repository or scratch. This is opt-in delivery policy, not core protocol or automatic publication. Verify the deployed page and snapshot identity; refresh explicitly when needed.

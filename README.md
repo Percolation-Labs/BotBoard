@@ -203,3 +203,5 @@ The v0 bundle is in `examples/v0/bundle`. The richer `.botboard/working-protocol
 
 
 Source commits state behavioral specifications; PRs carry ADR decisions, acceptance criteria and observed evidence. See the shipped [delivery policy](examples/v0/bundle/delivery-policy.md). Current contracts live beside their owners; change history stays in Git.
+
+Publish an inspected read-only board using the [GitHub Pages recipe](examples/github-pages/readme.md). [Open the scripted public demo](https://percolation-labs.github.io/BotBoard/). Hosting is optional; Pages adds no board authority or live messaging.
