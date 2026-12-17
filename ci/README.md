@@ -5,7 +5,7 @@ Implemented v0: `release.sh pack OUT`, `release.sh sums OUT` and `install.sh --p
 | Entry point | Inputs | Required output / failure contract |
 | --- | --- | --- |
 | `release.sh pack <out>` | Exact captured source tree, VERSION, target toolchain | Versioned archive and source/toolchain manifest; refuse inconsistent inputs |
-| `release.sh sums <out>` | Complete target assets | SHA256SUMS covering exact asset names; fail on missing/duplicate assets |
+| `release.sh sums <out>` | Complete target assets | SHA256SUMS for matching archives; fail when no archive exists |
 | `release.sh publish <out>` | Candidate tag, assets, host credentials | Candidate release; mismatched existing identity fails, no acceptance implied |
 | `release.sh accept <source> <verdict-dir>` | Downloadable candidate, expected checksums, target | Installed-package checks and durable verdict binding version/source/platform/checksum; failure remains failure |
 | `release.sh promote <version> <verdict-dir>` | All target verdicts and unchanged candidate assets | Accepted tag and default-version eligibility; absent/failed evidence blocks |

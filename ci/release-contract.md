@@ -23,14 +23,14 @@ Package: `botboard`. Executable: `bb`. Source: `https://github.com/Percolation-L
 
 Proposed binary archive: `botboard-<version>-<platform>.tar.gz`, containing one `botboard-<version>/` directory:
 
-- `bin/bb`: executable built from the recorded source commit.
-- `share/botboard/`: README, protocol guide/specifications and reusable example bundles, preserving their relative paths. Include the development bundle and agent guide when distributing contributor instructions.
-- `VERSION` and release manifest: version, source commit, platform, toolchain and included bundle tree identities.
+- `bin/bb`: executable built from the exact captured source tree.
+- `share/botboard/`: README, protocol guide/specifications and reusable example bundles, preserving their relative paths. Include `defaults/bundle/` and module-local guidance; preserve their relative paths.
+- Current local packages carry `VERSION`, `PLATFORM`, `BUILD` (source tree and compiler) and `source.tar.gz`. Hosted promotion also requires artifact checksums and acceptance identity as described below.
 - License/notice files once the repository owner has selected terms.
 
 Do not ship credentials, local board records, scratch, `_build`, or a developer checkout. Use an allowlist. Build from exact recorded source; do not mix a dirty prebuilt binary with archived HEAD. A disposable source archive directory is sufficient for release builds; no Git worktree is needed. Check external runtime library requirements on both targets rather than assuming a native binary is self-contained.
 
-Install to a caller-selected prefix, default `~/.local`: `bin/bb` and `share/botboard/`. One payload/layout serves direct install and Homebrew. Dependencies must be measured and documented; Git is required for board operations, an OCaml toolchain should not be required for binary installs.
+The prefix installer stages each payload under `PREFIX/libexec/botboard/install.*` and links `PREFIX/bin/bb`; documentation lives inside that slot at `share/botboard/`. Homebrew installs into its Cellar with its own executable and share paths. Dependencies must be measured and documented; Git is required for board operations, an OCaml toolchain should not be required for binary installs.
 
 ## Stages and interfaces
 

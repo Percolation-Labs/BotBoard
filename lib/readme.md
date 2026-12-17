@@ -8,7 +8,7 @@ An agent has identity; an attempt is a particular execution of work. A card desc
 
 The board is an accepted Git history, normally `refs/heads/botboard` on `origin`. Each transition writes `event.json`, resulting state and a stable operation receipt. Commit-message prose is not the wire format. Ordinary guarded Git publication resolves competing candidates; a lost response requires receipt reconciliation. A name or progress signal grants no authority.
 
-A project selects an immutable working-protocol bundle tree. Attempts pin it. Registration stores data; it does not execute skills. Required capabilities must be understood or refused. Exact encodings and clock assumptions still need agreement; the draft is not an implemented guarantee.
+A project selects an immutable working-protocol bundle tree. Attempts pin it. Registration stores data; it does not execute skills. Required capabilities must be understood or refused. V0 defines its implemented encodings in protocol/v0.md. V1 wire details and lease-clock assumptions remain in the contract-closure register.
 
 Workspace edits and board commits are different effects. A successful board push cannot prove local files were changed atomically. Preparation, application and reconciliation need explicit contracts. Evidence identifies exact content. Handoff preserves bases, drafts, policy and evidence; cleanup must preserve unique work.
 
@@ -36,7 +36,7 @@ No prescribed module names or empty source stubs are needed before implementatio
 ## Daily working loop
 
 1. Read repository instructions and affected contracts; inspect shared changes before editing.
-2. Describe the outcome, permitted/held/impact surfaces and evidence owed. Until claims exist, coordinate explicitly with collaborators.
+2. Describe the outcome, permitted/held/impact surfaces and evidence owed. Use v0 card and resource claims; the richer development bundle remains repository guidance rather than a registered v0 project.
 3. Make one coherent change. Use private scratch as needed; publish finished edits deliberately. Do not create worktrees or duplicate agent checkouts.
 4. Verify the affected contract and negative case. For distributed behavior, use disposable test repos and two clones; clean only directories the test created.
 5. Update affected interfaces and module-local usage guidance. Record the behavioral specification, decision and observed acceptance in commits and the PR; do not add a review report. Preserve unfinished work for the next agent.
@@ -47,11 +47,9 @@ Review source files at 300 lines and functions at 40. Split by responsibility; d
 
 Use the [v1 destination](../protocol/v1-destination.md) as the scope boundary and [closure register](../protocol/contract-closure.md) as the finite list of missing precision. Each card names a V1 outcome, owned interfaces and its evidence. Close dependent contract items before runtime code. Preserve [P8 lessons](../protocol/p8-compatibility.md), especially complete surfaces, explicit lifecycle endings and observed negative cases. New insights may repair contracts; new subsystems need a separate scope change.
 
-## First complete slice
+## Implementation scope
 
-Follow [the implementation order](../protocol/implementation-plan.md). First settle schemas and implement project/bundle registration and inspection. Prove two-clone competition rejects stale state and the accepted bundle can be retrieved exactly. Only then add claims, workspace effects and recovery. Do not make every module, daemon or release mechanism at once.
-
-The [conformance plan](../test/README.md) specifies intended evidence. A build proves compilation only. V0 integration tests prove their listed observations; unimplemented v1 guarantees remain planned. The [release plan](../ci/release-contract.md) separately specifies whether a package can actually be installed.
+V0 implements registration, manual claims, evidence and explicit checkpoint handoff. Use the [v0 contract](../protocol/v0.md) and executable tests for current behavior. The [implementation order](../protocol/implementation-plan.md) describes remaining v1 work, not instructions to recreate v0. Close each dependent contract before adding v1 behavior. The [release contract](../ci/release-contract.md) separates local installation from hosted promotion.
 
 ## Readable implementation
 

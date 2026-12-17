@@ -29,4 +29,4 @@ Read the [bounded v1 destination](v1-destination.md), [operation catalog](operat
 
 The initial topology is one configured board ref, `refs/heads/botboard`, on one configured remote, normally `origin`. Multiple projects may share the board. Local-only mode is a distinct mode and MUST NOT claim distributed exclusivity.
 
-See [wire layout](wire-layout.md), [record fields](records.md) and [conformance cases](../test/README.md). Exact JSON schemas and an executable transition implementation are intentionally not supplied as if already settled. They are prerequisites of the first implementation slice.
+See [wire layout](wire-layout.md), [record fields](records.md) and [conformance cases](../test/README.md). The v1 wire schema and transition details remain bounded contract work. The separate v0 encoding and transition implementation are defined by v0.md and the current client.

@@ -1,6 +1,6 @@
 # Installing and checking v0
 
-Homebrew installation and removal are available through the [private source tap](../Formula/README.md). It manages its own Cellar and dependencies; the prefix installer described below is an alternative.
+Homebrew installation and removal are available through the [public source tap](../Formula/README.md). It manages its own Cellar and dependencies; the prefix installer described below is an alternative.
 
 Source requirements: Git 2.30+, an opam switch with OCaml 4.14+, Dune 3+ and Yojson. Run `opam install . --deps-only`, activate `opam env`, then `sh ci/install.sh --prefix DIR`. Or use `opam install .` to install into the current switch. The opam library package is `botboard`; the executable is `bb`. No shell alias is necessary.
 
@@ -14,7 +14,7 @@ Each install is staged under `PREFIX/libexec/botboard/install.*`; `PREFIX/bin/bb
 
 Run `python3 test/integration.py PREFIX/bin/bb` from the source checkout to exercise the installed client against disposable Git repos. The suite covers local/remote authority, competing claims, lost push response, receipt identity, exact evidence, policy pinning, shared-index preservation and reachable handoff. It does not prove unimplemented lease expiry or shared-file publication.
 
-Hosted binary download discovery, default accepted-version selection, promotion, binary Homebrew formula generation and public opam submission are not implemented. The pinned-source Homebrew formula is implemented. The repo stays private; no publication or license choice is implied by local installability.
+Hosted binary download discovery, default accepted-version selection, promotion, binary Homebrew formula generation and public opam submission are not implemented. The pinned-source Homebrew formula is implemented. The source repository is public. Local installability does not imply a published binary release or selected license.
 
 ## Remove an installation
 

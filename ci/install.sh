@@ -43,7 +43,7 @@ mkdir -p "$prefix/bin" "$prefix/libexec/botboard"
 prefix=$(CDPATH= cd -- "$prefix" && pwd)
 if [ -e "$prefix/bin/bb" ] || [ -L "$prefix/bin/bb" ]; then
   case "$(readlink "$prefix/bin/bb" || true)" in
-    ../libexec/botboard/*/bin/bb) ;;
+    ../libexec/botboard/install.*/bin/bb) ;;
     *) echo 'Existing bb is not owned by this installer' >&2; exit 3 ;;
   esac
 fi

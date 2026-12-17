@@ -2,21 +2,21 @@
 
 BotBoard is a Git-backed board protocol and a small OCaml client, `bb`. Agents share inspectable work, exact file/module surfaces, responsibility, instructions and recoverable drafts. Git remains the storage and transport; ordinary Git remains the way to commit and deliver source.
 
-V0 now implements the basic coordination path. It uses the existing shared working tree and a private Git index for board writes. It creates no worktrees, edits no source files and introduces no daemon or message broker.
+V0 now implements the basic coordination path. It uses the existing shared working tree and Git tree plumbing for board writes, without touching the shared index. Init creates project scaffolding; other coordination operations leave source files alone. It creates no worktrees, daemon or message broker.
 
 ## Install
 
-With Homebrew and GitHub access to this private repository:
+With Homebrew:
 
 ```sh
-gh auth login                    # if not already authenticated
-gh auth setup-git --hostname github.com
 brew tap percolation-labs/botboard https://github.com/Percolation-Labs/BotBoard.git
 brew install percolation-labs/botboard/botboard
 bb --version
 ```
 
-The formula builds pinned source; Homebrew supplies OCaml, Dune and the checksummed JSON dependency. After tapping, `brew install botboard` also works. [Homebrew details](Formula/README.md) cover authentication, examples and removal.
+Homebrew may ask you to trust the formula: `brew trust --formula percolation-labs/botboard/botboard`.
+
+The formula builds pinned source; Homebrew supplies OCaml, Dune and the checksummed JSON dependency. After tapping, `brew install botboard` also works. [Homebrew details](Formula/README.md) cover tap trust, examples and removal.
 
 ### Without Homebrew
 
@@ -38,7 +38,7 @@ A matching-platform binary package requires Git but no OCaml toolchain:
 sh ci/install.sh --archive /path/to/botboard-0.0.13-darwin-arm64.tar.gz --prefix "$HOME/.local"
 ```
 
-Keep the adjacent `.sha256` file with the archive. Build a package using `sh ci/release.sh pack dist`. Hosted binary downloads are not published; Homebrew builds from the pinned private Git source. See [installation details](docs/install.md).
+Keep the adjacent `.sha256` file with the archive. Build a package using `sh ci/release.sh pack dist`. Hosted binary downloads are not published; Homebrew builds from the pinned public Git source. See [installation details](docs/install.md).
 
 ## Start a project
 
@@ -181,6 +181,8 @@ dune build
 dune runtest                    # Python 3; real disposable Git repositories
 python3 test/integration.py "$HOME/.local/bin/bb"  # installed-client acceptance
 ```
+
+These source instructions describe the current checkout; the Homebrew formula selects its pinned release, which can contain an earlier policy layout.
 
 The canonical shipped default is in `defaults/bundle`, including `python-policy.md`. `bb init` copies it into the project-owned `.botboard/bundle/`; edit that copy and run `bb project configure` to select it. The richer `.botboard/working-protocol` remains repository guidance: its v1 capabilities are intentionally rejected by the v0 registration client. Do not claim it is already dogfooded on a live board.
 

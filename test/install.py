@@ -48,6 +48,18 @@ class Install(unittest.TestCase):
         self.assertNotEqual(0, self.install().returncode)
         self.assertEqual("not ours", (self.prefix / "bin/bb").read_text())
 
+    def test_unrelated_symlink_is_preserved(self):
+        (self.prefix / "bin").mkdir(parents=True)
+        target = self.prefix / "libexec/botboard/custom/bin/bb"
+        target.parent.mkdir(parents=True)
+        target.write_text("not installer-owned")
+        link = self.prefix / "bin/bb"
+        link.symlink_to("../libexec/botboard/custom/bin/bb")
+        result = self.install()
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual("../libexec/botboard/custom/bin/bb", str(link.readlink()))
+        self.assertEqual("not installer-owned", target.read_text())
+
     def test_traversal_and_symlink_archives_refused(self):
         for kind in ["traversal", "symlink"]:
             archive = self.root / (kind + ".tar.gz")
