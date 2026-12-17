@@ -2,8 +2,8 @@ class Botboard < Formula
   desc "Git-backed board protocol and small OCaml client"
   homepage "https://github.com/Percolation-Labs/BotBoard"
   url "https://github.com/Percolation-Labs/BotBoard.git",
-      revision: "134a9c77e6aea893b549a855cad7bbd44f1a6354"
-  version "0.0.13"
+      revision: "4c620cea14eef803a4aed7ca89e555da501c6bdc"
+  version "0.0.14"
 
   depends_on "dune" => :build
   depends_on "ocaml" => :build
@@ -19,7 +19,7 @@ class Botboard < Formula
     system "dune", "build", "--profile", "release", "bin/main.exe"
     bin.install "_build/default/bin/main.exe" => "bb"
     (share/"botboard").install "README.md", "AGENTS.md", "PROTOCOL.html", "VERSION",
-                              "protocol", "docs", "examples", "lib", "bin", "test", "ci", ".botboard", ".ocamlformat"
+                              "protocol", "docs", "defaults", "examples", "lib", "bin", "test", "ci", ".botboard", ".ocamlformat"
     (pkgshare/"licenses/yojson").install "vendor/yojson/LICENSE.md"
   end
 
@@ -28,7 +28,9 @@ class Botboard < Formula
       The command is bb. Start in a new directory or an existing Git project:
         bb board init
         bb --help
-      Example project and working protocol:
+      Default policies:
+        #{share}/botboard/defaults/bundle/
+      Example project:
         #{share}/botboard/examples/v0/
       brew uninstall botboard removes this installation, not project boards or drafts.
     EOS
@@ -45,7 +47,7 @@ class Botboard < Formula
     system "git", "commit", "-qm", "Create test source"
     system bin/"bb", "board", "init"
     system bin/"bb", "project", "register", "demo",
-           share/"botboard/examples/v0/bundle", share/"botboard/examples/v0/project.json"
+           share/"botboard/defaults/bundle", share/"botboard/examples/v0/project.json"
     system bin/"bb", "agent", "register", "demo", "builder", "Builder"
     system bin/"bb", "card", "create", "demo", "greeting", "Check greeting", "Greeting works", "app"
     system bin/"bb", "--operation", "brew-claim", "card", "claim", "demo", "greeting", "builder"
@@ -53,7 +55,10 @@ class Botboard < Formula
     assert_equal "local:refs/heads/botboard", state.fetch("authority")
     assert_equal 0, state.fetch("state").fetch("format")
     assert_equal "doing", state.fetch("state").fetch("cards").first.fetch("status")
-    assert_path_exists share/"botboard/examples/v0/bundle/manifest.json"
+    assert_path_exists share/"botboard/defaults/bundle/manifest.json"
+    assert_equal (share/"botboard/defaults/bundle/python-policy.md").read,
+                 (testpath/".botboard/bundle/python-policy.md").read
+    assert_path_exists testpath/".botboard/bundle/skills/work.md"
     system bin/"bb", "board", "export", testpath/"board.html"
     assert_match "Read-only snapshot", (testpath/"board.html").read
   end
