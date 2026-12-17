@@ -2,8 +2,8 @@ class Botboard < Formula
   desc "Git-backed board protocol and small OCaml client"
   homepage "https://github.com/Percolation-Labs/BotBoard"
   url "https://github.com/Percolation-Labs/BotBoard.git",
-      revision: "7f52eb21293496e7170c27e1bf4fa77d418d8e19"
-  version "0.0.12"
+      revision: "134a9c77e6aea893b549a855cad7bbd44f1a6354"
+  version "0.0.13"
 
   depends_on "dune" => :build
   depends_on "ocaml" => :build
@@ -19,7 +19,7 @@ class Botboard < Formula
     system "dune", "build", "--profile", "release", "bin/main.exe"
     bin.install "_build/default/bin/main.exe" => "bb"
     (share/"botboard").install "README.md", "AGENTS.md", "PROTOCOL.html", "VERSION",
-                              "protocol", "docs", "examples", "lib", "test", "ci", ".botboard", ".ocamlformat"
+                              "protocol", "docs", "examples", "lib", "bin", "test", "ci", ".botboard", ".ocamlformat"
     (pkgshare/"licenses/yojson").install "vendor/yojson/LICENSE.md"
   end
 
