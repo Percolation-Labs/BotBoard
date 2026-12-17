@@ -1,5 +1,3 @@
 # Pure protocol boundary
 
-Reserved groups: identity, allocation, surface, transition, preparation, recovery, communication and working_protocol.
-
-Future modules take typed records and requests and return decisions or typed errors. They perform no shell calls, network access, clock reads or filesystem writes. Time and observed state are inputs. Do not add empty modules merely to make the diagram look implemented.
+Domain owns typed v0 records and policy. Codec is their single JSON boundary. Transition makes pure decisions and typed failures; it performs no Git, clock or filesystem IO. See `protocol/v0.md` for the implemented contract. V1 types are added only with their first real behavior.

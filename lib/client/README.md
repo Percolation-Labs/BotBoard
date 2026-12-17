@@ -1,3 +1,3 @@
 # Client boundary
 
-Reserved for reading accepted state, invoking pure decisions and arranging Git/filesystem effects. CLI parsing lives in bin; policy decisions do not. Retry only identifiable operations and surface unknown outcomes honestly. No coordination daemon is required.
+V0 orchestrates capture, observed board state, pure transitions and guarded publication. Stable operation receipts reconcile retries and lost push replies. CLI presentation stays in bin. Source editing, delivery and test execution remain external standard tools.

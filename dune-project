@@ -1,8 +1,11 @@
 (lang dune 3.0)
 (name botboard)
 (generate_opam_files true)
+(source (github Percolation-Labs/BotBoard))
+(authors "Percolation Labs")
+(maintainers "Percolation Labs")
 (package
  (name botboard)
  (synopsis "A Git-backed board protocol and a small OCaml client")
- (description "Scaffold only: protocol drafts, client shell, and example working-protocol bundles.")
- (depends (ocaml (>= 4.14)) dune))
+ (description "Git-backed coordination for agents with explicit surfaces and recoverable handoff.")
+ (depends (ocaml (>= 4.14)) dune yojson))

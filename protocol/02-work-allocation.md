@@ -15,6 +15,8 @@ A card describes an outcome, acceptance, permitted module surface and state. It 
 
 Done cards remain done; follow-up work gets another card. A bundle defines the evidence and delivery conditions needed for finish within core safety constraints.
 
+The [operation catalog](operation-catalog.md) defines renewal, takeover, surface extension and resource release in addition to the card-state transitions above. Waiting retains authority only while its lease remains valid; it does not suspend expiry.
+
 Claims protect explicit resources: a file or module contract. A permitted surface is not a lease on every file in it. A claim includes an expiry, holder and attempt. Renewal and takeover are guarded board transitions. Shared uncommitted contents MUST retain accountable responsibility on hand-back.
 
 Across clones, an accepted claim is one published to the configured authoritative board ref. Offline local claims are provisional. Timeout alone never proves the old worker has stopped; publication must reject stale attempts.

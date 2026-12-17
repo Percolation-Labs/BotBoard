@@ -1,69 +1,126 @@
 # BotBoard
 
-BotBoard is a Git-backed board protocol with a small OCaml client. It lets people and agents name work, describe its surface, claim responsibility, record evidence and hand work over through inspectable Git state.
+BotBoard is a Git-backed board protocol and a small OCaml client, `bb`. Agents share inspectable work, exact file/module surfaces, responsibility, instructions and recoverable drafts. Git remains the storage and transport; ordinary Git remains the way to commit and deliver source.
 
-This repository is a shell, not a functioning board client. Only `--help` and `--version` run. The protocol is a draft to implement and test; no registration, messaging, lease, checkpoint or publication operations exist yet.
+V0 now implements the basic coordination path. It uses the existing shared working tree and a private Git index for board writes. It creates no worktrees, edits no source files and introduces no daemon or message broker.
 
-## The system
+## Install
 
-```text
-people and agents
-       │
-   OCaml client ─── local workspace and private scratch
-       │
-   Git objects + board ref
-       │ fetch / guarded push
-   shared Git remote
-```
-
-There is no required coordinator server, database, agent runtime or message broker. Git stores and transports records. The protocol defines valid transitions. The client checks them. A shared remote accepts distributed updates; each workspace retains its own filesystem.
-
-Start with [A protocol we can inspect. A system we can test.](protocol/README.md).
-
-Open [the interactive protocol guide](PROTOCOL.html) for system and stage diagrams, surfaces, bundle registration and recovery. It is self-contained and works directly from disk:
+From a fresh checkout, install Git 2.30+, OCaml 4.14+, Dune 3+ and Yojson through opam, then:
 
 ```sh
-open PROTOCOL.html
+opam install . --deps-only
+eval "$(opam env)"
+sh ci/install.sh --prefix "$HOME/.local"
+export PATH="$HOME/.local/bin:$PATH"
+bb --version
 ```
 
-## Protocol versus working protocol
+Alternatively, `opam install .` installs `bb` into the current opam switch. Python 3 is needed only to run the acceptance tests, not to use the binary.
 
-The core protocol defines identities, cards, surfaces, claims, events, evidence, recovery and synchronization. It does not hard-code one team's prompts or workflow preferences.
+A matching-platform binary package requires Git but no OCaml toolchain:
 
-A project's working protocol is a registered, immutable bundle of settings and skills. The board stores the bundle contents and the project's selected revision. Each claim pins that revision so agents can discover the same rules. Registration is specified in [working protocols](protocol/08-working-protocols.md), not implemented.
+```sh
+sh ci/install.sh --archive /path/to/botboard-0.0.1-darwin-arm64.tar.gz --prefix "$HOME/.local"
+```
 
-The [shared-tree example](examples/bundles/shared-tree/README.md) illustrates our opinionated approach: one shared working tree per workspace, small private scratch spaces, explicit file and contract claims, frequent publication, and exact-content verification. `try` is optional, never a default step or prerequisite. Other teams can supply other bundles without replacing the board protocol.
+Keep the adjacent `.sha256` file with the archive. Build a package using `sh ci/release.sh pack dist`. There are no hosted downloads or published Homebrew packages yet. See [installation details](docs/install.md).
 
-## Build the shell
+## Start a project
 
-Requires OCaml 4.14+ and Dune 3.0+.
+The [copyable walkthrough](examples/v0/README.md) takes a fresh Git project through registration, a card, evidence and completion, then a cross-machine handoff.
 
-With an opam-managed compiler, activate its environment first (`eval "$(opam env)"`).
+From the BotBoard checkout, create a fresh sibling project (Git needs your usual `user.name` and `user.email`):
+
+```sh
+BB_SOURCE="$PWD"
+mkdir ../my-bb-project
+cd ../my-bb-project
+git init
+printf 'hello\n' > hello.txt
+git add hello.txt
+git commit -m 'Add greeting'
+bb init                         # local authority, explicit in status
+# For shared authority, configure origin first, then use:
+# bb init --remote origin
+bb project register demo "$BB_SOURCE/examples/v0/bundle" "$BB_SOURCE/examples/v0/project.json"
+bb agent register demo ada Ada
+bb card create demo greeting 'Deliver greeting' 'Greeting is verified' app
+bb --operation greeting-1 claim demo greeting ada
+bb acquire demo greeting ada greeting-1 file hello.txt
+bb status
+```
+
+`project.json` maps every tracked source file to exactly one module. Policies have defaults and are registered with the project:
+
+```json
+{
+  "modules": {"app": ["hello.txt"]},
+  "finish_policy": "verified",
+  "max_active_cards": 20
+}
+```
+
+`finish_policy` is `verified` (default), `commit`, or `central`. Active claims pin their policy and instruction bundle; later configuration changes affect new attempts. Unknown settings fail rather than being ignored. Evidence is an attributed report of checks you actually ran, not automatic execution or authentication of those checks.
+
+## Uninstall
+
+For an opam installation, use `opam remove botboard` in the switch where you installed it.
+
+For `ci/install.sh`, remove the installed command and its retained versions. Set `bb_prefix` to the same prefix used at installation; this check refuses an unrelated `bb`:
+
+```sh
+bb_prefix="$HOME/.local"
+case "$(readlink "$bb_prefix/bin/bb")" in
+  ../libexec/botboard/install.*/bin/bb)
+    rm "$bb_prefix/bin/bb" && rm -rf "$bb_prefix/libexec/botboard"
+    ;;
+  *) printf '%s\n' 'No installer-owned bb found at this prefix; nothing removed.' ;;
+esac
+```
+
+Close running `bb` commands first. This removes binaries, bundled documentation and retained rollback versions only. Your source repositories, board refs, project configuration and scratch remain intact. Keep a shared `~/.local/bin` PATH entry if other tools use it. See [installation and removal details](docs/install.md).
+
+## What works in v0
+
+- Local or remote-backed boards, guarded publication and stable retry receipts.
+- Projects, exact module/file maps, immutable instruction bundles and named agents.
+- Cards, manual claims, file/contract acquisition, waiting/resuming and policy-gated completion.
+- Exact-commit evidence and durable addressed messages.
+- Explicit scratch checkpoint on hand-back, with committed bases retained in Git; restore into a new private directory on another clone.
+
+Claims have no automatic expiry or takeover. Coordination assumes cooperating agents. Scratch capture includes only the supplied directory and committed source base; it does not silently capture every dirty file. Source editing, committing and pushing remain explicit Git operations. Automatic put/merge, continuous autosave, cursor-based messaging and built-in verification are outside v0.
+
+## Protocol and destination
+
+Read [the executable v0 contract](protocol/v0.md) for current behavior. The [v1 destination](protocol/v1-destination.md), [operation catalog](protocol/operation-catalog.md) and [closure register](protocol/contract-closure.md) define the bounded next version. They are not claims that all v1 operations already exist. [P8 lessons](docs/p8-lessons.md) records what survives from the experiment.
+
+The [interactive guide](PROTOCOL.html) describes the destination with diagrams and tabs. Its v0 status links distinguish implemented behavior from the ideal. Open it with `open PROTOCOL.html` on macOS.
+
+## Developing BotBoard
+
+Start with [AGENTS.md](AGENTS.md), the [manifesto](.botboard/working-protocol/MANIFESTO.md) and [agent guide](docs/agent-guide.md). Divide responsibility through small `.mli` contracts, keep files/functions small, and reuse Git. No per-agent worktrees. Each implementation fills a named requirement; new v2 ideas must not become hidden prerequisites.
 
 ```sh
 dune build
-dune exec botboard -- --help
-dune exec botboard -- --version
+dune runtest                    # Python 3; real disposable Git repositories
+python3 test/integration.py "$HOME/.local/bin/bb"  # installed-client acceptance
 ```
 
-Dune generates `botboard.opam` from `dune-project`. There are no external OCaml library dependencies yet. Protocol tests have not been implemented; building the shell does not validate the proposed guarantees.
+The v0 bundle is in `examples/v0/bundle`. The richer `.botboard/working-protocol` remains repository guidance: its v1 capabilities are intentionally rejected by the v0 registration client. Do not claim it is already dogfooded on a live board.
 
 ## Layout
 
-| Directory | Purpose |
+| Path | Responsibility |
 | --- | --- |
-| `protocol/` | Normative draft, grouped by concern, with invariants and acceptance cases. |
-| `lib/protocol/` | Reserved home for pure protocol types and transition decisions. |
-| `lib/git/` | Reserved boundary for standard Git commands and publication. |
-| `lib/workspace/` | Reserved local scratch, capture and restore boundary. |
-| `lib/client/` | Reserved orchestration between those boundaries. |
-| `bin/` | CLI shell; no protocol logic. |
-| `examples/bundles/` | Example registered settings and agent skills. |
-| `examples/board/` | Illustrative wire records, not live board state. |
-| `test/` | Planned conformance cases; no passing claims implied. |
+| `lib/protocol/` | Typed state, encoding, policy and pure transitions |
+| `lib/git/` | Standard Git processes, objects, refs and publication |
+| `lib/workspace/` | Explicit capture and private restore; no shared-file mutation |
+| `lib/client/` | Orchestration and receipt reconciliation |
+| `bin/` | CLI arguments, JSON output, help and exit codes |
+| `protocol/`, `docs/` | Current contract, bounded destination and implementation guidance |
+| `examples/v0/` | Runnable project and working-protocol example |
+| `test/` | V0 executable acceptance and future v1 case matrix |
+| `ci/`, `.github/workflows/`, `Formula/` | Local packaging/install, CI acceptance and inactive hosted release templates |
 
-## Implementation boundary
-
-Reuse Git for objects, hashing, trees, commits, refs and transport. Keep protocol decisions pure and separate from processes and filesystems. Make errors typed, publication guarded and retries identifiable. Keep optional execution views out of core state.
-
-Build the smallest vertical slice first: register a project and working-protocol bundle, read them back from another clone, and reject a stale competing registration. Then add claims, evidence and recovery under the same transition model. See [implementation plan](docs/implementation-plan.md).
+[Release contracts](docs/releases.md) describe the wider distribution destination. Local packaging is implemented; publishing, promotion and Homebrew remain future work. License terms have not been selected; no public registry release is claimed.

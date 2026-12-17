@@ -1,3 +1,5 @@
-(** Package metadata only. No board operations are implemented. *)
+(** Package metadata. *)
 val version : string
 val status : string
+module Client = Client
+module Fault = Fault

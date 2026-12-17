@@ -1,2 +1,4 @@
-let version = "0.0.0-dev"
-let status = "scaffold: no board operations implemented"
+let version = Version.value
+let status = "v0: explicit Git-backed coordination"
+module Client = Client
+module Fault = Fault

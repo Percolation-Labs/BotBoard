@@ -1,0 +1,4 @@
+(rule
+ (alias runtest)
+ (deps integration.py (source_tree ../examples))
+ (action (run python3 %{dep:integration.py} %{exe:../bin/main.exe})))

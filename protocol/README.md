@@ -1,8 +1,10 @@
 # A protocol we can inspect. A system we can test.
 
-Status: draft 0.1. No protocol operations are implemented. MUST, MUST NOT and SHOULD below define intended conformance, not claims about the current client.
+Status: v1 design draft. The [v0 contract](v0.md) describes implemented behavior and its narrower wire format. MUST, MUST NOT and SHOULD in the v1 documents define the destination, not complete current-client conformance.
 
 BotBoard is a versioned agreement over Git-backed state. Clients execute its transitions; a Git remote accepts a shared history. Human instructions are supplied by a project-selected working-protocol bundle.
+
+Read the [bounded v1 destination](v1-destination.md), [operation catalog](operation-catalog.md) and [contract closure register](contract-closure.md) before implementing. The destination is fixed enough to divide work; seven explicit contract details still block dependent implementation.
 
 ## Concerns
 

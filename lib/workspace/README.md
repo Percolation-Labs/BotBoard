@@ -1,3 +1,3 @@
 # Workspace boundary
 
-Reserved for scratch lifecycle, coherent checkpoint capture, safe restore and explicit shared-file publication. This boundary owns local effects and their reconciliation. It does not decide who owns a resource. No per-agent worktree is required. Optional execution views are separate and must be disposable.
+V0 captures explicit regular-file scratch and a committed base, then restores drafts into a new private directory. It never edits shared source. Symlinks and special files are refused; changed capture is detected and retried by the caller. Shared-file put, exclusion and reconciliation remain v1 contracts. No worktrees are created.

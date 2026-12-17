@@ -12,6 +12,11 @@ projects/<project-id>/
   surface.json                      # module/file/dependency/resource map
   agents/<agent-id>.json
   cards/<card-id>.json
+  attempts/<attempt-id>.json
+  messages/<message-id>.json         # durable addressable messages / needs
+  acknowledgments/<ack-id>.json      # delivery acknowledgment, not action success
+  evidence/<evidence-id>.json        # exact verification/delivery/acceptance facts
+  effects/<operation-id>.json        # shared prepared/reconciled effect facts
   claims/<claim-id>.json
   checkpoints/<checkpoint-id>/
     manifest.json
