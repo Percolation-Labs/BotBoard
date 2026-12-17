@@ -35,36 +35,41 @@ Alternatively, `opam install .` installs `bb` into the current opam switch. Pyth
 A matching-platform binary package requires Git but no OCaml toolchain:
 
 ```sh
-sh ci/install.sh --archive /path/to/botboard-0.0.6-darwin-arm64.tar.gz --prefix "$HOME/.local"
+sh ci/install.sh --archive /path/to/botboard-0.0.7-darwin-arm64.tar.gz --prefix "$HOME/.local"
 ```
 
 Keep the adjacent `.sha256` file with the archive. Build a package using `sh ci/release.sh pack dist`. Hosted binary downloads are not published; Homebrew builds from the pinned private Git source. See [installation details](docs/install.md).
 
 ## Start a project
 
-The [copyable walkthrough](examples/v0/README.md) takes a fresh Git project through registration, a card, evidence and completion, then a cross-machine handoff.
-
-From the BotBoard checkout, create a fresh sibling project (Git needs your usual `user.name` and `user.email`):
+Start in a new directory or an existing Git project:
 
 ```sh
-BB_SOURCE="$PWD"
-mkdir ../my-bb-project
-cd ../my-bb-project
-bb board init                    # creates Git here if needed
-printf 'hello\n' > hello.txt
-git add hello.txt
-git commit -m 'Add greeting'
-# For shared authority, configure origin first, then use:
-# bb board init --remote origin
-bb project register demo "$BB_SOURCE/examples/v0/bundle" "$BB_SOURCE/examples/v0/project.json"
-bb agent register demo ada Ada
-bb card create demo greeting 'Deliver greeting' 'Greeting is verified' app
-bb --operation greeting-1 card claim demo greeting ada
-bb resource acquire demo greeting ada greeting-1 file hello.txt
+mkdir my-project
+cd my-project
+bb init                         # directory name becomes the project ID
+bb board open
+```
+
+`bb init demo` chooses an explicit ID. `bb board init` and `bb project init` provide the same default setup. Init creates `.botboard/project.json`, an editable instruction bundle under `.botboard/bundle/`, and an `AGENTS.md` entrypoint only if none exists. Defaults are one `project` module, `verified` completion, a 20-card limit and a registered agent named `you`. The module initially owns committed files and the new scaffold files; add new paths to the map before claiming them. Untracked drafts are not automatically enrolled.
+
+If Git has no source history, init creates an empty root commit to establish project identity. It does not stage or commit your files, touch your index, or replace an existing source commit. Review and commit the scaffold with ordinary Git when ready.
+
+```sh
+bb card create my-project first 'Make the first change' 'The check passes' project
+bb --operation first-1 card claim my-project first you
 bb board status
 ```
 
-`project.json` maps every tracked source file to exactly one module. Policies have defaults and are registered with the project:
+### Change the project configuration
+
+Edit `.botboard/project.json` and, if needed, `.botboard/bundle/skills/WORK.md`, then apply them:
+
+```sh
+bb project configure
+```
+
+For example, the configuration uses this shape (retain your generated file list):
 
 ```json
 {
@@ -73,6 +78,10 @@ bb board status
   "max_active_cards": 20
 }
 ```
+
+Init never reapplies defaults over an existing registered project. It preserves existing scaffold files and refuses an unrelated `.botboard` directory. `project register <id> <bundle-dir> <map.json>` creates only and rejects an existing ID; `project configure <id> <bundle-dir> <map.json>` explicitly updates an existing project. Configuration cannot change source identity, orphan card modules, or change the map while attempts are active. It does not edit your local input files.
+
+For a board without a starter project, use `bb board init --bare`. The [explicit registration walkthrough](examples/v0/README.md) covers that flow and cross-machine handoff. To select shared authority, configure your Git remote first and use `bb board init --remote origin`.
 
 `finish_policy` is `verified` (default), `commit`, or `central`. Active claims pin their policy and instruction bundle; later configuration changes affect new attempts. Unknown settings fail rather than being ignored. Evidence is an attributed report of checks you actually ran, not automatic execution or authentication of those checks.
 
@@ -104,7 +113,7 @@ esac
 
 Close running `bb` commands first. This removes binaries, bundled documentation and retained rollback versions only. Your source repositories, board refs, project configuration and scratch remain intact. Keep a shared `~/.local/bin` PATH entry if other tools use it. See [installation and removal details](docs/install.md).
 
-`bb board init` works in a fresh directory without a preceding `git init`. It leaves existing files untracked, makes no source commit, and reuses an existing repository (including when run in a subdirectory). Project registration still requires a committed source HEAD. To use `--remote origin`, configure that Git remote first.
+
 
 ## Terminal output and command groups
 

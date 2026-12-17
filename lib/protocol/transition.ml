@@ -1,6 +1,6 @@
 open Domain
 type action =
- | Project of project | Agent of string * string * string
+ | Project of project | Configure of project | Agent of string * string * string
  | Create of string * string * string * string * string list
  | Claim of string * string * string
  | Work of string * string * string * string * string * string
@@ -76,7 +76,10 @@ let evidence (s:t) p c actor attempt commit check outcome =
 let apply ~operation action (s:t) =
   id operation;
   match action with
-  | Project p -> project_action s p
+  | Project p ->
+    if List.exists (fun (old:project)->old.id=p.id) s.projects then Fault.conflict "Project already exists; use bb project configure to update it";
+    project_action s p
+  | Configure p -> ignore (project s p.id); project_action s p
   | Agent (p,a,name) -> ignore (project s p); id a; nonempty name;
     output {s with agents={project=p;id=a;name}::List.filter (fun (x:agent)->x.project<>p || x.id<>a) s.agents} (Json.obj ["agent",Json.str a])
   | Create (p,c,t,a,ms) -> create s p c t a ms

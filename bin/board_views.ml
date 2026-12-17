@@ -45,7 +45,7 @@ let recovery cards =
 let activity project receipts =
  let relevant r = try match get "args" (Yojson.Basic.from_string (value "request" r)) with
  | `List args -> (match List.map string args with
-   | "project"::"register"::p::_ | "agent"::"register"::p::_ | "card"::"create"::p::_ -> p=project
+   | "project"::("register"|"configure")::p::_ | "agent"::"register"::p::_ | "card"::"create"::p::_ -> p=project
    | _::p::_ -> p=project | _ -> false)
  | _ -> false with Yojson.Json_error _ -> false in
  let receipt r="<details><summary>"^code (value "id" r)^"</summary><pre>"^

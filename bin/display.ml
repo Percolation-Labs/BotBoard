@@ -67,12 +67,13 @@ let summary color j =
  | _ -> ""
 let render ~color ~command j =
  match command with
- | "init"::_ ->
+ | "init"::_ | "project"::"init"::_ ->
    let p=Terminal.paint color in
    let created=get "git_initialized" j=`Bool true in
-   p "32" "✓ Board ready"^"\n  "^p "2" (value "authority" j)^"\n"^
-   (if created then "\n  Created a Git repository here. Your files were left untouched.\n  Commit your source before registering a project.\n" else "")^
-   "\n  Next: bb board status · bb project --help\n"
+   p "32" (if value "project" j="" then "✓ Board ready" else "✓ Project ready · "^value "project" j)^"\n  "^p "2" (value "authority" j)^"\n"^
+   (if created then "\n  Created a Git repository here.\n" else "")^
+   (if get "source_initialized" j=`Bool true then "  Created an empty source root; existing files and staged work are unchanged.\n" else "")^
+   "\n  Next: "^(if value "next" j="" then "bb board status · bb project --help" else value "next" j)^"\n"
  | ["status"] -> status color j
  | ["messages";project] -> Terminal.paint color "1;34" ("bb / messages · "^project)^"\n"^section color "Messages" (List.map (message color) (rows j))
  | _ ->

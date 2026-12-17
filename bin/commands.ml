@@ -1,11 +1,14 @@
 let groups = [
  "board", "Inspect and connect to a board", [
-   "init [--remote origin]", "Create Git if needed, then initialize the board";
+   "init [project] [--bare] [--remote origin]", "Start a default project; --bare creates only the board";
    "status", "Show cards, holders, check results and messages";
    "open", "Open a local HTML snapshot in your browser";
    "export <file.html>", "Save a standalone HTML snapshot to a new file"];
  "project", "Register a project and its policy", [
-   "register <project> <bundle-dir> <map.json>", "Register or update project configuration"];
+   "init [project]", "Start a shell project with shared-tree defaults";
+   "register <project> <bundle-dir> <map.json>", "Create a project; refuses an existing ID";
+   "configure", "Apply edited .botboard/project.json and bundle to the local project";
+   "configure <project> <bundle-dir> <map.json>", "Explicitly update an existing project"];
  "agent", "Name the people or agents doing work", [
    "register <project> <agent> <name>", "Register or rename an agent"];
  "card", "Move an outcome through its lifecycle", [
@@ -42,8 +45,11 @@ let overview () =
  let rows=List.map (fun (g,d,_)->Printf.sprintf "  %-13s %s" g d) groups in
  "bb — a Git-backed board for shared work\n\nUsage: bb [options] <group> <command>\n\n"^
  String.concat "\n" rows^
- "\n\nStart here\n  bb board init\n  bb board status\n  bb card --help\n\nOutput\n  --json                 Stable JSON for scripts\n  --pretty               Readable text, including when piped\n  --color auto|always|never\n                         Auto uses colour in a terminal; NO_COLOR is respected\n  --operation <id>       Stable mutation ID for safe retries\n  --help, -h             Help for this command group\n  --version              Installed version\n\nTerminal output is readable by default; pipes retain JSON.\nLegacy commands such as bb status and bb claim remain aliases.\nNo worktrees, automatic expiry or implicit source edits.\n"
+ "\n\nStart here\n  bb board init\n  bb board status\n  bb card --help\n\nOutput\n  --json                 Stable JSON for scripts\n  --pretty               Readable text, including when piped\n  --color auto|always|never\n                         Auto uses colour in a terminal; NO_COLOR is respected\n  --operation <id>       Stable mutation ID for safe retries\n  --help, -h             Help for this command group\n  --version              Installed version\n\nTerminal output is readable by default; pipes retain JSON.\nLegacy commands such as bb status and bb claim remain aliases.\nDefault init creates editable rules and an empty source root if needed.
+No worktrees or automatic expiry.\n"
 let help = function
+ | ["init";"--help"] | ["board";"init";"--help"] | ["project";"init";"--help"] ->
+   Some "bb init [project] [--remote origin]\n\nCreates editable .botboard rules and a registered default project.\nUses verified completion, a 20-card limit and one shared working tree.\nAdds AGENTS.md only if absent. An unborn source gets an empty root commit;\nexisting files and the Git index stay untouched. Repeated init preserves setup.\nUse bb board init --bare for board-only initialization.\nEdit .botboard/project.json and run bb project configure to apply changes.\n"
  | [] | ["--help"] | ["-h"] | ["help"] -> Some (overview ())
  | [g] | [g;"--help"] | [g;"-h"] | ["help";g] -> group_help g
  | _ -> None

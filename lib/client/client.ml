@@ -42,7 +42,7 @@ let bound_commit project_id spec =
 let prepare args =
   let open Transition in
   match args with
-  | ["project";"register";p;bundle;map] ->
+  | ["project";("register"|"configure" as command);p;bundle;map] ->
     let tree=Capture.bundle bundle in
     let settings=Json.parse (Process.read map) in
     let root=Process.git ["rev-list";"--max-parents=0";source ()] in
@@ -50,7 +50,7 @@ let prepare args =
     let tracked=Process.git ["ls-tree";"-r";"--name-only";source ()] |> String.split_on_char '\n' in
     let owned=List.concat_map snd project.modules in
     List.iter (fun path->if path<>"" && not (List.mem path owned) then Fault.invalid ("Unmapped tracked file: "^path)) tracked;
-    Project project,["bundles/"^tree,tree],[Json.str tree;Codec.project project]
+    (if command="register" then Project project else Configure project),["bundles/"^tree,tree],[Json.str tree;Codec.project project]
   | ["agent";"register";p;a;name] -> Agent(p,a,name),[],[]
   | "card"::"create"::p::c::title::acceptance::modules -> Create(p,c,title,acceptance,modules),[],[]
   | ["claim";p;c;a] -> Claim(p,c,a),[],[]

@@ -1,0 +1,90 @@
+"""Default setup preserves source, protects existing records and applies explicit configuration."""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+BB = str(Path(sys.argv.pop(1)).resolve())
+
+class Setup(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="bb-setup-")
+        self.addCleanup(self.tmp.cleanup)
+        self.repo = Path(self.tmp.name)
+
+    def call(self, *args, code=0):
+        p = subprocess.run([BB, "--json", *args], cwd=self.repo, capture_output=True, text=True)
+        self.assertEqual(code, p.returncode, p.stderr)
+        return json.loads(p.stdout) if code == 0 else p
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.repo, text=True).strip()
+
+    def test_defaults_repeat_configure_and_claim(self):
+        (self.repo / "notes.txt").write_text("unique draft")
+        result = self.call("init", "demo")
+        self.assertTrue(result["source_initialized"])
+        self.assertEqual("", self.git("ls-files"))
+        self.assertEqual("", self.git("ls-tree", "-r", "--name-only", "HEAD"))
+        self.assertEqual("unique draft", (self.repo / "notes.txt").read_text())
+        state = self.call("board", "status")
+        project = state["state"]["projects"][0]
+        self.assertEqual("verified", project["finish_policy"])
+        self.assertEqual(20, project["max_active_cards"])
+        self.assertIn(".botboard/project.json", project["modules"]["project"])
+        self.assertFalse(self.call("board", "init")["project_created"])
+        self.assertEqual(state, self.call("board", "status"))
+        self.call("card", "create", "demo", "first", "First change", "Check passes", "project")
+        attempt = self.call("card", "claim", "demo", "first", "you")["operation_id"]
+        path = self.repo / ".botboard/project.json"
+        settings = json.loads(path.read_text())
+        settings["finish_policy"] = "commit"
+        path.write_text(json.dumps(settings))
+        before = self.call("board", "status")
+        self.call("init")
+        self.assertEqual(settings, json.loads(path.read_text()))
+        self.assertEqual(before, self.call("board", "status"))
+        self.call("project", "register", "demo", ".botboard/bundle", str(path), code=3)
+        self.assertEqual(before, self.call("board", "status"))
+        self.call("project", "configure")
+        after = self.call("board", "status")["state"]
+        self.assertEqual("commit", after["projects"][0]["finish_policy"])
+        self.assertEqual("verified", after["cards"][0]["holding"]["policy"])
+        self.assertEqual(attempt, after["cards"][0]["holding"]["attempt"])
+        settings["modules"]["project"].append("notes.txt")
+        path.write_text(json.dumps(settings))
+        self.call("project", "configure", code=3)
+        self.assertEqual(after, self.call("board", "status")["state"])
+        self.call("project", "configure", "unknown", ".botboard/bundle", str(path), code=2)
+
+    def test_existing_index_and_source_are_unchanged(self):
+        self.git("init", "-q")
+        self.git("config", "user.name", "Test")
+        self.git("config", "user.email", "test@localhost")
+        (self.repo / "existing.txt").write_text("committed")
+        self.git("add", "existing.txt")
+        self.git("commit", "-qm", "Existing source")
+        head = self.git("rev-parse", "HEAD")
+        (self.repo / "existing.txt").write_text("staged work")
+        self.git("add", "existing.txt")
+        (self.repo / "AGENTS.md").write_text("existing agent rules")
+        index = (self.repo / ".git/index").read_bytes()
+        self.call("project", "init", "existing")
+        self.assertEqual("existing agent rules", (self.repo / "AGENTS.md").read_text())
+        self.assertEqual(head, self.git("rev-parse", "HEAD"))
+        self.assertEqual(index, (self.repo / ".git/index").read_bytes())
+        self.assertEqual("staged work", (self.repo / "existing.txt").read_text())
+        self.assertIn("existing.txt", self.call("board", "status")["state"]["projects"][0]["modules"]["project"])
+
+    def test_existing_scaffold_is_preserved(self):
+        directory = self.repo / ".botboard"
+        directory.mkdir()
+        (directory / "project.json").write_text("existing user config")
+        self.call("init", code=3)
+        self.assertEqual("existing user config", (directory / "project.json").read_text())
+        self.assertEqual([], self.call("board", "status")["state"]["projects"])
+
+if __name__ == "__main__":
+    unittest.main()

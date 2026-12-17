@@ -1,5 +1,6 @@
 type action =
  | Project of Domain.project
+ | Configure of Domain.project
  | Agent of string * string * string
  | Create of string * string * string * string * string list
  | Claim of string * string * string

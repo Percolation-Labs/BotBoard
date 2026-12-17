@@ -6,7 +6,7 @@ Install `bb`, then set `BB_SOURCE` to this BotBoard checkout's absolute path. Al
 export BB_SOURCE=/absolute/path/to/BotBoard
 mkdir bb-demo
 cd bb-demo
-bb board init
+bb board init --bare
 printf 'hello\n' > hello.txt
 git add hello.txt
 git commit -m 'Add greeting'
@@ -24,7 +24,7 @@ bb card finish demo greeting ada greeting-1 "$commit"
 bb board status
 ```
 
-For shared authority, configure a normal Git remote and push your source, then use `bb board init --remote origin` instead of local initialization. Each other clone uses that same command. Board state lives on its own ref; it is never checked out over your source. An existing remote choice is preserved by plain `bb board init`.
+For shared authority, configure a normal Git remote and push your source, then use `bb board init --bare --remote origin` instead of local initialization. Each other clone uses that same command. Board state lives on its own ref; it is never checked out over your source. An existing remote choice is preserved by plain `bb board init --bare`.
 
 ## Hand work over
 

@@ -77,7 +77,7 @@ class Board(unittest.TestCase):
         return self.bb("claim", "demo", name, actor)["operation_id"]
 
     def test_lifecycle_evidence_and_no_source_effects(self):
-        self.bb("init")
+        self.bb("init", "--bare")
         self.register()
         self.card()
         attempt = self.claim()
@@ -98,7 +98,7 @@ class Board(unittest.TestCase):
         self.assertEqual(1, len(run(self.repo, "git", "worktree", "list").stdout.splitlines()))
 
     def test_receipt_conflict_and_resource_authority(self):
-        self.bb("init")
+        self.bb("init", "--bare")
         self.register()
         self.card()
         first = self.bb("--operation", "stable", "claim", "demo", "one", "ada")
@@ -117,7 +117,7 @@ class Board(unittest.TestCase):
         run(self.root, "git", "init", "--bare", "-q", str(remote))
         run(self.repo, "git", "remote", "add", "origin", str(remote))
         run(self.repo, "git", "push", "-q", "origin", "HEAD:main")
-        self.bb("init", "--remote", "origin")
+        self.bb("init", "--bare", "--remote", "origin")
         self.register()
         self.card()
         attempt = self.claim()
@@ -127,7 +127,7 @@ class Board(unittest.TestCase):
         self.bb("hand-back", "demo", "one", "ada", attempt, str(scratch))
         clone = self.root / "second"
         run(self.root, "git", "clone", "-q", "-b", "main", str(remote), str(clone))
-        self.bb("init", "--remote", "origin", repo=clone)
+        self.bb("init", "--bare", "--remote", "origin", repo=clone)
         new = self.bb("claim", "demo", "one", "bob", repo=clone)["operation_id"]
         self.assertNotEqual(attempt, new)
         dest = self.root / "restored"
@@ -142,12 +142,12 @@ class Board(unittest.TestCase):
 
 
     def test_policy_pin_and_failed_evidence_supersedes_pass(self):
-        self.bb("init")
+        self.bb("init", "--bare")
         self.register()
         self.card()
         attempt = self.claim()
         self.map.write_text(json.dumps({"modules":{"app":["hello.txt"]}, "finish_policy":"commit"}))
-        self.bb("project", "register", "demo", str(ROOT / "examples/v0/bundle"), str(self.map))
+        self.bb("project", "configure", "demo", str(ROOT / "examples/v0/bundle"), str(self.map))
         self.assertEqual(3, self.bb("finish", "demo", "one", "ada", attempt, self.commit, ok=False).returncode)
         self.bb("evidence", "demo", "one", "ada", attempt, self.commit, "test", "passed")
         self.bb("evidence", "demo", "one", "ada", attempt, self.commit, "test", "failed")
@@ -161,12 +161,12 @@ class Board(unittest.TestCase):
         run(self.root, "git", "init", "--bare", "-q", str(remote))
         run(self.repo, "git", "remote", "add", "origin", str(remote))
         run(self.repo, "git", "push", "-q", "origin", "HEAD:main")
-        self.bb("init", "--remote", "origin")
+        self.bb("init", "--bare", "--remote", "origin")
         self.register()
         self.card()
         clone = self.root / "contender"
         run(self.root, "git", "clone", "-q", "-b", "main", str(remote), str(clone))
-        self.bb("init", "--remote", "origin", repo=clone)
+        self.bb("init", "--bare", "--remote", "origin", repo=clone)
         with concurrent.futures.ThreadPoolExecutor(2) as pool:
             futures = [pool.submit(self.bb, "claim", "demo", "one", actor, repo=repo, ok=False)
                        for actor, repo in [("ada", self.repo), ("bob", clone)]]
@@ -187,7 +187,7 @@ class Board(unittest.TestCase):
 
 
     def test_grouped_commands_and_terminal_views(self):
-        self.bb("board", "init")
+        self.bb("board", "init", "--bare")
         self.register()
         self.card()
         first = self.bb("--operation", "grouped-claim", "card", "claim", "demo", "one", "ada")
@@ -230,7 +230,7 @@ class Board(unittest.TestCase):
         fresh = self.root / "fresh project"
         fresh.mkdir()
         (fresh / "notes.txt").write_text("keep this draft")
-        initial = self.bb("board", "init", repo=fresh)
+        initial = self.bb("board", "init", "--bare", repo=fresh)
         self.assertTrue(initial["git_initialized"])
         self.assertTrue((fresh / ".git").is_dir())
         self.assertEqual("keep this draft", (fresh / "notes.txt").read_text())
@@ -239,7 +239,7 @@ class Board(unittest.TestCase):
         tip = self.bb("board", "status", repo=fresh)["board_commit"]
         nested = fresh / "nested"
         nested.mkdir()
-        again = self.bb("board", "init", repo=nested)
+        again = self.bb("board", "init", "--bare", repo=nested)
         self.assertFalse(again["git_initialized"])
         self.assertFalse(again["initialized"])
         self.assertFalse((nested / ".git").exists())
@@ -249,17 +249,17 @@ class Board(unittest.TestCase):
         broken = self.root / "broken"
         broken.mkdir()
         (broken / ".git").write_text("gitdir: missing-repository")
-        self.assertNotEqual(0, self.bb("board", "init", repo=broken, ok=False).returncode)
+        self.assertNotEqual(0, self.bb("board", "init", "--bare", repo=broken, ok=False).returncode)
         self.assertEqual("gitdir: missing-repository", (broken / ".git").read_text())
         fresh = self.root / "remote-without-git"
         fresh.mkdir()
-        error = self.bb("board", "init", "--remote", "origin", repo=fresh, ok=False)
+        error = self.bb("board", "init", "--bare", "--remote", "origin", repo=fresh, ok=False)
         self.assertEqual(2, error.returncode)
         self.assertIn("git remote add", error.stderr)
         self.assertFalse((fresh / ".git").exists())
 
     def test_validation_and_policy(self):
-        self.bb("init")
+        self.bb("init", "--bare")
         bad = self.root / "bad.json"
         bad.write_text('{"modules":{"app":["../escape"]}}')
         self.assertEqual(2, self.bb("project", "register", "demo", str(ROOT / "examples/v0/bundle"), str(bad), ok=False).returncode)

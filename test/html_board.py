@@ -24,7 +24,7 @@ class HtmlBoard(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.repo = self.root / "project"
         self.repo.mkdir()
-        self.call("board", "init")
+        self.call("board", "init", "--bare")
 
     def call(self, *args, env=None, code=0):
         result = subprocess.run([BB, "--json", *args], cwd=self.repo, env=env,
