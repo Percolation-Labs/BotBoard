@@ -20,6 +20,15 @@
    when the boundary changes. Iterate with small spec commits and record each
    review, correction and observed result, including failed checks.
 
+## Coordinate shared work on the board
+
+Keep scheduling with the coordinator. Use [interface requests and delegation](../interface-workflow.md)
+for shared changes and work done on another agent's behalf. Send the request,
+decision, exact interface revision, helper acceptance and consumer confirmation
+through bb. Keep your own card while another agent works on the request. An
+agreed projection lets consumers proceed after design approval. Only real
+integrated checks support completion.
+
 ## Replayable activity (PLAN-1)
 
 Use durable `bb message send PROJECT AGENT all 'plan.v1 PHASE CARD ATTEMPT COMMIT DETAIL'`.

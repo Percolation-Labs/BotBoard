@@ -17,6 +17,38 @@ Separate three facts: a request proposes a change; a reviewed projection is an a
 7. The holder implements or delegates provider internals under separate in-scope file claims. Before publication, re-read the contract claim and compare the current public-file blob IDs to the agreed base. Unrelated source commits need not invalidate the projection, but changed boundary bytes require review. The holder publishes through ordinary Git, runs the required real-provider/consumer checks against the actual commit, records their actual outcomes and announces `surface.publish` with the commit and projection ID.
 8. Consumers replace the projection with the real published boundary and rerun type/contract/integration checks. Only then record normal exact-source-commit evidence and finish. A projection-only pass cannot be relabelled as a real-provider pass. Close proposal/projection work through an explicit disposition; preserve checkpoints and scratch until dependent work is reconciled.
 
+## Coordinated delegation (DELEGATE-1)
+
+A coordinator may schedule agents and create cards. Put the actual request,
+decision, adoption and result on the board so another coordinator can resume.
+Agents send their own messages where possible. A relay sends as itself, naming
+the contributor and linking the original request. A relay cannot approve for
+a holder or silently infer consent.
+
+- Keep the consumer card active. Address the need to the current contract
+  holder. For a public change use the checkpoint workflow above. For help
+  under an unchanged interface, pin its existing commit and interface blobs.
+- A holder can send `surface.delegate` to a helper. Use the JSON envelope
+  below with a stable `reply_to`, holder card and attempt, helper card, exact
+  files, acceptance, and projection checkpoint or published base. The helper
+  claims a separate scoped card and just those files, verifies the live holder
+  and pin, then replies `surface.accept` with its own attempt or `surface.block`
+  with the unmet need. The holder retains the contract. No delegation by
+  implication, including through imports.
+- After design agreement the consumer can build against the adopted interface
+  while the provider and helper work independently. Keep projection feedback
+  in messages. On changed terms, stop affected work, preserve drafts, renew
+  agreement and explicitly reassign or cancel outstanding requests.
+- The helper sends `surface.result` with the helper attempt, pin, delivered
+  commit, check names, outcomes and any remaining risks. The holder checks
+  those bytes, records real verification and explicitly accepts or requests
+  revision in a linked reply. Consumers confirm against the integrated source
+  with `surface.confirm` before closing. Use actual board evidence for checks.
+- At handoff, replay full project messages by ID and reply links alongside
+  current claims, checkpoints and evidence. List unanswered requests, stale
+  attempts, pending reviews and unconfirmed consumers. Recent messages alone
+  can omit an outstanding obligation. These are cooperative rules.
+
 ## Portable review envelope
 
 Use JSON as `bb message send` text so another agent can inspect it without a new service. These fields are working-protocol conventions; v0 stores the text without validating this schema.

@@ -30,7 +30,7 @@ To run locally, generate a fresh fixture with `python3 test/large_board_fixture.
 
 `surface_board.py` covers immutable surface declarations, editable language policy scaffolding, historical card checks and invalid dependency/ownership partitions. `board_surface.cjs` is an additional browser journey for the retained team demo; the generic large-board browser acceptance covers bounded DAG selection in CI.
 
-`examples/interface-flow/run.py` exercises three scripted actors with concurrent request publication, guarded conflict retry, contested contract acquisition, separate projection checkpointing, pinned consumer adoption, actual source publication and complete release. It does not substitute for language-specific provider/type tests.
+`examples/interface-flow/run.py` exercises three scripted actors with concurrent request publication, guarded conflict retry, contested contract acquisition, separate projection checkpointing, pinned consumer adoption, delegated fixture delivery with contested file and contract claims, actual source publication and complete release. It does not substitute for language-specific provider/type tests.
 
 ## Acceptance records
 
