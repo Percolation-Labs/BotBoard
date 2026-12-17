@@ -16,3 +16,15 @@ let safe text =
 let paint color code text =
   let text=safe text in if color then "\027["^code^"m"^text^"\027[0m" else text
 let short text = String.sub text 0 (min 10 (String.length text))
+
+let width () =
+ let columns=match Sys.getenv_opt "COLUMNS" with Some s->int_of_string_opt s | None->None in
+ max 40 (min 110 (Option.value ~default:80 columns))
+let rule count = String.concat "" (List.init (max 0 count) (fun _->"─"))
+let wrap ~width text =
+ let words=String.split_on_char ' ' (safe text) |> List.filter (fun s->s<>"") in
+ let rec lines current length accumulated = function
+ | [] -> List.rev (if current="" then accumulated else current::accumulated)
+ | word::rest when current<>"" && length+1+String.length word>width -> lines word (String.length word) (current::accumulated) rest
+ | word::rest -> let next=if current="" then word else current^" "^word in lines next (String.length next) accumulated rest in
+ lines "" 0 [] words

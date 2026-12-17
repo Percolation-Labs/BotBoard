@@ -4,23 +4,32 @@ let value key j = text (get key j)
 let rows = function `List xs -> xs | _ -> []
 let field_rows k j = rows (get k j)
 let tone = function "open"->"36" | "doing"->"34" | "waiting"->"33" | "done"|"passed"->"32" | "failed"->"31" | _->"2"
+let symbol = function "open"->"○" | "doing"->"●" | "waiting"->"◌" | "done"->"✓" | _->"·"
 let card color j =
  let p=Terminal.paint color in
  let status=value "status" j and holding=get "holding" j in
- let owner=if holding=`Null then "unheld" else value "agent" holding in
- let first="  "^p (tone status) (status^" · "^value "id" j)^"  "^p "1" (value "title" j) in
+ let owner=if holding=`Null then "unheld" else "@"^value "agent" holding in
+ let title=Terminal.wrap ~width:(Terminal.width ()-8) (value "title" j) in
+ let title=match title with []->[""] | xs->xs in
+ let first="  "^p (tone status) (symbol status)^"  "^p "1" (List.hd title) in
+ let continuation=List.map (fun line->"     "^p "1" line) (List.tl title) in
  let modules=String.concat ", " (List.map text (field_rows "modules" j)) in
- let details=[first;"    "^p "2" (owner^" · "^modules)] in
- let details=if holding=`Null then details else details@["    attempt "^p "36" (value "attempt" holding)] in
- let details=if value "reason" j="" then details else details@["    "^p "2" (value "reason" j)] in
- let details=if get "checkpoint" j=`Null then details else details@["    "^p "2" "checkpoint retained"] in
- String.concat "\n" details
+ let details=["     "^p "36" (value "id" j)^"  "^p (tone status) status^"  "^p "2" (modules^" · "^owner)] in
+ let details=if holding=`Null then details else details@["     "^p "2" "attempt "^p "36" (value "attempt" holding)] in
+ let reason=value "reason" j in
+ let reason=if String.starts_with ~prefix:"delivered " reason then "delivered "^Terminal.short (String.sub reason 10 (String.length reason-10)) else reason in
+ let details=if reason="" then details else details@List.map (fun line->"     "^p "2" line) (Terminal.wrap ~width:(Terminal.width ()-8) reason) in
+ let details=if get "checkpoint" j=`Null then details else details@["     "^p "2" "↳ checkpoint retained"] in
+ String.concat "\n" (first::continuation@details)
 let message color j =
  let p=Terminal.paint color in
- "  "^p "36" (value "actor" j^" → "^value "target" j)^"\n    "^p "0" (value "text" j)
+ let lines=Terminal.wrap ~width:(Terminal.width ()-8) (value "text" j) in
+ "  "^p "36" (value "actor" j^" → "^value "target" j)^"\n"^
+ String.concat "\n" (List.map (fun line->"     "^p "0" line) lines)
 let section color title items =
- "\n"^Terminal.paint color "1" title^"\n"^
- (if items=[] then "  "^Terminal.paint color "2" "Nothing here yet" else String.concat "\n\n" items)^"\n"
+ let p=Terminal.paint color in
+ "\n  "^p "1" title^" "^p "2" (Terminal.rule (Terminal.width ()-String.length title-5))^"\n\n"^
+ (if items=[] then "     "^p "2" "Nothing here yet" else String.concat "\n\n" items)^"\n"
 let take n xs = List.filteri (fun i _ -> i<n) xs
 let evidence color j =
  let p=Terminal.paint color in let outcome=value "outcome" j in
@@ -30,22 +39,24 @@ let project color state project =
  let owned xs=List.filter (fun row->value "project" row=id) xs in
  let cards=owned (field_rows "cards" state) in
  let count status=List.length (List.filter (fun c->value "status" c=status) cards) in
- let heading="\n"^p "1;34" id^"  "^p "2" ("finish: "^value "finish_policy" project)^"\n" in
- let counts=Printf.sprintf "  %d open · %d doing · %d waiting · %d done" (count "open") (count "doing") (count "waiting") (count "done") in
+ let heading="\n  "^p "1;34" id^"  "^p "2" ("finish: "^value "finish_policy" project)^"\n" in
+ let counts=List.map (fun status->let n=count status in p (if n=0 then "2" else tone status) (Printf.sprintf "%s %d %s" (symbol status) n status)) ["open";"doing";"waiting";"done"] |> String.concat "    " in
  let agents=owned (field_rows "agents" state) |> List.map (value "id") |> String.concat ", " in
  let cards=List.concat_map (fun status->List.filter (fun c->value "status" c=status) cards) ["doing";"waiting";"open";"done"] in
  let ev=owned (field_rows "evidence" state) in
  let messages=owned (field_rows "messages" state) |> List.rev in
- heading^p "2" counts^"\n  "^p "2" ("agents: "^(if agents="" then "none" else agents))^"\n"^
+ heading^"  "^counts^"\n  "^p "2" ("agents: "^(if agents="" then "none" else agents))^"\n"^
  section color "Cards" (List.map (card color) cards)^
  section color "Recent check results · latest 5" (List.map (evidence color) (take 5 ev))^
  section color "Recent messages · latest 3" (List.map (message color) (take 3 messages))
 let status color j =
  let p=Terminal.paint color in let state=get "state" j in
  let projects=field_rows "projects" state in
- p "1;34" "bb / board"^"\n"^p "2" (value "authority" j^" · "^Terminal.short (value "board_commit" j))^"\n"^
+ "\n  "^p "34" "╭─ "^p "1;34" "bb / board "^p "34" (Terminal.rule (Terminal.width ()-18))^"\n"^
+ "  "^p "34" "│  "^p "2" (value "authority" j^" · "^Terminal.short (value "board_commit" j))^"\n"^
+ "  "^p "34" ("╰"^Terminal.rule (Terminal.width ()-5))^"\n"^
  (if projects=[] then "\nNo projects yet. See bb project --help.\n" else String.concat "\n" (List.map (project color state) projects))^
- "\n"^p "2" (Printf.sprintf "%d held resources · inspect raw state with bb --json board status" (List.length (field_rows "resources" state)))^"\n"
+ "\n  "^p "2" (Printf.sprintf "%d held resources · bb board open for the HTML view" (List.length (field_rows "resources" state)))^"\n"
 let summary color j =
  let p=Terminal.paint color in
  if get "status" j<>`Null then card color j

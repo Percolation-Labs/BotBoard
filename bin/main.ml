@@ -22,7 +22,7 @@ let run args =
  | None when args=["--version"] -> print_endline ("bb "^Botboard.version); 0
  | None ->
    let command=Commands.normalize args in
-   let result=Botboard.Client.run ~operation:config.operation command in
+   let result=match Board_page.run command with Some result->result | None->Botboard.Client.run ~operation:config.operation command in
    let pretty=match config.output with Pretty->true | Json->false | Auto->Unix.isatty Unix.stdout in
    if pretty then print_string (Display.render ~color:(Terminal.enabled config.color Unix.stdout) ~command result)
    else print_endline (Yojson.Basic.pretty_to_string result); 0

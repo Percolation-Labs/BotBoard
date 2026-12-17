@@ -198,7 +198,8 @@ class Board(unittest.TestCase):
         pretty = subprocess.run([BB, "--pretty", "--color", "always", "board", "status"],
                                 cwd=self.repo, env=color_env, text=True, capture_output=True, check=True).stdout
         self.assertIn("\x1b[", pretty)
-        self.assertIn("doing · one", pretty)
+        self.assertIn("Useful outcome", pretty)
+        self.assertIn("grouped-claim", pretty)
         self.assertIn("attempt", pretty)
         captured = tty_status(self.repo, color_env)
         self.assertIn(b"\x1b[", captured)

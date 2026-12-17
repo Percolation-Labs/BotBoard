@@ -35,7 +35,7 @@ Alternatively, `opam install .` installs `bb` into the current opam switch. Pyth
 A matching-platform binary package requires Git but no OCaml toolchain:
 
 ```sh
-sh ci/install.sh --archive /path/to/botboard-0.0.4-darwin-arm64.tar.gz --prefix "$HOME/.local"
+sh ci/install.sh --archive /path/to/botboard-0.0.5-darwin-arm64.tar.gz --prefix "$HOME/.local"
 ```
 
 Keep the adjacent `.sha256` file with the archive. Build a package using `sh ci/release.sh pack dist`. Hosted binary downloads are not published; Homebrew builds from the pinned private Git source. See [installation details](docs/install.md).
@@ -112,6 +112,8 @@ Start with `bb --help`, then `bb card --help` or another group's help. Commands 
 
 ```sh
 bb board status                    # readable, coloured terminal view
+bb board open                      # HTML board in your browser
+bb board export ../board.html      # standalone snapshot; new file only
 bb message list demo
 bb --json board status             # stable output for scripts
 bb --pretty board status           # readable text even when piped
@@ -122,6 +124,14 @@ bb --color never board status
 Terminal output is automatic on a terminal. Pipes and redirects remain JSON. Global options go before the group. `--color always` deliberately carries ANSI colours through a pipe; nonempty `NO_COLOR` still disables them. Stored control characters are escaped for display.
 
 Groups: `board`, `project`, `agent`, `card`, `resource`, `check`, `message`, `instructions`. Earlier flat spellings remain compatibility aliases and retain the same retry identity. Presentation adds no new board state or authority.
+
+### Open the HTML board
+
+`bb board open` reads the configured board, generates a self-contained HTML snapshot and launches your default browser (`open` on macOS, `xdg-open` on Linux). The page includes card columns, holders, expandable work details, reported check results and messages for each project. It has no scripts, server or external assets.
+
+The managed snapshot lives at Git's `botboard-view.html` path, normally `.git/botboard-view.html`. Re-run the command to fetch and render current state; browser reload alone does not fetch Git. `bb board export ../board.html` writes the same page to a new file for sharing and refuses an existing destination. Both commands leave board records and source files unchanged. Generated files are readable only by your account by default; exports contain the board information shown on the page.
+
+On a machine without a desktop opener, use export or open the saved cache file manually. An opener failure reports the saved path. JSON output remains available for command results.
 
 ### Checks and working instructions
 

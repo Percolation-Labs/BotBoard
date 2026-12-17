@@ -1,7 +1,9 @@
 let groups = [
  "board", "Inspect and connect to a board", [
    "init [--remote origin]", "Create Git if needed, then initialize the board";
-   "status", "Show cards, holders, evidence and messages"];
+   "status", "Show cards, holders, check results and messages";
+   "open", "Open a local HTML snapshot in your browser";
+   "export <file.html>", "Save a standalone HTML snapshot to a new file"];
  "project", "Register a project and its policy", [
    "register <project> <bundle-dir> <map.json>", "Register or update project configuration"];
  "agent", "Name the people or agents doing work", [
