@@ -2,8 +2,8 @@ class Botboard < Formula
   desc "Git-backed board protocol and small OCaml client"
   homepage "https://github.com/Percolation-Labs/BotBoard"
   url "https://github.com/Percolation-Labs/BotBoard.git",
-      revision: "5dc08dfd024ee6c051594219bad9365598c299af"
-  version "0.0.1"
+      revision: "db25c3f27150982f1995691c9839e532c7b4799c"
+  version "0.0.2"
 
   depends_on "dune" => :build
   depends_on "ocaml" => :build
@@ -26,7 +26,7 @@ class Botboard < Formula
   def caveats
     <<~EOS
       The command is bb. Start in an existing Git project with a committed HEAD:
-        bb init
+        bb board init
         bb --help
       Example project and working protocol:
         #{share}/botboard/examples/v0/
@@ -42,13 +42,13 @@ class Botboard < Formula
     (testpath/"hello.txt").write "hello\n"
     system "git", "add", "hello.txt"
     system "git", "commit", "-qm", "Create test source"
-    system bin/"bb", "init"
+    system bin/"bb", "board", "init"
     system bin/"bb", "project", "register", "demo",
            share/"botboard/examples/v0/bundle", share/"botboard/examples/v0/project.json"
     system bin/"bb", "agent", "register", "demo", "builder", "Builder"
     system bin/"bb", "card", "create", "demo", "greeting", "Check greeting", "Greeting works", "app"
-    system bin/"bb", "--operation", "brew-claim", "claim", "demo", "greeting", "builder"
-    state = JSON.parse(shell_output("#{bin}/bb status"))
+    system bin/"bb", "--operation", "brew-claim", "card", "claim", "demo", "greeting", "builder"
+    state = JSON.parse(shell_output("#{bin}/bb --json board status"))
     assert_equal "local:refs/heads/botboard", state.fetch("authority")
     assert_equal 0, state.fetch("state").fetch("format")
     assert_equal "doing", state.fetch("state").fetch("cards").first.fetch("status")
