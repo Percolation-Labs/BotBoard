@@ -21,6 +21,29 @@ def run(cwd, *args, ok=True):
     return p
 
 
+def tty_status(repo, env):
+    master, slave = os.openpty()
+    try:
+        env = dict(env, TERM="xterm-256color")
+        process = subprocess.Popen([BB, "board", "status"], cwd=repo, env=env,
+                                   stdout=slave, stderr=slave)
+        os.close(slave)
+        captured = bytearray()
+        while True:
+            try:
+                data = os.read(master, 4096)
+            except OSError:
+                break
+            if not data:
+                break
+            captured.extend(data)
+        if process.wait(timeout=10):
+            raise AssertionError(captured.decode())
+        return captured
+    finally:
+        os.close(master)
+
+
 class Board(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(prefix="bb-accept-")
@@ -161,6 +184,37 @@ class Board(unittest.TestCase):
         self.assertEqual(1, len(self.bb("messages", "demo")))
         self.bb(*command[1:])
         self.assertEqual(1, len(self.bb("messages", "demo")))
+
+
+    def test_grouped_commands_and_terminal_views(self):
+        self.bb("board", "init")
+        self.register()
+        self.card()
+        first = self.bb("--operation", "grouped-claim", "card", "claim", "demo", "one", "ada")
+        self.assertEqual(first, self.bb("--operation", "grouped-claim", "claim", "demo", "one", "ada"))
+        before = self.bb("--json", "board", "status")
+        color_env = dict(os.environ)
+        color_env.pop("NO_COLOR", None)
+        pretty = subprocess.run([BB, "--pretty", "--color", "always", "board", "status"],
+                                cwd=self.repo, env=color_env, text=True, capture_output=True, check=True).stdout
+        self.assertIn("\x1b[", pretty)
+        self.assertIn("doing · one", pretty)
+        self.assertIn("attempt", pretty)
+        captured = tty_status(self.repo, color_env)
+        self.assertIn(b"\x1b[", captured)
+        self.assertIn(b"bb / board", captured)
+        env = dict(os.environ, NO_COLOR="1")
+        plain = subprocess.run([BB, "--pretty", "--color", "always", "board", "status"],
+                               cwd=self.repo, env=env, text=True, capture_output=True, check=True).stdout
+        self.assertNotIn("\x1b", plain)
+        self.assertEqual(before, self.bb("board", "status"))
+        help_text = run(self.repo, BB, "card", "--help").stdout
+        self.assertIn("bb card claim <project>", help_text)
+        self.assertNotIn("PROJECT", help_text)
+        self.bb("message", "send", "demo", "ada", "all", "Unsafe \x1b]52;c;secret\a")
+        safe = run(self.repo, BB, "--pretty", "--color", "never", "message", "list", "demo").stdout
+        self.assertNotIn("\x1b", safe)
+        self.assertIn(r"\x1b]52", safe)
 
     def test_validation_and_policy(self):
         self.bb("init")

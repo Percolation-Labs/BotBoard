@@ -1,37 +1,39 @@
-let help = {|BotBoard v0 — Git-backed coordination, shared-tree by default.
-Usage: bb [--operation ID] COMMAND
-
-  init [--remote origin]                  local or remote authority
-  status                                 JSON state and observed revision
-  project register PROJECT BUNDLE MAP     register/update configured project
-  agent register PROJECT AGENT NAME
-  card create PROJECT CARD TITLE ACCEPTANCE MODULE...
-  claim PROJECT CARD AGENT                returns attempt = operation_id
-  acquire PROJECT CARD AGENT ATTEMPT file|contract RESOURCE
-  wait PROJECT CARD AGENT ATTEMPT REASON
-  resume PROJECT CARD AGENT ATTEMPT
-  evidence PROJECT CARD AGENT ATTEMPT COMMIT CHECK passed|failed|skipped
-  finish PROJECT CARD AGENT ATTEMPT COMMIT
-  hand-back PROJECT CARD AGENT ATTEMPT SCRATCH_DIR
-  restore PROJECT CARD NEW_DIR            export last checkpoint draft
-  bundle PROJECT NEW_DIR                 export selected instructions
-  say PROJECT AGENT TARGET TEXT           TARGET is agent ID or all
-  messages PROJECT
-
-No implicit worktrees, source edits, automatic expiry or test execution.
-See protocol/v0.md and examples/v0/ for the contract and walkthrough.
-|}
+type output = Auto | Json | Pretty
+type options = { output:output; color:Terminal.color; operation:string option }
+let defaults = {output=Auto;color=Terminal.Auto;operation=None}
+let rec options config = function
+ | "--json"::rest -> options {config with output=Json} rest
+ | "--pretty"::rest -> options {config with output=Pretty} rest
+ | "--operation"::id::rest -> options {config with operation=Some id} rest
+ | "--color"::mode::rest ->
+   let color=match mode with "auto"->Terminal.Auto | "always"->Terminal.Always | "never"->Terminal.Never
+     | _->Botboard.Fault.invalid "Colour must be auto, always or never" in
+   options {config with color} rest
+ | ("--color"|"--operation")::[] -> Botboard.Fault.invalid "Missing option value"
+ | args -> config,args
 let run args =
-  match args with
-  | [] | ["--help"] | ["-h"] -> print_string help; 0
-  | ["--version"] -> print_endline ("bb "^Botboard.version); 0
-  | _ ->
-    let operation,args=match args with "--operation"::id::rest -> Some id,rest | _ -> None,args in
-    let result=Botboard.Client.run ~operation args in
-    print_endline (Yojson.Basic.pretty_to_string result); 0
+ let config,args=options defaults args in
+ match Commands.help args with
+ | Some help ->
+   let color=Terminal.enabled config.color Unix.stdout in
+   String.split_on_char '\n' help |> List.iter (fun line ->
+     let heading=line<>"" && line.[0]<>' ' in
+     print_endline (Terminal.paint color (if heading then "1;34" else "0") line)); 0
+ | None when args=["--version"] -> print_endline ("bb "^Botboard.version); 0
+ | None ->
+   let command=Commands.normalize args in
+   let result=Botboard.Client.run ~operation:config.operation command in
+   let pretty=match config.output with Pretty->true | Json->false | Auto->Unix.isatty Unix.stdout in
+   if pretty then print_string (Display.render ~color:(Terminal.enabled config.color Unix.stdout) ~command result)
+   else print_endline (Yojson.Basic.pretty_to_string result); 0
 let () =
-  let code=try run (List.tl (Array.to_list Sys.argv)) with
-  | Botboard.Fault.E error -> let code,text=Botboard.Fault.explain error in prerr_endline ("bb: "^text); code
-  | Sys_error s -> prerr_endline ("bb: "^s); 4
-  | Unix.Unix_error (e,fn,arg) -> prerr_endline ("bb: "^fn^" "^arg^": "^Unix.error_message e); 4 in
-  exit code
+ let args=List.tl (Array.to_list Sys.argv) in
+ let color_mode=try (fst (options defaults args)).color with Botboard.Fault.E _ -> Terminal.Auto in
+ let error code text =
+   let color=Terminal.enabled color_mode Unix.stderr in
+   prerr_endline (Terminal.paint color "31;1" "bb: "^Terminal.safe text); code in
+ let code=try run args with
+ | Botboard.Fault.E fault -> let code,text=Botboard.Fault.explain fault in error code text
+ | Sys_error s -> error 4 s
+ | Unix.Unix_error (e,fn,arg) -> error 4 (fn^" "^arg^": "^Unix.error_message e) in
+ exit code

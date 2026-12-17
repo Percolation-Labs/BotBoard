@@ -35,7 +35,7 @@ Alternatively, `opam install .` installs `bb` into the current opam switch. Pyth
 A matching-platform binary package requires Git but no OCaml toolchain:
 
 ```sh
-sh ci/install.sh --archive /path/to/botboard-0.0.1-darwin-arm64.tar.gz --prefix "$HOME/.local"
+sh ci/install.sh --archive /path/to/botboard-0.0.2-darwin-arm64.tar.gz --prefix "$HOME/.local"
 ```
 
 Keep the adjacent `.sha256` file with the archive. Build a package using `sh ci/release.sh pack dist`. Hosted binary downloads are not published; Homebrew builds from the pinned private Git source. See [installation details](docs/install.md).
@@ -54,15 +54,15 @@ git init
 printf 'hello\n' > hello.txt
 git add hello.txt
 git commit -m 'Add greeting'
-bb init                         # local authority, explicit in status
+bb board init                         # local authority, explicit in status
 # For shared authority, configure origin first, then use:
-# bb init --remote origin
+# bb board init --remote origin
 bb project register demo "$BB_SOURCE/examples/v0/bundle" "$BB_SOURCE/examples/v0/project.json"
 bb agent register demo ada Ada
 bb card create demo greeting 'Deliver greeting' 'Greeting is verified' app
-bb --operation greeting-1 claim demo greeting ada
-bb acquire demo greeting ada greeting-1 file hello.txt
-bb status
+bb --operation greeting-1 card claim demo greeting ada
+bb resource acquire demo greeting ada greeting-1 file hello.txt
+bb board status
 ```
 
 `project.json` maps every tracked source file to exactly one module. Policies have defaults and are registered with the project:
@@ -104,6 +104,23 @@ esac
 ```
 
 Close running `bb` commands first. This removes binaries, bundled documentation and retained rollback versions only. Your source repositories, board refs, project configuration and scratch remain intact. Keep a shared `~/.local/bin` PATH entry if other tools use it. See [installation and removal details](docs/install.md).
+
+## Terminal output and command groups
+
+Start with `bb --help`, then `bb card --help` or another group's help. Commands are grouped by responsibility, with lowercase argument placeholders and sentence-case headings.
+
+```sh
+bb board status                    # readable, coloured terminal view
+bb message list demo
+bb --json board status             # stable output for scripts
+bb --pretty board status           # readable text even when piped
+NO_COLOR=1 bb board status          # readable without colour
+bb --color never board status
+```
+
+Terminal output is automatic on a terminal. Pipes and redirects remain JSON. Global options go before the group. `--color always` deliberately carries ANSI colours through a pipe; nonempty `NO_COLOR` still disables them. Stored control characters are escaped for display.
+
+Groups: `board`, `project`, `agent`, `card`, `resource`, `evidence`, `message`, `bundle`. Earlier flat spellings remain compatibility aliases and retain the same retry identity. Presentation adds no new board state or authority.
 
 ## What works in v0
 

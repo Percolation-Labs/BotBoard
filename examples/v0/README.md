@@ -11,35 +11,35 @@ printf 'hello\n' > hello.txt
 git add hello.txt
 git commit -m 'Add greeting'
 # Git needs your normal user.name and user.email for source commits.
-bb init
+bb board init
 bb project register demo "$BB_SOURCE/examples/v0/bundle" "$BB_SOURCE/examples/v0/project.json"
 bb agent register demo ada Ada
 bb card create demo greeting 'Deliver greeting' 'Committed greeting reads hello' app
-bb --operation greeting-1 claim demo greeting ada
-bb acquire demo greeting ada greeting-1 file hello.txt
+bb --operation greeting-1 card claim demo greeting ada
+bb resource acquire demo greeting ada greeting-1 file hello.txt
 commit=$(git rev-parse HEAD)
 git show "$commit:hello.txt" | grep -qx hello
 # Record passed only after that check succeeded.
-bb evidence demo greeting ada greeting-1 "$commit" greeting passed
-bb finish demo greeting ada greeting-1 "$commit"
-bb status
+bb evidence record demo greeting ada greeting-1 "$commit" greeting passed
+bb card finish demo greeting ada greeting-1 "$commit"
+bb board status
 ```
 
-For shared authority, configure a normal Git remote and push your source, then use `bb init --remote origin` instead of local initialization. Each other clone uses that same command. Board state lives on its own ref; it is never checked out over your source. An existing remote choice is preserved by plain `bb init`.
+For shared authority, configure a normal Git remote and push your source, then use `bb board init --remote origin` instead of local initialization. Each other clone uses that same command. Board state lives on its own ref; it is never checked out over your source. An existing remote choice is preserved by plain `bb board init`.
 
 ## Hand work over
 
 ```sh
 bb card create demo next 'Improve greeting' 'New greeting is reviewed' app
-bb --operation next-1 claim demo next ada
+bb --operation next-1 card claim demo next ada
 mkdir ../bb-drafts
 printf 'hello again\n' > ../bb-drafts/hello.txt
-bb hand-back demo next ada next-1 ../bb-drafts
+bb card hand-back demo next ada next-1 ../bb-drafts
 bb agent register demo bob Bob
-bb --operation next-2 claim demo next bob
-bb restore demo next ../bb-restored
-bb say demo bob ada 'Draft restored; checking it against current source'
-bb messages demo
+bb --operation next-2 card claim demo next bob
+bb card restore demo next ../bb-restored
+bb message send demo bob ada 'Draft restored; checking it against current source'
+bb message list demo
 ```
 
 With remote authority the claim/restore can run from another source clone. Only supplied draft files and committed HEAD are captured; include every unique draft that the successor needs. Restoration never overwrites source. Complete source edits and Git delivery separately, then record evidence for the actual delivered commit. Keep local drafts until the accepted receipt is known.

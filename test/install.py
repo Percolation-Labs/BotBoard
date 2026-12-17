@@ -40,7 +40,7 @@ class Install(unittest.TestCase):
         self.assertEqual(current, (self.prefix / "bin/bb").resolve())
         result = subprocess.run([str(current), "--version"], capture_output=True, text=True)
         self.assertEqual(0, result.returncode)
-        self.assertTrue(result.stdout.startswith("bb 0.0.1"))
+        self.assertEqual("bb " + (INSTALL.parent.parent / "VERSION").read_text().strip(), result.stdout.strip())
 
     def test_unrelated_binary_is_preserved(self):
         (self.prefix / "bin").mkdir(parents=True)
