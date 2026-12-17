@@ -138,7 +138,7 @@ The [surface-engineering policy](examples/v0/bundle/surface-policy.md) preserves
 
 ### Coordinate interface changes
 
-Consumers can request changes from the current contract holder and work in parallel against an exact checkpointed projection. The holder reviews simultaneous requests, agrees a combined contract and publishes through ordinary Git; consumers verify the real provider before finishing. New projects receive editable `interface-workflow.md` and `language-policy.md` in their registered bundle. See [the lifecycle and tested example](examples/interface-flow/protocol.md).
+Consumers can request changes from the current contract holder and work in parallel against an exact checkpointed projection. The holder reviews simultaneous requests, agrees a combined contract and publishes through ordinary Git; consumers verify the real provider before finishing. New projects receive editable `interface-workflow.md` and a `language-policy.md` selector with separate `python-policy.md`, `ocaml-policy.md` and `typescript-policy.md` files in their registered bundle. See [the lifecycle and tested example](examples/interface-flow/protocol.md).
 
 ### Open the HTML board
 

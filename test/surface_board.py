@@ -18,8 +18,9 @@ class SurfaceBoard(unittest.TestCase):
                 return json.loads(result.stdout)
             call('init', 'demo')
             bundle = root / '.botboard/bundle'
-            policy = bundle / 'language-policy.md'
-            self.assertIn('Python defaults', policy.read_text())
+            self.assertIn('(python-policy.md)', (bundle / 'language-policy.md').read_text())
+            policy = bundle / 'python-policy.md'
+            self.assertIn('Pydantic', policy.read_text())
             policy.write_text(policy.read_text() + '\nProject override: checker-command-from-policy\n')
             config = root / '.botboard/project.json'
             config.write_text(json.dumps({'modules':{'api':['api.py'],'store':['store.py'],'unmapped':[]},'finish_policy':'verified'}))

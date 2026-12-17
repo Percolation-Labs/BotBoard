@@ -56,6 +56,9 @@ let scaffold_files id =
       ("bundle/settings.json", Starter_defaults.settings);
       ("bundle/skills/WORK.md", Starter_defaults.work);
       ("bundle/language-policy.md", Starter_defaults.language_policy);
+      ("bundle/python-policy.md", Starter_defaults.python_policy);
+      ("bundle/ocaml-policy.md", Starter_defaults.ocaml_policy);
+      ("bundle/typescript-policy.md", Starter_defaults.typescript_policy);
       ("bundle/interface-workflow.md", Starter_defaults.interface_workflow);
       ("bundle/surface-policy.md", Starter_defaults.surface_policy);
       ("bundle/delivery-policy.md", Starter_defaults.delivery_policy);

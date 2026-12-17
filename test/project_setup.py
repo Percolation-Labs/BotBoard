@@ -28,6 +28,8 @@ class Setup(unittest.TestCase):
         self.assertTrue(result["source_initialized"])
         self.assertTrue((self.repo / ".botboard/bundle/interface-workflow.md").is_file())
         self.assertTrue((self.repo / ".botboard/bundle/language-policy.md").is_file())
+        for language in ("python", "ocaml", "typescript"):
+            self.assertTrue((self.repo / f".botboard/bundle/{language}-policy.md").is_file())
         self.assertTrue((self.repo / ".botboard/bundle/surface-policy.md").is_file())
         self.assertTrue((self.repo / ".botboard/bundle/delivery-policy.md").is_file())
         self.assertEqual("", self.git("ls-files"))

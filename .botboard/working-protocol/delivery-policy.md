@@ -54,3 +54,7 @@ Preserved from p8-build skills/adr-pull-request.md, philosophy PHIL-16 and ADR-2
 ## Optional public board publication
 
 For a public repository, publish an inspected `bb board export` snapshot with GitHub's standard Pages actions. Follow the shipped examples/github-pages recipe (https://github.com/Percolation-Labs/BotBoard/tree/main/examples/github-pages). Export includes every project's messages, evidence and instruction previews; pagination is not redaction. Upload only the intended HTML, never the repository or scratch. This is opt-in delivery policy, not core protocol or automatic publication. Verify the deployed page and snapshot identity; refresh explicitly when needed.
+
+## Current documentation
+
+Maintain documentation as the current contract or operating instruction. Correct obsolete statements in place; remove superseded text. Do not append dated findings, review-round status, drift reports or a narrative of the editing session. Put decisions and historical observations in commits, PRs and board evidence. State real capability limits directly; do not present proposed behavior as implemented. Keep each policy focused on one responsibility and link related policies rather than combining them.

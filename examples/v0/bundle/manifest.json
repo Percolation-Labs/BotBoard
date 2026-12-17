@@ -13,6 +13,9 @@
     "surface-policy.md",
     "delivery-policy.md",
     "language-policy.md",
+    "python-policy.md",
+    "ocaml-policy.md",
+    "typescript-policy.md",
     "interface-workflow.md",
     "skills/WORK.md"
   ]

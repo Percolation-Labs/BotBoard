@@ -19,5 +19,8 @@
    (echo "let delivery_policy = {|%{read:../examples/v0/bundle/delivery-policy.md}|}\n")
    (echo "let surface_policy = {|%{read:../examples/v0/bundle/surface-policy.md}|}\n")
    (echo "let interface_workflow = {|%{read:../examples/v0/bundle/interface-workflow.md}|}\n")
+   (echo "let python_policy = {|%{read:../examples/v0/bundle/python-policy.md}|}\n")
+   (echo "let ocaml_policy = {|%{read:../examples/v0/bundle/ocaml-policy.md}|}\n")
+   (echo "let typescript_policy = {|%{read:../examples/v0/bundle/typescript-policy.md}|}\n")
    (echo "let language_policy = {|%{read:../examples/v0/bundle/language-policy.md}|}\n")
    (echo "let work = {|%{read:../examples/v0/bundle/skills/WORK.md}|}\n")))))

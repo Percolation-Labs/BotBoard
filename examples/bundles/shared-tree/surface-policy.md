@@ -6,7 +6,7 @@ A surface is every way something crosses a responsibility boundary. Module impor
 
 Culture covers style, formatting, naming and vocabulary, design language, toolchain choices and environment conventions. These are shared expectations selected by the project's manifesto and working bundle. They are not ordinary nodes or edges in the system schematic.
 
-A breach is a culture fault, judged against the relevant policy and normal language tools. A formatter failure is not an illegal import. A lowercase-filename convention is not a dependency edge. Detailed language rules and checker choices belong in language-policy.md, not in the bb core.
+A breach is a culture fault, judged against the relevant policy and normal language tools. A formatter failure is not an illegal import. A lowercase-filename convention is not a dependency edge. Detailed language rules and checker choices belong in the separate language policies selected by language-policy.md, not in the bb core.
 
 A policy file still has a file owner and change history. That storage responsibility does not turn every module's agreement with the policy into an architectural edge.
 

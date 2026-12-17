@@ -37,3 +37,5 @@ Report changed surfaces, checks actually run, remaining uncertainty and recovera
 ## Specifications and delivery history
 
 Follow [.botboard/working-protocol/delivery-policy.md](.botboard/working-protocol/delivery-policy.md). Source commits state observable specifications with Clause/Supersedes references. PRs use ADR context, decision, consequences and alternatives plus explicit user acceptance and observed evidence. Keep the essential Decision block in the last substantive commit; preserve spec commits without squashing. Keep current contracts beside interfaces and module guidance beside code. Do not create review-round reports, ADR files or docs that restate Git history. These are working-policy obligations, not automatic bb enforcement.
+
+Documentation states the current contract and operating instructions. Correct obsolete text in place; put dated findings, drift reports and editing history in commits/PRs or board evidence. Keep each language policy separate, selected through language-policy.md.

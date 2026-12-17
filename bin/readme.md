@@ -35,7 +35,7 @@ Format 1 requires an acyclic dependency graph. Invalid JSON, unknown fields or m
 
 ## Editable language policy
 
-New scaffolds include `.botboard/bundle/language-policy.md`, embedded in the installed executable and also shipped in the example bundle. Edit this file for language-specific interface conventions, checker selection, strictness and exceptions, then run `bb project configure`. The startup skill and bundle entrypoints direct agents to read it. Existing projects can copy the shipped file into their bundle and add it to their working instructions before configuring.
+New scaffolds include `.botboard/bundle/language-policy.md` as a selector and separate `python-policy.md`, `ocaml-policy.md` and `typescript-policy.md` files. Edit the relevant language file for interface conventions, checker selection, strictness and exceptions, then run `bb project configure`. These files are embedded in the executable and shipped in the example bundle. Existing projects can copy the selected policies into their bundle, link them from the selector and register their entrypoints before configuring.
 
 The client contains no language-specific policy engine. Keep these details in the policy file. Dependencies and interface clauses belong in `surfaces.json`; acceptance belongs on the card; observed checks belong in evidence.
 
