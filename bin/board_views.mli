@@ -4,4 +4,3 @@ val surfaces : Yojson.Basic.t -> Yojson.Basic.t list -> Yojson.Basic.t list -> s
 val agents : Yojson.Basic.t list -> Yojson.Basic.t list -> string
 val protocol : Yojson.Basic.t -> Yojson.Basic.t list -> string
 val recovery : Yojson.Basic.t list -> string
-val activity : string -> Yojson.Basic.t list -> string

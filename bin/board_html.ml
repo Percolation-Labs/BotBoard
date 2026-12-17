@@ -45,7 +45,7 @@ let evidence rows =
 let messages rows =
  let row j="<li><strong>"^e "actor" j^" → "^e "target" j^"</strong><p>"^e "text" j^"</p><span class=id>"^e "id" j^"</span></li>" in
  if rows=[] then "<p class=empty>No messages yet.</p>" else "<ul>"^String.concat "" (List.map row (List.rev rows))^"</ul>"
-let project state index j =
+let project state j =
  let id=value "id" j in
  let owned k=List.filter (fun x->value "project" x=id) (rows k state) in
  let cards=owned "cards" in
@@ -55,21 +55,25 @@ let project state index j =
   "protocol","Working protocol",Board_views.protocol j cards;
   "checks","Checks",evidence (owned "evidence")^"<p class=empty>Reported outcomes for exact commits; bb does not run the checks.</p>";
   "recovery","Recovery",Board_views.recovery cards;
-  "activity","Activity",messages (owned "messages")^Board_views.activity id (rows "receipts" state)] in
- let prefix="project-"^string_of_int index in
- let tabs=List.map (fun (key,label,_)->"<button type=button role=tab id=\""^prefix^"-tab-"^key^
+  "activity","Activity",messages (owned "messages")^Board_activity.render id (rows "receipts" state)] in
+ let prefix="project-"^id in
+ let tabs=List.map (fun (key,label,_)->"<button type=button role=tab data-view=\""^key^"\" id=\""^prefix^"-tab-"^key^
   "\" aria-controls=\""^prefix^"-"^key^"\" aria-selected=false tabindex=-1>"^label^"</button>") sections |> String.concat "" in
  let panels=List.map (fun (key,label,body)->"<section class=panel role=tabpanel tabindex=0 id=\""^prefix^"-"^key^
   "\" aria-labelledby=\""^prefix^"-tab-"^key^"\"><h3>"^label^"</h3>"^body^"</section>") sections |> String.concat "" in
  "<section class=project id=\""^prefix^"\"><div class=project-head><h2>"^escape id^"</h2><span class=muted>"^
- string_of_int (List.length cards)^" cards · "^e "finish_policy" j^" completion</span></div><div role=tablist aria-label=\""^
+ string_of_int (List.length cards)^(if List.length cards=1 then " card · " else " cards · ")^e "finish_policy" j^" completion</span></div><div role=tablist aria-label=\""^
  escape id^" board views\">"^tabs^"</div>"^panels^"</section>"
+let picker projects =
+ if List.length projects<2 then "" else
+ "<div class=project-picker hidden><label for=project-picker>Project</label><select id=project-picker>"^
+ String.concat "" (List.map (fun p->"<option value=\"project-"^e "id" p^"\">"^e "id" p^"</option>") projects)^"</select></div>"
 let render ~generated_at snapshot =
  let state=get "state" snapshot in let projects=rows "projects" state in
  "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\">"^
- "<meta http-equiv=Content-Security-Policy content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-OhN4tsnqkOiLGKqSI5IZlZR6OIz3SHv66jvXOjE9Y/s='; base-uri 'none'; form-action 'none'\">"^
+ "<meta http-equiv=Content-Security-Policy content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-KcgaMdUVWS48WrZMzhz0WHxdxKKsZFWMLm019OMHx2A='; base-uri 'none'; form-action 'none'\">"^
  "<title>BotBoard · shared work</title><style>"^css^Board_tabs.css^"</style><main><header><strong>bb / board</strong><span>Git-backed coordination</span></header>"^
  "<div class=notice>Read-only snapshot · "^escape generated_at^" · Refresh with <code>bb board open</code></div>"^
- (if projects=[] then "<p>No projects yet. Start with <code>bb project --help</code>.</p>" else String.concat "" (List.mapi (project state) projects))^
+ (if projects=[] then "<p>No projects yet. Start with <code>bb project --help</code>.</p>" else picker projects^String.concat "" (List.map (project state) projects))^
  "<footer>Authority · "^e "authority" snapshot^"<br>Board commit · <code>"^e "board_commit" snapshot^
  "</code><br>Browser reload does not fetch Git. Generated locally; no server or external assets.</footer></main><script>"^Board_tabs.script^"</script></html>"

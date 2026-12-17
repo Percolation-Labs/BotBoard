@@ -42,13 +42,3 @@ let recovery cards =
  table ["Card";"State";"Holder";"Checkpoint tree";"Context"] (List.map (fun c->
  [e "id" c;e "status" c;escape (holder c);(if get "checkpoint" c=`Null then "No checkpoint" else code (value "checkpoint" c));e "reason" c]) relevant)^
  "<aside>Wait retains claims. Hand-back captures only the supplied scratch directory plus the source HEAD base, reopens the card and releases resources. Restore refuses an existing destination. Unique scratch is never automatically cleaned up.</aside>"
-let activity project receipts =
- let relevant r = try match get "args" (Yojson.Basic.from_string (value "request" r)) with
- | `List args -> (match List.map string args with
-   | "project"::("register"|"configure")::p::_ | "agent"::"register"::p::_ | "card"::"create"::p::_ -> p=project
-   | _::p::_ -> p=project | _ -> false)
- | _ -> false with Yojson.Json_error _ -> false in
- let receipt r="<details><summary>"^code (value "id" r)^"</summary><pre>"^
- escape (value "request" r)^"</pre><pre>"^escape (Yojson.Basic.pretty_to_string (get "result" r))^"</pre></details>" in
- "<h4>Operation receipts</h4><p class=muted>Accepted requests and their results, newest first. These support safe retries; they are not a timestamped event timeline. Git history retains the board events.</p>"^
- String.concat "" (List.map receipt (List.filter relevant receipts))
