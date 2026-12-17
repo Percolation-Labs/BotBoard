@@ -63,9 +63,20 @@ class Edges(unittest.TestCase):
         real = shlex.quote(shutil.which("git"))
         env = self.wrapper(f'if [ "$1" = update-ref ]; then {real} symbolic-ref '
                            'refs/heads/botboard refs/heads/new-source; fi')
-        self.bb("init", "--bare", env=env)
+        result = subprocess.run([BB, "init", "--bare"], cwd=self.repo, env=env,
+                                capture_output=True, text=True)
+        # Git versions differ on replacing a dangling symref with --no-deref.
+        # Acceptance or refusal is safe; writing through it into source is not.
+        self.assertIn(result.returncode, (0, 4), result.stderr)
         self.assertEqual("", self.git("for-each-ref", "refs/heads/new-source"))
-        self.assertTrue(self.git("rev-parse", "refs/heads/botboard"))
+        if result.returncode == 0:
+            self.assertTrue(self.git("rev-parse", "refs/heads/botboard"))
+            direct = subprocess.run(["git", "symbolic-ref", "-q", "refs/heads/botboard"],
+                                    cwd=self.repo, capture_output=True)
+            self.assertEqual(1, direct.returncode)
+        else:
+            self.assertIn("Initialization was not accepted", result.stderr)
+            self.assertEqual("refs/heads/new-source", self.git("symbolic-ref", "refs/heads/botboard"))
 
     def test_checkpoint_uses_validated_base(self):
         self.bb("card", "create", "demo", "one", "Draft", "Pinned base", "project")
