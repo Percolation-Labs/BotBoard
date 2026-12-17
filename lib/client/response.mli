@@ -4,6 +4,7 @@ type accepted = { operation_id : string; result : Json.t }
 
 type t =
   | Initialized of initialized
+  | Guide of Json.t
   | Snapshot of snapshot
   | Messages of Domain.message list
   | Restored of string

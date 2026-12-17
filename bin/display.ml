@@ -160,8 +160,56 @@ let summary color j =
         |> String.concat "\n"
     | _ -> ""
 
+let guide_argv row = String.concat " " (List.map (fun x -> Filename.quote (text x)) (rows row))
+
+let guide_rules color row =
+  let p = Terminal.paint color in
+  p "2" ("policy " ^ value "bundle" row) ^ "\n     " ^ p "0" (guide_argv (get "read_manifest" row))
+
+let guide_work color row =
+  let p = Terminal.paint color in
+  card color (get "card" row)
+  ^ "\n     "
+  ^ p "0" ("acceptance: " ^ value "acceptance" (get "card" row))
+  ^ "\n     "
+  ^ guide_rules color (get "instructions" row)
+  ^ "\n     "
+  ^ p "2" ("finish: " ^ value "finish_policy" row)
+  ^ "\n     "
+  ^ p "0"
+      ("permitted files: " ^ String.concat ", " (List.map text (field_rows "permitted_files" row)))
+  ^ "\n     "
+  ^ p "0" ("suggested: " ^ guide_argv (get "next_command" row))
+
+let guide color j =
+  let p = Terminal.paint color in
+  let resource row = p "0" (value "kind" row ^ " " ^ value "name" row ^ " · " ^ value "card" row) in
+  p "1;34" ("bb / guide · " ^ value "project" j ^ " / " ^ value "agent" j)
+  ^ "\n  "
+  ^ p "2" (value "authority" j ^ " · " ^ value "board_commit" j)
+  ^ "\n\n  current project "
+  ^ guide_rules color (get "project_instructions" j)
+  ^ "\n"
+  ^ section color "Your active work" (List.map (guide_work color) (field_rows "work" j))
+  ^ section color "Your held resources" (List.map resource (field_rows "resources" j))
+  ^ section color "Reported checks · inspect exact commits"
+      (List.map (evidence color) (field_rows "evidence" j))
+  ^ section color
+      ("Recent messages · "
+      ^ string_of_int (List.length (field_rows "messages" j))
+      ^ " of " ^ value "message_count" j)
+      (List.map
+         (fun m -> message color m ^ "\n     " ^ p "2" ("message " ^ value "id" m))
+         (field_rows "messages" j))
+  ^ "\n  "
+  ^ p "0" (guide_argv (get "message_history" j))
+  ^ "\n\n  "
+  ^ p "2" (value "notice" j)
+  ^ "\n"
+
 let render ~color ~command j =
   match command with
+  | [ "agent"; "guide"; _; _ ] -> guide color j
   | "init" :: _ | "project" :: "init" :: _ ->
       let p = Terminal.paint color in
       let created = get "git_initialized" j = `Bool true in

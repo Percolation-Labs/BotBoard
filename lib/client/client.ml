@@ -126,6 +126,11 @@ let execute_request ~operation request =
   match request with
   | Request.Init remote -> init remote
   | Status -> Response.Snapshot (snapshot ())
+  | Guide (project, agent) ->
+      let view = snapshot () in
+      Response.Guide
+        (Agent_guide.describe ~authority:view.authority ~board_commit:view.board_commit view.state
+           ~project ~agent)
   | Messages project ->
       let state = (snapshot ()).state in
       if not (List.exists (fun (p : project) -> p.id = project) state.projects) then

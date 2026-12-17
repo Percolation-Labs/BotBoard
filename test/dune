@@ -68,3 +68,8 @@
  (alias runtest)
  (deps ../examples/interface-flow/run.py)
  (action (run python3 %{dep:../examples/interface-flow/run.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps agent_guide.py)
+ (action (run python3 %{dep:agent_guide.py} %{exe:../bin/main.exe})))

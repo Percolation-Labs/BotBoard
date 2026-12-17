@@ -19,7 +19,11 @@ let groups =
       ] );
     ( "agent",
       "Name the people or agents doing work",
-      [ ("register <project> <agent> <name>", "Register or rename an agent") ] );
+      [
+        ("register <project> <agent> <name>", "Register or rename an agent");
+        ( "guide <project> <agent>",
+          "Read current assignments, pinned rules and coordination context" );
+      ] );
     ( "card",
       "Move an outcome through its lifecycle",
       [

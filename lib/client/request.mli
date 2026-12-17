@@ -5,6 +5,7 @@ type restore = { project : string; card : string; destination : string }
 type t =
   | Init of string option
   | Status
+  | Guide of string * string
   | Messages of string
   | Restore of restore
   | Bundle of export

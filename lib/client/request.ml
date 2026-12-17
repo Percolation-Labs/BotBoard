@@ -5,6 +5,7 @@ type restore = { project : string; card : string; destination : string }
 type t =
   | Init of string option
   | Status
+  | Guide of string * string
   | Messages of string
   | Restore of restore
   | Bundle of export
@@ -29,6 +30,7 @@ let holder project card agent attempt : Action.holder =
 let parse = function
   | [ "init" ] -> Init None
   | [ "init"; "--remote"; remote ] -> Init (Some remote)
+  | [ "agent"; "guide"; project; agent ] -> Guide (project, agent)
   | [ "status" ] -> Status
   | [ "messages"; project ] -> Messages project
   | [ "restore"; project; card; destination ] -> Restore { project; card; destination }
@@ -58,6 +60,7 @@ let holder_args (h : Action.holder) = actor_args h.actor @ [ h.attempt ]
 let arguments = function
   | Init None -> [ "init" ]
   | Init (Some r) -> [ "init"; "--remote"; r ]
+  | Guide (p, a) -> [ "agent"; "guide"; p; a ]
   | Status -> [ "status" ]
   | Messages p -> [ "messages"; p ]
   | Restore r -> [ "restore"; r.project; r.card; r.destination ]
