@@ -2,8 +2,8 @@ class Botboard < Formula
   desc "Git-backed board protocol and small OCaml client"
   homepage "https://github.com/Percolation-Labs/BotBoard"
   url "https://github.com/Percolation-Labs/BotBoard.git",
-      revision: "db25c3f27150982f1995691c9839e532c7b4799c"
-  version "0.0.2"
+      revision: "48ca5987d2a370aa7157ab59c7a1a9da7eccf84f"
+  version "0.0.3"
 
   depends_on "dune" => :build
   depends_on "ocaml" => :build
@@ -25,7 +25,7 @@ class Botboard < Formula
 
   def caveats
     <<~EOS
-      The command is bb. Start in an existing Git project with a committed HEAD:
+      The command is bb. Start in a new directory or an existing Git project:
         bb board init
         bb --help
       Example project and working protocol:
@@ -36,7 +36,8 @@ class Botboard < Formula
 
   test do
     assert_match "bb #{version}", shell_output("#{bin}/bb --version")
-    system "git", "init", "-q", testpath
+    system bin/"bb", "board", "init"
+    assert_path_exists testpath/".git"
     system "git", "config", "user.name", "Homebrew Test"
     system "git", "config", "user.email", "test@localhost"
     (testpath/"hello.txt").write "hello\n"
