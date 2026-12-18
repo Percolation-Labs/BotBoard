@@ -4,6 +4,8 @@ Apply the [shared interface rules and size caps](language-policy.md). These are
 editable project defaults. Dune and the compiler enforce only the checks the
 project configures. bb stores the agreement, claims and reported evidence.
 
+Rationale: [OCaml theory](https://github.com/Percolation-Labs/BotBoard/blob/main/docs/theory/ocaml.md). ML-1 and ML-3 derive from TML-4, ML-2 from TML-1, TML-2 and TML-5, and ML-4 from TML-6 and TML-7.
+
 ## Plan the boundaries first (ML-1)
 
 Sketch the user journey and dependency arrows before naming directories.

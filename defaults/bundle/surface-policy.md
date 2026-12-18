@@ -2,6 +2,8 @@
 
 A surface is every way something crosses a responsibility boundary. Module imports are one part of it. This policy preserves the P8 classification rather than reducing surface engineering to an import DAG.
 
+Rationale: [surface engineering theory](https://github.com/Percolation-Labs/BotBoard/blob/main/docs/theory/readme.md). Topology and ownership derive from SE-1 to SE-4, culture from SE-15, enforcement from SE-16, and fast feedback from SE-13 and SE-14.
+
 ## 1. Culture governs the whole project
 
 Culture covers style, formatting, naming and vocabulary, design language, toolchain choices and environment conventions. These are shared expectations selected by the project's manifesto and working bundle. They are not ordinary nodes or edges in the system schematic.

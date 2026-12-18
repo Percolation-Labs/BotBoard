@@ -8,6 +8,8 @@ Read the policy for the language of the surface you are changing:
 
 Each policy is project-editable. A configured bundle applies to future attempts; active attempts retain their pinned revision. The bb client stores instructions and reported evidence; it does not run language tools or attest their results.
 
+Rationale: [theory](https://github.com/Percolation-Labs/BotBoard/blob/main/docs/theory/readme.md) SE-2 (shared interface rules), SE-6 (small units) and SE-16 (caps as tolerances, scoped exceptions).
+
 ## Shared interface rules
 
 Define public inputs, outputs, errors, invariants and effects before dividing provider and consumer work. Consumers use published interfaces, not private implementations. Declare interface files, dependencies and check obligations in surfaces.json. Put acceptance on the card and acquire file and contract claims for interface changes.

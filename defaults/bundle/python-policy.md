@@ -2,6 +2,8 @@
 
 Apply the [shared interface rules and size caps](language-policy.md). This file owns Python model, typing, documentation, tooling and delivery requirements. Configure project-specific choices here.
 
+Rationale: [Python theory](https://github.com/Percolation-Labs/BotBoard/blob/main/docs/theory/python.md). PY-1 derives from TPY-2, PY-2 from TPY-5, PY-3 from TPY-1 and TPY-3, PY-4 from TPY-6, PY-5 from TPY-7 and PY-6 from TPY-8.
+
 - Put public protocols and data types in a small `interface.py` (or the project's documented equivalent). Use `typing.Protocol` for interchangeable providers, Pydantic models for public records and explicit typed errors. Import public interfaces across module boundaries; inject providers instead of importing their private implementation.
 - Annotate all public parameters and returns, including test fakes at boundaries. Avoid `Any`, untyped dictionaries and unchecked casts crossing an interface. Validate untrusted input before constructing domain types. Document and isolate any necessary type suppression.
 - Use the project's existing checker in strict mode: for example `mypy --strict src tests` or a project-local Pyright configuration with `typeCheckingMode: strict`. Choose one; do not add two checkers by default. Adapt paths to the repository and pin the tool in its normal development dependencies.
