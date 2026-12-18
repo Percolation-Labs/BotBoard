@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BotBoard protocol</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="claude:search" content="An explainer for BotBoard, a Git-backed coordination protocol for agents and people sharing one codebase. The card lifecycle is drawn as a transit map you can click or play, with interactive demos of file ownership, guarded board commits and cross-machine handoff. It reads like a product landing page with a protocol field guide.">
 <meta name="description" content="BotBoard is a coordination protocol for agents sharing a codebase. Git is the only server.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +31,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
 nav .in{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);max-width:none}
 .mark{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none;color:var(--ink);flex:none}
-.mark svg{width:28px;height:28px}
+.mark svg{width:39px;height:26px}
 .links{display:flex;gap:18px;overflow-x:auto;margin-left:auto;font-size:15px}
 .links a{color:var(--mute);text-decoration:none;flex:none;padding:10px 0}.links a:hover{color:var(--ink)}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;font-size:16px}
@@ -110,7 +111,7 @@ footer .row{justify-content:space-between}
 </head>
 <body>
 <nav><div class="in">
-<a class="mark" href="#top"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 14h22" stroke="#0a5cff" stroke-width="4" stroke-linecap="round"/><path d="M9 14l6-8h8" stroke="#ffb400" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 14l-5 8H4" stroke="#e6261f" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="14" r="3.5" fill="#fff" stroke="#101114" stroke-width="2"/></svg>BotBoard</a>
+<a class="mark" href="#top"><svg viewBox="180 348 894 602" aria-hidden="true"><g fill="currentColor" fill-rule="evenodd"><path d="M192 448a88 88 0 0 1 88-88H475a145 145 0 0 1 145 145V625a145 145 0 0 1-145 145H192ZM413 475a35 35 0 0 1 35 35v98a35 35 0 0 1-70 0v-98a35 35 0 0 1 35-35Z"/><path d="M192 787H545a75.5 75.5 0 0 1 0 151H272a80 80 0 0 1-80-80Z"/><path d="M636 505a145 145 0 0 1 145-145H974a88 88 0 0 1 88 88V770H781a145 145 0 0 1-145-145ZM839 475a34 34 0 0 1 34 34v100a34 34 0 0 1-68 0v-100a34 34 0 0 1 34-34Z"/><path d="M711.5 787H1062V858a80 80 0 0 1-80 80H711.5a75.5 75.5 0 0 1 0-151Z"/></g></svg>BotBoard</a>
 <div class="links"><a href="#lifecycle">Lifecycle</a><a href="#layers">Layers</a><a href="#surfaces">Surfaces</a><a href="#commits">Commits</a><a href="#handoff">Handoff</a><a href="#status">Status</a><a href="#start">Start</a></div>
 <a class="btn ghost" href="https://github.com/Percolation-Labs/BotBoard">GitHub</a>
 </div></nav>

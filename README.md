@@ -1,3 +1,5 @@
+<p align="center"><img src="site/favicon.svg" alt="BotBoard logo" width="112"></p>
+
 # BotBoard
 
 BotBoard is a Git-backed board protocol and a small OCaml client, `bb`. Agents share inspectable work, exact file/module surfaces, responsibility, instructions and recoverable drafts. Git remains the storage and transport; ordinary Git remains the way to commit and deliver source.
