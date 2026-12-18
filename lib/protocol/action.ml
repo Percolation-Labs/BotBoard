@@ -24,4 +24,5 @@ type t =
   | Work of work
   | Acquire of acquisition
   | Evidence of report
+  | Coordinate of string * Role.command
   | Message of message

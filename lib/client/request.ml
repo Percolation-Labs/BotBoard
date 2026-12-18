@@ -21,6 +21,7 @@ type t =
   | Finish of Action.holder * string
   | Acquire of Action.acquisition
   | Evidence of Action.report
+  | Coordinate of string * Role.command
   | Message of Action.message
 
 let actor project card agent : Action.actor = { project; card; agent }
@@ -80,4 +81,5 @@ let arguments = function
   | Acquire r -> ("acquire" :: holder_args r.holder) @ [ Domain.resource_kind_name r.kind; r.name ]
   | Evidence r ->
       ("evidence" :: holder_args r.holder) @ [ r.commit; r.check; Domain.outcome_name r.outcome ]
+  | Coordinate (project, command) -> Role.arguments project command
   | Message m -> [ "say"; m.project; m.actor; m.target; m.text ]

@@ -53,12 +53,35 @@ let locked path f =
       Unix.lockf fd F_LOCK 0;
       f ())
 
+let running base =
+  let fd = Unix.openfile (base ^ ".running") [ O_CREAT; O_RDWR; O_CLOEXEC ] 0o600 in
+  Fun.protect
+    ~finally:(fun () -> Unix.close fd)
+    (fun () ->
+      try
+        Unix.lockf fd F_TEST 0;
+        false
+      with Unix.Unix_error ((EACCES | EAGAIN), _, _) -> true)
+
+let manage dir project action args =
+  let base = prefix dir project in
+  locked (base ^ ".gate") (fun () ->
+      if action = "reset" && running base then Fault.conflict "Wait for the current turn to finish";
+      Runner.manage ~base ~project action args)
+
+let role dir project current = Runner.status ~base:(prefix dir project) current
+
+let custom base =
+  if Runner.managed (read (base ^ ".binding")) then
+    Fault.conflict "Release the AI coordinator first"
+
 let bind dir project args =
   match args with
   | program :: _ when (not (Filename.is_relative program)) && (Unix.stat program).st_kind = S_REG ->
       Unix.access program [ X_OK ];
       let base = prefix dir project in
       locked (base ^ ".gate") (fun () ->
+          custom base;
           write (base ^ ".binding")
             (Yojson.Basic.to_string (`List (List.map (fun a -> `String a) args))))
   | _ -> Fault.invalid "Provide an absolute path to an executable"
@@ -66,28 +89,32 @@ let bind dir project args =
 let unbind dir project =
   let base = prefix dir project in
   locked (base ^ ".gate") (fun () ->
+      custom base;
       if Sys.file_exists (base ^ ".binding") then Sys.remove (base ^ ".binding"))
 
 let describe dir project =
   let base = prefix dir project in
   `Assoc
     [
+      ("running", `Bool (running base));
       ("enabled", `Bool (Sys.file_exists (base ^ ".binding")));
       ( "last_exit",
         match int_of_string_opt (read (base ^ ".exit")) with None -> `Null | Some n -> `Int n );
     ]
 
 let invoke base project binding =
-  try
-    let args =
-      Yojson.Basic.(Util.(from_string binding |> to_list |> List.map to_string)) |> Array.of_list
-    in
-    Unix.putenv "BB_COORDINATOR_CHILD" "1";
-    Unix.putenv "BB_PROJECT" project;
-    Unix.putenv "BB_WAKE_FILE" (base ^ ".json");
-    let pid = Unix.create_process args.(0) args Unix.stdin Unix.stdout Unix.stderr in
-    match snd (Unix.waitpid [] pid) with WEXITED n -> n | WSIGNALED n | WSTOPPED n -> 128 + n
-  with _ -> 127
+  if Runner.managed binding then Runner.run ~base ~project binding
+  else
+    try
+      let args =
+        Yojson.Basic.(Util.(from_string binding |> to_list |> List.map to_string)) |> Array.of_list
+      in
+      Unix.putenv "BB_COORDINATOR_CHILD" "1";
+      Unix.putenv "BB_PROJECT" project;
+      Unix.putenv "BB_WAKE_FILE" (base ^ ".json");
+      let pid = Unix.create_process args.(0) args Unix.stdin Unix.stdout Unix.stderr in
+      match snd (Unix.waitpid [] pid) with WEXITED n -> n | WSIGNALED n | WSTOPPED n -> 128 + n
+    with _ -> 127
 
 (* Keep the run lock until the final queue check under the publisher's gate. *)
 let supervise base project =

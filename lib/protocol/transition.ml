@@ -86,12 +86,13 @@ let claim operation now (s : Domain.t) p c a =
   agent s p a;
   let card = find_card s p c and proj = project s p in
   if card.status = Done then Fault.conflict "Done cards cannot be claimed";
-  if card.status <> Open then reclaim operation now s p c a else
-  let lease = Some (Lease.grant ~now proj) in
-  let holding =
-    Some { agent = a; attempt = operation; bundle = proj.bundle; policy = proj.policy; lease }
-  in
-  save s { card with status = Doing; holding; reason = "" }
+  if card.status <> Open then reclaim operation now s p c a
+  else
+    let lease = Some (Lease.grant ~now proj) in
+    let holding =
+      Some { agent = a; attempt = operation; bundle = proj.bundle; policy = proj.policy; lease }
+    in
+    save s { card with status = Doing; holding; reason = "" }
 
 let finish (s : Domain.t) (card : card) (h : holding) commit =
   if card.status <> Doing then Fault.conflict "Finish requires doing state";
@@ -113,8 +114,7 @@ let work now (s : Domain.t) p c actor attempt change =
   | Wait value when card.status = Doing ->
       nonempty value;
       save s { card with status = Waiting; reason = value }
-  | Resume when card.status = Waiting ->
-      save s { card with status = Doing; reason = "" }
+  | Resume when card.status = Waiting -> save s { card with status = Doing; reason = "" }
   | Renew -> save s { card with holding = Some (Lease.renew ~now h) }
   | Checkpoint value ->
       save (remove_resources s p c)
@@ -220,4 +220,8 @@ let apply ~operation ~now action (s : Domain.t) =
       let h = r.holder in
       let a = h.actor in
       evidence s a.project a.card a.agent h.attempt r.commit r.check r.outcome
+  | Coordinate (p, command) ->
+      ignore (project s p);
+      let state, result = Role.apply ~operation ~now s p command in
+      output state result
   | Message m -> send_message operation s m

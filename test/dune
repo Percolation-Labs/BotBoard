@@ -93,3 +93,8 @@
  (alias runtest)
  (deps coordinator.py (source_tree ../defaults))
  (action (run python3 %{dep:coordinator.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps role.py (source_tree ../defaults))
+ (action (run python3 %{dep:role.py} %{exe:../bin/main.exe})))

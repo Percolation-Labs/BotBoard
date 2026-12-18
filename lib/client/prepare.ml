@@ -69,6 +69,7 @@ let mutation store = function
   | Evidence r ->
       let commit = bound_commit store r.holder.actor.project r.commit in
       { (plain (Action.Evidence { r with commit })) with attached = [ Json.str commit ] }
+  | Coordinate (project, command) -> plain (Action.Coordinate (project, command))
   | Message m -> plain (Action.Message m)
   | Init _ | Status | Guide _ | Messages _ | Restore _ | Bundle _ ->
       Fault.invalid "Expected a mutation"

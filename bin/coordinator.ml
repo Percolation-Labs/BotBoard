@@ -60,6 +60,8 @@ let watch dir id =
       ignore (project state id);
       let data = inbox state id in
       if !previous <> Some data then (
+        if Wake.enabled dir && Sys.getenv_opt "BB_COORDINATOR_CHILD" = None then
+          Wake.deliver dir ~project:id ~force:false data;
         print_endline (Yojson.Basic.to_string data);
         previous := Some data);
       None)
@@ -92,6 +94,9 @@ let control dir action id args =
   ignore (project state id);
   let data = inbox state id in
   (match (action, args) with
+  | ("register" | "renew" | "release" | "reset"), _ ->
+      Wake.manage dir id action args;
+      if action <> "release" then Wake.deliver dir ~project:id ~force:true data
   | "enable", _ ->
       Wake.bind dir id args;
       Wake.deliver dir ~project:id ~force:true data
@@ -101,7 +106,15 @@ let control dir action id args =
       Wake.deliver dir ~project:id ~force:true data
   | "status", [] -> ()
   | _ -> Fault.invalid "See bb coordinator --help");
-  `Assoc [ ("inbox", data); ("handler", Wake.describe dir id) ]
+  let current = if action = "status" then state else snapshot () in
+  let lease = Role.current current id in
+  `Assoc
+    [
+      ("inbox", inbox current id);
+      ("handler", Wake.describe dir id);
+      ("role", Wake.role dir id lease);
+      ("pending", `Bool (match lease with None -> false | Some r -> Role.batch current r <> None));
+    ]
 
 let run = function
   | [ "coordinator"; "watch"; id ] -> Some (watch (Wake.local ()) id)

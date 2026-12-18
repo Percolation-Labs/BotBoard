@@ -20,6 +20,10 @@ let groups =
     ( "coordinator",
       "Connect local work listeners",
       [
+        ("register <project> <claude|codex>", "Lease the role and send work to the selected AI");
+        ("renew <project>", "Extend the local coordinator lease by one day");
+        ("release <project>", "Stop local AI activation and release this lease");
+        ("reset <project>", "Start a fresh AI session for pending work");
         ("watch <project>", "Stream changed coordinator inboxes as JSON lines");
         ("enable <project> /absolute/program [args...]", "Activate a trusted local handler");
         ("disable <project>", "Stop future activations");

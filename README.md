@@ -65,6 +65,45 @@ binding and last exit code. Use `bb coordinator wake my-app` to retry, or
 `bb coordinator disable my-app` to stop future launches. A wake is advisory.
 Check Git before acting. A handler failure leaves the original bb command intact.
 
+## Register Claude Code or Codex
+
+Sign in to the provider CLI on the machine that will coordinate. Pick **one**
+provider per project. Registration opts in to sending open card IDs, titles,
+acceptance text and modules, plus subsequent messages to `coordinator` or `all`,
+to that provider. This uses your account and may incur charges. Replies are
+visible on the board. Use a trusted project and keep secrets out of these fields.
+
+```sh
+bb coordinator register my-app claude    # or use codex
+bb coordinator status my-app
+bb message send my-app you coordinator 'What should we clarify first?'
+bb message list my-app
+```
+
+The coordinator reviews pending work in batches, proposes next steps and answers
+questions. It starts a dedicated session on demand and resumes it for later turns.
+It cannot claim cards or edit source through this integration. The app uses
+Claude Code with tools disabled or Codex in read-only mode with its shell tool
+disabled, in a private directory outside the checkout. Each turn has 150 seconds.
+No existing interactive chat is attached.
+
+Git holds one project lease for 24 hours. Each accepted reply or explicit
+`bb coordinator renew my-app` extends it for another day. Role ownership follows
+the shared board across machines. Only the registering checkout keeps the
+provider binding and session pointer. When other machines write to the board,
+keep `bb coordinator watch my-app` running on the owner to pick up changes
+without waiting for another local command. If a card is claimed mid-review,
+the coordinator discards the outdated response.
+
+Status shows the lease, local binding, session, running handler and pending input.
+A provider failure leaves work pending with exit code 4. Check provider login
+and use `bb coordinator wake my-app` to retry. If resume fails,
+`bb coordinator reset my-app` retries pending work in a new session.
+`bb coordinator release my-app` stops local activation and releases the lease.
+A replacement can register after release or expiry. To switch from a custom
+handler, first run `bb coordinator disable my-app`. Disable affects the bb
+binding only. Independently managed services have their own lifecycle.
+
 ## The ideas in brief
 
 - **Cards** say what is owed. A claim starts an attempt; finishing needs evidence for the exact commit.
