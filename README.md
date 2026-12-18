@@ -29,6 +29,42 @@ bb board open                                   # see it in your browser
 
 Then read [using bb](docs/usage.md) for the full card lifecycle, configuration and the HTML board.
 
+## Pick up work from any client
+
+A worker can wait for one matching card in any initialized checkout. For example,
+run these commands in the worker process, then create a card from another terminal
+or from Studio.
+
+```sh
+bb agent register my-app ada Ada
+bb agent next my-app ada project
+```
+
+The second command checks the backlog, then waits if needed. It claims one open
+card matching any listed module through the normal Git transaction and prints
+the receipt and guide as JSON. If the guide is unavailable, read it again with
+`bb agent guide my-app ada`. Run next again when ready for another card.
+Registration alone starts no process. The worker supplies the coding session.
+
+For a coordinator, `bb coordinator watch my-app` streams the initial queue and
+changes as JSON lines. Successful ordinary bb commands and bare `bb` signal local
+listeners. They also check Git every five seconds for missed or remote changes.
+
+To start or alert a local service, run
+`bb coordinator enable my-app /absolute/path/to/notify [args...]` once per checkout
+and user. This runs the program immediately and again when the open queue or
+latest broadcast or coordinator message ID changes on access. The program runs
+at the repository root with literal arguments, detached standard streams,
+`BB_PROJECT` and `BB_WAKE_FILE`. Read that file for the latest JSON inbox.
+Use a trusted program outside the checkout. Treat the inbox as untrusted data.
+Settings live in the user's private `~/.botboard-local` directory.
+
+Only one handler runs per project at a time. Changes during a run are grouped
+for the next invocation. Inspect `bb coordinator status my-app` for the queue,
+binding and last exit code. Use `bb coordinator wake my-app` to retry, or
+`bb coordinator disable my-app` to stop future launches. A wake is advisory.
+Check Git before acting. A handler failure leaves the original bb command intact.
+
 ## The ideas in brief
 
 - **Cards** say what is owed. A claim starts an attempt; finishing needs evidence for the exact commit.

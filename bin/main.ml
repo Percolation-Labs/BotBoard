@@ -21,8 +21,20 @@ let rec options config = function
   | ("--color" | "--operation") :: [] -> Botboard.Fault.invalid "Missing option value"
   | args -> (config, args)
 
+let standard config command =
+  match Botboard.Project_setup.run ~operation:config.operation command with
+  | Some result -> result
+  | None -> (
+      match Board_page.run command with
+      | Some result -> result
+      | None -> (
+          match Botboard.Guard.run command with
+          | Some result -> result
+          | None -> Botboard.Client.run ~operation:config.operation command))
+
 let run args =
   let config, args = options defaults args in
+  if args = [] then Coordinator.notify ();
   match Commands.help args with
   | Some help ->
       let color = Terminal.enabled config.color Unix.stdout in
@@ -34,27 +46,30 @@ let run args =
   | None when args = [ "--version" ] ->
       print_endline ("bb " ^ Botboard.version);
       0
-  | None ->
+  | None -> (
       let command = Commands.normalize args in
-      let result =
-        match Botboard.Project_setup.run ~operation:config.operation command with
-        | Some result -> result
-        | None -> (
-            match Board_page.run command with
-            | Some result -> result
-            | None -> (
-                match Botboard.Guard.run command with
-                | Some result -> result
-                | None -> Botboard.Client.run ~operation:config.operation command))
-      in
-      let pretty =
-        match config.output with Pretty -> true | Json -> false | Auto -> Unix.isatty Unix.stdout
-      in
-      if pretty then
-        print_string
-          (Display.render ~color:(Terminal.enabled config.color Unix.stdout) ~command result)
-      else print_endline (Yojson.Basic.pretty_to_string result);
-      0
+      (match (command, config.operation) with
+      | ("agent" :: "next" :: _ | "coordinator" :: _), Some _ ->
+          Botboard.Fault.invalid "Local listeners do not accept --operation"
+      | _ -> ());
+      match Coordinator.run command with
+      | Some result ->
+          print_endline (Yojson.Basic.pretty_to_string result);
+          0
+      | None ->
+          let result = standard config command in
+          Coordinator.notify ();
+          let pretty =
+            match config.output with
+            | Pretty -> true
+            | Json -> false
+            | Auto -> Unix.isatty Unix.stdout
+          in
+          if pretty then
+            print_string
+              (Display.render ~color:(Terminal.enabled config.color Unix.stdout) ~command result)
+          else print_endline (Yojson.Basic.pretty_to_string result);
+          0)
 
 let () =
   let args = List.tl (Array.to_list Sys.argv) in

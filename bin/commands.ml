@@ -17,9 +17,19 @@ let groups =
         ("configure", "Apply edited .botboard/project.json and bundle to the local project");
         ("configure <project> <bundle-dir> <map.json>", "Explicitly update an existing project");
       ] );
+    ( "coordinator",
+      "Connect local work listeners",
+      [
+        ("watch <project>", "Stream changed coordinator inboxes as JSON lines");
+        ("enable <project> /absolute/program [args...]", "Activate a trusted local handler");
+        ("disable <project>", "Stop future activations");
+        ("wake <project>", "Retry delivery and wake listeners");
+        ("status <project>", "Inspect the queue and local handler");
+      ] );
     ( "agent",
       "Name the people or agents doing work",
       [
+        ("next <project> <agent> <module>...", "Wait for and claim one matching open card");
         ("register <project> <agent> <name>", "Register or rename an agent");
         ( "guide <project> <agent>",
           "Read current assignments, pinned rules and coordination context" );
@@ -157,8 +167,7 @@ let help = function
 let normalize = function
   | "board" :: (("init" | "status") as command) :: args -> command :: args
   | "card"
-    :: (("claim" | "wait" | "resume" | "renew" | "finish" | "hand-back" | "restore")
-        as command)
+    :: (("claim" | "wait" | "resume" | "renew" | "finish" | "hand-back" | "restore") as command)
     :: args ->
       command :: args
   | "card" :: "release" :: args -> "hand-back" :: args

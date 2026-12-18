@@ -88,3 +88,8 @@
  (alias runtest)
  (deps claim_liveness.py)
  (action (run python3 %{dep:claim_liveness.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps coordinator.py (source_tree ../defaults))
+ (action (run python3 %{dep:coordinator.py} %{exe:../bin/main.exe})))
