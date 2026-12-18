@@ -21,6 +21,7 @@ type t =
   | Finish of Action.holder * string
   | Acquire of Action.acquisition
   | Evidence of Action.report
+  | Coordinate of string * Role.command
   | Message of Action.message  (** Parse normalized legacy/grouped CLI arguments at the boundary. *)
 
 val parse : string list -> t
