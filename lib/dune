@@ -20,6 +20,7 @@
    (echo "let settings = {|%{read:../defaults/bundle/settings.json}|}\n")
    (echo "let delivery_policy = {|%{read:../defaults/bundle/delivery-policy.md}|}\n")
    (echo "let surface_policy = {|%{read:../defaults/bundle/surface-policy.md}|}\n")
+   (echo "let test_policy = {|%{read:../defaults/bundle/test-policy.md}|}\n")
    (echo "let interface_workflow = {|%{read:../defaults/bundle/interface-workflow.md}|}\n")
    (echo "let python_policy = {|%{read:../defaults/bundle/python-policy.md}|}\n")
    (echo "let ocaml_policy = {|%{read:../defaults/bundle/ocaml-policy.md}|}\n")

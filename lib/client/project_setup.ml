@@ -55,6 +55,7 @@ let scaffold_files id =
       ("bundle/typescript-policy.md", Starter_defaults.typescript_policy);
       ("bundle/interface-workflow.md", Starter_defaults.interface_workflow);
       ("bundle/surface-policy.md", Starter_defaults.surface_policy);
+      ("bundle/test-policy.md", Starter_defaults.test_policy);
       ("bundle/delivery-policy.md", Starter_defaults.delivery_policy);
     ] )
 

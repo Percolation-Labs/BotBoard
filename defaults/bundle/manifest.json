@@ -12,6 +12,7 @@
   "entrypoints": [
     "skills/work.md",
     "surface-policy.md",
+    "test-policy.md",
     "delivery-policy.md",
     "language-policy.md",
     "python-policy.md",

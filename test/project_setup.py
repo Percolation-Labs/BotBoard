@@ -66,6 +66,7 @@ class Setup(unittest.TestCase):
         for language in ("python", "ocaml", "typescript"):
             self.assertTrue((self.repo / f".botboard/bundle/{language}-policy.md").is_file())
         self.assertTrue((self.repo / ".botboard/bundle/surface-policy.md").is_file())
+        self.assertTrue((self.repo / ".botboard/bundle/test-policy.md").is_file())
         self.assertTrue((self.repo / ".botboard/bundle/delivery-policy.md").is_file())
         defaults = Path(__file__).resolve().parents[1] / "defaults/bundle"
         for source in defaults.rglob("*"):

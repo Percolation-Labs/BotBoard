@@ -71,7 +71,9 @@ catch errors at the earliest boundary with enough context to diagnose them.
 
 - Commits are immediate checkpoints of coherent, owned changes. Do not make
   `git commit` wait for builds, test suites, network checks or agent review. Keep
-  hooks out of that critical path. A commit is not a claim that checks passed.
+  hooks out of that critical path, except a local ownership check such as
+  `bb guard`, which reads the board ref without network and protects work that
+  cannot be recovered. A commit is not a claim that checks passed.
 - On push, select fast checks using the changed surfaces and their affected
   consumers: types, import boundaries and relevant behavioral contracts. Target
   less than one minute from push to an actionable result, preferably seconds;
@@ -87,11 +89,46 @@ catch errors at the earliest boundary with enough context to diagnose them.
   Repeated slow checks are a design problem to address, not a reason to move all
   checks onto every commit.
 
+Each check belongs to one clock, and the clocks run at different speeds:
+
+| Clock | When | Budget | Typical checks |
+|---|---|---|---|
+| Commit | every `git commit` | instant | ownership guard only |
+| Push | every push | under a minute | types, import boundaries, affected contracts, unit and relation tests |
+| Trunk | every integration | minutes | whole build, integration and promise checkers on a few seeds |
+| Full surface | scheduled, e.g. daily | hours | every public surface, promise checkers on many seeds, mutation runs, long-running lifecycle tests |
+
+A check moves to an earlier clock when an escaped defect shows it would have
+caught the defect cheaply there. See [test policy](test-policy.md) for which
+checks earn a place at all.
+
 Keep check selection and timing in normal project/CI configuration. Report the
 exact revision, selected coverage, result and elapsed time; distinguish pending
 checks from passed ones. Longer suites may run separately with explicit scope and
 ownership, without disguising incomplete required verification as success.
 See [delivery policy](delivery-policy.md) for how this fits commit and PR evidence.
+
+### Optimistic trunk (hypothesis under trial, not yet policy)
+
+The owner's draft *Double-Clicking on Surface Engineering* (Percolate, December
+2026; unconfirmed) proposes the following. Projects may trial it explicitly;
+do not treat it as agreed policy until trial evidence is accepted.
+
+- Commits reach the trunk optimistically, with the push check for the surface
+  they changed. Heavier clocks follow and may open follow-up changes with
+  hindsight. Hard gates stay only for what cannot be undone: lost work, two
+  holders of one surface, a broken published contract.
+- Measure how long a break stays exposed, not how often the trunk breaks. The
+  allowed repair window shrinks with the number of surfaces that depend on the
+  broken one.
+- Limit drift: the trunk may run only a set distance ahead of the last passing
+  full-surface run.
+- The trunk coordinates; a separate stable ref ships. A commit is promoted to
+  stable after it survives a set number of full-surface runs, with the previous
+  stable kept as the fallback. Trust comes from survival, not from one green run.
+- Each escaped defect gets one question: which surface edge or promise was
+  missing or misplaced? Track escapes per surface; a surface that keeps leaking
+  is split or gains a promise.
 These are configurable working-policy expectations; bb does not run checks or
 provide automatic impact selection, timing enforcement or learning machinery.
 

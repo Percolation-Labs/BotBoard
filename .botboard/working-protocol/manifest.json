@@ -12,6 +12,7 @@
   ],
   "entrypoints": [
     "surface-policy.md",
+    "test-policy.md",
     "delivery-policy.md",
     "language-policy.md",
     "python-policy.md",
