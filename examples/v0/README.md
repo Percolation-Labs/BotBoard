@@ -33,7 +33,7 @@ bb card create demo next 'Improve greeting' 'New greeting is reviewed' app
 bb --operation next-1 card claim demo next ada
 mkdir ../bb-drafts
 printf 'hello again\n' > ../bb-drafts/hello.txt
-bb card hand-back demo next ada next-1 ../bb-drafts
+bb card release demo next ada next-1 ../bb-drafts
 bb agent register demo bob Bob
 bb --operation next-2 card claim demo next bob
 bb card restore demo next ../bb-restored
@@ -49,4 +49,4 @@ Copy `project.json` outside the source tree, edit `finish_policy` (`verified`, `
 
 Use `bb --operation ID ...` when an operation may need retrying. A lost response is not proof of failure: repeat the identical request with the same ID. Reusing an ID for different content fails. Default generated IDs appear in successful JSON output and uncertain-publication diagnostics.
 
-V0 implements manual claims, not automatic expiry/takeover, shared-file put, optional execution views or a test runner. The richer `examples/bundles/shared-tree` describes v1 and is intentionally not accepted as a v0 capability bundle.
+V0 implements leased claims that anyone may claim again once expired (nothing happens automatically), not shared-file put, optional execution views or a test runner. The richer `examples/bundles/shared-tree` describes v1 and is intentionally not accepted as a v0 capability bundle.

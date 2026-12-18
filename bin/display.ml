@@ -28,6 +28,15 @@ let card_reason j =
     "delivered " ^ Terminal.short (String.sub reason 10 (String.length reason - 10))
   else reason
 
+let expiry p holding =
+  match get "expires_at" holding with
+  | `Int t ->
+      let u = Unix.gmtime (float_of_int t) in
+      p "2"
+        (Printf.sprintf "  lease until %04d-%02d-%02dT%02d:%02d:%02dZ" (u.tm_year + 1900)
+           (u.tm_mon + 1) u.tm_mday u.tm_hour u.tm_min u.tm_sec)
+  | _ -> ""
+
 let card color j =
   let p = Terminal.paint color in
   let status = value "status" j and holding = get "holding" j in
@@ -49,7 +58,8 @@ let card color j =
   in
   let details =
     if holding = `Null then details
-    else details @ [ "     " ^ p "2" "attempt " ^ p "36" (value "attempt" holding) ]
+    else
+      details @ [ "     " ^ p "2" "attempt " ^ p "36" (value "attempt" holding) ^ expiry p holding ]
   in
   let reason = card_reason j in
   let details =

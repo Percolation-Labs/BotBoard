@@ -46,7 +46,8 @@ let mutate store operation request action trees =
   match receipt state operation request with
   | Some r -> r
   | None -> (
-      let decision = Transition.apply ~operation action state in
+      let now = Clock.now () in
+      let decision = Transition.apply ~operation ~now action state in
       let result = Json.obj [ ("operation_id", Json.str operation); ("result", decision.output) ] in
       let state =
         { decision.state with receipts = { id = operation; request; result } :: state.receipts }
@@ -58,6 +59,7 @@ let mutate store operation request action trees =
             ("format", `Int 0);
             ("operation_id", Json.str operation);
             ("expected_board", Json.str tip);
+            ("observed_at", `Int now);
             ("request", Json.parse request);
           ]
       in
@@ -129,8 +131,8 @@ let execute_request ~operation request =
   | Guide (project, agent) ->
       let view = snapshot () in
       Response.Guide
-        (Agent_guide.describe ~authority:view.authority ~board_commit:view.board_commit view.state
-           ~project ~agent)
+        (Agent_guide.describe ~authority:view.authority ~board_commit:view.board_commit
+           ~now:(Clock.now ()) view.state ~project ~agent)
   | Messages project ->
       let state = (snapshot ()).state in
       if not (List.exists (fun (p : project) -> p.id = project) state.projects) then

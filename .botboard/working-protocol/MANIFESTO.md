@@ -54,7 +54,7 @@ For work on this repository, do not create Git worktrees, per-agent clones or br
 
 Try is explicit opt-in, outside the default flow. No claim, put, commit, delivery or handoff may acquire a hidden dependency on a try view. Exact-content verification is separate. Do not introduce a mandatory worktree per agent.
 
-Read `protocol/v0.md` for the implemented subset. Automatic shared-file publication and expiry remain unimplemented; use standard Git and explicit coordination for source edits; never improvise destructive shared-tree operations over another person's work.
+Read `protocol/v0.md` for the implemented subset. Claim leases, renew and claiming expired work are implemented; automatic shared-file publication remains unimplemented; use standard Git and explicit coordination for source edits; never improvise destructive shared-tree operations over another person's work.
 
 ## 7. Distributed authority must be explicit
 

@@ -28,11 +28,13 @@ let groups =
       "Move an outcome through its lifecycle",
       [
         ("create <project> <card> <title> <acceptance> <module>...", "Create open work");
-        ("claim <project> <card> <agent>", "Start an attempt; its ID is returned");
+        ( "claim <project> <card> <agent>",
+          "Start an attempt on open or expired work; its ID is returned" );
         ("wait <project> <card> <agent> <attempt> <reason>", "Record an impediment");
         ("resume <project> <card> <agent> <attempt>", "Resume held work");
+        ("renew <project> <card> <agent> <attempt>", "Extend your live claim lease");
         ("finish <project> <card> <agent> <attempt> <commit>", "Complete with required evidence");
-        ( "hand-back <project> <card> <agent> <attempt> <scratch-dir>",
+        ( "release <project> <card> <agent> <attempt> <scratch-dir>",
           "Checkpoint drafts and release responsibility" );
         ("restore <project> <card> <new-dir>", "Restore a checkpoint into private scratch");
       ] );
@@ -59,7 +61,48 @@ let groups =
       [
         ("export <project> <new-dir>", "Copy the registered rules into a new directory for reading");
       ] );
+    ( "guard",
+      "Check staged files against your holds before a commit",
+      [
+        ( "<project> [agent]",
+          "Refuse staged paths you do not hold; agent defaults to git config botboard.agent" );
+      ] );
   ]
+
+let guidance = function
+  | "check" ->
+      "\n\
+       How it fits\n\
+      \  Run your project’s checks against the committed source first.\n\
+      \  Record the actual outcome for that commit and your current attempt.\n\
+      \  The card’s completion policy uses these results when you finish.\n\n\
+       Example\n\
+      \  git rev-parse HEAD\n\
+      \  bb check record demo greeting ada greeting-1 <commit> unit-tests passed\n\n\
+       This records your report; bb does not execute or authenticate the check.\n"
+  | "guard" ->
+      "\n\
+       How it fits\n\
+      \  Every staged path (added, modified, deleted, both sides of a rename)\n\
+      \  must be held as a file resource by your active attempt.\n\
+      \  Unmapped new files are refused until the project map includes them.\n\
+      \  Exit 0 passes, 3 refuses, 2 bad project/agent, 4 board or index unreadable.\n\n\
+       Install as a pre-commit hook (never overwrites an existing hook)\n\
+      \  git config botboard.agent ada\n\
+      \  hook=\"$(git rev-parse --git-path hooks)/pre-commit\"; [ -e \"$hook\" ] ||\n\
+      \    { printf '#!/bin/sh\\nexec bb guard demo\\n' > \"$hook\" && chmod +x \"$hook\"; }\n\n\
+       The hook is cooperative: git commit --no-verify bypasses it,\n\
+       and Git does not authenticate the agent name.\n"
+  | "instructions" ->
+      "\n\
+       What you get\n\
+      \  The project’s selected working rules, settings and skill documents.\n\
+      \  They explain how agents should coordinate and work on this project.\n\n\
+       Example\n\
+      \  bb instructions export demo ../demo-instructions\n\n\
+       Read manifest.json for the skill entrypoints. The destination must be new.\n\
+       This exports the current project selection; existing attempts may pin older rules.\n"
+  | _ -> ""
 
 let group_help name =
   let name = match name with "evidence" -> "check" | "bundle" -> "instructions" | x -> x in
@@ -69,29 +112,7 @@ let group_help name =
       let rows =
         List.map (fun (usage, meaning) -> "  bb " ^ g ^ " " ^ usage ^ "\n     " ^ meaning) rows
       in
-      let guidance =
-        match g with
-        | "check" ->
-            "\n\
-             How it fits\n\
-            \  Run your project’s checks against the committed source first.\n\
-            \  Record the actual outcome for that commit and your current attempt.\n\
-            \  The card’s completion policy uses these results when you finish.\n\n\
-             Example\n\
-            \  git rev-parse HEAD\n\
-            \  bb check record demo greeting ada greeting-1 <commit> unit-tests passed\n\n\
-             This records your report; bb does not execute or authenticate the check.\n"
-        | "instructions" ->
-            "\n\
-             What you get\n\
-            \  The project’s selected working rules, settings and skill documents.\n\
-            \  They explain how agents should coordinate and work on this project.\n\n\
-             Example\n\
-            \  bb instructions export demo ../demo-instructions\n\n\
-             Read manifest.json for the skill entrypoints. The destination must be new.\n\
-             This exports the current project selection; existing attempts may pin older rules.\n"
-        | _ -> ""
-      in
+      let guidance = guidance g in
       let guidance = if guidance = "" then "" else "\n\n" ^ String.trim guidance in
       Some
         ("bb " ^ g ^ " — " ^ description ^ "\n\n" ^ String.concat "\n\n" rows ^ guidance
@@ -117,7 +138,7 @@ let overview () =
      Terminal output is readable by default; pipes retain JSON.\n\
      Legacy commands such as bb status and bb claim remain aliases.\n\
      Default init creates editable rules and an empty source root if needed.\n\
-     No worktrees or automatic expiry.\n"
+     No worktrees. Claims expire; renew, or anyone may claim expired work.\n"
 
 let help = function
   | [ "init"; "--help" ] | [ "board"; "init"; "--help" ] | [ "project"; "init"; "--help" ] ->
@@ -136,9 +157,11 @@ let help = function
 let normalize = function
   | "board" :: (("init" | "status") as command) :: args -> command :: args
   | "card"
-    :: (("claim" | "wait" | "resume" | "finish" | "hand-back" | "restore") as command)
+    :: (("claim" | "wait" | "resume" | "renew" | "finish" | "hand-back" | "restore")
+        as command)
     :: args ->
       command :: args
+  | "card" :: "release" :: args -> "hand-back" :: args
   | "resource" :: "acquire" :: args -> "acquire" :: args
   | ("check" | "evidence") :: "record" :: args -> "evidence" :: args
   | "message" :: "send" :: args -> "say" :: args

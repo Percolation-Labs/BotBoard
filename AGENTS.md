@@ -9,7 +9,7 @@ BotBoard is a Git-backed protocol and a small OCaml client named `bb`. V0 implem
 3. [Agent implementation guide](lib/readme.md): boundaries, dependency direction, scope and evidence.
 4. For packaging, [release contract](ci/release-contract.md) and [CI interfaces](ci/README.md).
 
-These instructions select our working protocol locally. The richer development bundle is not registered: its v1 capabilities are intentionally unsupported by v0. V0 project policy and manual claims do work; do not confuse those with v1 expiry or workspace publication.
+These instructions select our working protocol locally. The richer development bundle is not registered: its v1 capabilities are intentionally unsupported by v0. V0 project policy and manual claims do work; v0 claim leases, renew and claiming expired work also work; do not confuse those with v1 workspace publication.
 
 ## Rules for this repository
 

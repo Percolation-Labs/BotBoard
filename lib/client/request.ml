@@ -14,6 +14,7 @@ type t =
   | Agent of Domain.agent
   | Create of Action.new_card
   | Claim of Action.actor
+  | Renew of Action.holder
   | Wait of Action.holder * string
   | Resume of Action.holder
   | Hand_back of Action.holder * string
@@ -43,6 +44,7 @@ let parse = function
   | "card" :: "create" :: project :: card :: title :: acceptance :: modules ->
       Create { project; card; title; acceptance; modules }
   | [ "claim"; p; c; a ] -> Claim (actor p c a)
+  | [ "renew"; p; c; a; attempt ] -> Renew (holder p c a attempt)
   | [ "wait"; p; c; a; attempt; reason ] -> Wait (holder p c a attempt, reason)
   | [ "resume"; p; c; a; attempt ] -> Resume (holder p c a attempt)
   | [ "hand-back"; p; c; a; attempt; dir ] -> Hand_back (holder p c a attempt, dir)
@@ -70,6 +72,7 @@ let arguments = function
   | Agent a -> [ "agent"; "register"; a.project; a.id; a.name ]
   | Create c -> [ "card"; "create"; c.project; c.card; c.title; c.acceptance ] @ c.modules
   | Claim a -> "claim" :: actor_args a
+  | Renew h -> "renew" :: holder_args h
   | Wait (h, reason) -> ("wait" :: holder_args h) @ [ reason ]
   | Resume h -> "resume" :: holder_args h
   | Hand_back (h, dir) -> ("hand-back" :: holder_args h) @ [ dir ]

@@ -58,10 +58,10 @@ class Boundaries(unittest.TestCase):
         env = self.wrapper(f'if [ "$1" = hash-object ] && [ ! -e {marker} ]; then '
                            f'touch {marker}; printf changed > {file}; fi')
         before = self.bb("status")
-        self.bb("card", "hand-back", "demo", "one", "you", attempt, str(scratch), code=3, env=env)
+        self.bb("card", "release", "demo", "one", "you", attempt, str(scratch), code=3, env=env)
         self.assertEqual(before, self.bb("status"))
         self.assertEqual("changed", (scratch / "a").read_text())
-        self.bb("card", "hand-back", "demo", "one", "you", attempt, str(scratch))
+        self.bb("card", "release", "demo", "one", "you", attempt, str(scratch))
         blob = self.git("hash-object", str(scratch / "b"))
         env = self.wrapper(f'if [ "$1" = show ] && [ "$2" = {blob} ]; then '
                            'echo "injected read failure" >&2; exit 1; fi')
@@ -121,7 +121,7 @@ class Boundaries(unittest.TestCase):
         executable = scratch / "run"
         executable.write_bytes(b"#!/bin/sh\nexit 0\n")
         executable.chmod(0o755)
-        self.bb("card", "hand-back", "demo", "one", "you", attempt, str(scratch))
+        self.bb("card", "release", "demo", "one", "you", attempt, str(scratch))
         state = self.bb("status")["state"]
         oid = state["cards"][0]["checkpoint"]
         path = "refs/heads/botboard:checkpoints/" + oid

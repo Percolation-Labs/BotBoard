@@ -14,4 +14,4 @@ let response = Client.execute ~operation:(Some "greeting-1") request
 let state = (Client.snapshot ()).state
 ```
 
-`Project_setup` is the CLI scaffold adapter, not a protocol transition. It uses the typed client and preserves existing files. CLI/HTML presentation stays in `bin`; source editing, delivery and test execution remain external standard tools.
+`Guard` is the read-only commit-guard adapter: it reads one snapshot and the staged index, then applies the pure `Commit_guard.decide`. `Project_setup` is the CLI scaffold adapter, not a protocol transition. It uses the typed client and preserves existing files. CLI/HTML presentation stays in `bin`; source editing, delivery and test execution remain external standard tools.

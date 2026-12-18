@@ -56,7 +56,7 @@ class Flow:
         scratch = self.root / '.git' / 'flow-scratch' / name
         scratch.mkdir(parents=True)
         (scratch / 'interface.json').write_text(json.dumps(payload, sort_keys=True) + '\n')
-        self.bb('card', 'hand-back', 'flow', name, actor, attempt, scratch)
+        self.bb('card', 'release', 'flow', name, actor, attempt, scratch)
         row = next(c for c in rows(self.snapshot()['cards']) if c['id'] == name)
         return text(row['checkpoint'])
 

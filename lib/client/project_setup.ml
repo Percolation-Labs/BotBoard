@@ -76,6 +76,7 @@ let scaffold_config files add_agent =
       ("modules", Json.obj [ ("project", Json.arr (List.map Json.str owned)) ]);
       ("finish_policy", Json.str "verified");
       ("max_active_cards", `Int 20);
+      ("claim_lease_seconds", `Int Domain.default_lease_seconds);
     ]
 
 let write_scaffold root id =

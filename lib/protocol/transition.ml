@@ -75,12 +75,21 @@ let create (s : Domain.t) p c title acceptance modules =
       reason = "";
     }
 
-let claim operation (s : Domain.t) p c a =
+let reclaim operation now (s : Domain.t) p c a =
+  let card = find_card s p c and proj = project s p in
+  let previous = Option.fold ~none:"" ~some:(fun (h : holding) -> h.attempt) card.holding in
+  let holding = Lease.reclaim ~now ~operation ~agent:a proj card in
+  save (remove_resources s p c)
+    { card with status = Doing; holding = Some holding; reason = "took over " ^ previous }
+
+let claim operation now (s : Domain.t) p c a =
   agent s p a;
   let card = find_card s p c and proj = project s p in
-  if card.status <> Open then Fault.conflict "Only open cards can be claimed";
+  if card.status = Done then Fault.conflict "Done cards cannot be claimed";
+  if card.status <> Open then reclaim operation now s p c a else
+  let lease = Some (Lease.grant ~now proj) in
   let holding =
-    Some { agent = a; attempt = operation; bundle = proj.bundle; policy = proj.policy }
+    Some { agent = a; attempt = operation; bundle = proj.bundle; policy = proj.policy; lease }
   in
   save s { card with status = Doing; holding; reason = "" }
 
@@ -97,14 +106,16 @@ let finish (s : Domain.t) (card : card) (h : holding) commit =
     (remove_resources s card.project card.id)
     { card with status = Done; holding = None; reason = "delivered " ^ commit }
 
-let work (s : Domain.t) p c actor attempt change =
+let work now (s : Domain.t) p c actor attempt change =
   let card = find_card s p c in
   let h = holder card actor attempt in
   match change with
   | Wait value when card.status = Doing ->
       nonempty value;
       save s { card with status = Waiting; reason = value }
-  | Resume when card.status = Waiting -> save s { card with status = Doing; reason = "" }
+  | Resume when card.status = Waiting ->
+      save s { card with status = Doing; reason = "" }
+  | Renew -> save s { card with holding = Some (Lease.renew ~now h) }
   | Checkpoint value ->
       save (remove_resources s p c)
         {
@@ -174,7 +185,7 @@ let send_message operation (s : Domain.t) (m : Action.message) =
   in
   output { s with messages = s.messages @ [ message ] } (Codec.message message)
 
-let apply ~operation action (s : Domain.t) =
+let apply ~operation ~now action (s : Domain.t) =
   id operation;
   match action with
   | Project p ->
@@ -196,11 +207,11 @@ let apply ~operation action (s : Domain.t) =
         }
         (Json.obj [ ("agent", Json.str a.id) ])
   | Create c -> create s c.project c.card c.title c.acceptance c.modules
-  | Claim a -> claim operation s a.project a.card a.agent
+  | Claim a -> claim operation now s a.project a.card a.agent
   | Work w ->
       let h = w.holder in
       let a = h.actor in
-      work s a.project a.card a.agent h.attempt w.change
+      work now s a.project a.card a.agent h.attempt w.change
   | Acquire r ->
       let h = r.holder in
       let a = h.actor in

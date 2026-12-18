@@ -58,6 +58,7 @@ let mutation store = function
   | Agent a -> plain (Action.Agent a)
   | Create c -> plain (Action.Create c)
   | Claim a -> plain (Action.Claim a)
+  | Renew h -> work h Action.Renew
   | Wait (h, reason) -> work h (Action.Wait reason)
   | Resume h -> work h Action.Resume
   | Hand_back (h, dir) -> checkpoint store h dir

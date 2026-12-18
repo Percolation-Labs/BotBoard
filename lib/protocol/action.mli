@@ -9,7 +9,7 @@ type new_card = {
   modules : string list;
 }
 
-type change = Wait of string | Resume | Checkpoint of string | Finish of string
+type change = Wait of string | Resume | Renew | Checkpoint of string | Finish of string
 type work = { holder : holder; change : change }
 type acquisition = { holder : holder; kind : Domain.resource_kind; name : string }
 type report = { holder : holder; commit : string; check : string; outcome : Domain.outcome }

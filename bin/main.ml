@@ -42,7 +42,10 @@ let run args =
         | None -> (
             match Board_page.run command with
             | Some result -> result
-            | None -> Botboard.Client.run ~operation:config.operation command)
+            | None -> (
+                match Botboard.Guard.run command with
+                | Some result -> result
+                | None -> Botboard.Client.run ~operation:config.operation command))
       in
       let pretty =
         match config.output with Pretty -> true | Json -> false | Auto -> Unix.isatty Unix.stdout

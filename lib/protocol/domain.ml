@@ -10,10 +10,19 @@ type project = {
   modules : (string * string list) list;
   policy : policy;
   cap : int;
+  lease : int option;
 }
 
 type agent = { project : string; id : string; name : string }
-type holding = { agent : string; attempt : string; bundle : string; policy : policy }
+type lease = { seconds : int; expires_at : int }
+
+type holding = {
+  agent : string;
+  attempt : string;
+  bundle : string;
+  policy : policy;
+  lease : lease option;
+}
 
 type card = {
   project : string;
@@ -97,14 +106,21 @@ let policy = function
   | "central" -> Central
   | x -> Fault.invalid ("Unsupported finish policy: " ^ x)
 
+let default_lease_seconds = 900
+
+let lease_seconds n =
+  if n < 60 || n > 2_592_000 then
+    Fault.invalid "claim_lease_seconds must be an integer from 60 to 2592000";
+  n
+
 let project_input project_id source bundle j =
   id project_id;
   oid source;
   oid bundle;
   List.iter
     (fun (k, _) ->
-      if not (List.mem k [ "modules"; "finish_policy"; "max_active_cards" ]) then
-        Fault.invalid ("Unknown project setting: " ^ k))
+      if not (List.mem k [ "modules"; "finish_policy"; "max_active_cards"; "claim_lease_seconds" ])
+      then Fault.invalid ("Unknown project setting: " ^ k))
     (Json.fields j);
   let modules =
     Json.fields (Json.field "modules" j)
@@ -123,7 +139,10 @@ let project_input project_id source bundle j =
   in
   let cap = match Json.optional "max_active_cards" j with None -> 20 | Some n -> Json.integer n in
   if cap < 1 then Fault.invalid "max_active_cards must be positive";
-  { id = project_id; source; bundle; modules; policy; cap }
+  let lease =
+    Option.map (fun n -> lease_seconds (Json.integer n)) (Json.optional "claim_lease_seconds" j)
+  in
+  { id = project_id; source; bundle; modules; policy; cap; lease }
 
 let state_name = function
   | Open -> "open"

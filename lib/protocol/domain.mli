@@ -10,10 +10,25 @@ type project = {
   modules : (string * string list) list;
   policy : policy;
   cap : int;
+  lease : int option;
+      (** [claim_lease_seconds]; [None] when the setting is absent, so the default applies to new
+          attempts and older encodings round-trip unchanged. *)
 }
 
 type agent = { project : string; id : string; name : string }
-type holding = { agent : string; attempt : string; bundle : string; policy : policy }
+
+type lease = { seconds : int; expires_at : int }
+(** An attempt's pinned lease length and its expiry as integer Unix seconds. The attempt is expired
+    at an observed time [now] iff [now >= expires_at]. *)
+
+type holding = {
+  agent : string;
+  attempt : string;
+  bundle : string;
+  policy : policy;
+  lease : lease option;
+      (** [None] only for format-0 attempts accepted before claim leases; they never expire. *)
+}
 
 type card = {
   project : string;
@@ -63,6 +78,13 @@ val oid : string -> unit
 val path : string -> unit
 val policy_name : policy -> string
 val policy : string -> policy
+
+val default_lease_seconds : int
+(** Lease applied to new attempts when a project has no [claim_lease_seconds] (3600). *)
+
+val lease_seconds : int -> int
+(** Validate a lease length: 60 to 2592000 seconds, otherwise [Invalid]. *)
+
 val project_input : string -> string -> string -> Json.t -> project
 val state_name : card_state -> string
 val card_state : string -> card_state

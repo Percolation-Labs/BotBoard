@@ -78,3 +78,13 @@
  (alias runtest)
  (deps plan_audit.py ../examples/plan-audit/audit.py)
  (action (run python3 %{dep:plan_audit.py} %{exe:../bin/main.exe} %{dep:../examples/plan-audit/audit.py})))
+
+(rule
+ (alias runtest)
+ (deps commit_guard.py)
+ (action (run python3 %{dep:commit_guard.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps claim_liveness.py)
+ (action (run python3 %{dep:claim_liveness.py} %{exe:../bin/main.exe})))

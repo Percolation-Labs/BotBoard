@@ -180,9 +180,9 @@ The older `evidence record` and `bundle export` spellings remain aliases.
 - Projects, exact module/file maps, immutable instruction bundles and named agents.
 - Cards, manual claims, file/contract acquisition, waiting/resuming and policy-gated completion.
 - Exact-commit evidence and durable addressed messages.
-- Explicit scratch checkpoint on hand-back, with committed bases retained in Git; restore into a new private directory on another clone.
+- Explicit scratch checkpoint on release, with committed bases retained in Git; restore into a new private directory on another clone.
 
-Claims have no automatic expiry or takeover. Coordination assumes cooperating agents. Scratch capture includes only the supplied directory and committed source base; it does not silently capture every dirty file. Source editing, committing and pushing remain explicit Git operations. Automatic put/merge, continuous autosave, cursor-based messaging and built-in verification are outside v0.
+Claims carry a lease (`claim_lease_seconds`, default 15 minutes): renew with `bb card renew`, and an expired holder keeps working until another agent claims the card (by default policy, after a grace period and at the latest when it has been idle for an hour); `bb card release` hands work back with a checkpoint. No timer process exists; expiry is checked when someone acts. `bb guard` checks staged files against held files and can run as a pre-commit hook. Coordination assumes cooperating agents. Scratch capture includes only the supplied directory and committed source base; it does not silently capture every dirty file. Source editing, committing and pushing remain explicit Git operations. Automatic put/merge, continuous autosave, cursor-based messaging and built-in verification are outside v0.
 
 ## Protocol and destination
 
@@ -225,4 +225,4 @@ The canonical shipped default is in `defaults/bundle`, including `python-policy.
 
 Source commits state behavioral specifications; PRs carry ADR decisions, acceptance criteria and observed evidence. See the shipped [delivery policy](defaults/bundle/delivery-policy.md). Current contracts live beside their owners; change history stays in Git.
 
-Publish an inspected read-only board using the [GitHub Pages recipe](examples/github-pages/readme.md). [Open the scripted public demo](https://percolation-labs.github.io/BotBoard/). Hosting is optional; Pages adds no board authority or live messaging.
+Publish an inspected read-only board using the [GitHub Pages recipe](examples/github-pages/readme.md). [Read the protocol site](https://percolation-labs.github.io/BotBoard/) or [open the scripted public demo](https://percolation-labs.github.io/BotBoard/demo/). Hosting is optional; Pages adds no board authority or live messaging.

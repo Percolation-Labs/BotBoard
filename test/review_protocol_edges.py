@@ -90,7 +90,7 @@ class Edges(unittest.TestCase):
         (scratch / "draft").write_text("preserve")
         real = shlex.quote(shutil.which("git"))
         env = self.wrapper(f'if [ "$1" = hash-object ]; then {real} update-ref HEAD {other}; fi')
-        self.bb("card", "hand-back", "demo", "one", "you", attempt, str(scratch), env=env)
+        self.bb("card", "release", "demo", "one", "you", attempt, str(scratch), env=env)
         checkpoint = self.bb("status")["state"]["cards"][0]["checkpoint"]
         self.assertEqual(base, self.git("rev-parse", checkpoint + ":base"))
         self.assertEqual(other, self.git("rev-parse", "HEAD"))

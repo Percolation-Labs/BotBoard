@@ -11,11 +11,25 @@ let rules bundle =
       ("list_files", command [ "git"; "ls-tree"; "-r"; "--name-only"; bundle ]);
     ]
 
-let work (project : project) (card : card) (holder : holding) =
+let lease now identity (h : holding) =
+  match h.lease with
+  | None -> `Null
+  | Some l ->
+      Json.obj
+        [
+          ("expires_at", `Int l.expires_at);
+          ("observed_at", `Int now);
+          ("expired", `Bool (Lease.expired ~now h));
+          ("idle_seconds", `Int (now - (l.expires_at - l.seconds)));
+          ("renew_command", command ([ "bb"; "card"; "renew" ] @ identity));
+        ]
+
+let work now (project : project) (card : card) (holder : holding) =
   let paths = List.concat_map (fun name -> List.assoc name project.modules) card.modules in
   let identity = [ project.id; card.id; holder.agent; holder.attempt ] in
   let next =
     match card.status with
+    | _ when Lease.expired ~now holder -> [ "bb"; "card"; "renew" ] @ identity
     | Waiting -> [ "bb"; "card"; "resume" ] @ identity
     | _ -> [ "bb"; "check"; "record" ] @ identity @ [ "<commit>"; "<check>"; "<outcome>" ]
   in
@@ -25,6 +39,7 @@ let work (project : project) (card : card) (holder : holding) =
       ("permitted_files", strings paths);
       ("instructions", rules holder.bundle);
       ("finish_policy", Json.str (policy_name holder.policy));
+      ("lease", lease now identity holder);
       ("next_command", command next);
     ]
 
@@ -45,7 +60,7 @@ let context (state : t) project assignments =
   let encoded = Codec.encode { empty with resources; evidence } in
   [ ("resources", Json.field "resources" encoded); ("evidence", Json.field "evidence" encoded) ]
 
-let describe ~authority ~board_commit (state : t) ~project ~agent =
+let describe ~authority ~board_commit ~now (state : t) ~project ~agent =
   let selected =
     match List.find_opt (fun (p : project) -> p.id = project) state.projects with
     | Some p -> p
@@ -68,7 +83,7 @@ let describe ~authority ~board_commit (state : t) ~project ~agent =
        ("project", Json.str project);
        ("agent", Json.str agent);
        ("project_instructions", rules selected.bundle);
-       ("work", Json.arr (List.map (fun (c, h) -> work selected c h) assignments));
+       ("work", Json.arr (List.map (fun (c, h) -> work now selected c h) assignments));
        ("messages", Json.arr (List.map Codec.message recent));
        ("message_count", `Int (List.length messages));
        ("message_history", command [ "bb"; "message"; "list"; project ]);

@@ -10,23 +10,28 @@ let option f = function `Null -> None | x -> Some (f x)
 
 let project (p : project) =
   o
-    [
-      ("id", s p.id);
-      ("source", s p.source);
-      ("bundle", s p.bundle);
-      ("modules", o (List.map (fun (k, v) -> (k, a s v)) p.modules));
-      ("finish_policy", s (policy_name p.policy));
-      ("max_active_cards", `Int p.cap);
-    ]
+    ([
+       ("id", s p.id);
+       ("source", s p.source);
+       ("bundle", s p.bundle);
+       ("modules", o (List.map (fun (k, v) -> (k, a s v)) p.modules));
+       ("finish_policy", s (policy_name p.policy));
+       ("max_active_cards", `Int p.cap);
+     ]
+    @ match p.lease with None -> [] | Some n -> [ ("claim_lease_seconds", `Int n) ])
 
 let holding (h : holding) =
   o
-    [
-      ("agent", s h.agent);
-      ("attempt", s h.attempt);
-      ("bundle", s h.bundle);
-      ("policy", s (policy_name h.policy));
-    ]
+    ([
+       ("agent", s h.agent);
+       ("attempt", s h.attempt);
+       ("bundle", s h.bundle);
+       ("policy", s (policy_name h.policy));
+     ]
+    @
+    match h.lease with
+    | None -> []
+    | Some l -> [ ("lease_seconds", `Int l.seconds); ("expires_at", `Int l.expires_at) ])
 
 let card (c : card) =
   o
@@ -91,15 +96,28 @@ let encode (x : t) =
     ]
 
 let read_project j =
+  let lease =
+    match Json.optional "claim_lease_seconds" j with
+    | None -> []
+    | Some n -> [ ("claim_lease_seconds", n) ]
+  in
   let settings =
     o
-      [
-        ("modules", Json.field "modules" j);
-        ("finish_policy", Json.field "finish_policy" j);
-        ("max_active_cards", Json.field "max_active_cards" j);
-      ]
+      ([
+         ("modules", Json.field "modules" j);
+         ("finish_policy", Json.field "finish_policy" j);
+         ("max_active_cards", Json.field "max_active_cards" j);
+       ]
+      @ lease)
   in
   project_input (get "id" j) (get "source" j) (get "bundle" j) settings
+
+let read_lease j =
+  match (Json.optional "lease_seconds" j, Json.optional "expires_at" j) with
+  | None, None -> None
+  | Some seconds, Some expires_at ->
+      Some { seconds = lease_seconds (Json.integer seconds); expires_at = Json.integer expires_at }
+  | _ -> Fault.invalid "Attempt lease needs lease_seconds and expires_at"
 
 let read_holding j =
   {
@@ -107,6 +125,7 @@ let read_holding j =
     attempt = get "attempt" j;
     bundle = get "bundle" j;
     policy = policy (get "policy" j);
+    lease = read_lease j;
   }
 
 let read_card j =

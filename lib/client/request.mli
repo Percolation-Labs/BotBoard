@@ -14,6 +14,7 @@ type t =
   | Agent of Domain.agent
   | Create of Action.new_card
   | Claim of Action.actor
+  | Renew of Action.holder
   | Wait of Action.holder * string
   | Resume of Action.holder
   | Hand_back of Action.holder * string

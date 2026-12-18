@@ -100,7 +100,7 @@ class Boundary(unittest.TestCase):
         scratch = self.root / "scratch"
         scratch.mkdir()
         (scratch / "draft.txt").write_text("unique draft")
-        self.call("card", "hand-back", "demo", "one", "you", self.attempt, str(scratch))
+        self.call("card", "release", "demo", "one", "you", self.attempt, str(scratch))
         config = self.repo / ".botboard/project.json"
         settings = json.loads(config.read_text())
         settings["finish_policy"] = "commit"

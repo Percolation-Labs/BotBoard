@@ -32,6 +32,7 @@ let check_project (p : project) =
   oid p.source;
   oid p.bundle;
   require (p.cap > 0) "Nonpositive active-card cap";
+  Option.iter (fun n -> ignore (lease_seconds n)) p.lease;
   require (p.modules <> []) "Project needs modules";
   unique "module" fst p.modules;
   List.iter
@@ -83,7 +84,11 @@ let check_card state (c : card) =
         "Pinned bundle disagrees with claim receipt";
       require
         (Json.string (Json.field "policy" pinned) = policy_name h.policy)
-        "Pinned policy disagrees with claim receipt"
+        "Pinned policy disagrees with claim receipt";
+      let seconds = Option.map Json.integer (Json.optional "lease_seconds" pinned) in
+      require
+        (seconds = Option.map (fun (l : lease) -> l.seconds) h.lease)
+        "Pinned lease disagrees with claim receipt"
   | _ -> Fault.invalid "Card state and holding disagree"
 
 let check_resource state (r : resource) =
