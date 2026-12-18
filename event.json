@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"f0b2c8926d7d96972f1692e109535f7a","expected_board":"2c6a3a7054b052b0884352513b85e0b54c683542","request":{"args":["acquire","botboard","wake","studio","4b9b0c6a48ba3ed3029019af85556b80","contract","cli"],"attached":[]}}
+{"format":0,"operation_id":"2ddec1f07e60d4fb3b6aab6dbb3b830b","expected_board":"3769aab2bcadaac7a9a75100d846fdbda7137e3a","request":{"args":["say","botboard","studio","all","plan.v1 design wake 4b9b0c6a48ba3ed3029019af85556b80 3de1d33bebc9654b179292af86a42e04b3a58a3a studio"],"attached":[]}}
