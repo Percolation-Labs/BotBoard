@@ -32,7 +32,7 @@ jobs:
         run: |
           python3 examples/interface-flow/run.py "$PWD/_build/default/bin/main.exe" "$RUNNER_TEMP/board-demo"
           mkdir -p "$RUNNER_TEMP/board-site/demo"
-          cp site/index.html site/favicon.svg site/logo.svg "$RUNNER_TEMP/board-site/"
+          cp site/index.html site/favicon.svg site/favicon.png site/apple-touch-icon.png site/logo.svg "$RUNNER_TEMP/board-site/"
           cp "$RUNNER_TEMP/board-demo/board.html" "$RUNNER_TEMP/board-site/demo/index.html"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

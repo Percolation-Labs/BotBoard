@@ -103,14 +103,18 @@ let picker projects =
            projects)
     ^ "</select></div>"
 
+(* The BotBoard mark as a 64px PNG, inline so the page stays self-contained. *)
+let icon =
+  "data:image/png;base64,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"
+
 let render ~generated_at snapshot =
   let state = get "state" snapshot in
   let projects = rows "projects" state in
   "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport \
    content=\"width=device-width,initial-scale=1\">"
   ^ "<meta http-equiv=Content-Security-Policy content=\"default-src 'none'; style-src \
-     'unsafe-inline'; script-src 'sha256-RaQb36qE8vXO8w5kN0FEP+I7SGzCi/2wgu4CyvGSDi4='; base-uri \
-     'none'; form-action 'none'\">" ^ "<title>BotBoard · shared work</title><style>"
+     'unsafe-inline'; img-src data:; script-src 'sha256-RaQb36qE8vXO8w5kN0FEP+I7SGzCi/2wgu4CyvGSDi4='; base-uri \
+     'none'; form-action 'none'\">" ^ "<title>BotBoard · shared work</title><link rel=icon type=image/png href=\"" ^ icon ^ "\"><style>"
   ^ Board_assets.css
   ^ "</style><main><header><strong>bb / board</strong><span>Git-backed coordination</span></header>"
   ^ "<div class=notice>Read-only snapshot · " ^ escape generated_at
