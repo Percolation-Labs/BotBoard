@@ -1,6 +1,12 @@
 # Packaging and release contract
 
-Status: v0 local packaging and installation work; see [current install contract](../docs/install.md). CI builds and tests installed packages. Hosted downloads and promotion remain unimplemented; [Homebrew source installation](../Formula/README.md) is available independently; the release template stays inactive. The remaining sections define the broader distribution destination.
+The remaining sections define the broader distribution destination.
+
+| Status | Item |
+| --- | --- |
+| Works | v0 local packaging and installation; see [current install contract](../docs/install.md). CI builds and tests installed packages. |
+| Available independently | [Homebrew source installation](../Formula/README.md). |
+| Unimplemented | Hosted downloads and promotion; the release template stays inactive. |
 
 ## What P8 taught us
 
@@ -19,7 +25,16 @@ The reference was P8's release workflow, `core/ci/release.sh`, `release-accept.s
 
 ## Package identity and contents
 
-Package: `botboard`. Executable: `bb`. Source: `https://github.com/Percolation-Labs/BotBoard`. `VERSION` is the executable version input, currently `0.0.15`; Dune generates the version module. Public opam release metadata remains part of publication work.
+| Field | Value |
+| --- | --- |
+| Package | `botboard` |
+| Executable | `bb` |
+| Source | `https://github.com/Percolation-Labs/BotBoard` |
+| `VERSION` | The executable version input, currently `0.0.15`; Dune generates the version module. |
+
+Public opam release metadata remains part of publication work.
+
+### Archive contents
 
 Proposed binary archive: `botboard-<version>-<platform>.tar.gz`, containing one `botboard-<version>/` directory:
 
@@ -28,9 +43,19 @@ Proposed binary archive: `botboard-<version>-<platform>.tar.gz`, containing one 
 - Current local packages carry `VERSION`, `PLATFORM`, `BUILD` (source tree and compiler) and `source.tar.gz`. Hosted promotion also requires artifact checksums and acceptance identity as described below.
 - License/notice files once the repository owner has selected terms.
 
-Do not ship credentials, local board records, scratch, `_build`, or a developer checkout. Use an allowlist. Build from exact recorded source; do not mix a dirty prebuilt binary with archived HEAD. A disposable source archive directory is sufficient for release builds; no Git worktree is needed. Check external runtime library requirements on both targets rather than assuming a native binary is self-contained.
+### Exclusions and build source
 
-The prefix installer stages each payload under `PREFIX/libexec/botboard/install.*` and links `PREFIX/bin/bb`; documentation lives inside that slot at `share/botboard/`. Homebrew installs into its Cellar with its own executable and share paths. Dependencies must be measured and documented; Git is required for board operations, an OCaml toolchain should not be required for binary installs.
+Do not ship credentials, local board records, scratch, `_build`, or a developer checkout. Use an allowlist.
+
+- Build from exact recorded source; do not mix a dirty prebuilt binary with archived HEAD.
+- A disposable source archive directory is sufficient for release builds; no Git worktree is needed.
+- Check external runtime library requirements on both targets rather than assuming a native binary is self-contained.
+
+### Install layout and dependencies
+
+- The prefix installer stages each payload under `PREFIX/libexec/botboard/install.*` and links `PREFIX/bin/bb`; documentation lives inside that slot at `share/botboard/`.
+- Homebrew installs into its Cellar with its own executable and share paths.
+- Dependencies must be measured and documented; Git is required for board operations, an OCaml toolchain should not be required for binary installs.
 
 ## Stages and interfaces
 
@@ -44,17 +69,46 @@ exact source → build → pack + checksums → candidate upload
 
 [CI interfaces](README.md) name commands, inputs, outputs and failures. `release-plan.json` records the intended target matrix and stage dependencies. It is planning data, not a scheduler or implemented config parser.
 
-Use `v<version>` for the immutable candidate source and `accepted/v<version>` for its acceptance mark. Acceptance must also bind artifact checksums; a source tag alone cannot identify a binary. Never replace accepted assets. Before promotion, verify every expected target's downloaded artifact and preserve the verdicts. A missing, failed or interrupted verdict blocks promotion. An upload is not acceptance.
+### Tags and acceptance
 
-Default install selects the newest accepted version, never an arbitrary latest candidate. Explicit candidate installs may support diagnostics but must identify that status. Resume/retry must reconcile existing tags/assets against exact content, not overwrite mismatches. Do not force-push release refs or use `--clobber` to conceal identity conflicts. An older delayed promotion must not move the default version backwards.
+| Tag | Marks |
+| --- | --- |
+| `v<version>` | The immutable candidate source. |
+| `accepted/v<version>` | Its acceptance mark. |
 
-A checksum detects changed bytes; it is not a substitute for trusting the distribution source. Download scripts for inspection, never prescribe piping network content into a shell. Authenticate private downloads without putting tokens in logs. Public unauthenticated curl instructions must not be advertised while the repo is private.
+- Acceptance must also bind artifact checksums; a source tag alone cannot identify a binary.
+- Never replace accepted assets.
+- Before promotion, verify every expected target's downloaded artifact and preserve the verdicts.
+- A missing, failed or interrupted verdict blocks promotion. An upload is not acceptance.
+
+### Default version and retries
+
+- Default install selects the newest accepted version, never an arbitrary latest candidate.
+- Explicit candidate installs may support diagnostics but must identify that status.
+- Resume/retry must reconcile existing tags/assets against exact content, not overwrite mismatches.
+- Do not force-push release refs or use `--clobber` to conceal identity conflicts.
+- An older delayed promotion must not move the default version backwards.
+
+### Trust and downloads
+
+- A checksum detects changed bytes; it is not a substitute for trusting the distribution source.
+- Download scripts for inspection, never prescribe piping network content into a shell.
+- Authenticate private downloads without putting tokens in logs.
+- Public unauthenticated curl instructions must not be advertised while the repo is private.
 
 ## Required acceptance
 
-Test installation into an empty temporary prefix with no existing `bb` on PATH. Check help, version, supported-platform behavior and included documentation/bundles. Reject wrong checksums, malformed archives, escaping paths/symlinks, conflicting prefix files and missing assets. A failed upgrade must preserve the previous usable installation; cleanup must be limited to installer-owned staging.
+Test installation into an empty temporary prefix with no existing `bb` on PATH.
 
-V0 installed-client acceptance includes two-clone registration and handoff. Test default accepted-version selection separately from explicit-version installs. Homebrew tests must exercise the installed executable and the supported architecture; source builds and binary installs are different promises.
+- **Check:** help, version, supported-platform behavior and included documentation/bundles.
+- **Reject:** wrong checksums, malformed archives, escaping paths/symlinks, conflicting prefix files and missing assets.
+- **Preserve:** a failed upgrade must preserve the previous usable installation; cleanup must be limited to installer-owned staging.
+
+Further cases:
+
+- V0 installed-client acceptance includes two-clone registration and handoff.
+- Test default accepted-version selection separately from explicit-version installs.
+- Homebrew tests must exercise the installed executable and the supported architecture; source builds and binary installs are different promises.
 
 ## Publishing prerequisites
 

@@ -1,6 +1,8 @@
 # Working in BotBoard
 
-BotBoard is a Git-backed protocol and a small OCaml client named `bb`. V0 implements basic coordination and local packaging; read `protocol/v0.md` for the exact implemented boundary. V1 and hosted release automation remain incomplete. Implement only the slice requested by the user. A roadmap or placeholder is not authorization to implement everything.
+BotBoard is a Git-backed protocol and a small OCaml client named `bb`. V0 implements basic coordination and local packaging; read `protocol/v0.md` for the exact implemented boundary. V1 and hosted release automation remain incomplete.
+
+**Scope.** Implement only the slice requested by the user. A roadmap or placeholder is not authorization to implement everything.
 
 ## Read before editing
 
@@ -9,16 +11,39 @@ BotBoard is a Git-backed protocol and a small OCaml client named `bb`. V0 implem
 3. [Agent implementation guide](lib/readme.md): boundaries, dependency direction, scope and evidence.
 4. For packaging, [release contract](ci/release-contract.md) and [CI interfaces](ci/README.md).
 
-These instructions select our working protocol locally. The richer development bundle is not registered: its v1 capabilities are intentionally unsupported by v0. V0 project policy and manual claims do work; v0 claim leases, renew and claiming expired work also work; do not confuse those with v1 workspace publication.
+### What works in v0
+
+These instructions select our working protocol locally.
+
+- The richer development bundle is not registered: its v1 capabilities are intentionally unsupported by v0.
+- V0 project policy and manual claims do work.
+- V0 claim leases, renew and claiming expired work also work; do not confuse those with v1 workspace publication.
 
 ## Rules for this repository
 
-- Use lowercase filenames for new project files, including policies, documentation and generated artifacts. Never introduce all-caps filenames.
+### Files and working tree
 
-- Work in the existing shared working tree. Do not create a Git worktree, per-agent clone or branch workspace for ordinary development, review, packaging or handoff. Never create one merely to avoid coordinating edits. A user explicitly requesting an isolated experiment is the exception; `try` must remain outside the default flow. Disposable clones in tests may model different machines; they are test fixtures, not agent workspaces.
+- Use lowercase filenames for new project files, including policies, documentation and generated artifacts. Never introduce all-caps filenames.
+- Work in the existing shared working tree. Do not create a Git worktree, per-agent clone or branch workspace for ordinary development, review, packaging or handoff. Never create one merely to avoid coordinating edits.
+  - A user explicitly requesting an isolated experiment is the exception; `try` must remain outside the default flow.
+  - Disposable clones in tests may model different machines; they are test fixtures, not agent workspaces.
 - Keep unfinished edits in small private scratch files when useful. Preserve other workers' edits and unique local work. Do not reset, stash, clean or overwrite shared work to obtain a clean build.
+
+### Interfaces and size caps
+
 - Divide responsibility through interfaces. Define narrow `.mli` contracts, behavior and typed failures before dividing provider/consumer work. An import gives no permission to edit its provider. Coordinate interface changes with affected consumers.
-- Keep independently owned responsibilities in separate files behind narrow interfaces. Default caps are 300 physical lines per source file, 40 per function and cyclomatic complexity 10 where measured. Split before exceeding them; any scoped exception names its owner, rationale and compensating check. Follow .botboard/working-protocol/language-policy.md for measurement and enforcement. These are delivery requirements; bb does not automatically enforce them.
+- Keep independently owned responsibilities in separate files behind narrow interfaces. Default caps:
+
+  | Measure | Cap |
+  | --- | --- |
+  | Physical lines per source file | 300 |
+  | Lines per function | 40 |
+  | Cyclomatic complexity, where measured | 10 |
+
+  Split before exceeding them; any scoped exception names its owner, rationale and compensating check. Follow .botboard/working-protocol/language-policy.md for measurement and enforcement. These are delivery requirements; bb does not automatically enforce them.
+
+### Architecture
+
 - Use Git for objects, hashing, trees, commits, refs and transport. Do not build replacements, a coordinator server, database or required message broker.
 - Keep pure protocol decisions separate from Git, clock reads, processes and filesystems. Pass observations explicitly. Use typed records, variants and errors; validate at the boundary.
 - Keep universal invariants in `protocol/`, this project's policy in `.botboard/working-protocol/`, and reusable example policy in `examples/bundles/`. Do not hard-code our prompts in the client.
@@ -26,16 +51,46 @@ These instructions select our working protocol locally. The richer development b
 
 ## Contractive implementation
 
-Every implementation card names a V0/V1 requirement and a settled interface. The user-authorized v0 scope and its closed narrower contracts are in `protocol/v0.md`. Close the relevant C1–C7 contract detail before dependent runtime code. Missing precision is a defect to repair in that contract, not permission to add a subsystem. Record ordinary decisions and proceed within scope; do not turn contract review into repeated permission requests. New v2 ideas must not become prerequisites of v1.
+Every implementation card names a V0/V1 requirement and a settled interface. The user-authorized v0 scope and its closed narrower contracts are in `protocol/v0.md`.
+
+- Close the relevant C1–C7 contract detail before dependent runtime code.
+- Missing precision is a defect to repair in that contract, not permission to add a subsystem.
+- Record ordinary decisions and proceed within scope; do not turn contract review into repeated permission requests.
+- New v2 ideas must not become prerequisites of v1.
 
 ## Verification and handoff
 
-Build with `dune build`; check the shell with `dune exec bb -- --help` and `dune exec bb -- --version`. `dune runtest` runs the v0 CLI, typed-client and finite stabilization suites with Python 3. For protocol/client/Git/workspace changes, use the invariants and coverage boundaries in [the stabilization plan](test/stability-plan.md); preserve its matrix and batch/failure-stage coverage. Each new failure should name the violated invariant and extend the smallest relevant partition. It is evidence only for those implemented cases, not full v1 conformance. See [planned cases](test/README.md).
+### Build and test
 
-Report changed surfaces, checks actually run, remaining uncertainty and recoverable local state. Run relevant checks once, broaden for a real dependency or failure, and keep moving on routine decisions within scope. Publishing and license decisions are described in the release contract; do not activate placeholder workflows as if implemented.
+```sh
+dune build
+dune exec bb -- --help      # check the shell
+dune exec bb -- --version
+dune runtest                # runs the v0 CLI, typed-client and finite stabilization suites with Python 3
+```
+
+For protocol/client/Git/workspace changes, use the invariants and coverage boundaries in [the stabilization plan](test/stability-plan.md); preserve its matrix and batch/failure-stage coverage.
+
+Each new failure should name the violated invariant and extend the smallest relevant partition. It is evidence only for those implemented cases, not full v1 conformance. See [planned cases](test/README.md).
+
+### Handoff report
+
+Report changed surfaces, checks actually run, remaining uncertainty and recoverable local state.
+
+Run relevant checks once, broaden for a real dependency or failure, and keep moving on routine decisions within scope. Publishing and license decisions are described in the release contract; do not activate placeholder workflows as if implemented.
 
 ## Specifications and delivery history
 
-Follow [.botboard/working-protocol/delivery-policy.md](.botboard/working-protocol/delivery-policy.md). Source commits state observable specifications with Clause/Supersedes references. PRs use ADR context, decision, consequences and alternatives plus explicit user acceptance and observed evidence. Keep the essential Decision block in the last substantive commit; preserve spec commits without squashing. Keep current contracts beside interfaces and module guidance beside code. Do not create review-round reports, ADR files or docs that restate Git history. These are working-policy obligations, not automatic bb enforcement.
+Follow [.botboard/working-protocol/delivery-policy.md](.botboard/working-protocol/delivery-policy.md). These are working-policy obligations, not automatic bb enforcement.
 
-Documentation states the current contract and operating instructions. Correct obsolete text in place; put dated findings, drift reports and editing history in commits/PRs or board evidence. Keep each language policy separate, selected through language-policy.md.
+- Source commits state observable specifications with Clause/Supersedes references.
+- PRs use ADR context, decision, consequences and alternatives plus explicit user acceptance and observed evidence.
+- Keep the essential Decision block in the last substantive commit; preserve spec commits without squashing.
+- Keep current contracts beside interfaces and module guidance beside code.
+- Do not create review-round reports, ADR files or docs that restate Git history.
+
+### Documentation
+
+Documentation states the current contract and operating instructions. Correct obsolete text in place; put dated findings, drift reports and editing history in commits/PRs or board evidence.
+
+Keep each language policy separate, selected through language-policy.md.

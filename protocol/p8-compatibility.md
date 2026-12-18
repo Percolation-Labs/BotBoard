@@ -1,6 +1,16 @@
 # What v1 retains from P8
 
-Reference inspected: p8-build commit `63acfc45d939c488aee25dc7f8cb940f343a6ca6`. The paths below identify the historical sources; this table carries their relevant meaning so BotBoard needs no P8 checkout to implement v1. “Retain” describes intent, not existing BotBoard enforcement.
+This table records, for each P8 lesson, whether BotBoard v1 retains, changes or excludes it, and which contract carries it.
+
+## Source and reading notes
+
+Reference inspected: p8-build commit `63acfc45d939c488aee25dc7f8cb940f343a6ca6`.
+
+- The paths below identify the historical sources.
+- This table carries their relevant meaning so BotBoard needs no P8 checkout to implement v1.
+- “Retain” describes intent, not existing BotBoard enforcement.
+
+## Dispositions
 
 | P8 source / lesson | BotBoard disposition | Contract |
 | --- | --- | --- |
@@ -23,6 +33,12 @@ Reference inspected: p8-build commit `63acfc45d939c488aee25dc7f8cb940f343a6ca6`.
 | Release workflow/install/formula: test downloaded bytes before promotion | Retain package acceptance and immutable accepted identity; no P8 wrapper dependencies | Releases; C7 |
 | P8 fixed six-test cap, Python packs, automatic merges, build-board refs, bespoke vocabulary restrictions | Not universal BotBoard invariants; no hidden dependencies on them | V1 exclusions |
 
-P8's lesson is not that every mechanism must survive. Its coordination guarantees and failure cases must survive or have an explicit disposition. A lighter v1 is acceptable; forgetting why P8 needed ownership, evidence, lifecycle cleanup or central integration checks is not.
+## What must survive
+
+P8's lesson is not that every mechanism must survive. Its coordination guarantees and failure cases must survive or have an explicit disposition.
+
+A lighter v1 is acceptable; forgetting why P8 needed ownership, evidence, lifecycle cleanup or central integration checks is not.
+
+## Surface-engineering classification
 
 The complete preserved classification, including deliberate differences and representation gaps, is in [surface-policy.md](../defaults/bundle/surface-policy.md). The import-only view is not the definition of surface engineering.

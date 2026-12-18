@@ -7,9 +7,15 @@ project configures. bb stores the agreement, claims and reported evidence.
 ## Plan the boundaries first (ML-1)
 
 Sketch the user journey and dependency arrows before naming directories.
-For each crossing, identify the provider, consumers, public signature, owned
-state, permitted effects, failure cases and a check that could disprove the
-agreement. Record the approved dependencies and interface paths in surfaces.json
+For each crossing, identify:
+
+- the provider and consumers;
+- the public signature;
+- owned state and permitted effects;
+- failure cases;
+- a check that could disprove the agreement.
+
+Record the approved dependencies and interface paths in surfaces.json
 and map owned files, including dune files, in the project configuration.
 
 Keep small, cohesive libraries flat. Introduce a directory when it gives a
@@ -29,6 +35,7 @@ A multi-adapter service might use this layout.
 Several single-file entrypoints can share bin/ with disjoint `(modules ...)`
 lists. Move reusable handlers, protocol translation and stateful logic into
 libraries. Keep example business rules out of reusable framework libraries.
+
 Use [qualified subdirectories](https://dune.readthedocs.io/en/stable/reference/dune/include_subdirs.html)
 for nested names inside one library. They share its dependencies. An existing
 unqualified group has one flat module namespace. Avoid reorganizing unrelated
@@ -100,10 +107,16 @@ field. This example keeps storage out of a client even through an adapter.
  (forbidden_libraries store))
 ```
 
-An explicit dependency can still violate the schematic. Inspect
-`dune describe workspace --with-deps` and compare library requirements and
-module dependencies with the approved edges. For scripted inspection pin
+An explicit dependency can still violate the schematic. Inspect the workspace
+and compare library requirements and module dependencies with the approved edges:
+
+```sh
+dune describe workspace --with-deps
+```
+
+For scripted inspection pin
 the Dune version and request `--lang=0.1 --format=sexp` on supported versions.
+
 Review additions to libraries, re-exports and build flags like API changes.
 The report does not infer runtime calls, shared files or business ownership.
 
@@ -126,12 +139,15 @@ for generated invariants when useful. For an API, exercise the real transport,
 round-trip codecs and verify rejected requests preserve state. Keep expected
 errors specific enough that an unrelated failure cannot count as a pass.
 
-Validate each claimed guard in a disposable test fixture. First build a legal
-caller. Change one thing at a time and check the diagnostic. Examples include
-access to Core.Storage through the restricted root, an undeclared transitive
-import, a removed required .mli and an indirectly linked forbidden library.
-Then return a wrong value of the correct type. Compilation should succeed and
-a behavioral test should fail. Restore the good fixture and verify it passes.
+Validate each claimed guard in a disposable test fixture:
+
+1. First build a legal caller.
+2. Change one thing at a time and check the diagnostic. Examples include
+   access to Core.Storage through the restricted root, an undeclared transitive
+   import, a removed required .mli and an indirectly linked forbidden library.
+3. Then return a wrong value of the correct type. Compilation should succeed and
+   a behavioral test should fail.
+4. Restore the good fixture and verify it passes.
 
 Record the exact commit, versions, checks, outcomes and missing coverage on
 the card. Use `bb check record` for observed checks. Keep the shared physical

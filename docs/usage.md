@@ -10,17 +10,38 @@ bb init                  # the directory name becomes the project ID
 bb board open
 ```
 
-`bb init demo` chooses an explicit ID; `bb board init` and `bb project init` do the same. Init creates:
+`bb init demo` chooses an explicit ID; `bb board init` and `bb project init` do the same.
+
+### What init creates
 
 - `.botboard/project.json`: the module map and settings.
 - `.botboard/bundle/`: the editable instruction bundle (policies and skills).
 - `AGENTS.md`, only if none exists.
 
-The defaults are one `project` module, `verified` completion, a 20-card limit and an agent named `you`. The module owns the committed files and the new scaffold files. Add new paths to the map before claiming them; untracked drafts are not enrolled automatically.
+| Default | Value |
+|---|---|
+| Modules | one `project` module |
+| Completion | `verified` |
+| Card limit | 20 |
+| Agent | `you` |
 
-If Git has no history, init creates an empty root commit to fix the project's identity. It never stages or commits your files, touches your index or replaces an existing commit. Commit the scaffold with ordinary Git when ready. Init never reapplies defaults over a registered project, keeps existing scaffold files and refuses an unrelated `.botboard` directory.
+The module owns the committed files and the new scaffold files. Add new paths to the map before claiming them; untracked drafts are not enrolled automatically.
 
-Then follow the [starter workflow](../defaults/start.md): design in parallel, record agreement, then delegate. Each scaffold includes an offline planning audit; from a trusted project root with Python 3.10+, `python3 .botboard/audit.py my-project` reports incomplete planning and exits nonzero until the design is opened.
+### What init leaves alone
+
+- If Git has no history, init creates an empty root commit to fix the project's identity.
+- It never stages or commits your files, touches your index or replaces an existing commit. Commit the scaffold with ordinary Git when ready.
+- Init never reapplies defaults over a registered project, keeps existing scaffold files and refuses an unrelated `.botboard` directory.
+
+### First steps
+
+Then follow the [starter workflow](../defaults/start.md): design in parallel, record agreement, then delegate.
+
+Each scaffold includes an offline planning audit. From a trusted project root with Python 3.10+, this reports incomplete planning and exits nonzero until the design is opened:
+
+```sh
+python3 .botboard/audit.py my-project
+```
 
 ```sh
 bb agent guide my-project you
@@ -47,7 +68,10 @@ Edit `.botboard/project.json` (and, if needed, files in `.botboard/bundle/`), th
 - Configuration cannot change source identity, orphan card modules, or change the map while attempts are active.
 - `project register <id> <bundle-dir> <map.json>` creates a project and refuses an existing ID; `project configure <id> <bundle-dir> <map.json>` updates one explicitly.
 
-For a board without a starter project, use `bb board init --bare` and the [registration walkthrough](../examples/v0/README.md), which also covers cross-machine handoff. To share authority through a remote, configure the Git remote first and run `bb board init --remote origin`.
+### Bare and remote boards
+
+- For a board without a starter project, use `bb board init --bare` and the [registration walkthrough](../examples/v0/README.md), which also covers cross-machine handoff.
+- To share authority through a remote, configure the Git remote first and run `bb board init --remote origin`.
 
 ## Work on a card
 
@@ -61,15 +85,29 @@ For a board without a starter project, use `bb board init --bare` and the [regis
 | Hand back with drafts | `bb card release <project> <card> <agent> <attempt> <scratch-dir>` |
 | Continue elsewhere | `bb card restore <project> <card> <new-dir>` |
 
-Claims carry a lease (15 minutes by default). Expiry is forgiving: an expired holder keeps working until another agent claims the card. By default policy, others give a stuck holder a grace period, and whoever coordinates claims work idle for an hour. Nothing expires on a timer; expiry is checked when someone acts.
+### Leases
 
-`bb guard <project> <agent>` checks staged files against the files your current attempt holds and can run as a pre-commit hook. Release captures only the scratch directory you name and the committed source base, not every dirty file. Editing, committing and pushing source stay ordinary Git.
+Claims carry a lease (15 minutes by default). Expiry is forgiving: an expired holder keeps working until another agent claims the card.
+
+By default policy, others give a stuck holder a grace period, and whoever coordinates claims work idle for an hour. Nothing expires on a timer; expiry is checked when someone acts.
+
+### Guard, release and Git
+
+- `bb guard <project> <agent>` checks staged files against the files your current attempt holds and can run as a pre-commit hook.
+- Release captures only the scratch directory you name and the committed source base, not every dirty file.
+- Editing, committing and pushing source stay ordinary Git.
+
+### Check evidence
 
 `bb check record` saves the result of a check you already ran, tied to the exact commit and your attempt. It does not run tests. Evidence is an attributed report from a cooperating agent, not proof.
 
 ## Coordinate interface changes
 
-Consumers request changes from the current contract holder and keep working against an exact checkpointed projection. The holder reviews simultaneous requests, agrees one contract and publishes through Git; consumers verify the real provider before finishing. See [the lifecycle and tested example](../examples/interface-flow/protocol.md).
+1. Consumers request changes from the current contract holder and keep working against an exact checkpointed projection.
+2. The holder reviews simultaneous requests, agrees one contract and publishes through Git.
+3. Consumers verify the real provider before finishing.
+
+See [the lifecycle and tested example](../examples/interface-flow/protocol.md).
 
 ## Read the board
 
@@ -83,9 +121,24 @@ bb --json board status           # stable output for scripts
 bb --pretty board status         # readable even when piped
 ```
 
-Output is readable on a terminal and JSON in pipes. Global options go before the group. `NO_COLOR=1` or `--color never` turns colour off; `--color always` keeps it through a pipe. Groups are `board`, `project`, `agent`, `card`, `resource`, `check`, `message` and `instructions`; older flat spellings remain aliases with the same retry identity.
+### Output and options
 
-`bb board open` renders a self-contained HTML snapshot (at `.git/botboard-view.html`) and opens it with `open` or `xdg-open`. Re-run it to see current state; reloading the browser does not fetch Git. It shows one project at a time with tabs for Work, Surfaces, Agents, Working protocol, Checks, Recovery and Activity. Collections are searchable and paged; instruction previews are capped at 16 KiB per file. An optional registered `surfaces.json` adds a dependency DAG and interface contracts; these are declarations, not inferred impact ([details](../bin/readme.md)). Generated files are readable only by your account; exports contain what the page shows.
+- Output is readable on a terminal and JSON in pipes.
+- Global options go before the group.
+- `NO_COLOR=1` or `--color never` turns colour off; `--color always` keeps it through a pipe.
+- Groups are `board`, `project`, `agent`, `card`, `resource`, `check`, `message` and `instructions`; older flat spellings remain aliases with the same retry identity.
+
+### The HTML board
+
+`bb board open` renders a self-contained HTML snapshot (at `.git/botboard-view.html`) and opens it with `open` or `xdg-open`. Re-run it to see current state; reloading the browser does not fetch Git.
+
+It shows one project at a time with tabs for Work, Surfaces, Agents, Working protocol, Checks, Recovery and Activity.
+
+- Collections are searchable and paged; instruction previews are capped at 16 KiB per file.
+- An optional registered `surfaces.json` adds a dependency DAG and interface contracts; these are declarations, not inferred impact ([details](../bin/readme.md)).
+- Generated files are readable only by your account; exports contain what the page shows.
+
+### Export instructions
 
 `bb instructions export <project> <dir>` copies the project's working rules, settings and skills into a new directory; `manifest.json` lists the entry points.
 

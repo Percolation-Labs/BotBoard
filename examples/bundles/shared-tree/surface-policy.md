@@ -6,7 +6,12 @@ A surface is every way something crosses a responsibility boundary. Module impor
 
 Culture covers style, formatting, naming and vocabulary, design language, toolchain choices and environment conventions. These are shared expectations selected by the project's manifesto and working bundle. They are not ordinary nodes or edges in the system schematic.
 
-A breach is a culture fault, judged against the relevant policy and normal language tools. A formatter failure is not an illegal import. A lowercase-filename convention is not a dependency edge. Detailed language rules and checker choices belong in the separate language policies selected by language-policy.md, not in the bb core.
+A breach is a culture fault, judged against the relevant policy and normal language tools.
+
+- A formatter failure is not an illegal import.
+- A lowercase-filename convention is not a dependency edge.
+
+Detailed language rules and checker choices belong in the separate language policies selected by language-policy.md, not in the bb core.
 
 A policy file still has a file owner and change history. That storage responsibility does not turn every module's agreement with the policy into an architectural edge.
 
@@ -23,7 +28,9 @@ A policy file still has a file owner and change history. That storage responsibi
 | Crossing | An observed place where code or an operational action reaches across a boundary. An undeclared observed crossing is a topology hole. |
 | Aspect | A cross-cutting capability, such as logging or a clock, supplied to multiple modules. It remains a capability with a contract, ownership and effects, not a reason to permit hidden coupling. |
 
-P8 allowed aspects to be supplied without drawing an ordinary import arrow to every consumer. Preserve that distinction as a project-level schematic convention. Do not erase their types, resource use, data flows or behavioral contracts. BotBoard's current v0 diagram has no aspect-exemption metadata and shows explicit module uses; it must not silently grant an exemption.
+P8 allowed aspects to be supplied without drawing an ordinary import arrow to every consumer. Preserve that distinction as a project-level schematic convention. Do not erase their types, resource use, data flows or behavioral contracts.
+
+BotBoard's current v0 diagram has no aspect-exemption metadata and shows explicit module uses; it must not silently grant an exemption.
 
 Things used only inside one module are private implementation details, unless the module intentionally publishes them. Do not inflate the topology with every local variable, SQL statement or helper. Conversely, a shared Git ref, deployment setting or command does not stop being a surface because there is no source-code import.
 
@@ -31,9 +38,19 @@ Things used only inside one module are private implementation details, unless th
 
 An interface states operations, inputs, outputs, failures, invariants, effects and compatibility expectations. A signature alone does not establish behavior. Separate an architectural edge (who may use what) from its contract (what that use means).
 
-A shared type has one authoritative typed definition and owner. Consumers use that definition or generated bindings/codecs; JSON is an encoding, not an excuse for independently handwritten competing contracts. P8 prescribed one types module and generated code for every side. BotBoard preserves the single-definition requirement while letting project policy select native shared definitions or generated bindings. Language-specific mechanisms remain in language-policy.md.
+A shared type has one authoritative typed definition and owner. Consumers use that definition or generated bindings/codecs; JSON is an encoding, not an excuse for independently handwritten competing contracts.
 
-A ref contract includes permitted writers and update semantics. A file contract includes format and lifecycle. A setting/env contract includes meaning, defaults, validation and readers. A command contract includes inputs, outputs, exit status and effects. A typed-flow contract includes producer/consumer expectations and error behavior. These need review just as much as a function signature.
+P8 prescribed one types module and generated code for every side. BotBoard preserves the single-definition requirement while letting project policy select native shared definitions or generated bindings. Language-specific mechanisms remain in language-policy.md.
+
+| Contract | Includes |
+| --- | --- |
+| Ref | Permitted writers and update semantics |
+| File | Format and lifecycle |
+| Setting/env | Meaning, defaults, validation and readers |
+| Command | Inputs, outputs, exit status and effects |
+| Typed flow | Producer/consumer expectations and error behavior |
+
+These need review just as much as a function signature.
 
 The P8 soft contracts—philosophy, language/vocabulary and design language—belong to culture. They are not absent merely because they are not drawn as interface edges.
 
@@ -46,21 +63,44 @@ Ask in this order:
 3. Is it wholly internal to one owner? Keep it private; test behavior without exposing implementation detail as a public agreement.
 4. What can the change affect? Name consumers and shared operational resources, including crossings a language import analyzer cannot see.
 
-A choice can have two distinct facets. Selecting a toolchain is culture; a project-owned command's invocation/output contract is topology. Selecting an environment convention is culture; the meaning and readers of a particular shared environment variable are topology. Selecting a naming style is culture; renaming an exported field is an interface change. Do not collapse those facets into one category.
+A choice can have two distinct facets. Do not collapse those facets into one category.
+
+| Culture | Topology or interface |
+| --- | --- |
+| Selecting a toolchain | A project-owned command's invocation/output contract |
+| Selecting an environment convention | The meaning and readers of a particular shared environment variable |
+| Selecting a naming style | Renaming an exported field is an interface change |
 
 ## 5. Authority and impact are separate dimensions
 
-Keep permitted surface, held surface and impact surface distinct. Permission is the allowed module scope; holding is the current accepted attempt's file/contract responsibility; impact includes consumers, shared resources and behavior beyond the edited files. An import grants no write authority. Culture compliance grants no contract claim. Passing a type checker does not establish semantic independence.
+Keep permitted surface, held surface and impact surface distinct.
 
-For concurrent interface changes, use interface-workflow.md: requests, current-holder review, exact projected contracts, parallel consumer adoption, actual Git publication and real-provider verification. Apply the same reasoning to a shared command, setting, ref or data-flow contract. V0's claim kinds remain only file and contract; do not invent unsupported `ref` or `env` claim commands.
+| Surface | Meaning |
+| --- | --- |
+| Permission | The allowed module scope |
+| Holding | The current accepted attempt's file/contract responsibility |
+| Impact | Includes consumers, shared resources and behavior beyond the edited files |
+
+- An import grants no write authority.
+- Culture compliance grants no contract claim.
+- Passing a type checker does not establish semantic independence.
+
+For concurrent interface changes, use interface-workflow.md: requests, current-holder review, exact projected contracts, parallel consumer adoption, actual Git publication and real-provider verification.
+
+Apply the same reasoning to a shared command, setting, ref or data-flow contract. V0's claim kinds remain only file and contract; do not invent unsupported `ref` or `env` claim commands.
 
 ## 6. Reuse the ecosystem for enforcement
 
 Use normal formatters, linters, static type checkers, complexity checks, dependency analyzers and test/build tools wherever they cover the selected policy. Configure them in the project's standard files, pin development dependencies and run the same commands locally and in CI. Do not write a bb-specific analyzer for a rule an established tool already checks.
 
-Choose checks for their support of small comprehensible responsibilities, explicit interfaces and safe composition—not a collection of fashionable scores. Complexity thresholds are project policy; a low score is not proof of a good boundary. Exceptions name their scope, reason, owner and compensating check. Do not weaken a whole project's gate to finish one card.
+Choose checks for their support of small comprehensible responsibilities, explicit interfaces and safe composition—not a collection of fashionable scores. Complexity thresholds are project policy; a low score is not proof of a good boundary.
 
-Every claimed gate needs an observed negative case. Report culture faults, contract/topology faults, missing coverage and authority faults distinctly. Record actual outcomes for exact contents in bb; a message saying “lint passed” is not a substitute for running it. No language tool proves every dynamic resource crossing, runtime ordering or effect.
+Exceptions name their scope, reason, owner and compensating check. Do not weaken a whole project's gate to finish one card.
+
+- Every claimed gate needs an observed negative case.
+- Report culture faults, contract/topology faults, missing coverage and authority faults distinctly.
+- Record actual outcomes for exact contents in bb; a message saying “lint passed” is not a substitute for running it.
+- No language tool proves every dynamic resource crossing, runtime ordering or effect.
 
 ## Fast feedback at the right boundary (SE-FEEDBACK-1)
 
@@ -87,21 +127,37 @@ catch errors at the earliest boundary with enough context to diagnose them.
 
 Keep check selection and timing in normal project/CI configuration. Report the
 exact revision, selected coverage, result and elapsed time; distinguish pending
-checks from passed ones. Longer suites may run separately with explicit scope and
+checks from passed ones.
+
+Longer suites may run separately with explicit scope and
 ownership, without disguising incomplete required verification as success.
 See [delivery policy](delivery-policy.md) for how this fits commit and PR evidence.
+
 These are configurable working-policy expectations; bb does not run checks or
 provide automatic impact selection, timing enforcement or learning machinery.
 
 ## 7. Theory, policy, representation and enforcement
 
-The theory above is preserved in full. The selected bundle makes it working policy. V0 stores exact file ownership, card scope, cooperative file/contract claims, messages, checkpoints and evidence. Its optional surfaces.json format 1 displays module uses, interface paths, clauses and check names. It does not represent typed flows or the complete type/ref/file/setting/env/command topology as first-class nodes, and it does not automatically enforce these policies.
+The theory above is preserved in full. The selected bundle makes it working policy.
 
-Until those records exist, document the missing crossings in a project-owned surface inventory, identify their actual check or review coverage, and label the module DAG as a partial view. Do not put unknown keys into format 1 and imply that the client accepted a richer schema. The broader representation remains a specified gap, not a reason to discard the classification.
+V0 stores exact file ownership, card scope, cooperative file/contract claims, messages, checkpoints and evidence. Its optional surfaces.json format 1 displays module uses, interface paths, clauses and check names.
+
+It does not represent typed flows or the complete type/ref/file/setting/env/command topology as first-class nodes, and it does not automatically enforce these policies.
+
+Until those records exist, document the missing crossings in a project-owned surface inventory, identify their actual check or review coverage, and label the module DAG as a partial view.
+
+Do not put unknown keys into format 1 and imply that the client accepted a richer schema. The broader representation remains a specified gap, not a reason to discard the classification.
 
 ## Provenance
 
-Preserved from p8-build commit 63acfc45d939c488aee25dc7f8cb940f343a6ca6: .p8/contracts/philosophy.md PHIL-27 (all crossings), PHIL-28 (single typed definitions), PHIL-48 (culture); .p8/contracts/language.md schematic/soft-contract vocabulary; .p8/schematic.json topology description; core/src/contract/crossings.mli (ownership, holes, private detail and limits of name-based analysis). The language glossary calls itself a draft; the philosophy records supervisor sign-off. This policy restates the classifications so agents need no P8 checkout.
+Preserved from p8-build commit 63acfc45d939c488aee25dc7f8cb940f343a6ca6:
+
+- .p8/contracts/philosophy.md PHIL-27 (all crossings), PHIL-28 (single typed definitions), PHIL-48 (culture);
+- .p8/contracts/language.md schematic/soft-contract vocabulary;
+- .p8/schematic.json topology description;
+- core/src/contract/crossings.mli (ownership, holes, private detail and limits of name-based analysis).
+
+The language glossary calls itself a draft; the philosophy records supervisor sign-off. This policy restates the classifications so agents need no P8 checkout.
 
 ## Agreements and history
 

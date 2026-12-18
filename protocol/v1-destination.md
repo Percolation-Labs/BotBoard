@@ -1,12 +1,46 @@
 # V1 destination: fill the agreed gaps
 
-This is the bounded destination for the first usable protocol, not a claim of implementation. Draft 0.1 names the current documents; v1 names the first complete outcome. Do not infer a wire-version bump from this label. [Contract closure](contract-closure.md) lists remaining details to settle before dependent runtime code.
+This is the bounded destination for the first usable protocol, not a claim of implementation. It lists the required v1 outcomes, the operating assumptions, what stays outside v1 and what counts as complete.
 
-Contractive work reduces the distance to this destination: each implementation card names a requirement below, an interface, observable acceptance and its failure case. It closes that requirement without adding a new subsystem. A newly discovered ambiguity is repaired in the existing contract and recorded in the change, not hidden in code. Routine design choices remain autonomous; expanding this destination is a separate explicit scope decision.
+## Labels
+
+- Draft 0.1 names the current documents; v1 names the first complete outcome.
+- Do not infer a wire-version bump from this label.
+- [Contract closure](contract-closure.md) lists remaining details to settle before dependent runtime code.
+
+## Contractive work
+
+Contractive work reduces the distance to this destination. Each implementation card names:
+
+- a requirement below;
+- an interface;
+- observable acceptance;
+- its failure case.
+
+It closes that requirement without adding a new subsystem. A newly discovered ambiguity is repaired in the existing contract and recorded in the change, not hidden in code.
+
+Routine design choices remain autonomous; expanding this destination is a separate explicit scope decision.
 
 ## One complete user journey
 
-From a fresh installation, two workspaces using one Git remote can discover the same project, surface map and pinned working instructions. Agents can name work, acquire responsibility, edit privately, publish finished changes into their shared local workspace, verify exact contents, deliver using Git and finish only under the selected evidence policy. They can communicate needs, recover a handed-back checkpoint on another machine and see the difference between local progress and accepted state. This works without worktrees, a server, a broker or P8 installed.
+From a fresh installation, two workspaces using one Git remote can discover the same project, surface map and pinned working instructions.
+
+Agents can:
+
+- name work;
+- acquire responsibility;
+- edit privately;
+- publish finished changes into their shared local workspace;
+- verify exact contents;
+- deliver using Git;
+- finish only under the selected evidence policy;
+- communicate needs;
+- recover a handed-back checkpoint on another machine;
+- see the difference between local progress and accepted state.
+
+This works without worktrees, a server, a broker or P8 installed.
+
+### Workspaces and machines
 
 Each machine has its own shared workspace; “shared tree” does not mean a network filesystem shared by every machine. Independent clones model separate machines. Within one workspace agents coordinate over the existing tree and index rather than creating per-agent worktrees.
 
@@ -29,13 +63,30 @@ Each machine has its own shared workspace; “shared tree” does not mean a net
 | V1-13 | Inspect current work, responsibility, evidence, messages and uncertainty | Read-only status; current-state lookup rather than full replay |
 | V1-14 | Install the tested client and example bundle from a versioned package | Release acceptance on each advertised target |
 
-Project-selected delivery policy may require evidence from a central combined build. The core records provider, source content and outcome; it does not become a build runner. Local verification, Git delivery, central acceptance and card completion remain different facts. Our development bundle requires combined-build evidence for the delivered revision before finish once this policy is implemented. Ordinary CI can provide it; P8's build refs, merge automation and bisect service are not required.
+### Central combined-build evidence
+
+Project-selected delivery policy may require evidence from a central combined build. The core records provider, source content and outcome; it does not become a build runner.
+
+Local verification, Git delivery, central acceptance and card completion remain different facts.
+
+Our development bundle requires combined-build evidence for the delivered revision before finish once this policy is implemented. Ordinary CI can provide it; P8's build refs, merge automation and bisect service are not required.
 
 ## Included operating assumptions
 
-Trusted cooperating clients share Git repository access. Git access is not per-agent authorization; a malicious writer can forge board records. The system provides coordination and detectable invalid transitions under that trust model, not a multi-tenant security boundary. No protocol can prevent a process with filesystem access from editing bytes behind the client.
+### Trust model
 
-Remote acceptance is the authority point. Offline activity is provisional. Same-workspace file/index effects require local exclusion, base checks and reconciliation; lease timestamps alone cannot fence filesystem writes. On remote uncertainty, retain local state and reconcile before further shared effects. Claim clock rules are a named closure obligation, not an assumed solved distributed lock.
+Trusted cooperating clients share Git repository access. Git access is not per-agent authorization; a malicious writer can forge board records.
+
+The system provides coordination and detectable invalid transitions under that trust model, not a multi-tenant security boundary. No protocol can prevent a process with filesystem access from editing bytes behind the client.
+
+### Authority and uncertainty
+
+Remote acceptance is the authority point. Offline activity is provisional.
+
+- Same-workspace file/index effects require local exclusion, base checks and reconciliation; lease timestamps alone cannot fence filesystem writes.
+- On remote uncertainty, retain local state and reconcile before further shared effects.
+
+Claim clock rules are a named closure obligation, not an assumed solved distributed lock.
 
 ## Outside v1
 
@@ -46,10 +97,26 @@ Remote acceptance is the authority point. Offline activity is provisional. Same-
 - P8 compatibility/import, agent-principal security, arbitrary binary-file merging.
 - A graphical board application. The CLI/status contract and static explanatory artifact are sufficient.
 
-Durable messaging is in v1; replaceable signals are not. Exact evidence is in v1; a built-in verifier framework is not. Standard Git remains available; restrictions apply only to the shared state whose coordination guarantee they protect.
+| In v1 | Not in v1 |
+| --- | --- |
+| Durable messaging | Replaceable signals |
+| Exact evidence | A built-in verifier framework |
+
+Standard Git remains available; restrictions apply only to the shared state whose coordination guarantee they protect.
 
 ## Definition of complete
 
-The [acceptance matrix](../test/v1-acceptance.md) assigns a positive and failure observation to every V1 row. Every V1 row has a settled contract, implemented public interface and observed acceptance with a failing negative case where a guard is claimed. A clean two-workspace journey exercises registration through handoff and finish using the installed client. Documentation describes actual commands and errors. No closure item remains unresolved for shipped behavior. No placeholder, empty test or successful compilation substitutes for that evidence.
+The [acceptance matrix](../test/v1-acceptance.md) assigns a positive and failure observation to every V1 row.
+
+V1 is complete when:
+
+- every V1 row has a settled contract, implemented public interface and observed acceptance with a failing negative case where a guard is claimed;
+- a clean two-workspace journey exercises registration through handoff and finish using the installed client;
+- documentation describes actual commands and errors;
+- no closure item remains unresolved for shipped behavior.
+
+No placeholder, empty test or successful compilation substitutes for that evidence.
+
+### Scope changes
 
 A v2 insight may improve this destination through a recorded scope change; it cannot silently become a prerequisite for finishing v1. Keep the [P8 lessons](p8-compatibility.md) and [closure register](contract-closure.md) alongside the implementation plan.

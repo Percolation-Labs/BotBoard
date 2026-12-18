@@ -1,6 +1,9 @@
 # V0 stabilization surface
 
-A finite coverage argument for the implemented protocol, not a proof that arbitrary environments cannot fail. The stopping condition is completion of the matrix below with zero unexplained invariant violations. New product features are outside this pass.
+A finite coverage argument for the implemented protocol, not a proof that arbitrary environments cannot fail.
+
+- **Stopping condition:** completion of the matrix below with zero unexplained invariant violations.
+- **Out of scope:** new product features are outside this pass.
 
 ## Invariants (the test oracles)
 
@@ -31,12 +34,49 @@ A finite coverage argument for the implemented protocol, not a proof that arbitr
 
 ## Why these combinations
 
-State, authority and operation jointly decide whether a transition is legal, so they receive a full cross product. Policy and evidence jointly decide completion, so they receive another full cross product. Filesystem/transport faults are exercised at their effect boundaries rather than multiplied across every transition. Same-board contention is checked under both authority modes; independent work and duplicate deliveries need different oracles.
+| Decided jointly by | Treatment |
+| --- | --- |
+| State, authority and operation (whether a transition is legal) | A full cross product. |
+| Policy and evidence (completion) | Another full cross product. |
+| Filesystem/transport faults | Exercised at their effect boundaries rather than multiplied across every transition. |
 
-Batch means caller-issued operations arriving concurrently or sequentially; v0 has no atomic multi-command transaction. The expected result is a valid accepted prefix with explicit conflicts and recoverable retries, not all-or-nothing batch rollback. Wall-clock winner order is deliberately not asserted. Claim has no attempt parameter, so its stale-attempt column intentionally repeats the same request; it confirms that tokens are required only for holder operations.
+Same-board contention is checked under both authority modes; independent work and duplicate deliveries need different oracles.
+
+### What "batch" means
+
+Batch means caller-issued operations arriving concurrently or sequentially; v0 has no atomic multi-command transaction.
+
+- The expected result is a valid accepted prefix with explicit conflicts and recoverable retries, not all-or-nothing batch rollback.
+- Wall-clock winner order is deliberately not asserted.
+- Claim has no attempt parameter, so its stale-attempt column intentionally repeats the same request; it confirms that tokens are required only for holder operations.
 
 ## Remaining bounds
 
-No formal verification, exhaustive arbitrary-length trace search, hostile same-user filesystem isolation, arbitrary raw-ref writers, network timeout guarantee, Unicode-normalization portability guarantee, load/soak benchmark or full V1 conformance is claimed. Cooperative Git source history, supported filesystems and stable capture inputs remain prerequisites. A command pins the selected remote name and board ref; arbitrary concurrent rewriting of that remote's transport URLs, credentials or external Git configuration is outside this guarantee. Git push/fetch URLs may differ. The topology test requires receipt confirmation at the read authority; mismatched endpoints must not return false success. Writes already sent to a misconfigured push endpoint cannot be rolled back by this check. Hosted Linux CI and package installation are separate evidence from local source tests.
+### Not claimed
 
-Record observed results in the spec commit and PR acceptance; update the affected interface or protocol for contract changes. Do not create a chronological review report. Test counts describe cases run, not a probability of correctness.
+- formal verification
+- exhaustive arbitrary-length trace search
+- hostile same-user filesystem isolation
+- arbitrary raw-ref writers
+- network timeout guarantee
+- Unicode-normalization portability guarantee
+- load/soak benchmark
+- full V1 conformance
+
+### Prerequisites
+
+Cooperative Git source history, supported filesystems and stable capture inputs remain prerequisites.
+
+### Remote topology
+
+A command pins the selected remote name and board ref; arbitrary concurrent rewriting of that remote's transport URLs, credentials or external Git configuration is outside this guarantee.
+
+Git push/fetch URLs may differ. The topology test requires receipt confirmation at the read authority; mismatched endpoints must not return false success. Writes already sent to a misconfigured push endpoint cannot be rolled back by this check.
+
+Hosted Linux CI and package installation are separate evidence from local source tests.
+
+## Recording results
+
+Record observed results in the spec commit and PR acceptance; update the affected interface or protocol for contract changes. Do not create a chronological review report.
+
+Test counts describe cases run, not a probability of correctness.

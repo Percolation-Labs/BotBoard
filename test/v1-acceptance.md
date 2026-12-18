@@ -1,6 +1,11 @@
 # V1 acceptance matrix
 
-Planned cases, not executed tests. Each implemented case must identify exact source, contract and result; each guard must have an observed failing fault. This matrix covers the destination without prescribing a redundant unit test for every sentence.
+Planned cases, not executed tests. No runtime case is currently implemented or passed.
+
+- Each implemented case must identify exact source, contract and result.
+- Each guard must have an observed failing fault.
+
+This matrix covers the destination without prescribing a redundant unit test for every sentence.
 
 | Requirement | Positive observation | Fault that must be rejected or recovered |
 | --- | --- | --- |
@@ -21,8 +26,31 @@ Planned cases, not executed tests. Each implemented case must identify exact sou
 
 ## Combined journey
 
-Install the candidate in a temporary prefix without an existing `bb`. Create a bare remote and two disposable clones representing different machines, not per-agent worktrees. Register a project and bundle, create work and race claims. In one workspace, preserve an unrelated shared edit while opening a draft and publishing scoped changes. Verify and deliver exact source using Git, record central evidence when required, and finish one card.
+This journey supplements focused failure cases; it does not replace them.
 
-On a second card, interrupt an effect and reconcile it, checkpoint and hand back, then restore on the other machine and complete it. Re-run a request after a simulated lost response. Restart a durable-message reader between processing and cursor persistence. Confirm no duplicate authoritative effect, no lost unique work, released resources and no default dependency on try or signals.
+### Setup
 
-This journey supplements focused failure cases; it does not replace them. Cleanup is restricted to fixture-created paths. Preserve logs on failure with their exact source identity. No runtime case is currently implemented or passed.
+1. Install the candidate in a temporary prefix without an existing `bb`.
+2. Create a bare remote and two disposable clones representing different machines, not per-agent worktrees.
+3. Register a project and bundle, create work and race claims.
+
+### First card
+
+1. In one workspace, preserve an unrelated shared edit while opening a draft and publishing scoped changes.
+2. Verify and deliver exact source using Git, record central evidence when required, and finish one card.
+
+### Second card
+
+1. Interrupt an effect and reconcile it.
+2. Checkpoint and hand back, then restore on the other machine and complete it.
+3. Re-run a request after a simulated lost response.
+4. Restart a durable-message reader between processing and cursor persistence.
+
+### Confirm
+
+- no duplicate authoritative effect
+- no lost unique work
+- released resources
+- no default dependency on try or signals
+
+Cleanup is restricted to fixture-created paths. Preserve logs on failure with their exact source identity.
