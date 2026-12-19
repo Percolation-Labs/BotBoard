@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"d02950eeb96b911445ff687d1681815e","expected_board":"686c69c830d0520987914097a5b947ab5364424e","observed_at":1797676140,"request":{"args":["acquire","botboard","session","studio","9e01fd23b67346b24a734963f92704f2","file","test/project_setup.py"],"attached":[]}}
+{"format":0,"operation_id":"658c3e08725c99777f787da3d25f14c2","expected_board":"c5b77c5486f2adaa1aec88f8551fa45057969848","observed_at":1797676140,"request":{"args":["acquire","botboard","session","studio","9e01fd23b67346b24a734963f92704f2","file","test/coordinator.py"],"attached":[]}}
