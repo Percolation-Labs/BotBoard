@@ -20,7 +20,9 @@ let groups =
     ( "coordinator",
       "Connect local work listeners",
       [
-        ("register <project> <claude|codex>", "Lease the role and send work to the selected AI");
+        ("join <project> <agent>", "Request work once per live lease or report a vacancy");
+        ( "register <project> <claude|codex> [--current|--session UUID]",
+          "Lease the role and send work to the selected AI" );
         ("renew <project>", "Extend the local coordinator lease by one day");
         ("release <project>", "Stop local AI activation and release this lease");
         ("reset <project>", "Start a fresh AI session for pending work");

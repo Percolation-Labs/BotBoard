@@ -61,13 +61,6 @@ class Setup(unittest.TestCase):
         (self.repo / "notes.txt").write_text("unique draft")
         result = self.call("init", "demo")
         self.assertTrue(result["source_initialized"])
-        self.assertTrue((self.repo / ".botboard/bundle/interface-workflow.md").is_file())
-        self.assertTrue((self.repo / ".botboard/bundle/language-policy.md").is_file())
-        for language in ("python", "ocaml", "typescript"):
-            self.assertTrue((self.repo / f".botboard/bundle/{language}-policy.md").is_file())
-        self.assertTrue((self.repo / ".botboard/bundle/surface-policy.md").is_file())
-        self.assertTrue((self.repo / ".botboard/bundle/test-policy.md").is_file())
-        self.assertTrue((self.repo / ".botboard/bundle/delivery-policy.md").is_file())
         defaults = Path(__file__).resolve().parents[1] / "defaults/bundle"
         for source in defaults.rglob("*"):
             if source.is_file():

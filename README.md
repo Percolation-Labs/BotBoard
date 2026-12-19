@@ -81,11 +81,21 @@ bb message list my-app
 ```
 
 The coordinator reviews pending work in batches, proposes next steps and answers
-questions. It starts a dedicated session on demand and resumes it for later turns.
+questions. By default it starts a dedicated session on demand and resumes it for later turns.
 It cannot claim cards or edit source through this integration. The app uses
 Claude Code with tools disabled or Codex in read-only mode with its shell tool
 disabled, in a private directory outside the checkout. Each turn has 150 seconds.
-No existing interactive chat is attached.
+To hand off your existing project conversation, run
+`bb coordinator register my-app codex --current` from that session, or use
+`claude --current` in place of `codex --current`. Stop typing in the original
+chat while bb uses it. The provider resumes the saved conversation in a
+separate process. Replies can draw on earlier context and appear on the board.
+Use a dedicated session if the chat contains anything private.
+
+An available worker runs `bb coordinator join my-app ada` after registering
+as an agent. It requests work once per lease or reports a vacancy.
+See [joining and handing off sessions](docs/usage.md#join-a-coordinator)
+for saved IDs, provider selection and recovery.
 
 Git holds one project lease for 24 hours. Each accepted reply or explicit
 `bb coordinator renew my-app` extends it for another day. Role ownership follows

@@ -19,6 +19,8 @@ See the [complete V1 acceptance matrix](v1-acceptance.md) for requirement covera
 | `review_protocol_edges.py` | Symbolic-ref isolation, source movement during capture, bundle file types and setup rejection before side effects. |
 | `commit_guard.py` | The C2 commit-guard slice, including a real pre-commit hook under `core.hooksPath`. |
 | `review_transport.py` | Unrelated tag preservation, failed authority selection and scaffold rejection for unsupported source paths. |
+| `coordinator.py` | WAKE-1. Competing workers, listener delivery, custom handler isolation, coalescing and exit status. |
+| `role.py` | ROLE-1 and SESSION-1. Real Git leases and deterministic provider programs cover session choice, introduction replay, stale replies, cross-checkout takeover and recovery. |
 | Typed client | Drives real Git through `Client.execute` and checks compatibility replay through `Client.run`. |
 
 Both adversarial suites also run against SHA-256 repositories locally.
@@ -88,6 +90,12 @@ Set `BB_CHROME` only when using an existing Chrome executable instead of Playwri
 `board_surface.cjs` is an additional browser journey for the retained team demo; the generic large-board browser acceptance covers bounded DAG selection in CI.
 
 ## Interface flow example
+
+Run `dune build @test/examples` separately from the regression suite (TEST-9).
+Live Claude Code and Codex smoke checks also stay outside the permanent suite.
+Use a disposable board and synthetic, shareable context. Hand off an existing
+session, ask for a previously agreed public card decision, then verify the
+reply and release the lease. Never rely on identical wording across runs.
 
 `examples/interface-flow/run.py` exercises three scripted actors with:
 

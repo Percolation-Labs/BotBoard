@@ -1,4 +1,4 @@
-"""Real Git transitions and detached supervisor with deterministic provider doubles."""
+"""ROLE-1 and SESSION-1. Real Git, deterministic provider CLIs, no paid accounts."""
 import json
 import os
 from pathlib import Path
@@ -22,9 +22,9 @@ for _ in range(400):
 if (base / 'fail').exists():
     sys.exit(23)
 if pathlib.Path(sys.argv[0]).name == 'claude':
-    print(json.dumps(dict(session_id='private-id', result='Review from Claude')))
+    print(json.dumps(dict(session_id='76543210-1234-4321-8123-0123456789ab', result='Review from Claude')))
 else:
-    print(json.dumps(dict(type='thread.started', thread_id='private-id')))
+    print(json.dumps(dict(type='thread.started', thread_id='76543210-1234-4321-8123-0123456789ab')))
     item = dict(type='agent_message', text='Review from Codex')
     print(json.dumps(dict(type='item.completed', item=item)))
 '''
@@ -74,15 +74,21 @@ class Role(unittest.TestCase):
             return []
         return [json.loads(row) for row in file.read_text().splitlines()]
 
-    def test_both_sessions(self):
+    def test_handoff(self):
+        sid = '76543210-1234-4321-8123-0123456789ab'
+        self.env.update(CLAUDE_CODE_SESSION_ID="invalid", CODEX_THREAD_ID=sid)
+        self.role("register", "claude", "--current", code=2)
+        self.assertEqual(self.role("join", "you")["join"], "vacant")
         self.bb("message", "send", "demo", "you", "all", "old-private-data")
         self.create()
         for name in ["claude", "codex"]:
             start = len(self.calls())
-            self.role("register", name)
+            args = ["--session", sid] if name == "claude" else ["--current"]
+            self.role("register", name, *args)
             self.assertTrue(self.settle()["role"]["session_saved"])
-            self.bb("message", "send", "demo", "you", "coordinator", "follow-up")
+            self.assertEqual(self.role("join", "you")["join"], "introduced")
             self.settle()
+            self.assertEqual(self.role("join", "you")["join"], "already_joined")
             self.role("wake")
             self.settle()
             calls = self.calls()[start:]
@@ -90,26 +96,13 @@ class Role(unittest.TestCase):
             self.assertIn("Display greeting", calls[0][1])
             self.assertNotIn("old-private-data", calls[0][1])
             self.assertNotIn("Display greeting", calls[1][1])
-            self.assertIn("follow-up", calls[1][1])
-            self.assertIn("private-id", calls[1][0])
-            self.assertNotIn("private-id", json.dumps(self.bb("board", "status")))
+            self.assertIn("available for work", calls[1][1])
+            self.assertTrue(all(sid in argv for argv, _ in calls))
+            self.assertNotIn(sid, json.dumps(self.bb("board", "status")))
             messages = self.bb("message", "list", "demo")
             self.assertEqual(messages[-1]["actor"], "coordinator")
             self.assertIn(name, messages[-1]["text"])
             self.assertIsNone(self.role("release")["role"])
-
-    def test_lease(self):
-        self.role("register", "claude")
-        self.role("register", "codex", code=3)
-        self.role("disable", code=3)
-        self.env["BOTBOARD_TEST_NOW"] = '2000'
-        self.assertEqual(self.role("renew")["role"]["expires_at"], 88400)
-        self.env["BOTBOARD_TEST_NOW"] = '88400'
-        self.role("renew", code=3)
-        self.assertFalse(self.role("status")["role"]["active"])
-        self.assertEqual(self.role("register", "codex")["role"]["provider"], "codex")
-        self.role("release")
-        self.assertFalse(self.calls())
 
     def test_claim_during_review(self):
         hold = self.root / 'hold'
@@ -135,7 +128,27 @@ class Role(unittest.TestCase):
         subprocess.run(["git", "clone", "-q", str(owner), str(other)], check=True)
         subprocess.run(["git", "config", "botboard.remote", "origin"], cwd=other, check=True)
         self.role("register", "claude")
+        self.role("disable", code=3)
+        self.env["BOTBOARD_TEST_NOW"] = "2000"
+        self.assertEqual(self.role("renew")["role"]["expires_at"], 88400)
         self.settle()
+        self.remote_request(owner, other)
+        self.env["BOTBOARD_TEST_NOW"] = '88400'
+        self.repo = owner
+        self.role("renew", code=3)
+        self.repo = other
+        self.assertFalse(self.role("status")["role"]["active"])
+        self.role("register", "codex")
+        self.settle()
+        self.repo = owner
+        self.role("renew", code=3)
+        current = self.role("release")["role"]
+        self.assertEqual(current["provider"], "codex")
+        self.assertFalse(current["local"])
+        self.repo = other
+        self.role("release")
+
+    def remote_request(self, owner, other):
         watcher = subprocess.Popen([BB, "coordinator", "watch", "demo"], cwd=owner,
                                    env=self.env, stdout=subprocess.PIPE, text=True)
         try:
@@ -154,19 +167,10 @@ class Role(unittest.TestCase):
         finally:
             watcher.terminate()
             watcher.communicate(timeout=10)
-        self.env["BOTBOARD_TEST_NOW"] = '87400'
-        self.role("register", "codex")
-        self.settle()
-        self.repo = owner
-        self.role("renew", code=3)
-        current = self.role("release")["role"]
-        self.assertEqual(current["provider"], "codex")
-        self.assertFalse(current["local"])
-        self.repo = other
-        self.role("release")
 
     def test_failed_resume(self):
         self.role("register", "claude")
+        self.role("register", "codex", code=3)
         self.create()
         self.settle()
         fail = self.root / "fail"
@@ -176,7 +180,7 @@ class Role(unittest.TestCase):
         fail.unlink()
         self.role("reset")
         self.settle()
-        self.assertNotIn("private-id", self.calls()[-1][0])
+        self.assertNotIn("--resume", self.calls()[-1][0])
         self.assertEqual(len(self.bb("message", "list", "demo")), 3)
         self.role("release")
 

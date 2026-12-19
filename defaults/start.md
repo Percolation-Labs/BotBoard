@@ -5,7 +5,11 @@ Start with a schematic. Agree the design on bb before writing code or tests.
 1. Read .botboard/bundle/skills/work.md first.
 2. Run `bb board status`, then `bb agent guide PROJECT AGENT` using your
    registered IDs.
-3. Follow the pinned policy for your attempt.
+3. When available for work, run `bb coordinator join PROJECT AGENT`.
+   An active coordinator gets one request per agent and lease. If vacant,
+   offer to coordinate. Only register a provider or hand off a session
+   when the user authorizes sharing project context with that provider.
+4. Follow the pinned policy for your attempt.
 
 ## Starter workflow
 

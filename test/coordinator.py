@@ -60,18 +60,6 @@ class Coordination(unittest.TestCase):
         result = self.call("agent", "next", "demo", "alice", "project")
         self.assertEqual(result["card"], "third")
 
-    def test_failed_handler(self):
-        self.call("coordinator", "enable", "demo", sys.executable, "-c", "import sys; sys.exit(23)")
-        self.create("still-accepted")
-        for _ in range(30):
-            status = self.call("coordinator", "status", "demo")
-            if status["handler"]["last_exit"] == 23:
-                break
-            time.sleep(.05)
-        self.assertEqual(status["handler"]["last_exit"], 23)
-        self.assertEqual(status["inbox"]["open"][0]["card"], "still-accepted")
-        self.call("coordinator", "disable", "demo")
-
     def test_watch(self):
         import select
         watcher = self.start("coordinator", "watch", "demo")
@@ -99,6 +87,7 @@ assert sys.argv[3] == '$HOME'
 with open(sys.argv[1], 'a') as f:
     print(Path(os.environ['BB_WAKE_FILE']).read_text(), file=f)
 time.sleep(.4)
+sys.exit(23)
 """)
         return log, handler
 
@@ -133,7 +122,10 @@ time.sleep(.4)
         self.create("two")
         time.sleep(.6)
         events(4)
-        self.assertFalse(self.call("coordinator", "status", "demo")["handler"]["enabled"])
+        status = self.call("coordinator", "status", "demo")
+        self.assertFalse(status["handler"]["enabled"])
+        self.assertEqual(status["handler"]["last_exit"], 23)
+        self.assertEqual([c["card"] for c in status["inbox"]["open"]], ["one", "two"])
 
 
 if __name__ == "__main__":

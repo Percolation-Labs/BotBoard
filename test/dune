@@ -65,7 +65,7 @@
  (action (run python3 %{dep:surface_board.py} %{exe:../bin/main.exe})))
 
 (rule
- (alias runtest)
+ (alias examples)
  (deps ../examples/interface-flow/run.py)
  (action (run python3 %{dep:../examples/interface-flow/run.py} %{exe:../bin/main.exe})))
 

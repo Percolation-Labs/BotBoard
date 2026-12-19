@@ -30,7 +30,8 @@ let role project = Role.current (Client.snapshot ()).state project
 let matches b (r : Role.t) = b.token = r.token && b.provider = r.provider
 let active r = Role.live ~now:(Clock.now ()) r
 
-let register base project provider =
+let register base project provider options =
+  let session = Session.select provider options in
   let program = Provider.resolve provider and token = Process.uid () in
   let binding =
     to_string
@@ -43,9 +44,12 @@ let register base project provider =
   (match role project with
   | Some r when active r -> Fault.conflict "Project already has a live coordinator"
   | _ -> ());
+  let pointer = base ^ "." ^ token ^ ".session" in
+  Option.iter (write pointer) session;
   write file binding;
   (try send project (Some token) (Role.Register provider)
    with Fault.E (Conflict _ | Invalid _) as ex ->
+     remove pointer;
      if old = "" then remove file else write file old;
      raise ex);
   remove (base ^ ".exit")
@@ -58,7 +62,7 @@ let manage ~base ~project action args =
     parse s
   in
   match (action, args) with
-  | "register", [ provider ] -> register base project provider
+  | "register", provider :: options -> register base project provider options
   | "release", [] ->
       let b = local () in
       (match role project with
@@ -104,6 +108,9 @@ let turn base project b key data =
   let session = match read file with "" -> None | id -> Some id in
   let id, text = Provider.ask ~directory ~program:b.program ~provider:b.provider ~session data in
   if String.trim text = "" then Fault.io "Empty response";
+  let rec contains i = i >= 0 && (String.sub text i (String.length id) = id || contains (i - 1)) in
+  if String.length text > 4096 || contains (String.length text - String.length id) then
+    Fault.io "Invalid coordinator response";
   write file id;
   let text = "[" ^ b.provider ^ "] " ^ text in
   publish project b.token key text 2
