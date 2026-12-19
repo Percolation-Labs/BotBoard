@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"86e91278daff5f8ccfc2654046024b73","expected_board":"d9da87e7f35c655592c6f6cddcd237c6d0b7e73e","observed_at":1797684542,"request":{"args":["acquire","botboard","studio-bundle","studio","32ceeedc933c2c3f4314b828881c6b75","file","ci/install.sh"],"attached":[]}}
+{"format":0,"operation_id":"ec59b39127d2d723449c21f63803995b","expected_board":"36d2bb2e7d291265ef2bde5228f68d5bf680cc84","observed_at":1797684542,"request":{"args":["acquire","botboard","studio-bundle","studio","32ceeedc933c2c3f4314b828881c6b75","file","ci/release.sh"],"attached":[]}}
