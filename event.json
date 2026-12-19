@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"404577876cd936f66d46f2f084e6694e","expected_board":"5c37b464475f5fd186ec439ac3a51feca156cdba","observed_at":1797684542,"request":{"args":["acquire","botboard","studio-bundle","studio","32ceeedc933c2c3f4314b828881c6b75","file","ci/format.sh"],"attached":[]}}
+{"format":0,"operation_id":"86e91278daff5f8ccfc2654046024b73","expected_board":"d9da87e7f35c655592c6f6cddcd237c6d0b7e73e","observed_at":1797684542,"request":{"args":["acquire","botboard","studio-bundle","studio","32ceeedc933c2c3f4314b828881c6b75","file","ci/install.sh"],"attached":[]}}
