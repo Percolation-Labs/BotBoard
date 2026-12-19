@@ -6,3 +6,6 @@ val run : base:string -> project:string -> string -> int
 
 val status : base:string -> Botboard.Role.t option -> Yojson.Basic.t
 val managed : string -> bool
+
+(* SESSION-1. A registration may start from a private existing session.
+    The first successful resume must preserve its ID. *)
