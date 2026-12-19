@@ -84,6 +84,16 @@ function ResizeFit({portrait}:{portrait:boolean}){
   return <span ref={anchor} hidden/>
 }
 
+function FitScreen({portrait}:{portrait:boolean}){
+  const {fitView}=useReactFlow()
+  return <button className="fit-screen nodrag nopan" onClick={()=>void fitView({padding:portrait?14:32,minZoom:0.12,maxZoom:1.12})}
+    aria-label="Fit to screen" title="Fit to screen">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden>
+      <path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/>
+    </svg>
+  </button>
+}
+
 export function Graph({view,send,controls}:Screen & {controls:boolean}) {
   const [portrait,setPortrait] = useState(window.innerWidth<720)
   useEffect(()=>{
@@ -123,11 +133,11 @@ export function Graph({view,send,controls}:Screen & {controls:boolean}) {
     </div>
     <ReactFlow key={String(portrait)+":"+view.scope+":"+nodes.length} nodes={nodes} edges={links} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
       onEdgeClick={(_,edge)=>send('show',edge.id)} nodesConnectable={false}
-      elementsSelectable={false} nodesDraggable={false} fitView minZoom={0.82}
-      maxZoom={2} fitViewOptions={{padding:portrait?14:32,maxZoom:1.12}} zoomOnDoubleClick={false}>
+      elementsSelectable={false} nodesDraggable={false} fitView minZoom={0.12}
+      maxZoom={2} fitViewOptions={{padding:portrait?14:32,minZoom:0.12,maxZoom:1.12}} zoomOnDoubleClick={false}>
       <ResizeFit portrait={portrait}/>
-
-      {controls && <Controls showInteractive={false} fitViewOptions={{padding:portrait?14:32,maxZoom:1.12}} orientation="horizontal"/>}
+      <FitScreen portrait={portrait}/>
+      {controls && <Controls showInteractive={false} showFitView={false} orientation="horizontal"/>}
     </ReactFlow>
     <span className="legend"><Icon name="unknown"/> Unchecked <Icon name="passed"/> Passed <Icon name="failed"/> Failed</span>
   </div>

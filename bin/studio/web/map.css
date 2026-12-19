@@ -3,7 +3,7 @@
 .graph .react-flow__handle{opacity:0;pointer-events:none}
 .maptitle,.legend{position:absolute;left:24px;color:#b6cfde;font-size:12px;pointer-events:none;z-index:2}
 .maptitle{right:24px;top:22px;display:flex;justify-content:space-between}
-.legend{display:flex;align-items:center;gap:7px;left:auto;bottom:40px;right:24px;font-size:13px}
+.legend{display:flex;align-items:center;gap:7px;left:auto;bottom:12px;right:72px;font-size:13px}
 .module,.crossing{background:#152f44;color:#eff8ff;border:1.5px solid #4b778f}
 .module{pointer-events:auto;width:226px;height:76px;border-radius:16px;display:flex;align-items:stretch;padding:0;overflow:hidden}
 .module-main,.module-open{color:inherit;background:transparent;border:0;cursor:pointer;min-height:44px}
@@ -21,6 +21,8 @@
 .graph .react-flow__controls{display:flex;border-radius:10px;overflow:hidden;bottom:12px;left:10px}
 .graph .react-flow__controls button{background:#213d55;fill:#fff;border:none;min-width:44px;min-height:44px}
 .graph .react-flow__controls button:hover{background:#285374}
+.fit-screen{position:absolute;right:12px;bottom:12px;z-index:4;display:grid;place-items:center;min-width:48px;min-height:48px;padding:0;border:1px solid #4b778f;border-radius:10px;background:#213d55;color:#eff8ff;cursor:pointer}
+.fit-screen:hover{background:#285374;border-color:#70e0eb}
 .graph button:focus-visible{outline:3px solid #70effa;outline-offset:3px}
 .maptitle nav{display:flex;gap:8px;align-items:center;pointer-events:auto;min-width:0;overflow:auto}
 .maptitle nav button{border:0;background:transparent;color:#d9edf6;text-decoration:underline;cursor:pointer;min-height:44px;padding:4px 8px;white-space:nowrap}
