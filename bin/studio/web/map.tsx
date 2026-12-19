@@ -56,7 +56,9 @@ const edgeTypes = {use: Crossing}
 
 function position(index:number, portrait:boolean) {
   const columns=portrait?1:3
-  return {x:(index%columns)*(portrait?238:286),y:Math.floor(index/columns)*142}
+  const columnPitch=portrait?252:338
+  const rowPitch=portrait?170:198
+  return {x:(index%columns)*columnPitch,y:Math.floor(index/columns)*rowPitch}
 }
 
 function trail(items:Item[],scope:string) {
