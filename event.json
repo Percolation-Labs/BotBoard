@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"9df61886b831221abe6c00fca2c6361e","expected_board":"b933a178463f1c0cf92bfba9e795b194a5a713f0","observed_at":1797676140,"request":{"args":["acquire","botboard","session","studio","9e01fd23b67346b24a734963f92704f2","file","test/role.py"],"attached":[]}}
+{"format":0,"operation_id":"d02950eeb96b911445ff687d1681815e","expected_board":"686c69c830d0520987914097a5b947ab5364424e","observed_at":1797676140,"request":{"args":["acquire","botboard","session","studio","9e01fd23b67346b24a734963f92704f2","file","test/project_setup.py"],"attached":[]}}
