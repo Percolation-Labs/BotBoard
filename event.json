@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"12eb17d2b5e1735a22b3ea9c96dda761","expected_board":"207e927966aef73ca08f68664188b44dbb02b577","observed_at":1797684542,"request":{"args":["acquire","botboard","studio-bundle","studio","32ceeedc933c2c3f4314b828881c6b75","file","botboard.opam"],"attached":[]}}
+{"format":0,"operation_id":"a8dc0d2fda06298f0f211039324f6142","expected_board":"d6a28b358730b968139e249974601f88da275841","observed_at":1797684543,"request":{"args":["acquire","botboard","studio-bundle","studio","32ceeedc933c2c3f4314b828881c6b75","file","test/install.py"],"attached":[]}}
