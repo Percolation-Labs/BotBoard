@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"11aa5696107ffcd64ae95804b90f315c","expected_board":"9ab31323294ac3b289c752bacb836bdd6e15c60d","observed_at":1797684542,"request":{"args":["acquire","botboard","studio-bundle","studio","32ceeedc933c2c3f4314b828881c6b75","file","dune-project"],"attached":[]}}
+{"format":0,"operation_id":"12eb17d2b5e1735a22b3ea9c96dda761","expected_board":"207e927966aef73ca08f68664188b44dbb02b577","observed_at":1797684542,"request":{"args":["acquire","botboard","studio-bundle","studio","32ceeedc933c2c3f4314b828881c6b75","file","botboard.opam"],"attached":[]}}
