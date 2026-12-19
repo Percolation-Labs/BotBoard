@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BotBoard protocol</title>
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="claude:search" content="An explainer for BotBoard, a Git-backed coordination protocol for agents and people sharing one codebase. The card lifecycle is drawn as a transit map you can click or play, with interactive demos of file ownership, guarded board commits and cross-machine handoff. It reads like a product landing page with a protocol field guide.">
+<meta name="description" content="BotBoard is a coordination protocol for agents sharing a codebase. Git is the only server.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdf6ec,#161512);--ink:light-dark(#1a1917,#f3ecdf);--mute:light-dark(#6e675c,#a59c8d);--rule:light-dark(#e7ddcd,#2e2b26);--soft:light-dark(#f6ecdd,#1e1c18);--blue:#c4862b;--red:#96628c;--amber:#d4b26c;--green:#5c8c5a;--code:light-dark(#1f1d1a,#0e0d0b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--ink);text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:3px}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 .45em;letter-spacing:-.02em}
+h1{font-size:clamp(36px,5.4vw,60px)}h2{font-size:clamp(30px,3.6vw,44px)}h3{font-size:20px;line-height:1.2}
+p{margin:0 0 1em;max-width:68ch}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+code{font-size:.86em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.lede{font-size:clamp(18px,1.6vw,21px);color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+nav .in{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);max-width:none}
+.mark{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none;color:var(--ink);flex:none}
+.mark svg{width:39px;height:26px}
+.links{display:flex;gap:18px;overflow-x:auto;margin-left:auto;font-size:15px}
+.links a{color:var(--mute);text-decoration:none;flex:none;padding:10px 0}.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;font-size:16px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.hero{padding-bottom:20px}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:end}
+.hero h1 span{display:block}
+.map-wrap{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:stretch}
+.map{overflow-x:auto;border:1px solid var(--rule);border-radius:14px;background:var(--bg)}
+.map svg{display:block;width:100%;min-width:760px;height:auto}
+.map text{font-family:Figtree,sans-serif;fill:var(--ink)}
+.stn{cursor:pointer}.stn circle{fill:var(--bg);stroke-width:5;transition:r .15s}
+.stn.on circle{r:15}.stn.on text{font-weight:800}
+.stn:focus-visible{outline:none}.stn:focus-visible circle{stroke:var(--ink)!important}
+.detail{border-radius:14px;padding:22px;background:var(--soft);display:flex;flex-direction:column;gap:12px}
+.detail .tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;color:#fff;align-self:flex-start}
+.detail h3{font-size:24px;margin:0}
+.detail pre{background:var(--code);color:#efe7da;padding:12px 14px;border-radius:8px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.detail dl{margin:0;display:grid;gap:8px;font-size:15px}.detail dt{font-weight:700;font-size:13px;color:var(--mute)}.detail dd{margin:0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--rule);background:var(--bg);font-weight:700;font-size:15px}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.refstrip{display:flex;align-items:center;gap:0;margin-top:14px;font-size:13px;color:var(--mute);overflow-x:auto;padding-bottom:4px}
+.refstrip b{color:var(--ink);flex:none;margin-right:10px;font-family:"JetBrains Mono",monospace;font-weight:600}
+.refstrip i{flex:none;width:26px;height:4px;background:var(--rule)}
+.refstrip span{flex:none;width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--bg)}
+.layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:28px;border-radius:14px;overflow:hidden}
+.layers>div{padding:26px;color:#fff}
+.layers>div:nth-child(1){background:#1a1917;box-shadow:inset 0 0 0 1px #3a352e}.layers>div:nth-child(2){color:#1a1917}.layers>div:nth-child(2){background:var(--blue)}.layers>div:nth-child(3){background:var(--green)}
+.layers h3{font-size:24px}.layers p{margin:0;font-size:16px;opacity:.92}.layers small{display:block;margin-top:14px;font-size:14px;opacity:.8}
+.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:start}
+.alt{background:var(--soft)}
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mod{border:2px solid var(--rule);border-radius:12px;padding:14px;background:var(--bg)}
+.mod h3{font-size:16px;margin-bottom:8px}
+.file{display:flex;justify-content:space-between;gap:8px;font:13px "JetBrains Mono",monospace;padding:7px 8px;border-radius:6px;margin-top:4px;background:var(--soft)}
+.file em{font-style:normal;font-family:Figtree,sans-serif;font-weight:700;font-size:12px;padding:0 8px;border-radius:99px;color:#fff}
+.log{margin-top:14px;background:var(--code);color:#efe7da;border-radius:10px;padding:14px;font:13px/1.6 "JetBrains Mono",monospace;min-height:120px;overflow-x:auto}
+.log div{white-space:pre-wrap}.ok{color:#9cc78c}.no{color:#d9a3cf}.dim{color:#9c9385}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border-radius:10px;border:2px solid transparent;transition:border-color .2s,background .2s}
+.steps li.on{border-color:var(--blue);background:var(--bg)}
+.steps li.done{opacity:.55}
+.steps .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#1a1917;background:var(--blue);font-size:14px}
+.steps p{margin:2px 0 0;font-size:15px;color:var(--mute)}
+.graph{border:1px solid var(--rule);border-radius:14px;padding:18px;background:var(--bg)}
+.graph svg{width:100%;height:auto;display:block}
+.graph text{font-family:Figtree,sans-serif;fill:var(--ink);font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:32px}
+.facts b{display:block;font-size:34px;line-height:1;font-weight:800;margin-bottom:8px}
+.facts span{font-size:15px;color:var(--mute)}
+.machines{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);gap:16px;align-items:center;margin-top:28px}
+.mach{border:2px solid var(--rule);border-radius:14px;padding:18px}
+.mach h3{font-size:17px}
+.mach ul{margin:0;padding-left:18px;font-size:15px;color:var(--mute)}
+.pipe{text-align:center;font-weight:800;color:var(--red);font-size:14px}
+.pipe div{height:6px;background:var(--red);border-radius:3px;margin:8px 0}
+.status{display:grid;gap:6px;margin-top:24px}
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr) 120px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.srow code{background:none;padding:0;font-weight:600}
+.bar{height:10px;border-radius:5px;background:var(--rule);overflow:hidden}.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--mute);margin-top:12px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.term{position:relative;background:var(--code);color:#efe7da;border-radius:14px;padding:22px;font-size:14px;line-height:1.7}
+.term .c{color:#9c9385}
+.copy{position:absolute;top:12px;right:12px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #3a352e;background:#24211c;color:#efe7da;font-size:13px;font-weight:700}
+.never{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.never div{border-top:4px solid var(--red);padding-top:10px;font-size:15px}
+.never b{display:block}
+footer{border-top:1px solid var(--rule);font-size:15px;color:var(--mute)}
+footer .row{justify-content:space-between}
+@media(max-width:980px){.hero-top,.split{grid-template-columns:minmax(0,1fr);gap:24px}.map-wrap{grid-template-columns:minmax(0,1fr)}.facts,.never{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.layers,.mods{grid-template-columns:minmax(0,1fr)}.machines{grid-template-columns:minmax(0,1fr)}.pipe div{height:40px;width:6px;margin:6px auto}.links{display:none}.srow{grid-template-columns:52px minmax(0,1fr) 70px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav><div class="in">
+<a class="mark" href="#top"><svg viewBox="180 348 894 602" aria-hidden="true"><g fill="currentColor" fill-rule="evenodd"><path d="M192 448a88 88 0 0 1 88-88H475a145 145 0 0 1 145 145V625a145 145 0 0 1-145 145H192ZM413 475a35 35 0 0 1 35 35v98a35 35 0 0 1-70 0v-98a35 35 0 0 1 35-35Z"/><path d="M192 787H545a75.5 75.5 0 0 1 0 151H272a80 80 0 0 1-80-80Z"/><path d="M636 505a145 145 0 0 1 145-145H974a88 88 0 0 1 88 88V770H781a145 145 0 0 1-145-145ZM839 475a34 34 0 0 1 34 34v100a34 34 0 0 1-68 0v-100a34 34 0 0 1 34-34Z"/><path d="M711.5 787H1062V858a80 80 0 0 1-80 80H711.5a75.5 75.5 0 0 1 0-151Z"/></g></svg>BotBoard</a>
+<div class="links"><a href="#lifecycle">Lifecycle</a><a href="#layers">Layers</a><a href="#surfaces">Surfaces</a><a href="#commits">Commits</a><a href="#handoff">Handoff</a><a href="#status">Status</a><a href="#start">Start</a></div>
+<a class="btn ghost" href="https://github.com/Percolation-Labs/BotBoard">GitHub</a>
+</div></nav>
+
+<header class="band hero" id="top"><div class="in">
+<div class="hero-top">
+<div><h1><span>Many agents.</span><span>One codebase.</span><span>Git is the only server.</span></h1></div>
+<div><p class="lede">BotBoard is a small protocol for distributed engineering work. Cards say what's owed, surfaces say what each holder may change, and every decision is a commit on one Git ref. <code>bb</code> is its single-binary OCaml client.</p>
+<div class="row"><a class="btn" href="#start">Start in a minute</a><a class="btn ghost" href="demo/">Open a sample board</a></div></div>
+</div>
+
+<div class="map-wrap" id="lifecycle">
+<div>
+<div class="map" role="group" aria-label="Card lifecycle drawn as a transit map. Select a station."><svg id="metro" viewBox="0 0 1010 380"></svg></div>
+<div class="ctl"><button class="chip" id="play-main" aria-pressed="false">▶ Play: claim to finish</button><button class="chip" id="play-hand" aria-pressed="false">▶ Play: release and restore</button></div>
+<div class="refstrip" aria-label="Commits on the board ref for this journey"><b>refs/heads/botboard</b><span id="ref-dots" style="display:contents"></span></div>
+</div>
+<aside class="detail" aria-live="polite" id="detail"></aside>
+</div>
+</div></header>
+
+<section class="band" id="layers"><div class="in">
+<h2>Three layers, each with one job</h2>
+<p class="lede">The protocol never rebuilds what Git already does, and never hard-codes how your team likes to work.</p>
+<div class="layers">
+<div><h3>Git</h3><p>Objects, trees, commits, refs and transport. The board is an ordinary branch, so clone, fetch and push are the whole network layer.</p><small>No database, daemon or broker.</small></div>
+<div><h3>Protocol</h3><p>Typed records and guarded transitions: who holds which card, which files and contracts they occupy, what evidence finishes work, and how responsibility moves.</p><small>Pure rules, separate from Git and the clock.</small></div>
+<div><h3>Bundle</h3><p>Your project's working rules: settings, skills, delivery and language policies. Registered as an immutable tree and pinned to each attempt.</p><small>Change the rules; running work keeps its own.</small></div>
+</div>
+</div></section>
+
+<section class="band alt" id="surfaces"><div class="in split">
+<div>
+<h2>Surfaces: permission is not occupancy</h2>
+<p>A project maps every file to exactly one module. A card names the modules it may touch. Holding a file or an interface contract is a separate, explicit act, and two holders can never occupy the same one.</p>
+<p>That is surface engineering: parallel work divided by declared boundaries, not by hoping edits don't collide. Try it: Ada and Ben both have cards in the shop project.</p>
+<div class="ctl" id="surf-ctl"></div>
+</div>
+<div>
+<div class="mods" id="mods"></div>
+<div class="log" id="surf-log" aria-live="polite"><div class="dim"># bb resource acquire &lt;project&gt; &lt;card&gt; &lt;agent&gt; &lt;attempt&gt; file|contract &lt;name&gt;</div></div>
+</div>
+</div></section>
+
+<section class="band" id="commits"><div class="in split">
+<div>
+<h2>Every decision is one guarded commit</h2>
+<p>A client reads the board tip, judges the transition, writes a candidate commit whose parent is exactly the tip it judged, then publishes by compare-and-swap. If someone else moved first, it loses cleanly and re-reads. Nobody force-pushes the board.</p>
+<ol class="steps" id="race-steps"></ol>
+<div class="ctl"><button class="chip" id="race-next">Next step</button><button class="chip" id="race-reset">Reset</button></div>
+</div>
+<div class="graph"><svg id="race" viewBox="0 0 560 380" aria-label="Board commit graph during a race"></svg></div>
+</div>
+<div class="in facts">
+<div><b>0</b><span>exit: accepted</span></div>
+<div><b>2</b><span>exit: invalid input, nothing written</span></div>
+<div><b>3</b><span>exit: conflict with board state or another holder</span></div>
+<div><b>4</b><span>exit: Git or IO failure, or outcome unknown; retry with the same operation ID</span></div>
+</div></section>
+
+<section class="band alt" id="handoff"><div class="in">
+<h2>Unfinished work survives the agent</h2>
+<p class="lede">Release captures an agent's scratch directory and its exact source base into a checkpoint tree on the board, then releases every claim in the same commit. Anyone on any clone can restore it into a fresh private directory.</p>
+<div class="machines">
+<div class="mach"><h3>Laptop: Ada's attempt ends</h3><ul><li>Scratch drafts plus exact HEAD captured</li><li>Files and contracts released</li><li>Card returns to open</li></ul><pre class="term" style="margin-top:12px;padding:14px;font-size:13px">bb card release shop discount \
+  ada claim-7 ./scratch</pre></div>
+<div class="pipe">checkpoint tree<div></div>git fetch</div>
+<div class="mach"><h3>CI box: Ben picks it up</h3><ul><li>New claim, new attempt, current rules</li><li>Draft restored beside, never over, shared files</li><li>Old evidence stays bound to old commits</li></ul><pre class="term" style="margin-top:12px;padding:14px;font-size:13px">bb card restore shop discount ../resume
+bb card claim shop discount ben</pre></div>
+</div>
+<div class="never">
+<div><b>No worktrees</b>Agents share one working tree per machine and coordinate over it.</div>
+<div><b>No silent capture</b>Only the directory you name is checkpointed. Unique work is never discarded.</div>
+<div><b>No fake completion</b>Finish needs the evidence your policy requires, for that exact commit.</div>
+<div><b>No forced wins</b>Races lose to compare-and-swap; retries reuse their operation ID.</div>
+</div>
+</div></section>
+
+<section class="band" id="status"><div class="in split">
+<div>
+<h2>Where the protocol stands</h2>
+<p>V0 runs the core coordination path today. V1 is a fixed, finite destination: fourteen observable outcomes, each with a passing and a failing test. This page draws the v1 shape; the bars say honestly how much of each exists.</p>
+<div class="legend"><span style="--c:var(--green)">works in v0</span><span style="--c:var(--amber)">partly</span><span style="--c:var(--rule)">not yet</span></div>
+<p style="margin-top:18px">Read the <a href="https://github.com/Percolation-Labs/BotBoard/blob/main/protocol/v0.md">v0 contract</a>, the <a href="https://github.com/Percolation-Labs/BotBoard/blob/main/protocol/v1-destination.md">v1 destination</a> and the <a href="https://github.com/Percolation-Labs/BotBoard/blob/main/protocol/contract-closure.md">open contract details</a>.</p>
+</div>
+<div class="status" id="status-rows"></div>
+</div></section>
+
+<section class="band alt" id="start"><div class="in split">
+<div>
+<h2>Start in a minute</h2>
+<p>Install with Homebrew, then initialise any Git project. Init registers a default project, an editable rule bundle in <code>.botboard/bundle/</code> and an agent named <code>you</code>. It never stages or commits your files.</p>
+<p>Point your agents at <code>bb agent guide</code>: it gives each one its assignments, allowed files, pinned rules and recent messages in one read.</p>
+<div class="row"><a class="btn" href="https://github.com/Percolation-Labs/BotBoard#start-a-project">Read the guide</a><a class="btn ghost" href="demo/">Open a sample board</a></div>
+</div>
+<div class="term"><button class="copy" id="copy">Copy</button><pre id="quick"><span class="c"># install</span>
+brew tap percolation-labs/botboard https://github.com/Percolation-Labs/BotBoard.git
+brew install botboard
+
+<span class="c"># in any project</span>
+bb init
+bb card create my-app login 'Users can sign in' 'Login test passes' project
+bb --operation login-1 card claim my-app login you
+bb resource acquire my-app login you login-1 file src/login.ml
+
+<span class="c"># work, commit with Git, run your checks, then</span>
+bb check record my-app login you login-1 $(git rev-parse HEAD) tests passed
+bb card finish my-app login you login-1 $(git rev-parse HEAD)
+bb board open</pre></div>
+</div></section>
+
+<footer class="band"><div class="in row">
+<span>BotBoard · a Git-backed protocol for shared work · drawn from the v0 contract</span>
+<span class="row"><a href="https://github.com/Percolation-Labs/BotBoard/tree/main/protocol">Protocol</a><a href="https://github.com/Percolation-Labs/BotBoard">Source</a><a href="demo/">Sample board</a></span>
+</div></footer>
+
+<script>
+{
+const C={blue:'#c4862b',amber:'#d4b26c',red:'#96628c',green:'#5c8c5a'};
+const S={
+register:{x:80,y:200,l:'blue',lab:'Register',tag:'Agreement',cmd:'bb init',guard:'Committed source HEAD with full history; every file owned by exactly one module; no paths outside the repo.',writes:'Project, module map and an immutable bundle tree.',fail:'Duplicate ownership or an unknown setting: exit 2, nothing written.'},
+create:{x:225,y:200,l:'blue',lab:'Create',tag:'Outcome',cmd:"bb card create shop discount \\\n  'Apply discounts' 'Totals match' pricing",guard:'Project and named modules exist; acceptance is stated up front.',writes:'An open card with the modules it may touch.',fail:'Unknown module: exit 2.'},
+claim:{x:380,y:200,l:'blue',lab:'Claim',tag:'Responsibility',cmd:'bb --operation claim-7 \\\n  card claim shop discount ada',guard:'Card is open; project is under its active-card limit.',writes:'A new attempt (its ID is the operation ID), pinning the bundle and finish policy.',fail:'Someone else holds it: exit 3.'},
+acquire:{x:530,y:200,l:'blue',lab:'Acquire',tag:'Surface',cmd:'bb resource acquire shop discount \\\n  ada claim-7 file src/pricing.ml',guard:'You hold the attempt; the file is inside the card\'s modules; nobody else occupies it.',writes:'An exclusive hold on that file or interface contract.',fail:'Outside scope or already held: exit 3.'},
+check:{x:800,y:200,l:'blue',lab:'Check',tag:'Evidence',cmd:'bb check record shop discount ada \\\n  claim-7 3f9c1e2 unit-tests passed',guard:'Current attempt; an exact commit ID.',writes:'An attributed result bound to that commit. bb reports checks; it does not run them.',fail:'Malformed commit or stale attempt: exit 2 or 3.'},
+finish:{x:935,y:200,l:'blue',lab:'Finish',tag:'Done',cmd:'bb card finish shop discount \\\n  ada claim-7 3f9c1e2',guard:'Card is doing; the pinned policy is satisfied for this exact commit (verified, commit or central).',writes:'Card done; every held file and contract released in the same commit.',fail:'No passing evidence for that commit: exit 3.'},
+wait:{x:565,y:90,l:'amber',lab:'Wait',tag:'Blocked',cmd:"bb card wait shop discount ada claim-7 \\\n  'needs the tax contract'",guard:'Current holder; a reason others can read.',writes:'Card waiting. Claims are kept, so nobody grabs your files mid-thought.',fail:'Not the holder: exit 3.'},
+resume:{x:650,y:90,l:'amber',lab:'Resume',tag:'Unblocked',cmd:'bb card resume shop discount ada claim-7',guard:'Same attempt, card waiting.',writes:'Card doing again with its holds intact.',fail:'Wrong attempt: exit 3.'},
+handback:{x:560,y:310,l:'red',lab:'Release',tag:'Continuity',cmd:'bb card release shop discount \\\n  ada claim-7 ./scratch',guard:'Current holder; scratch unchanged while it is read.',writes:'Checkpoint tree (drafts + exact HEAD); card open; all holds released, atomically.',fail:'Scratch changed during capture: refused, nothing released.'},
+checkpoint:{x:440,y:310,l:'red',lab:'Checkpoint',tag:'Recovery',cmd:'git fetch origin botboard',guard:'The checkpoint is reachable from the board ref.',writes:'Nothing. Any clone can now see the preserved bytes.',fail:'Missing objects: exit 4, no empty substitute.'},
+restore:{x:300,y:310,l:'red',lab:'Restore',tag:'Recovery',cmd:'bb card restore shop discount ../resume',guard:'Destination does not exist yet.',writes:'Drafts in a new private directory; shared files and the index are never touched.',fail:'Destination exists: exit 3.'}
+};
+const LINES=[['blue','M80,200 H935'],['amber','M430,200 L540,90 H680 L790,200'],['red','M700,200 L590,310 H270 L380,200']];
+const JOURNEYS={'play-main':['register','create','claim','acquire','wait','resume','check','finish'],'play-hand':['claim','acquire','handback','checkpoint','restore','claim']};
+const svg=document.getElementById('metro'),det=document.getElementById('detail'),dots=document.getElementById('ref-dots');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+svg.innerHTML=LINES.map(([c,d])=>`<path d="${d}" fill="none" stroke="${C[c]}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`).join('')+
+`<text x="470" y="40" font-size="14" fill="${C.amber}" style="fill:${C.amber};font-weight:700">wait line · claims kept</text><text x="300" y="365" font-size="14" style="fill:${C.red};font-weight:700">release line · claims released, drafts kept</text><text x="80" y="140" font-size="14" style="fill:${C.blue};font-weight:700">main line · one card, one attempt</text>`+
+Object.entries(S).map(([k,s])=>{const below=s.l==='red',ty=below?s.y+40:s.y-26;return `<g class="stn" data-k="${k}" tabindex="0" role="button" aria-label="${s.lab}"><circle cx="${s.x}" cy="${s.y}" r="11" stroke="${C[s.l]}"/><text x="${s.x}" y="${ty}" text-anchor="middle" font-size="17">${s.lab}</text></g>`}).join('');
+let cur='claim',timer=null;
+function show(k,n){cur=k;const s=S[k];
+svg.querySelectorAll('.stn').forEach(g=>{const on=g.dataset.k===k;g.classList.toggle('on',on);g.querySelector('circle').style.fill=on?C[S[g.dataset.k].l]:''});
+det.innerHTML=`<span class="tag" style="background:${C[s.l]};color:${s.l==='red'?'#fff':'#1a1917'}">${esc(s.tag)}</span><h3>${esc(s.lab)}</h3><pre>${esc(s.cmd)}</pre><dl><dt>Guard</dt><dd>${esc(s.guard)}</dd><dt>Board records</dt><dd>${esc(s.writes)}</dd><dt>Refused when</dt><dd>${esc(s.fail)}</dd></dl>`;
+dots.innerHTML=Array.from({length:n||1},()=>'<i></i><span></span>').join('');}
+svg.addEventListener('click',e=>{const g=e.target.closest('.stn');if(g){stop();show(g.dataset.k)}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.stn');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();stop();show(g.dataset.k)}});
+function stop(){clearInterval(timer);timer=null;document.querySelectorAll('[id^=play-]').forEach(b=>b.setAttribute('aria-pressed','false'))}
+Object.keys(JOURNEYS).forEach(id=>document.getElementById(id).addEventListener('click',e=>{const was=timer&&e.currentTarget.getAttribute('aria-pressed')==='true';stop();if(was)return;
+const seq=JOURNEYS[id];let i=0;e.currentTarget.setAttribute('aria-pressed','true');show(seq[0],1);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;timer=setInterval(()=>{i++;if(i>=seq.length){stop();return}show(seq[i],seq[i]==='checkpoint'?i:i+1)},reduce?2600:1600)}));
+show('claim',1);
+
+/* surfaces */
+const MODS={pricing:['src/pricing.ml','src/pricing.mli'],cart:['src/cart.ml','src/cart.mli'],api:['src/api.ml']};
+const AG={ada:{c:C.blue,card:'discount',mods:['pricing']},ben:{c:C.red,card:'checkout',mods:['cart','api']}};
+const ACTS=[['ada','src/pricing.ml'],['ben','src/pricing.ml'],['ben','src/cart.ml'],['ada','src/cart.mli'],['ben','src/api.ml']];
+let held={};
+const mods=document.getElementById('mods'),log=document.getElementById('surf-log');
+function drawMods(){mods.innerHTML=Object.entries(MODS).map(([m,fs])=>{const who=Object.keys(AG).find(a=>AG[a].mods.includes(m));
+return `<div class="mod" style="border-color:${who?AG[who].c:'var(--rule)'}"><h3>${m}</h3><div style="font-size:13px;color:var(--mute)">card: ${AG[who].card} · ${who}</div>${fs.map(f=>`<div class="file"><span>${f.slice(4)}</span>${held[f]?`<em style="background:${AG[held[f]].c};color:${held[f]==='ben'?'#fff':'#1a1917'}">${held[f]}</em>`:''}</div>`).join('')}</div>`}).join('')}
+function act(a,f){const m=Object.keys(MODS).find(k=>MODS[k].includes(f));const line=`$ bb resource acquire shop ${AG[a].card} ${a} ${a}-1 file ${f}`;let out;
+if(!AG[a].mods.includes(m))out=`<span class="no">exit 3 · ${f} is in module ${m}, outside card ${AG[a].card}</span>`;
+else if(held[f]&&held[f]!==a)out=`<span class="no">exit 3 · ${f} is held by ${held[f]}</span>`;
+else if(held[f])out=`<span class="ok">exit 0 · already held by this attempt (same receipt)</span>`;
+else{held[f]=a;out=`<span class="ok">exit 0 · ${a} now holds ${f}</span>`}
+log.insertAdjacentHTML('beforeend',`<div>${esc(line)}</div><div>${out}</div>`);log.scrollTop=log.scrollHeight;drawMods()}
+document.getElementById('surf-ctl').innerHTML=ACTS.map(([a,f],i)=>`<button class="chip" data-i="${i}" style="border-color:${AG[a].c}">${a[0].toUpperCase()+a.slice(1)} takes ${f.slice(4)}</button>`).join('')+'<button class="chip" id="surf-reset">Reset</button>';
+document.getElementById('surf-ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='surf-reset'){held={};log.innerHTML='<div class="dim"># holds cleared</div>';drawMods();return}const[a,f]=ACTS[+b.dataset.i];act(a,f)});
+drawMods();
+
+/* race */
+const STEPS=[
+['Both read tip A','Ada and Ben fetch the board. Each sees commit A and judges its own claim against it.'],
+['Both build candidates','Each writes a commit whose parent is A: Ada claims discount, Ben claims refund.'],
+['Ada publishes first','Compare-and-swap moves the ref from A to B. Accepted.'],
+['Ben is refused','The ref is no longer A, so Ben\'s push fails. His candidate is discarded, not forced.'],
+['Ben re-reads and retries','He fetches B, re-judges the same operation, writes C on top of B. Accepted.'],
+['A lost response is harmless','If Ben\'s network drops after the push, he reruns with the same operation ID and gets the stored receipt, not a second claim.']];
+const rs=document.getElementById('race-steps'),race=document.getElementById('race');let step=0;
+rs.innerHTML=STEPS.map(([h,p],i)=>`<li><span class="n">${i+1}</span><div><b>${h}</b><p>${p}</p></div></li>`).join('');
+function node(x,y,l,c,o){return `<g opacity="${o??1}"><circle cx="${x}" cy="${y}" r="20" fill="${c}"/><text x="${x}" y="${y+5}" text-anchor="middle" style="fill:${c===C.red?'#fff':'#1a1917'};font-weight:800">${l}</text></g>`}
+function drawRace(){[...rs.children].forEach((li,i)=>{li.classList.toggle('on',i===step);li.classList.toggle('done',i<step)});
+let g=`<text x="20" y="30" style="font-weight:700">refs/heads/botboard</text>`;
+const tipY=step<2?300:step<4?200:90;
+g+=`<line x1="80" y1="300" x2="80" y2="${step>=2?200:300}" stroke="var(--rule)" stroke-width="6"/>`;
+if(step>=4)g+=`<line x1="80" y1="200" x2="80" y2="90" stroke="var(--rule)" stroke-width="6"/>`;
+g+=node(80,300,'A','#a39a8a');
+if(step>=1){g+=`<line x1="80" y1="300" x2="${step>=2?80:230}" y2="200" stroke="${C.blue}" stroke-width="4" stroke-dasharray="${step>=2?0:6}"/>`;
+if(step<2)g+=node(230,200,'B',C.blue)+`<text x="260" y="205">Ada's candidate</text>`;
+g+=`<line x1="80" y1="300" x2="400" y2="${step>=3?250:200}" stroke="${C.red}" stroke-width="4" stroke-dasharray="6" opacity="${step>=4?.3:1}"/>`+node(400,step>=3?250:200,'B′',C.red,step>=4?.3:1)+`<text x="430" y="${step>=3?255:205}" style="fill:${step>=3?C.red:'var(--ink)'}">${step>=3?'refused':'Ben\'s candidate'}</text>`}
+if(step>=2)g+=node(80,200,'B',C.blue)+`<text x="110" y="182" style="font-weight:700">Ada: claim discount</text>`;
+if(step>=4){g+=`<line x1="80" y1="200" x2="80" y2="90" stroke="${C.red}" stroke-width="4"/>`+node(80,90,'C',C.red)+`<text x="110" y="72" style="font-weight:700">Ben: claim refund</text>`}
+if(step>=5)g+=`<rect x="250" y="56" width="290" height="58" rx="10" fill="${C.green}"/><text x="266" y="80" style="fill:#fff;font-weight:700">retry --operation refund-1</text><text x="266" y="102" style="fill:#fff">→ receipt for C, nothing new</text>`;
+g+=`<text x="20" y="${tipY+5}" style="font-weight:800;fill:${C.green}">tip</text>`;
+race.innerHTML=g;document.getElementById('race-next').disabled=step>=STEPS.length-1}
+document.getElementById('race-next').onclick=()=>{if(step<STEPS.length-1){step++;drawRace()}};
+document.getElementById('race-reset').onclick=()=>{step=0;drawRace()};
+drawRace();
+
+/* status */
+const V1=[['V1-01','Initialize or inspect a board, reject foreign state',1],['V1-02','Register project, surface map and immutable bundle',1],['V1-03','Register agents; rename without new identity',.6],['V1-04','Create, wait, resume, park, reopen, finish cards',.7],['V1-05','Claim, renew, take over; acquire and release resources',.8],['V1-06','Inspect permitted, held and impacted surfaces; guard commits',.6],['V1-07','One transition path with stable receipts',1],['V1-08','Private drafts and safe put into the shared tree',0],['V1-09','Verification and delivery bound to exact contents',.5],['V1-10','Checkpoint on hand-back, restore on another machine',1],['V1-11','Durable needs, decisions and acknowledgments',.4],['V1-12','Release and clean up at lifecycle boundaries',.5],['V1-13','Inspect work, responsibility, evidence, messages',.9],['V1-14','Install a tested client from a versioned package',.5]];
+document.getElementById('status-rows').innerHTML=V1.map(([id,t,v])=>`<div class="srow"><code>${id}</code><span>${t}</span><div class="bar" role="img" aria-label="${v>=1?'works':v>0?'partly':'not yet'}"><i style="width:${Math.max(v,0)*100}%;background:${v>=1?'var(--green)':'var(--amber)'}"></i></div></div>`).join('');
+
+document.getElementById('copy').onclick=e=>{navigator.clipboard.writeText(document.getElementById('quick').innerText).then(()=>{e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy',1500)})};
+}
+</script>
+</body>
+</html>

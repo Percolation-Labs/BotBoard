@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"b20388c1da5771de4995fe7bd5187e29","expected_board":"0b8861eec71ddf932692441b3d2fb7c992453f66","observed_at":1797682502,"request":{"args":["claim","botboard","studio-bundle","studio"],"attached":[]}}
+{"format":0,"operation_id":"0307c2fbf6124d0277e23c14b79b0801","expected_board":"f17c9146abaeeb488883f33e1ddb036e8799904f","observed_at":1797682623,"request":{"args":["hand-back","botboard","studio-bundle","studio","b20388c1da5771de4995fe7bd5187e29","/tmp/bb-studio-bundle-scratch"],"attached":["29b04be6e4ee59e3436410f5ee71281db89e9b6e"]}}

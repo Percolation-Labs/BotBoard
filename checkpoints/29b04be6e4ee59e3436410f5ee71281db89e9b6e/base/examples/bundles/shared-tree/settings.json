@@ -1,0 +1,29 @@
+{
+  "settings_format": "0.1-draft",
+  "workspace": {
+    "model": "shared-tree",
+    "drafts": "private-scratch-per-card",
+    "try": "explicit-opt-in",
+    "per_agent_worktree_required": false
+  },
+  "authority": {
+    "publication_requires": "accepted-current-attempt",
+    "offline_claims": "provisional",
+    "file_and_contract_claims": "separate"
+  },
+  "evidence": {
+    "content_binding": "exact",
+    "selection": "changed-modules-and-declared-consumers",
+    "combined_build": "required-for-central-acceptance",
+    "skipped_checks_count_as_pass": false
+  },
+  "recovery": {
+    "checkpoint": "on-hand-back",
+    "restore": "on-claim",
+    "preserve_unique_local_work": true
+  },
+  "communication": {
+    "durable": "board-events",
+    "activity_signals": "optional-non-authoritative"
+  }
+}

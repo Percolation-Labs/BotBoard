@@ -1,0 +1,38 @@
+{
+  "settings_format": "0.1-draft",
+  "workspace": {
+    "model": "shared-tree",
+    "drafts": "private-scratch-per-card",
+    "try": "explicit-opt-in",
+    "per_agent_worktree_required": false,
+    "agent_workspace": "existing-shared-tree",
+    "isolated_experiment": "only-when-explicitly-requested"
+  },
+  "authority": {
+    "publication_requires": "accepted-current-attempt",
+    "offline_claims": "provisional",
+    "file_and_contract_claims": "separate"
+  },
+  "evidence": {
+    "content_binding": "exact",
+    "selection": "affected-contracts-and-failure-boundaries",
+    "skipped_checks_count_as_pass": false,
+    "finish_requires": "central-combined-build-evidence-for-delivered-revision"
+  },
+  "recovery": {
+    "checkpoint": "on-hand-back",
+    "restore": "on-claim",
+    "preserve_unique_local_work": true
+  },
+  "development_guidance": {
+    "enforcement": "agent-and-reviewer-until-checks-exist",
+    "public_contracts": "ocaml-mli-with-behavior-and-typed-errors",
+    "source_file_review_trigger_lines": 300,
+    "function_review_trigger_lines": 40,
+    "exceptions": "document-reason-and-preserve-clear-responsibility",
+    "git_machinery": "reuse-standard-git",
+    "speculative_abstractions": false,
+    "implementation_scope": "protocol/v1-destination.md",
+    "contract_closure": "protocol/contract-closure.md"
+  }
+}

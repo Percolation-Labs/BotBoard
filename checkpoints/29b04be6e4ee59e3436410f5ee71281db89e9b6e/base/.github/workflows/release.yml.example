@@ -1,0 +1,57 @@
+# INACTIVE structural template. Stubs fail; cross-job asset transfer is TODO.
+# Do not activate until ci/release-contract.md prerequisites and acceptance exist.
+name: bb-release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bb-release
+  cancel-in-progress: false
+jobs:
+  pack:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      # TODO: pin exact source, prepare compiler, build and upload target archive.
+      - run: sh ci/release.sh pack dist
+  candidate:
+    needs: pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      # TODO: download every target archive, validate identities, supply credentials.
+      - run: sh ci/release.sh sums dist
+      - run: sh ci/release.sh publish dist
+  accept:
+    needs: candidate
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # TODO: resolve candidate URL and expected identity; retain exact verdicts.
+      - run: sh ci/release.sh accept UNIMPLEMENTED_CANDIDATE verdicts
+  promote:
+    needs: accept
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      # TODO: collect every verdict; resolve source/version and verify assets unchanged.
+      - run: sh ci/release.sh promote UNIMPLEMENTED_VERSION verdicts
+      # Formula output is reviewable; no branch/worktree or automatic main push.
+      - run: sh ci/release.sh formula dist Formula/botboard.rb

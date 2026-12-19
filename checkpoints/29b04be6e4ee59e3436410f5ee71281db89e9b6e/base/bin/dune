@@ -1,0 +1,11 @@
+(executable
+ (name main)
+ (public_name bb)
+ (libraries botboard))
+
+(rule
+ (target board_assets.ml)
+ (action (with-stdout-to %{target}
+  (progn
+   (echo "let css = {|%{read:board.css}\n%{read:board_protocol.css}\n%{read:board_schematic.css}|}\n")
+   (echo "let script = {|%{read:board_schematic.js}\n%{read:board_paging.js}\n%{read:board.js}|}\n")))))
