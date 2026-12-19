@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"b4224b1debcf5f842d9f9da8c84b5e76","expected_board":"dcf499b6c4bb9af65d13ece254d569cd089c8ae3","observed_at":1797683961,"request":{"args":["claim","botboard","studio-ci","studio"],"attached":[]}}
+{"format":0,"operation_id":"668bd064d2ed9f9b8d2586a9358a25a4","expected_board":"0f2bd63e4a2dab076c0df1a8a9d62b43de31f634","observed_at":1797683966,"request":{"args":["acquire","botboard","studio-ci","studio","b4224b1debcf5f842d9f9da8c84b5e76","file",".github/workflows/build.yml"],"attached":[]}}
