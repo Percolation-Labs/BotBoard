@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"cd17508d1e7a1b61c19cc6a39d1f03ec","expected_board":"e491f34577284321c77898da21a9fa8f6a4d77e9","observed_at":1797678274,"request":{"args":["claim","botboard","studio-bundle","studio"],"attached":[]}}
+{"format":0,"operation_id":"597aacf2be1db6bd7049c37a153bd6f1","expected_board":"0b8861eec71ddf932692441b3d2fb7c992453f66","request":{"args":["acquire","botboard","studio-bundle","studio","cd17508d1e7a1b61c19cc6a39d1f03ec","file","bin/main.ml"],"attached":[]}}
