@@ -1,5 +1,9 @@
 let groups =
   [
+    ( "studio",
+      "Open BotBoard Studio for this project",
+      [ ("[--port 1024..65535] [--no-open]", "Launch the bundled schematic and project browser") ]
+    );
     ( "board",
       "Inspect and connect to a board",
       [

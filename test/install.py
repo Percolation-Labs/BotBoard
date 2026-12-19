@@ -1,12 +1,17 @@
 """Installer failure boundaries; accepts an actual locally built binary archive."""
 import hashlib
 import io
+import json
+import os
 from pathlib import Path
 import shutil
+import socket
 import subprocess
 import sys
 import tarfile
 import tempfile
+import time
+import urllib.request
 import unittest
 
 ARCHIVE = Path(sys.argv.pop(1)).resolve()
@@ -60,6 +65,53 @@ class Install(unittest.TestCase):
         self.assertEqual("../libexec/botboard/custom/bin/bb", str(link.readlink()))
         self.assertEqual("not installer-owned", target.read_text())
 
+    def test_bundled_studio_uses_fresh_project_map(self):
+        result = self.install()
+        self.assertEqual(0, result.returncode, result.stderr)
+        binary = (self.prefix / "bin/bb").resolve()
+        slot = binary.parent.parent
+        studio = slot / "share/botboard/studio"
+        self.assertTrue((studio / "server/main").is_file())
+        self.assertTrue((studio / "dist/index.html").is_file())
+        self.assertTrue(list((studio / "lib").iterdir()))
+        self.assertFalse((slot / "share/botboard/bin/studio/node_modules").exists())
+        tools = subprocess.run([str(studio / "server/main"), "--check"], cwd=studio,
+                               capture_output=True, text=True)
+        self.assertEqual(0, tools.returncode, tools.stderr)
+        self.assertRegex(tools.stdout, r"\d+ MCP tools")
+        if sys.platform == "darwin":
+            linked = subprocess.run(["otool", "-L", str(studio / "server/main")],
+                                    capture_output=True, text=True, check=True).stdout
+            self.assertNotIn("/opt/homebrew", linked)
+        elif sys.platform.startswith("linux"):
+            rpath = subprocess.run(["patchelf", "--print-rpath", str(studio / "server/main")],
+                                   capture_output=True, text=True, check=True).stdout.strip()
+            self.assertEqual("$ORIGIN/../lib", rpath)
+        help_result = subprocess.run([str(binary), "studio", "--help"], capture_output=True, text=True)
+        self.assertEqual(0, help_result.returncode, help_result.stderr)
+        self.assertIn("bb studio", help_result.stdout)
+        self.assert_dynamic_project_graph(binary, studio)
+
+    def assert_dynamic_project_graph(self, binary, studio):
+        for fixture in ARCHITECTURES:
+            with tempfile.TemporaryDirectory(prefix="bb-studio-project-") as folder:
+                root = Path(folder)
+                make_project(root, binary, fixture)
+                port = available_port()
+                server = subprocess.Popen(
+                    [str(studio / "server/main"), "--root", str(root), "--port", str(port),
+                     "--assets", str(studio / "dist")], cwd=root,
+                    env={**os.environ, "BB_BIN": str(binary)},
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                try:
+                    view = read_view(port, server)
+                    ids = {item["id"] for item in view["items"]}
+                    self.assertTrue(fixture["expected"] <= ids, (fixture["name"], ids))
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/") as response:
+                        self.assertIn(b'<div id="root">', response.read())
+                finally:
+                    stop_server(server)
+
     def test_traversal_and_symlink_archives_refused(self):
         for kind in ["traversal", "symlink"]:
             archive = self.root / (kind + ".tar.gz")
@@ -76,6 +128,86 @@ class Install(unittest.TestCase):
             Path(str(archive) + ".sha256").write_text(digest + "  " + archive.name + "\n")
             self.assertNotEqual(0, self.install(archive).returncode)
             self.assertFalse(self.prefix.exists())
+
+
+def available_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+ARCHITECTURES = [
+        {"name": "event-commerce", "modules": {
+            "checkout": ["src/api.ts", "src/cart/model.ts", "src/payments/authorize.ts", "src/payments/risk/evaluate.ts"],
+            "catalog": ["services/catalog/query.ts"]},
+         "nodes": [
+             {"id": "checkout/cart", "parent": "checkout", "name": "Cart", "files": ["src/cart/model.ts"]},
+             {"id": "checkout/payments", "parent": "checkout", "name": "Payments", "files": ["src/payments/authorize.ts"]},
+             {"id": "checkout/payments/risk", "parent": "checkout/payments", "name": "Risk", "files": ["src/payments/risk/evaluate.ts"]}],
+         "edges": [{"id": "checkout-catalog", "from": "checkout", "to": "catalog", "name": "Prices from"}],
+         "expected": {"checkout", "checkout/cart", "checkout/payments", "checkout/payments/risk", "catalog", "checkout-catalog"}},
+        {"name": "kubernetes-control-plane", "modules": {
+            "api": ["api/server.go"], "scheduler": ["scheduler/queue/assign.go", "scheduler/placement/filter.go"],
+            "storage": ["storage/raft/log.go"]},
+         "nodes": [
+             {"id": "scheduler/queue", "parent": "scheduler", "name": "Work Queue", "files": ["scheduler/queue/assign.go"]},
+             {"id": "scheduler/placement", "parent": "scheduler", "name": "Placement", "files": ["scheduler/placement/filter.go"]},
+             {"id": "storage/raft", "parent": "storage", "name": "Raft", "files": ["storage/raft/log.go"]}],
+         "edges": [{"id": "scheduler-raft", "from": "scheduler/queue", "to": "storage/raft", "name": "Persists assignments"}],
+         "expected": {"api", "scheduler", "scheduler/queue", "scheduler/placement", "storage", "storage/raft", "scheduler-raft"}},
+        {"name": "compiler-pipeline", "modules": {
+            "frontend": ["parser/grammar.ml"], "ir": ["ir/model.ml", "ir/optimizer/inline.ml"],
+            "backend": ["backend/x86/emitter.ml"]},
+         "nodes": [
+             {"id": "frontend/parser", "parent": "frontend", "name": "Parser", "files": ["parser/grammar.ml"]},
+             {"id": "ir/optimizer", "parent": "ir", "name": "Optimizer", "files": []},
+             {"id": "ir/optimizer/inline", "parent": "ir/optimizer", "name": "Inlining", "files": ["ir/optimizer/inline.ml"]},
+             {"id": "backend/x86", "parent": "backend", "name": "x86 Emitter", "files": ["backend/x86/emitter.ml"]}],
+         "edges": [{"id": "frontend-ir", "from": "frontend/parser", "to": "ir", "name": "Builds IR"}],
+         "expected": {"frontend", "frontend/parser", "ir", "ir/optimizer", "ir/optimizer/inline", "backend", "backend/x86", "frontend-ir"}},
+]
+
+
+def make_project(root, binary, fixture):
+    run(["git", "init", "-q"], root)
+    run(["git", "config", "user.name", "Studio Test"], root)
+    run(["git", "config", "user.email", "studio@example.invalid"], root)
+    run([str(binary), "board", "init"], root)
+    files = {".botboard/project.json": json.dumps({"modules": fixture["modules"]}),
+             ".botboard/studio.json": json.dumps({"format": 1, "nodes": fixture["nodes"], "edges": fixture["edges"]})}
+    files.update({name: "fixture source\n" for paths in fixture["modules"].values() for name in paths})
+    for name, content in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+    run(["git", "add", "."], root)
+    run(["git", "commit", "-qm", "Fixture project architecture"], root)
+
+
+def run(command, cwd):
+    result = subprocess.run(command, cwd=cwd, capture_output=True, text=True)
+    if result.returncode:
+        raise AssertionError(result.stderr or result.stdout)
+
+
+def read_view(port, server):
+    deadline = time.monotonic() + 8
+    while time.monotonic() < deadline and server.poll() is None:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/v1/views/local/") as response:
+                return json.load(response)
+        except OSError:
+            time.sleep(0.1)
+    raise AssertionError("Bundled Studio did not serve the project view")
+
+
+def stop_server(server):
+    server.terminate()
+    try:
+        server.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        server.kill()
+        server.wait(timeout=3)
 
 
 if __name__ == "__main__":

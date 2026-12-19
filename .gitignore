@@ -3,4 +3,5 @@ _build/
 *.merlin
 .DS_Store
 dist/
+/bin/studio/node_modules/
 __pycache__/

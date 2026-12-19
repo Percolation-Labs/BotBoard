@@ -1,0 +1,10 @@
+(library
+ (name runner)
+ (modules runner board check)
+ (private_modules board check)
+ (libraries lwt lwt.unix unix yojson))
+
+(test
+ (name test_runner)
+ (modules test_runner)
+ (libraries runner lwt lwt.unix unix yojson))

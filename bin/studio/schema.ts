@@ -1,0 +1,48 @@
+import { z } from "zod";
+
+const text = z.string();
+export const itemSchema = z.strictObject({
+  id: text.min(1), kind: z.enum(["node","edge","claim"]), name: text,
+  summary: text, from: text, to: text, parent: text, checks: z.array(text),
+  status: z.enum(["unknown","running","passed","failed","unrecorded"]), detail: text,
+  module: text.optional(), files: z.array(text).optional(), interfaces: z.array(text).optional(),
+});
+export const readerSchema = z.strictObject({
+  kind: z.enum(["files","source","diff","historical"]),
+  sha: text, base: text, path: text, content: text,
+  files: z.array(text), changed: z.array(text), items: z.array(itemSchema),
+});
+export type Reader = z.infer<typeof readerSchema>;
+export const snapshotSchema = z.strictObject({
+  revision: z.int().nonnegative(), commit: text, items: z.array(itemSchema),
+  project: text.default("p001"), scope: text.default(""),
+  modules: z.array(z.object({id:text,name:text})).default([]), mapWarning:text.default(""),
+  reader: readerSchema.optional(),
+  selected: text, mode: text, query: text, results: z.array(text),
+  message: text, pending: text, layout: z.enum(["map","list","detail"]),
+});
+export const cardSchema = z.strictObject({
+  id: text.trim().regex(/^[a-z][a-z0-9-]{0,31}$/),
+  title: text.trim().min(1).max(160),
+  acceptance: text.trim().min(1).max(2048),
+  modules: z.array(text.trim().regex(/^[a-z][a-z0-9-]{0,31}$/)).min(1).max(64)
+    .refine(xs => new Set(xs).size === xs.length, "Choose each module once"),
+});
+export type CardInput = z.infer<typeof cardSchema>;
+export const commandSchema = z.strictObject({
+  revision: z.int().nonnegative(), requestId: text.min(1).max(128),
+  card: cardSchema.optional(),
+  base: text.regex(/^[0-9a-f]{40}$/).optional(),
+  target: text.max(256).optional(), query: text.max(1024).optional(),
+  layout: z.enum(["map","list","detail"]).optional(),
+});
+export const actionSchema = z.enum([
+  "show","context","expand","explain","run_here","suggestions","suggest","search","back",
+  "create_card",
+  "files","source","diff","historical","close_reader",
+  "draft_node","draft_edge","draft_note","discard_draft",
+]);
+export type Item = z.infer<typeof itemSchema>;
+export type Snapshot = z.infer<typeof snapshotSchema>;
+export type Command = z.infer<typeof commandSchema>;
+export type Action = z.infer<typeof actionSchema>;

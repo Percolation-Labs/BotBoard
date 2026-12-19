@@ -16,11 +16,11 @@ Homebrew may ask you to trust the formula:
 brew trust --formula percolation-labs/botboard/botboard
 ```
 
-The formula builds pinned source; Homebrew supplies OCaml, Dune and the checksummed JSON dependency. After tapping, `brew install botboard` also works.
+The formula builds pinned source, uses Node 22 for Studio's web assets and an isolated opam switch for the OCaml toolchain and libraries. After tapping, `brew install botboard` also works.
 
 ## From source
 
-With Git 2.30+, OCaml 4.14+, Dune 3+ and Yojson through opam:
+With Git 2.30+, Node.js 22+, npm, OCaml 5.4+, Dune 3.21+ and the packages declared in `dune-project` through opam:
 
 ```sh
 opam install . --deps-only
@@ -48,7 +48,7 @@ Homebrew installation and removal are available through the [public source tap](
 
 ### Source installation
 
-Source requirements: Git 2.30+, an opam switch with OCaml 4.14+, Dune 3+ and Yojson. Run `opam install . --deps-only`, activate `opam env`, then `sh ci/install.sh --prefix DIR`. Or use `opam install .` to install into the current switch.
+Source requirements: Git 2.30+, Node.js 22+, npm, and an opam switch with OCaml 5.4+, Dune 3.21+ and the packages declared in `dune-project`. Run `opam install . --deps-only`, activate `opam env`, then `sh ci/install.sh --prefix DIR`. The source installer builds the Studio static client and OCaml MCP server into the same verified package as `bb`.
 
 The opam library package is `botboard`; the executable is `bb`. No shell alias is necessary.
 

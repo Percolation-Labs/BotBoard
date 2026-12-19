@@ -1,0 +1,274 @@
+import {Icon,NewCard,AssignmentState,BoardStatus} from "./cards.tsx"
+import {useState, useEffect, useRef} from "react"
+import type { Item } from '../schema.ts'
+import { workCards, standingCheck, cardInfo, splitDetail, isDraft, acceptance, related, selected, section, work, matching, caption, type Screen } from './view.ts'
+
+function timestamp(text:string){
+  const pattern=/(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2}))/g
+  return text.split(pattern).map((part,i)=>{
+    if(i%2===0) return part
+    const date=new Date(part)
+    if(!Number.isFinite(date.valueOf())) return part
+    const label=date.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',
+      hour:'2-digit',minute:'2-digit',timeZoneName:'short'})
+    return <time key={i} title={part} dateTime={part}>{label}</time>
+  })
+}
+
+function AgentCard({item,view,send}:Screen & {item:Item}){
+  const id=item.id.slice(6)
+  const held=workCards(view).filter(i=>i.parent===item.id)
+  const activity=splitDetail(item.detail,'Recent activity').lines[0]?.split(' · ')[0]
+  const role=item.summary.split(' · ')[0]
+  return <button className="choice agent-card" aria-haspopup="dialog" data-id={item.id} data-role={id}
+    aria-pressed={view.selected===item.id} onClick={()=>send('show',item.id)}>
+    <span className="agent-head">
+      <span className="portrait"><Icon name={id} size={23}/></span>
+      <span className="identity"><strong>{item.name}</strong><small>{role}</small></span>
+      <span className="held">{held.length} held</span>
+    </span>
+    <span className="tasks">
+      {held.slice(0,3).map(card=><span key={card.id}>
+        <AssignmentState card={card} view={view}/>{card.name}</span>)}
+      {!held.length && 'No assigned cards'}
+      {held.length>3 && <span>+{held.length-3} more</span>}
+    </span>
+    <span className="last-event"><Icon name="clock" size={14}/>
+      {activity?<>Last recorded {timestamp(activity)}</>:'No recorded activity'}</span>
+  </button>
+}
+
+export function Choices({items,view,send}:Screen & {items:Item[]}) {
+  return <div className="choices">
+    {items.map(item=><button key={item.id} data-id={item.id} className="choice" data-type={work(item)?.label}
+      aria-pressed={item.id===view.selected} onClick={()=>send('show',item.id)}>
+      {item.id.startsWith('commit/') && <Icon name="commit"/>}
+      {work(item)? <span className="record">
+        <small>{work(item)?.label}</small>{item.name}<span>{timestamp(item.summary)}</span>
+      </span>:<span><small>{item.kind} · {caption(item)}</small>{item.name}</span>}<span>›</span>
+    </button>)}
+    {!items.length && <p>No matches. Try another search.</p>}
+  </div>
+}
+
+export function List(screen:Screen){
+  const {view} = screen
+  const group=section(view.query)
+  const items=matching(view)
+  const index=useRef<HTMLElement>(null)
+  useEffect(()=>{
+    const list=index.current
+    if(!list) return
+    const row=list.querySelector('button[aria-pressed="true"]')
+    if(!row) {if(group?.query!=='@agents')list.scrollTop=0;return}
+    const rect=row.getBoundingClientRect(), container=list.getBoundingClientRect()
+    if(rect.top<container.top || rect.bottom>container.bottom)
+      list.scrollTop+=rect.top-container.top-54
+  },[view.selected, view.query])
+  return <section ref={index} className="card list">
+    <div className="listhead"><h2>{group?.name ?? (view.query?'Results for “'+view.query+'”':'Project index')}</h2>
+      <span>{items.length}</span></div>
+    {group && <p className="note">{group.note}</p>}
+    {group?.query==='@agents' && <BoardStatus {...screen}/>}
+    {items.length===0 && group ? <p>No {group.name.toLowerCase()} in this snapshot.</p> :
+      group?.query==='@agents' ? <div className="roster">
+        {items.map(item=><AgentCard {...screen} item={item} key={item.id}/>)}
+      </div> : <Choices {...screen} items={items}/>}
+  </section>
+}
+
+export function CopySpec({text,label="Copy spec"}:{text:string;label?:string}){
+  const [feedback,setFeedback]=useState('')
+  async function copy(){
+    try { await navigator.clipboard.writeText(text); setFeedback('Copied') }
+    catch { setFeedback('Select the text and copy manually.') }
+  }
+  return <div className="copy"><button onClick={copy}>{label}</button>
+    <small role="status">{feedback}</small></div>
+}
+
+function ItemDetail({item,view,send,controls}:Screen & {item:Item;controls:boolean}) {
+  const agent=item.id.startsWith('agent/')
+  const run = item.checks.length>0 && item.status!=='running'
+  const children=item.kind==='node' && view.items.some(row=>row.kind==='node' && row.parent===item.id)
+  return <>
+    {item.id.startsWith('card/') ? <div className="card-status">
+      <AssignmentState card={item} view={view}/><code>{item.id.slice(5)}</code>
+    </div> : <small>Selected {work(item)?.label.toLowerCase() ?? item.kind}</small>}
+    <h2>{agent && <Icon name={item.id.slice(6)}/>} {item.name}</h2>
+    {item.id.startsWith('card/') ? <CardFacts item={item}/> : <p>{agent?item.summary.split(' · ')[0]:timestamp(item.summary)}</p>}
+    {item.id.startsWith('agent/') && <Assignments item={item} view={view} send={send}/>}
+    {item.kind==='node' && <>
+      <div className="pair"><button onClick={()=>send('context',item.id)}>Open schematic</button>
+        {item.parent && <button onClick={()=>send('back')}>Back</button>}</div>
+      {(item.files??[]).length>0 && <><h3>Mapped files</h3><div className="changes">{item.files!.map(path=>
+        <button key={path} disabled={path.startsWith('.')} onClick={()=>send('source',view.commit,path)}>{path}</button>)}</div></>}
+      {(item.interfaces??[]).length>0 && <><h3>Interfaces</h3><ul>{item.interfaces!.map(name=><li key={name}>{name}</li>)}</ul></>}
+      {children && <p className="scope">Contains {view.items.filter(row=>row.kind==='node' && row.parent===item.id).length} nested components.</p>}
+    </>}
+    {controls && item.kind==='node' && <DraftEdge key={"edge-"+view.revision} item={item} view={view} send={send}/>}
+    {isDraft(item) ? <DraftDetail key={"detail-"+view.revision} item={item} view={view} send={send} controls={controls}/> : <>
+    {!agent && !item.id.startsWith('card/') && <div className={'badge '+item.status}>{caption(item)}</div>}
+    <Provenance view={view} send={send} item={item}/>
+    {controls && item.id.startsWith('spec/') && item.detail && <CopySpec text={item.detail}/>}
+    {controls && <>
+    <div className="pair">
+      <button onClick={()=>send('expand',item.id)}>Expand</button>
+      <button onClick={()=>send('explain',item.id)}>Explain</button>
+    </div>
+    {item.checks.length>0 && <>
+      <button className="primary" disabled={!run}
+        onClick={()=>send('run_here',item.id)}>Run here</button>
+      <p className="scope">Checks · {item.checks.join(', ')} on {view.commit.slice(0,8)}</p>
+    </>}
+    <button className="ask" disabled={Boolean(view.pending)}
+      onClick={()=>send('suggestions',item.id,'Which view best explains this selection?')}>
+      {view.pending?'Awaiting an agent reply…':'Ask for a view suggestion'}
+    </button></>}</>}
+  </>
+}
+
+export function Inspector(screen:Screen & {controls:boolean}) {
+  const {view}=screen
+  const group = section(view.query)
+  const focus = selected(view)
+  const item = group && !focus?.id.startsWith(group.prefix) ? undefined : focus
+  const relations = item ? related(view.items,item) : group ? [] : view.items.filter(i=>i.kind==='node')
+  return <aside key={view.selected} className="card">
+    {screen.controls && !group && <DraftNode key={view.revision} {...screen}/>}
+    {item ? <ItemDetail {...screen} item={item}/> :
+      group ? <><small>Shared view</small><h2>Choose a {group.label.toLowerCase()}</h2>
+        <p>Select a record to read its source and follow its links.</p></> :
+      <><small>Shared view</small><h2>Choose a surface</h2>
+        <p>Select a module, crossing or claim to inspect its checks. Open History for committed files and diffs.</p></>}
+    {view.pending && <p className="evidence">{view.pending}</p>}
+    {relations.length>0 && !item?.id.startsWith('agent/') && <>
+      <h3>{work(item)?'Linked work':item?'Related surfaces':'Modules'}</h3>
+      <Choices {...screen} items={relations}/>
+    </>}
+  </aside>
+}
+
+export function Detail(screen:Screen) {
+  const item=selected(screen.view)
+  if(!item) return <List {...screen}/>
+  return <section className="card">
+    <small>Detail · {item.kind}</small><h2>{item.name}</h2>
+    <p>{screen.view.mode==="explain" ? screen.view.message : item.summary}</p>
+    {screen.view.mode === "expand" && <>
+      <h3>Connected items</h3>
+      <Choices {...screen} items={related(screen.view.items,item)}/>
+    </>}
+    <h3>{work(item)?"Source detail":"Evidence"}</h3><p className="evidence">{item.detail || 'No result recorded for this selection.'}</p>
+    <h3>Current revision</h3><code>{screen.view.commit}</code>
+  </section>
+}
+
+function DraftNode({send}:Screen) {
+  const [open,setOpen]=useState(false)
+  return <div className="node-create">
+    <button aria-label="Draft node" aria-expanded={open} onClick={()=>setOpen(!open)}>Draft node</button>
+    {open && <form className="draft" onSubmit={e=>{
+      e.preventDefault()
+      const data = new FormData(e.currentTarget)
+      send('draft_node',String(data.get('slug')),String(data.get('responsibility')))
+    }}>
+      <label>Module ID<input name="slug" required maxLength={32}
+        placeholder="event-log" pattern="[a-z][a-z0-9\-]{0,31}"/></label>
+      <label>Responsibility<textarea name="responsibility" required maxLength={1024}
+        placeholder="What will this module own?"/></label>
+      <button className="primary">Add node</button>
+      <p>Shared draft · Clears on restart or revision change.</p>
+    </form>}
+  </div>
+}
+
+function DraftEdge({view,send,item}:Screen & {item:Item}) {
+  return <form className="draft link" onSubmit={e=>{
+    e.preventDefault()
+    const target = String(new FormData(e.currentTarget).get("destination"))
+    send("draft_edge",item.id,target)
+  }}>
+    <label>Destination<select required name="destination" defaultValue="">
+      <option value="" disabled>Choose module</option>
+      {view.items.filter(i=>i.kind==="node" && i.id!==item.id)
+        .map(i=><option key={i.id} value={i.id}>{i.name}</option>)}
+    </select></label>
+    <button>Add edge</button>
+  </form>
+}
+
+function DraftDetail({item,send,controls}:Screen & {item:Item;controls:boolean}) {
+  return <>
+    {controls && <NewCard item={item}/>}
+    <p className="draft-marker">Draft · Shared until restart or source change</p>
+
+    {controls && <form className="draft" onSubmit={e=>{
+      e.preventDefault()
+      send("draft_note",item.id,String(new FormData(e.currentTarget).get("criterion")))
+    }}>
+      <label>Acceptance<textarea name="criterion" maxLength={1024} required
+        defaultValue={acceptance(item.detail)} placeholder="What observable result will verify this?"/></label>
+      <button className="primary">Save acceptance</button>
+    </form>}
+    <div className="briefs">
+      <h3>Handoff briefs</h3>
+      <p className="evidence">{item.detail}</p>
+      {controls && <CopySpec text={item.detail} label="Copy briefs"/>}
+    </div>
+    {controls && <button className="discard" onClick={()=>send('discard_draft',item.id)}>Discard draft</button>}
+  </>
+}
+
+function Provenance({view,send,item}:Screen & {item:Item}){
+  const commit=item.id.startsWith('commit/')
+  const sha=/^(commit|decision|spec)\//.test(item.id) ? item.id.split('/')[1] : view.commit
+  const {text,lines}=splitDetail(item.detail,commit?'Changed files':'Recent activity')
+  return <>
+    {!view.reader && <div className="inspect-tools">
+      <button onClick={()=>send('files',sha)}>Files</button>
+      <button onClick={()=>send('diff',sha)}>Diff</button>
+      <button onClick={()=>send('historical',sha)}>Historical map</button>
+    </div>}
+    {item.id.startsWith('card/') ? <details className="raw-card">
+      <summary>Board record and checks</summary><p className="evidence">{text}</p>
+    </details> : !item.id.startsWith('agent/') && text && <p className="evidence">{text}</p>}
+    {lines.length>0 && <>
+      <h3>{commit?'Changed files':'Recent activity'}</h3>
+      {commit ? <div className="changes">{lines.map(path=>
+        <button key={path} onClick={()=>send('diff',sha,path)}>{path}</button>)}</div> :
+        <ol className="activity">{lines.map((line,i)=><li key={i}><Icon name="activity" size={15}/>{timestamp(line)}</li>)}</ol>}
+    </>}
+  </>
+}
+
+
+function Assignments({item,view,send}:Screen & {item:Item}){
+  const cards=workCards(view).filter(i=>i.parent===item.id)
+  const checks=view.items.find(i=>standingCheck(i) && i.parent===item.id)
+  if (!cards.length && !checks) return null
+  return <>
+    {checks && <button className="choice held-task" data-id={checks.id}
+      onClick={()=>send('show',checks.id)}>
+      <Icon name="unknown"/>View verification record<Icon name="forward" size={16}/>
+    </button>}
+    {cards.length>0 && <h3>Held cards</h3>}
+    {cards.map(card=><button key={card.id} className="choice held-task" data-id={card.id}
+      onClick={()=>send('show',card.id)}>
+      <AssignmentState card={card} view={view}/><strong>{card.name}</strong>
+      <Icon name="forward" size={16}/>
+    </button>)}
+  </>
+}
+
+function CardFacts({item}:{item:Item}){
+  const info=cardInfo(item)
+  return <div className="card-facts">
+    <div className="ticket-foot">
+      {info.modules.map(m=><span key={m} className={'tag '+m}>{m}</span>)}
+      <span className="owner">{info.owner || (info.state==='done'?'': 'Unassigned')}</span>
+    </div>
+    {info.reason && <p className="wait-reason">{info.reason}</p>}
+    <h3>Acceptance</h3><p>{info.acceptance}</p>
+  </div>
+}

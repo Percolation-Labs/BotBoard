@@ -28,7 +28,7 @@ expected=$(awk 'NR==1 {print $1}' "$archive.sha256")
 [ "$actual" = "$expected" ] || { echo 'Checksum mismatch; nothing installed' >&2; exit 3; }
 # Product archives have simple names, directories and regular files only.
 tar -tzf "$archive" > "$work/names"
-awk 'BEGIN {ok=1} /(^\/|(^|\/)\.\.?(\/|$)|[^A-Za-z0-9_.\/-])/ {ok=0} END {exit !ok}' "$work/names" || { echo 'Unsafe archive path' >&2; exit 2; }
+awk 'BEGIN {ok=1} /(^\/|(^|\/)\.\.?(\/|$)|[^A-Za-z0-9_.@\/-])/ {ok=0} END {exit !ok}' "$work/names" || { echo 'Unsafe archive path' >&2; exit 2; }
 tar -tvzf "$archive" | awk 'substr($0,1,1)!="-" && substr($0,1,1)!="d" {bad=1} END {exit bad}' || { echo 'Archive links/special files refused' >&2; exit 2; }
 mkdir "$work/extract"
 tar -xzf "$archive" -C "$work/extract"

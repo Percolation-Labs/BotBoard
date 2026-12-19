@@ -1,8 +1,8 @@
 # Homebrew installation
 
-This repository is also the `percolation-labs/botboard` tap. `botboard.rb` builds the pinned v0 source commit and installs the `bb` executable and examples into Homebrew's Cellar.
+This repository is also the `percolation-labs/botboard` tap. `botboard.rb` builds the pinned source and installs `bb`, BotBoard Studio and examples into Homebrew's Cellar.
 
-Yojson is a checksummed build resource; OCaml and Dune are build dependencies. No custom downloader, embedded token or public binary hosting is needed.
+The formula builds the Studio client with Node and compiles its MCP server with the opam dependencies declared by the project. No custom downloader, embedded token or public binary hosting is needed.
 
 ## Install
 
@@ -24,7 +24,7 @@ Find runnable examples at `$(brew --prefix botboard)/share/botboard/examples/v0/
 
 ## Test
 
-`brew test percolation-labs/botboard/botboard` checks the installed client through initialization, registration, claiming and HTML export.
+`brew test percolation-labs/botboard/botboard` checks the installed client through initialization, registration, claiming, HTML export and the bundled Studio launcher.
 
 ## Uninstall
 
@@ -35,7 +35,7 @@ Find runnable examples at `$(brew --prefix botboard)/share/botboard/examples/v0/
 
 ## Pinned source
 
-The pinned commit makes source identity explicit; it deliberately does not follow main. A future code release changes the revision/version only after corresponding acceptance.
+The pinned commit makes source identity explicit; it deliberately does not follow main. A future code release changes the revision/version only after corresponding acceptance. Keep the formula revision aligned with the Studio-bundled release commit.
 
 - Source installation works without the still-unimplemented binary release promotion pipeline.
 - `botboard.rb.in` remains a future binary-distribution template, not the active formula.

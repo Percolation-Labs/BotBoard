@@ -1,0 +1,297 @@
+open Lwt.Syntax
+open Catalog
+open Yojson.Safe.Util
+
+type t = {
+  project : string;
+  lock : Lwt_mutex.t;
+  mutable reader : Yojson.Safe.t option;
+  mutable revision : int;
+  mutable commit : string;
+  mutable sources : item list;
+  mutable items : item list;
+  mutable view : Focus.view;
+  mutable mode : string;
+  mutable scope : string;
+  mutable scope_history : string list;
+  mutable modules : string list;
+  mutable map_warning : string;
+  mutable message : string;
+  mutable history : Focus.view list;
+  mutable running : string option;
+  mutable outcomes : (string * (string * string)) list;
+  mutable replies : (string * (string * string)) list;
+}
+
+exception Reject of int * string
+
+let reject code reason = raise (Reject (code, reason))
+
+let stale () =
+  reject 409 "Selection changed. Read the current view before retrying."
+
+let create ?(project = "p001") () =
+  {
+    project;
+    lock = Lwt_mutex.create ();
+    reader = None;
+    revision = int_of_float (Unix.gettimeofday () *. 1000.);
+    commit = "";
+    sources = [];
+    items = [];
+    view = Focus.initial;
+    mode = "context";
+    scope = "";
+    scope_history = [];
+    modules = [];
+    map_warning = "";
+    message = "Choose a module or a crossing.";
+    history = [];
+    running = None;
+    outcomes = [];
+    replies = [];
+  }
+
+let snapshot s = Catalog.snapshot ~reader:s.reader ~revision:s.revision ~commit:s.commit
+    ~project:s.project ~scope:s.scope ~modules:s.modules ~map_warning:s.map_warning
+    ~items:s.items ~view:s.view ~mode:s.mode ~message:s.message
+
+let publish s message =
+  s.revision <- s.revision + 1;
+  s.message <- message;
+  Events.notify ()
+
+let git args = Lwt.map String.trim (Repository.git args)
+let reset s commit =
+  if not (reserved (String.lowercase_ascii s.view.query)) then (
+    s.reader <- None; s.view <- Focus.initial; s.mode <- "context")
+  else s.view <- {s.view with pending=""};
+  s.history <- [];
+  s.scope <- "";
+  s.scope_history <- [];
+  s.outcomes <- [];
+  s.commit <- commit;
+  s.replies <- []
+
+let matches items query = search items query |> List.map (fun i -> i.id)
+let refresh_locked s =
+  let* commit = git [ "rev-parse"; "HEAD" ] in
+  let* graph = Project_map.read ~git ~commit in
+  let* board = Runner.read s.project in
+  let state = member "state" board in
+  let* events = Activity.recent s.project (str "board_commit" board) in
+  let* records =
+    if commit = s.commit then Lwt.return s.sources
+    else Repository.history commit
+  in
+  s.sources <- records;
+  let work = Activity.annotate (Activity.combine events records) (work s.project state) in
+  let linked = List.map (fun i ->
+    if find work i.parent = None then {i with parent=""} else i) records in
+  let surfaces, warning = architecture graph in
+  s.modules <- graph.modules;
+  s.map_warning <- warning;
+  let items = surfaces @ holdings s.project state @ work @ linked in
+  let changed = commit <> s.commit in
+  if changed then reset s commit;
+  let from_board = evidence s.project state commit in
+  let in_flight = List.filter (fun (_, (status, _)) ->
+    status = "running" || status = "unrecorded") s.outcomes in
+  let all = in_flight @ from_board @ s.outcomes in
+  let drafts = if changed then [] else List.filter draft s.items in
+  let next = List.map (project all) items @ drafts in
+  if changed || next <> s.items then (
+    s.items <- next;
+    if s.view.query <> "" then
+      s.view <- {s.view with results = matches next s.view.query};
+    if s.view.selected <> "" && find next s.view.selected = None then (
+      s.view <- Focus.initial;
+      s.mode <- "context");
+    publish s (if changed && s.view.query = "" then "Choose a module or crossing." else s.message));
+  Lwt.return_unit
+
+let refresh s = Lwt_mutex.with_lock s.lock (fun () -> refresh_locked s)
+
+let update s key result =
+  s.outcomes <- (key, result) :: List.remove_assoc key s.outcomes;
+  s.items <- List.map (project s.outcomes) s.items
+
+let run s check =
+  let commit = s.commit in
+  s.running <- Some check;
+  update s check ("running", "Checking committed source…");
+  Lwt.async (fun () ->
+      let* result =
+        Lwt.catch
+          (fun () -> Runner.run ~project:s.project ~commit ~check)
+          (fun _ -> Lwt.return ("unrecorded", "Runner interrupted."))
+      in
+      let* () = Lwt.catch (fun () -> refresh s) (fun _ -> Lwt.return_unit) in
+      s.running <- None;
+      if commit = s.commit then (
+        let status, detail = result in
+        let detail = if status = "unrecorded" then detail else
+          "Recorded by BotBoard for " ^ String.sub commit 0 8 in
+        update s check (status,detail);
+        publish s (if s.mode = "run_here" then snd result else s.message));
+      Lwt.return_unit)
+
+let detail s action (i : item) query =
+  match action with
+  | "run_here" -> (
+      if s.running <> None then reject 409 "A check is already running.";
+      match i.checks with
+      | [ name ] ->
+          run s name;
+          "Running " ^ name ^ " on " ^ String.sub s.commit 0 8
+      | _ -> reject 400 "No single approved check for this selection.")
+  | _ -> Catalog.detail action i query
+
+let text body key limit =
+  match member key body with
+  | `Null -> ""
+  | `String value when String.length value <= limit -> String.trim value
+  | _ -> reject 400 ("Invalid " ^ key)
+
+let parse action body =
+  match Catalog.request_key action body with
+  | Ok key -> key
+  | Error reason -> reject 400 reason
+
+let back s =
+  let view, scope, scope_history, history = Catalog.back ~scope:s.scope
+      ~scope_history:s.scope_history ~history:s.history ~items:s.items in
+  s.scope <- scope; s.scope_history <- scope_history; s.history <- history; view
+
+let navigate s action body revision target query =
+  let layout = text body "layout" 16 in
+  let hit = find s.items target in
+  let hits = search s.items query |> List.map (fun i -> i.id) in
+  let scope = Catalog.requested_scope s.scope s.items action target hit in
+  let next =
+    if action = "back" then back s
+    else if Option.is_some scope then
+      { Focus.initial with selected=(if target = "" then "" else target) }
+    else
+      match
+        Focus.apply s.view ~current:s.revision ~revision ~action ~target ~query
+          ~layout ~known:(Option.is_some hit) ~hits
+      with
+      | Ok v -> v
+      | Error Focus.Stale -> stale ()
+      | Error (Focus.Invalid reason) -> reject 400 reason
+  in
+  let next =
+    match action with
+    | "search" when reserved (String.lowercase_ascii query) -> {next with selected=""}
+    | "show" | "context" when section target <> "" ->
+        let query = section target in
+        {next with layout="list"; query; results=matches s.items query}
+    | _ -> next
+  in
+  let message =
+    match (action, hit) with
+    | "back", _ -> "Restored previous view."
+    | _, Some i when action = "expand" && not (Catalog.has_children s.items target) -> "No nested components for " ^ i.name ^ "."
+    | "expand", Some i -> "Opened " ^ i.name ^ "."
+    | "search", _ -> Printf.sprintf "%d matches for %s" (List.length hits) query
+    | _, Some i -> detail s action i query
+    | _ -> "Project overview"
+  in
+  if List.mem action [ "show"; "search"; "context"; "expand" ] then
+    s.history <- List.take 50 (s.view :: s.history);
+  (match scope with
+   | Some "" -> s.scope <- ""; s.scope_history <- []
+   | Some next when next <> s.scope -> s.scope_history <- s.scope :: s.scope_history; s.scope <- next
+   | _ -> ());
+  s.mode <-
+    (if action = "back" && next.layout = "list" && next.query <> "" then
+       "search"
+     else action);
+  s.view <- next;
+  publish s message
+
+let node s id =
+  match find s.items id with
+  | Some i when i.kind = "node" -> i
+  | _ -> reject 400 "Choose a module."
+
+let proposed s action target query =
+  if query = "" then reject 400 "Supply a responsibility or destination.";
+  if List.length (List.filter draft s.items) >= 32 then reject 400 "Draft limit reached.";
+  if action = "draft_node" then (
+    let valid = function 'a'..'z' | '0'..'9' | '-' -> true | _ -> false in
+    if target = "" || String.length target > 32 || target.[0] < 'a'
+       || target.[0] > 'z' || not (String.for_all valid target) then
+      reject 400 "Use a lowercase module ID starting with a letter.";
+    let id = "draft/" ^ target in
+    if find s.items target <> None || find s.items id <> None then
+      reject 400 "Module already exists.";
+    make "node" id (title target) query)
+  else (
+    let src = node s target and dst = node s query in
+    if target = query || List.exists (fun i -> i.src = target && i.dst = query) s.items
+    then reject 400 "Choose a different, unconnected destination.";
+    make ~src:target ~dst:query "edge" ("draft/" ^ target ^ ":" ^ query)
+      (src.name ^ " → " ^ dst.name) (src.name ^ " would use " ^ dst.name ^ "."))
+
+let edit s action target query =
+  if action <> "draft_node" && (target = "" || target <> s.view.selected) then stale ();
+  let selected, items =
+    match action with
+    | "draft_node" | "draft_edge" ->
+        let i = proposed s action target query in
+        (i.id, s.items @ [brief s.commit i ""])
+    | _ ->
+        let i = match find s.items target with
+          | Some i when draft i -> i
+          | _ -> reject 400 "Choose a proposed change." in
+        if action = "draft_note" then (
+          if query = "" then reject 400 "Specify acceptance.";
+          (target, List.map (fun x -> if x.id = target then brief s.commit i query else x) s.items))
+        else (
+          if List.exists (fun x -> x.src = target || x.dst = target) s.items then
+            reject 400 "Remove the proposed connections first.";
+          ("", List.filter (fun x -> x.id <> target) s.items))
+  in
+  s.items <- items;
+  s.view <- { Focus.initial with selected };
+  s.mode <- action;
+  publish s (if selected = "" then "Draft removed." else "Proposal updated.")
+
+let command s action body =
+  let revision = member "revision" body |> to_int in
+  if revision <> s.revision then stale ();
+  let target = text body "target" 256 and query = text body "query" 1024 in
+  match action with
+  | "files" | "source" | "diff" | "historical" ->
+      let+ reader = Repository.read s.sources s.commit action target query (text body "base" 40) in
+      if revision <> s.revision then stale ();
+      s.reader <- Some reader;
+      publish s "Reviewing committed source."
+  | "close_reader" | "back" when s.reader <> None ->
+      s.reader <- None;
+      publish s "Returned to selection.";
+      Lwt.return_unit
+  | _ ->
+      if s.reader <> None && (action = "run_here" || action = "discard_draft"
+        || String.starts_with ~prefix:"draft_" action) then reject 400 "Close the reader first.";
+      (match action with
+       | "draft_node" | "draft_edge" | "draft_note" | "discard_draft" -> edit s action target query
+       | _ -> navigate s action body revision target query);
+      s.reader <- None;
+      Lwt.return_unit
+
+let handle s action body perform =
+  let key = parse action body in
+  let signature =
+    action ^ Yojson.Safe.to_string (`Assoc (List.sort compare (to_assoc body)))
+  in
+  match List.assoc_opt key s.replies with
+  | Some (prior, response) when prior = signature -> Lwt.return response
+  | Some _ -> reject 409 "Request ID already used."
+  | None ->
+      let+ () = perform () in
+      let response = snapshot s in
+      s.replies <- List.take 64 ((key, (signature, response)) :: s.replies);
+      response

@@ -25,6 +25,8 @@ unset GIT_INDEX_FILE
 mkdir "$work/source"
 git -C "$repo" archive "$source_tree" | tar -xf - -C "$work/source"
 (cd "$work/source"; dune build --profile release)
+command -v npm >/dev/null || { echo 'npm is required to bundle BotBoard Studio' >&2; exit 2; }
+(cd "$work/source/bin/studio"; npm ci --no-audit --no-fund; npm run build; dune build --root . --profile release server/main.exe)
 version=$(cat "$work/source/VERSION")
 case "$version" in *[!0-9.]*|'') echo 'Invalid release version' >&2; exit 2 ;; esac
 platform=$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m)
@@ -34,8 +36,18 @@ cp "$work/source/_build/default/bin/main.exe" "$work/$name/bin/bb"
 "$work/$name/bin/bb" --version | grep -qx "bb $version"
 cp "$work/source/VERSION" "$work/$name/"
 printf '%s\n' "$platform" > "$work/$name/PLATFORM"
-printf 'source_tree=%s\nocaml=%s\n' "$source_tree" "$(ocamlc -version)" > "$work/$name/BUILD"
+printf 'source_tree=%s\nocaml=%s\ndune=%s\nnode=%s\nnpm=%s\n' \
+  "$source_tree" "$(ocamlc -version)" "$(dune --version)" "$(node --version)" "$(npm --version)" > "$work/$name/BUILD"
 for item in .ocamlformat README.md AGENTS.md PROTOCOL.html protocol docs defaults examples .botboard lib bin test ci; do cp -R "$work/source/$item" "$work/$name/share/botboard/"; done
+mkdir -p "$work/$name/share/botboard/studio/server"
+cp "$work/source/bin/studio/_build/default/server/main.exe" "$work/$name/share/botboard/studio/server/main"
+cp -R "$work/source/bin/studio/dist" "$work/$name/share/botboard/studio/dist"
+rm -rf "$work/$name/share/botboard/bin/studio/node_modules" \
+  "$work/$name/share/botboard/bin/studio/_build" \
+  "$work/$name/share/botboard/bin/studio/dist"
+sh "$work/source/ci/bundle-runtime.sh" \
+  "$work/$name/share/botboard/studio/server/main" \
+  "$work/$name/share/botboard/studio/lib"
 git -C "$repo" archive "$source_tree" | gzip > "$work/$name/source.tar.gz"
 [ ! -e "$out/$name.tar.gz" ] || { echo 'Refusing to replace existing package' >&2; exit 3; }
 tar -czf "$out/$name.tar.gz" -C "$work" "$name"

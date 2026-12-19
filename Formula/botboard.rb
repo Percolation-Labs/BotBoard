@@ -5,22 +5,33 @@ class Botboard < Formula
       revision: "4c620cea14eef803a4aed7ca89e555da501c6bdc"
   version "0.0.14"
 
-  depends_on "dune" => :build
-  depends_on "ocaml" => :build
+  depends_on "opam" => :build
+  depends_on "node" => :build
   depends_on "git"
 
-  resource "yojson" do
-    url "https://github.com/ocaml-community/yojson/releases/download/3.0.0/yojson-3.0.0.tbz"
-    sha256 "99414da7609b92a02474ef4b49ecda15edc8cbba5229341b124e7e4695c39610"
-  end
-
   def install
-    resource("yojson").stage(buildpath/"vendor/yojson")
-    system "dune", "build", "--profile", "release", "bin/main.exe"
+    ENV["OPAMROOT"] = buildpath/"opamroot"
+    system "opam", "init", "--bare", "--disable-sandboxing", "--yes"
+    switch = buildpath/"opam-switch"
+    system "opam", "switch", "create", switch, "ocaml-base-compiler.5.4.1", "--yes"
+    with_env("OPAMSWITCH" => switch.to_s) do
+      system "opam", "install", "--yes", "--deps-only", "."
+      system "opam", "exec", "--", "dune", "build", "--profile", "release", "bin/main.exe"
+      system "npm", "ci", "--prefix", "bin/studio", "--no-audit", "--no-fund"
+      system "npm", "run", "build", "--prefix", "bin/studio"
+      cd "bin/studio" do
+        system "opam", "exec", "--", "dune", "build", "--root", ".", "--profile", "release", "server/main.exe"
+      end
+    end
+    runtime = buildpath/"bin/studio/_build/default/server/main.exe"
+    runtime_libs = buildpath/"bin/studio/runtime-libs"
+    system "sh", "ci/bundle-runtime.sh", runtime, runtime_libs
     bin.install "_build/default/bin/main.exe" => "bb"
     (share/"botboard").install "README.md", "AGENTS.md", "PROTOCOL.html", "VERSION",
                               "protocol", "docs", "defaults", "examples", "lib", "bin", "test", "ci", ".botboard", ".ocamlformat"
-    (pkgshare/"licenses/yojson").install "vendor/yojson/LICENSE.md"
+    (share/"botboard/studio/server").install runtime => "main"
+    (share/"botboard/studio/lib").install Dir[runtime_libs/"*"]
+    (share/"botboard/studio").install "bin/studio/dist"
   end
 
   def caveats
@@ -33,11 +44,13 @@ class Botboard < Formula
       Example project:
         #{share}/botboard/examples/v0/
       brew uninstall botboard removes this installation, not project boards or drafts.
+      Open the bundled, project-specific Studio from a Git project with: bb studio
     EOS
   end
 
   test do
     assert_match "bb #{version}", shell_output("#{bin}/bb --version")
+    assert_match "bb studio", shell_output("#{bin}/bb studio --help")
     system bin/"bb", "board", "init"
     assert_path_exists testpath/".git"
     system "git", "config", "user.name", "Homebrew Test"
@@ -56,6 +69,8 @@ class Botboard < Formula
     assert_equal 0, state.fetch("state").fetch("format")
     assert_equal "doing", state.fetch("state").fetch("cards").first.fetch("status")
     assert_path_exists share/"botboard/defaults/bundle/manifest.json"
+    assert_path_exists share/"botboard/studio/server/main"
+    assert_path_exists share/"botboard/studio/dist/index.html"
     assert_equal (share/"botboard/defaults/bundle/python-policy.md").read,
                  (testpath/".botboard/bundle/python-policy.md").read
     assert_path_exists testpath/".botboard/bundle/skills/work.md"
