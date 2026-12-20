@@ -32,6 +32,7 @@ let protect token handler req =
     Lwt.catch
       (fun () -> handler req)
       (function
+        | Lwt_unix.Timeout -> error 408 "Request body timed out"
         | Repository.Invalid why -> error 400 why
         | Session.Reject (code, why) -> error code why
         | Yojson.Json_error _ | Yojson.Safe.Util.Type_error _ ->
@@ -64,9 +65,10 @@ let router (s : Session.t) mcp =
     Dream.json (Yojson.Safe.to_string (`List (List.map Catalog.json hits)))
   in
   let post req =
-    let* raw = Dream.body req in
-    if String.length raw > 16384 then error 400 "Command too large"
-    else
+    let* raw = Body.read ~limit:16384 req in
+    match raw with
+    | None -> error 413 "Command too large"
+    | Some raw ->
       let action = Dream.param req "action" in
       let body = Yojson.Safe.from_string raw in
       let* result = Cards.handle s action body in

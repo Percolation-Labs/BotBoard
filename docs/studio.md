@@ -28,6 +28,14 @@ Studio serves its local MCP endpoint at `/mcp` on the same loopback host and por
 
 The UI and MCP server share project context. UI actions such as opening a schematic node or selecting a card are available as context for follow-up requests; MCP actions can navigate, search, inspect and update the same project view.
 
+## Request limits
+
+**Clause: STUDIO-HTTP-1.** UI commands accept at most 16 KiB and MCP requests
+at most 1 MiB. Both count incoming chunks and return HTTP 413 as soon as the
+budget is exceeded, without waiting for the rest of the body. Body reads
+have a 30-second deadline and return HTTP 408 on expiry. These are body limits,
+not caps on connections, headers or work performed by an accepted command.
+
 ## Voice acknowledgements and follow-up reviews
 
 **Clause: STUDIO-VOICE-1.** A voice action must return a concise acknowledgement without waiting for detail that can arrive later. For a Universal Functions Durable or Workflow call, the returned `run_id` is the stable follow-up reference. The voice client stages a pending review with that ID, title, short summary and the selected Studio context. It can later update the same review with a ready or failed state and detail from `uf status`; it must not create another row for the same run.
@@ -39,5 +47,12 @@ Retain the UF operation name alongside its `run_id`. Resume the same MCP operati
 **Clause: STUDIO-VOICE-2.** The spoken acknowledgement is the fast path. Follow-up status and explanation are placed in the review stack and never delay the initial response. A failed or expired UF run is visible as a failed review with its diagnostic detail.
 
 ## Build and acceptance
+
+For source development, run `npm ci && npm run build` in `bin/studio`, then
+`dune build --root . server/main.exe`. Start `_build/default/server/main.exe`
+with `--root` pointing to the project and `--assets` pointing to the absolute
+`bin/studio/dist` path. The supported installed launcher is `bb studio`.
+Connect MCP clients directly to the authenticated `/mcp` endpoint; no Node
+forwarder, background-service installer or coordinator daemon is shipped.
 
 See [install.md](install.md) for source prerequisites and installer behavior. `ci/release.sh pack OUT` builds the client and server, packages both with `bb`, and writes a SHA-256 sidecar. `python3 test/install.py PACKAGE.tar.gz` verifies installer failure boundaries, the bundled MCP catalog and the packaged server against fresh event commerce, Kubernetes control plane and compiler pipeline project maps.

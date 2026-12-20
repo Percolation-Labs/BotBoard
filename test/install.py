@@ -1,5 +1,6 @@
 """Installer failure boundaries; accepts an actual locally built binary archive."""
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -70,6 +71,7 @@ class Install(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         binary = (self.prefix / "bin/bb").resolve()
         slot = binary.parent.parent
+        self.assertIn("MIT License", (slot / "share/botboard/license").read_text())
         studio = slot / "share/botboard/studio"
         self.assertTrue((studio / "server/main").is_file())
         self.assertTrue((studio / "dist/index.html").is_file())
@@ -105,12 +107,29 @@ class Install(unittest.TestCase):
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 try:
                     view = read_view(port, server)
+                    self.assert_body_limits(port, (root / ".studio-token").read_text())
                     ids = {item["id"] for item in view["items"]}
                     self.assertTrue(fixture["expected"] <= ids, (fixture["name"], ids))
                     with urllib.request.urlopen(f"http://127.0.0.1:{port}/") as response:
                         self.assertIn(b'<div id="root">', response.read())
                 finally:
                     stop_server(server)
+
+    def assert_body_limits(self, port: int, token: str) -> None:
+        """STUDIO-HTTP-1: reject an oversized chunk before the body finishes."""
+        for path, size in [("/v1/views/local/context", 16385), ("/mcp", 1_048_577)]:
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            try:
+                conn.putrequest("POST", path)
+                conn.putheader("Authorization", "Bearer " + token)
+                conn.putheader("Content-Type", "application/json")
+                conn.putheader("Transfer-Encoding", "chunked")
+                conn.endheaders()
+                conn.send(f"{size:x}\r\n".encode() + b" " * size + b"\r\n")
+                # Deliberately withhold the terminating chunk.
+                self.assertEqual(413, conn.getresponse().status)
+            finally:
+                conn.close()
 
     def test_traversal_and_symlink_archives_refused(self):
         for kind in ["traversal", "symlink"]:

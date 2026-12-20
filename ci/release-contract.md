@@ -112,11 +112,11 @@ Further cases:
 
 ## Publishing prerequisites
 
-- Complete repository metadata: maintainer/source are scaffolded; the owner must choose license terms. No license is invented here.
+- Complete repository metadata: maintainer/source are scaffolded; the owner has selected MIT. The root `license` notice is included in source and locally built archives. Advance the Homebrew source pin and carry that notice when publishing the next formula revision. Review notices for bundled third-party dependencies separately; MIT covers BotBoard itself.
 - Generate consistent versions, implement packing and verify runtime dependencies for each platform.
 - Implement checksums, safe staged installation, candidate publication and exact artifact acceptance.
 - Decide authenticated private distribution versus an explicitly authorized public repository. Do not change visibility as a side effect of packaging.
 - Implement promotion and formula generation, then activate the workflow templates. Provide real asset URLs and checksums; never publish template values.
-- If public opam publication is wanted, add source archive URL/checksum, license and required metadata and validate an opam installation. An `.opam` file alone is not registry publication.
+- If public opam publication is wanted, add source archive URL/checksum and required metadata and validate an opam installation. An `.opam` file alone is not registry publication.
 
 Work in small vertical slices: local package/install evidence first, hosted candidate and acceptance second, promotion/Homebrew third. This scaffold authorizes none of those runtime implementations by itself.

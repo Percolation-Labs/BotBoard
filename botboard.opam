@@ -5,6 +5,7 @@ description:
   "Git-backed coordination for agents with explicit surfaces and recoverable handoff."
 maintainer: ["Percolation Labs"]
 authors: ["Percolation Labs"]
+license: "MIT"
 homepage: "https://github.com/Percolation-Labs/BotBoard"
 bug-reports: "https://github.com/Percolation-Labs/BotBoard/issues"
 depends: [

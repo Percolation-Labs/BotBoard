@@ -10,9 +10,7 @@ type reason =
 type checked = { path : string; status : string; reason : reason }
 
 let live (card : card) =
-  match (card.status, card.holding) with
-  | (Doing | Waiting), Some h -> Some h
-  | _ -> None
+  match (card.status, card.holding) with (Doing | Waiting), Some h -> Some h | _ -> None
 
 let holder (state : t) project (r : resource) =
   List.find_map
@@ -24,8 +22,7 @@ let holder (state : t) project (r : resource) =
 let file_holder (state : t) project path =
   List.find_map
     (fun (r : resource) ->
-      if r.project = project && r.kind = File && r.name = path then holder state project r
-      else None)
+      if r.project = project && r.kind = File && r.name = path then holder state project r else None)
     state.resources
 
 let owner (p : project) path =
@@ -51,9 +48,7 @@ let decide (state : t) ~project ~agent changes =
   if not (List.exists (fun (a : agent) -> a.project = project && a.id = agent) state.agents) then
     Fault.invalid "Unknown agent";
   let checked =
-    List.concat_map
-      (fun (c : change) -> List.map (classify state p agent c.status) c.paths)
-      changes
+    List.concat_map (fun (c : change) -> List.map (classify state p agent c.status) c.paths) changes
   in
   match List.filter (fun c -> match c.reason with Held _ -> false | _ -> true) checked with
   | [] -> Ok checked

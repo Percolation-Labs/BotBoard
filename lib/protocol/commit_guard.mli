@@ -20,11 +20,7 @@ val live : Domain.card -> Domain.holding option
     holding, expired or not. Callers must not test holdings elsewhere. *)
 
 val decide :
-  Domain.t ->
-  project:string ->
-  agent:string ->
-  change list ->
-  (checked list, checked list) result
+  Domain.t -> project:string -> agent:string -> change list -> (checked list, checked list) result
 (** [Ok checked] when every path is [Held] (an empty index passes). [Error refused] lists each path
     that is [Not_held] or [Unmapped], in staged order. Raises [Fault.Invalid] for an unknown project
     or an agent not registered in that project. *)

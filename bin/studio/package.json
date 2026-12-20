@@ -3,23 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && vite build web --outDir ../dist",
-    "postbuild": "node voice/catalog.ts > dist/mcp-tools.json",
-    "start": "bash dev.sh",
-    "mcp": "node voice/forward.ts",
     "prebuild": "dune build --root . @melange",
-    "claude:build": "bash dev.sh claude:build",
-    "service:install": "bash service.sh install",
-    "service:status": "bash service.sh status",
-    "service:restart": "bash service.sh restart",
-    "service:remove": "bash service.sh remove",
-    "coordinator:install": "bash coordinator/service.sh install",
-    "coordinator:status": "bash coordinator/service.sh status",
-    "coordinator:remove": "bash coordinator/service.sh remove",
-    "coordinator": "node coordinator/worker.mjs run",
-    "agent": "bash coordinator/service.sh ensure && node coordinator/worker.mjs agent",
-    "postservice:install": "bash coordinator/service.sh ensure",
-    "prestart": "bash coordinator/service.sh ensure"
+    "build": "tsc --noEmit && vite build web --outDir ../dist",
+    "postbuild": "node voice/catalog.ts > dist/mcp-tools.json"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
@@ -39,5 +25,6 @@
     "playwright": "1.66.1",
     "typescript": "5.9.3",
     "vite": "7.3.8"
-  }
+  },
+  "license": "MIT"
 }

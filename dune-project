@@ -1,6 +1,7 @@
 (lang dune 3.21)
 (name botboard)
 (generate_opam_files true)
+(license MIT)
 (source (github Percolation-Labs/BotBoard))
 (authors "Percolation Labs")
 (maintainers "Percolation Labs")

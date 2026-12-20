@@ -10,6 +10,5 @@ module Request = Request
 module Response = Response
 module Process = Process
 module Guard = Guard
-
 module Role = Role
 module Clock = Clock

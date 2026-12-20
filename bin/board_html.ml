@@ -113,9 +113,10 @@ let render ~generated_at snapshot =
   "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport \
    content=\"width=device-width,initial-scale=1\">"
   ^ "<meta http-equiv=Content-Security-Policy content=\"default-src 'none'; style-src \
-     'unsafe-inline'; img-src data:; script-src 'sha256-RaQb36qE8vXO8w5kN0FEP+I7SGzCi/2wgu4CyvGSDi4='; base-uri \
-     'none'; form-action 'none'\">" ^ "<title>BotBoard · shared work</title><link rel=icon type=image/png href=\"" ^ icon ^ "\"><style>"
-  ^ Board_assets.css
+     'unsafe-inline'; img-src data:; script-src \
+     'sha256-RaQb36qE8vXO8w5kN0FEP+I7SGzCi/2wgu4CyvGSDi4='; base-uri 'none'; form-action 'none'\">"
+  ^ "<title>BotBoard · shared work</title><link rel=icon type=image/png href=\"" ^ icon
+  ^ "\"><style>" ^ Board_assets.css
   ^ "</style><main><header><strong>bb / board</strong><span>Git-backed coordination</span></header>"
   ^ "<div class=notice>Read-only snapshot · " ^ escape generated_at
   ^ " · Refresh with <code>bb board open</code></div>"

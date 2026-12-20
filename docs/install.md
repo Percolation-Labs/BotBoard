@@ -99,7 +99,7 @@ The suite covers local/remote authority, competing claims, lost push response, r
 
 Hosted binary download discovery, default accepted-version selection, promotion, binary Homebrew formula generation and public opam submission are not implemented.
 
-The pinned-source Homebrew formula is implemented. The source repository is public. Local installability does not imply a published binary release or selected license.
+The pinned-source Homebrew formula is implemented. The source repository is public. The current source is MIT licensed. Local installability does not imply a published binary release; the Homebrew source pin must be advanced to ship later source changes.
 
 ## Remove an installation
 

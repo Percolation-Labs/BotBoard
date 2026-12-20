@@ -120,17 +120,6 @@ let dispatcher s entries =
         else Lwt.return_some response
     | _ -> Lwt.return frame
 
-let bounded req =
-  let buffer = Buffer.create 1024 in
-  let rec loop () =
-    let* chunk = Dream.read req in
-    match chunk with
-    | None -> Lwt.return_some (Buffer.contents buffer)
-    | Some bytes when String.length bytes + Buffer.length buffer > 1_048_576 ->
-        Lwt.return_none
-    | Some bytes -> Buffer.add_string buffer bytes; loop ()
-  in loop ()
-
 let post dispatch raw =
   let* frame =
     try
@@ -160,5 +149,5 @@ let endpoint s token entries =
       Dream.respond ~code:405 ~headers:["Allow","POST"] ""
     else if media <> "application/json" then Dream.respond ~code:415 ""
     else
-      let* raw = bounded (Dream.body_stream req) in
+      let* raw = Body.read ~limit:1_048_576 req in
       match raw with None -> Dream.respond ~code:413 "" | Some json -> post dispatch json

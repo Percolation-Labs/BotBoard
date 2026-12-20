@@ -165,4 +165,4 @@ Start with [AGENTS.md](AGENTS.md), the [manifesto](.botboard/working-protocol/MA
 | `docs/` | Theory, usage and install guides |
 | `test/` | Acceptance tests |
 
-License terms have not been chosen yet; see the [release contract](ci/release-contract.md).
+BotBoard is available under the [MIT License](license). See the [release contract](ci/release-contract.md) for publication status.

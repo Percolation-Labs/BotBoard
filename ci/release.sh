@@ -19,7 +19,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 # Private index snapshots the explicit product allowlist, including local edits.
 export GIT_INDEX_FILE="$work/index"
 git -C "$repo" read-tree --empty
-git -C "$repo" add -- README.md AGENTS.md PROTOCOL.html VERSION dune-project botboard.opam .ocamlformat bin lib protocol docs defaults examples test ci .botboard
+git -C "$repo" add -- README.md license AGENTS.md PROTOCOL.html VERSION dune-project botboard.opam .ocamlformat bin lib protocol docs defaults examples test ci .botboard
 source_tree=$(git -C "$repo" write-tree)
 unset GIT_INDEX_FILE
 mkdir "$work/source"
@@ -38,7 +38,7 @@ cp "$work/source/VERSION" "$work/$name/"
 printf '%s\n' "$platform" > "$work/$name/PLATFORM"
 printf 'source_tree=%s\nocaml=%s\ndune=%s\nnode=%s\nnpm=%s\n' \
   "$source_tree" "$(ocamlc -version)" "$(dune --version)" "$(node --version)" "$(npm --version)" > "$work/$name/BUILD"
-for item in .ocamlformat README.md AGENTS.md PROTOCOL.html protocol docs defaults examples .botboard lib bin test ci; do cp -R "$work/source/$item" "$work/$name/share/botboard/"; done
+for item in .ocamlformat README.md license AGENTS.md PROTOCOL.html protocol docs defaults examples .botboard lib bin test ci; do cp -R "$work/source/$item" "$work/$name/share/botboard/"; done
 mkdir -p "$work/$name/share/botboard/studio/server"
 cp "$work/source/bin/studio/_build/default/server/main.exe" "$work/$name/share/botboard/studio/server/main"
 cp -R "$work/source/bin/studio/dist" "$work/$name/share/botboard/studio/dist"

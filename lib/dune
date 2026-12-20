@@ -27,3 +27,7 @@
    (echo "let typescript_policy = {|%{read:../defaults/bundle/typescript-policy.md}|}\n")
    (echo "let language_policy = {|%{read:../defaults/bundle/language-policy.md}|}\n")
    (echo "let work = {|%{read:../defaults/bundle/skills/work.md}|}\n")))))
+
+(install
+ (section doc)
+ (files ../license))

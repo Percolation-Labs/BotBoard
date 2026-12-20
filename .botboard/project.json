@@ -56,6 +56,8 @@
       "bin/studio/runner/runner.mli",
       "bin/studio/schema.ts",
       "bin/studio/server/activity.ml",
+      "bin/studio/server/body.ml",
+      "bin/studio/server/body.mli",
       "bin/studio/server/cards.ml",
       "bin/studio/server/catalog.ml",
       "bin/studio/server/compact.ml",
@@ -249,7 +251,8 @@
       "lib/botboard.ml",
       "lib/botboard.mli",
       "lib/dune",
-      "lib/readme.md"
+      "lib/readme.md",
+      "license"
     ],
     "site": [
       ".github/pull_request_template.md",

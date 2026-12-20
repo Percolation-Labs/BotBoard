@@ -2,10 +2,10 @@
     seconds supplied by the client boundary. This module reads no clock and performs no effects.
 
     An attempt with a lease is expired at [now] iff [now >= expires_at]. Expiry is forgiving: the
-    holder keeps full authority until another claim is accepted, and expiry only permits that
-    claim. Attempts accepted before
-    leases existed ([lease = None]) never expire and cannot be claimed again. Timestamps order nothing
-    and fence no filesystem write; accepted board ancestry orders decisions. *)
+    holder keeps full authority until another claim is accepted, and expiry only permits that claim.
+    Attempts accepted before leases existed ([lease = None]) never expire and cannot be claimed
+    again. Timestamps order nothing and fence no filesystem write; accepted board ancestry orders
+    decisions. *)
 
 val grant : now:int -> Domain.project -> Domain.lease
 (** A new attempt's lease: the project's [claim_lease_seconds] (or {!Domain.default_lease_seconds})
