@@ -28,6 +28,14 @@ Studio serves its local MCP endpoint at `/mcp` on the same loopback host and por
 
 The UI and MCP server share project context. UI actions such as opening a schematic node or selecting a card are available as context for follow-up requests; MCP actions can navigate, search, inspect and update the same project view.
 
+## Voice acknowledgements and follow-up reviews
+
+**Clause: STUDIO-VOICE-1.** A voice action must return a concise acknowledgement without waiting for detail that can arrive later. For a Universal Functions Durable or Workflow call, the returned `run_id` is the stable follow-up reference. The voice client stages a pending review with that ID, title, short summary and the selected Studio context. It can later update the same review with a ready or failed state and detail from `uf status`; it must not create another row for the same run.
+
+Studio exposes the review stack as **Reviews** in its shared view. Selecting an entry opens its full detail and context. `pending` may advance to `ready` or `failed`; a terminal state cannot regress. Repeating the same state and content is idempotent. The stack is local Studio session state, bounded to 32 entries; UF's durable run remains the source of truth after a Studio restart, and the review can be restaged by run ID. Every update uses the current Studio revision and a stable request ID. A stale update is rejected for readback before retry.
+
+**Clause: STUDIO-VOICE-2.** The spoken acknowledgement is the fast path. Follow-up status and explanation are placed in the review stack and never delay the initial response. A failed or expired UF run is visible as a failed review with its diagnostic detail.
+
 ## Build and acceptance
 
 See [install.md](install.md) for source prerequisites and installer behavior. `ci/release.sh pack OUT` builds the client and server, packages both with `bb`, and writes a SHA-256 sidecar. `python3 test/install.py PACKAGE.tar.gz` verifies installer failure boundaries, the bundled MCP catalog and the packaged server against fresh event commerce, Kubernetes control plane and compiler pipeline project maps.
