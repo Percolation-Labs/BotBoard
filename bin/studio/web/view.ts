@@ -38,6 +38,7 @@ export function caption(item: Item) {
 export const sections = [
   {name:'Agents',query:'@agents',prefix:'agent/',label:'Agent',note:'Registered participants and assignments. Presence is unknown.'},
   {name:'Cards',query:'@cards',prefix:'card/',label:'Card',note:'Work, acceptance and evidence from BotBoard.'},
+  {name:'Reviews',query:'@reviews',prefix:'review/',label:'Review',note:'Fast acknowledgements with detailed results from durable voice actions.'},
   {name:'Specs',query:'@specs',prefix:'spec/',label:'Spec',note:'Clause definitions from source history.'},
   {name:'Decisions',query:'@decisions',prefix:'decision/',label:'Decision',note:'Explicit decisions in Git history. PR reviews are separate.'},
   {name:"History",query:"@history",prefix:"commit/",label:"Commit",note:"Source history · newest first"},

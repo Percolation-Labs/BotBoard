@@ -35,12 +35,16 @@ export const commandSchema = z.strictObject({
   base: text.regex(/^[0-9a-f]{40}$/).optional(),
   target: text.max(256).optional(), query: text.max(1024).optional(),
   layout: z.enum(["map","list","detail"]).optional(),
+  runId: text.min(1).max(128).optional(),
+  state: z.enum(["pending","ready","failed"]).optional(),
+  title: text.max(160).optional(), summary: text.max(512).optional(),
+  detail: text.max(12000).optional(), context: text.max(256).optional(),
 });
 export const actionSchema = z.enum([
   "show","context","expand","explain","run_here","suggestions","suggest","search","back",
   "create_card",
   "files","source","diff","historical","close_reader",
-  "draft_node","draft_edge","draft_note","discard_draft",
+  "draft_node","draft_edge","draft_note","discard_draft","review_followup",
 ]);
 export type Item = z.infer<typeof itemSchema>;
 export type Snapshot = z.infer<typeof snapshotSchema>;

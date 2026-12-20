@@ -5,7 +5,7 @@ import { recordSection, section, selected, work } from "./view.ts"
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { useSession } from './client.ts'
-import { Controls, Sections, Records } from './controls.tsx'
+import { Controls, Sections, Records, ReviewStack } from './controls.tsx'
 import { Graph } from './map.tsx'
 import { Inspector, Detail, List } from './inspector.tsx'
 import './style.css'
@@ -29,6 +29,7 @@ function App() {
   const board=screen && !screen.view.reader && section(screen.view.query)?.query==='@cards'
   const agents=screen && !screen.view.reader && section(screen.view.query)?.query==='@agents' && Display===List
   const records=screen && recordSection(screen.view.query)
+  const reviews=screen && section(screen.view.query)?.query==='@reviews' && Display===List
   const index=records && Display===List && !review && !view?.reader
   const roster=useRef<HTMLDivElement>(null)
   const warning = !online ? 'Reconnecting to Studio. Commands paused.' : error
@@ -61,7 +62,7 @@ function App() {
       {screen && records && <Records key={records.query} {...screen} group={records}
         visible={Boolean(index)} busy={busy||!online}/>}
       {screen && !board && !agents && !index && <div className={review ? "review-space" : screen.view.reader ? "workspace reading" : section(screen.view.query) ? "workspace browsing" : "workspace"} inert={!online||busy}>
-        {review || screen.view.reader ? <Suspense fallback={<p>Loading reader…</p>}><Reader {...screen}/></Suspense> : <Display {...screen}/>}
+        {review || screen.view.reader ? <Suspense fallback={<p>Loading reader…</p>}><Reader {...screen}/></Suspense> : reviews ? <ReviewStack {...screen}/> : <Display {...screen}/>}
         {!review && <Inspector {...screen} controls={controls && !screen.view.reader}/>}
       </div>}
     </main>

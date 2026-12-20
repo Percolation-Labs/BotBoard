@@ -21,6 +21,7 @@ type t = {
   mutable running : string option;
   mutable outcomes : (string * (string * string)) list;
   mutable replies : (string * (string * string)) list;
+  mutable reviews : (string * item) list;
 }
 
 exception Reject of int * string
@@ -50,6 +51,7 @@ let create ?(project = "p001") () =
     running = None;
     outcomes = [];
     replies = [];
+    reviews = [];
   }
 
 let snapshot s = Catalog.snapshot ~reader:s.reader ~revision:s.revision ~commit:s.commit
@@ -99,7 +101,7 @@ let refresh_locked s =
     status = "running" || status = "unrecorded") s.outcomes in
   let all = in_flight @ from_board @ s.outcomes in
   let drafts = if changed then [] else List.filter draft s.items in
-  let next = List.map (project all) items @ drafts in
+  let next = List.map (project all) items @ List.map snd s.reviews @ drafts in
   if changed || next <> s.items then (
     s.items <- next;
     if s.view.query <> "" then

@@ -144,6 +144,7 @@ let back ~scope ~(scope_history : string list) ~(history : Focus.view list)
 let request_key action body =
   let fields = List.map fst (to_assoc body) in
   let allowed = (if action = "create_card" then ["card"] else [])
+    @ (if action = "review_followup" then ["runId";"state";"title";"summary";"detail";"context"] else [])
     @ ["base";"revision";"requestId";"target";"query";"layout"] in
   if List.sort_uniq String.compare fields <> List.sort String.compare fields
      || List.exists (fun key -> not (List.mem key allowed)) fields then
@@ -166,7 +167,7 @@ let snapshot ~reader ~revision ~commit ~project ~scope ~modules ~map_warning
          ("message", `String message); ("pending", `String v.pending);
          ("layout", `String v.layout) ]))
 
-let sections = [("commit","@history"); ("agent","@agents"); ("card","@cards"); ("spec","@specs"); ("decision","@decisions")]
+let sections = [("commit","@history"); ("agent","@agents"); ("card","@cards"); ("review","@reviews"); ("spec","@specs"); ("decision","@decisions")]
 let section id =
   match String.split_on_char '/' id with
   | key :: _ :: _ -> Option.value ~default:"" (List.assoc_opt key sections)

@@ -52,6 +52,43 @@ let submit project key (id, title, acceptance, modules) =
         && Catalog.str "id" result = id && Catalog.str "project" result = project
         && Catalog.str "status" result = "open" && member "holding" result = `Null)
 
+let review_text body key limit required =
+  let value = member key body |> to_string_option |> Option.value ~default:"" |> String.trim in
+  if (required && value = "") || String.length value > limit || String.contains value '\000'
+     || not (String.is_valid_utf_8 value) then reject 400 ("Invalid review " ^ key ^ ".");
+  value
+
+let review_followup s body =
+  if member "revision" body |> to_int <> s.revision then stale ();
+  let run = review_text body "runId" 128 true in
+  let valid_id = function 'a'..'z' | 'A'..'Z' | '0'..'9' | '-' | '_' | '.' -> true | _ -> false in
+  if not (String.for_all valid_id run) then reject 400 "Invalid review run ID.";
+  let state = review_text body "state" 16 true in
+  let status = match state with
+    | "pending" -> "running" | "ready" -> "passed" | "failed" -> "failed"
+    | _ -> reject 400 "Review state must be pending, ready or failed." in
+  let name = review_text body "title" 160 true in
+  let summary = review_text body "summary" 512 true in
+  let detail = review_text body "detail" 12000 false in
+  let context = review_text body "context" 256 false in
+  if context <> "" && Catalog.find s.items context = None then reject 400 "Review context is not in the current view.";
+  let id = "review/" ^ run in
+  let next = { (Catalog.make ~parent:context "claim" id name summary) with status; detail } in
+  match List.assoc_opt id s.reviews with
+  | Some prior when prior = next -> ()
+  | Some prior when prior.status = "running" && status <> "running"
+                    && prior.name = name && prior.parent = context ->
+      s.reviews <- List.take 32 ((id,next)::List.remove_assoc id s.reviews);
+      s.items <- List.map (fun (item : Catalog.item) -> if item.id = id then next else item) s.items;
+      publish s ("Review " ^ state ^ ".")
+  | Some _ -> reject 409 "Review already exists with different details or a terminal state."
+  | None when status = "running" ->
+      s.reviews <- List.take 32 ((id,next)::s.reviews);
+      s.items <- List.filter (fun (item : Catalog.item) ->
+        not (String.starts_with ~prefix:"review/" item.id)) s.items @ List.map snd s.reviews;
+      publish s "Review pending."
+  | None -> reject 409 "Stage the review as pending before its result arrives."
+
 let create s body =
   if member "revision" body |> to_int <> s.revision then stale ();
   if s.reader <> None then reject 400 "Close the reader first.";
@@ -72,4 +109,6 @@ let create s body =
 let handle s action body =
   Lwt_mutex.with_lock s.lock (fun () ->
     handle s action body (fun () ->
-      if action = "create_card" then create s body else command s action body))
+      if action = "create_card" then create s body
+      else if action = "review_followup" then (review_followup s body; Lwt.return_unit)
+      else command s action body))

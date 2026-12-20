@@ -108,7 +108,8 @@ function ItemDetail({item,view,send,controls}:Screen & {item:Item;controls:boole
     </>}
     {controls && item.kind==='node' && <DraftEdge key={"edge-"+view.revision} item={item} view={view} send={send}/>}
     {isDraft(item) ? <DraftDetail key={"detail-"+view.revision} item={item} view={view} send={send} controls={controls}/> : <>
-    {!agent && !item.id.startsWith('card/') && <div className={'badge '+item.status}>{caption(item)}</div>}
+    {!agent && !item.id.startsWith('card/') && <div className={'badge '+item.status}>{item.id.startsWith('review/') ?
+      (item.status==='running'?'Pending':item.status==='passed'?'Ready':item.status==='failed'?'Failed':'Unknown') : caption(item)}</div>}
     <Provenance view={view} send={send} item={item}/>
     {controls && item.id.startsWith('spec/') && item.detail && <CopySpec text={item.detail}/>}
     {controls && <>

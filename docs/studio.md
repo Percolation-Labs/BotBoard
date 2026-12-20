@@ -34,6 +34,8 @@ The UI and MCP server share project context. UI actions such as opening a schema
 
 Studio exposes the review stack as **Reviews** in its shared view. Selecting an entry opens its full detail and context. `pending` may advance to `ready` or `failed`; a terminal state cannot regress. Repeating the same state and content is idempotent. The stack is local Studio session state, bounded to 32 entries; UF's durable run remains the source of truth after a Studio restart, and the review can be restaged by run ID. Every update uses the current Studio revision and a stable request ID. A stale update is rejected for readback before retry.
 
+The connected UF MCP server supplies `uf_status(run_id)` alongside public functions whenever durable or workflow operations exist. The assistant can retrieve detail from UF without shell access or resubmitting the original operation, then write its summary and evidence into the same Studio review.
+
 **Clause: STUDIO-VOICE-2.** The spoken acknowledgement is the fast path. Follow-up status and explanation are placed in the review stack and never delay the initial response. A failed or expired UF run is visible as a failed review with its diagnostic detail.
 
 ## Build and acceptance
