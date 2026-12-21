@@ -44,6 +44,8 @@ class Matrix(BoardCase):
         }
         for state, authority, operation in itertools.product(
                 baselines, ("current", "wrong-actor", "stale-attempt"), transitions):
+            if operation == "claim" and authority == "stale-attempt":
+                continue  # Claim has no attempt argument: identical to current.
             with self.subTest(state=state, authority=authority, operation=operation):
                 tip, attempt = baselines[state]
                 self.reset_board(tip)

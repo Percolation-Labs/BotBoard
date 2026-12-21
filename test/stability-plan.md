@@ -20,7 +20,7 @@ A finite coverage argument for the implemented protocol, not a proof that arbitr
 
 | Surface | Equivalence classes / boundaries | Test treatment |
 | --- | --- | --- |
-| Card authority | open/doing/waiting/done × current actor/wrong actor/stale attempt × claim/wait/resume/acquire/evidence/finish/hand-back | Full 84-cell cross product through real CLI; reset only the disposable board fixture between independent cells. Every successful mutation is replayed. |
+| Card authority | open/doing/waiting/done × current actor/wrong actor/stale attempt × claim/wait/resume/acquire/evidence/finish/hand-back | 80 distinct state/request cases from the 84-cell cross product through real CLI; reset only the disposable board fixture between independent cells. Every successful mutation is replayed. |
 | Finish policy | commit/verified/central × absent/skipped/failed/unit-passed/central-passed evidence | Full 15-cell cross product; exact-commit mismatch, supersession and pinned-policy changes covered by sequence tests. |
 | Request identity | fresh/same-ID-same-input/same-ID-changed-input; 0/1/64/65-byte IDs; blank/Unicode/control-containing text | Boundary table with accepted-tip/source invariants. Every mutating request family replayed, including captured registration/configuration/hand-back inputs. |
 | Scoped reads | known empty/known populated/unknown project × messages/instructions | Explicit cases; read-only board/source invariant. |
@@ -48,7 +48,7 @@ Batch means caller-issued operations arriving concurrently or sequentially; v0 h
 
 - The expected result is a valid accepted prefix with explicit conflicts and recoverable retries, not all-or-nothing batch rollback.
 - Wall-clock winner order is deliberately not asserted.
-- Claim has no attempt parameter, so its stale-attempt column intentionally repeats the same request; it confirms that tokens are required only for holder operations.
+- Claim has no attempt parameter. Its four stale-attempt cells are identical to the current-actor cells and are omitted; stale attempts remain covered for all six holder operations.
 
 ## Remaining bounds
 
