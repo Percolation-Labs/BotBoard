@@ -89,6 +89,12 @@ class Board(unittest.TestCase):
         self.bb("evidence", "demo", "one", "ada", attempt, self.commit, "test", "skipped")
         self.assertEqual(3, self.bb("finish", "demo", "one", "ada", attempt, self.commit, ok=False).returncode)
         self.bb("evidence", "demo", "one", "ada", attempt, self.commit, "test", "passed")
+        self.assertEqual(3, self.bb("finish", "demo", "one", "ada", attempt, self.commit, ok=False).returncode)
+        self.assertEqual(index, run(self.repo, "git", "write-tree").stdout)
+        self.assertEqual("someone else's edit\n", (self.repo / "hello.txt").read_text())
+        run(self.repo, "git", "commit", "-qm", "Committed card content")
+        self.commit = run(self.repo, "git", "rev-parse", "HEAD").stdout.strip()
+        self.bb("evidence", "demo", "one", "ada", attempt, self.commit, "test", "passed")
         self.bb("finish", "demo", "one", "ada", attempt, self.commit)
         state = self.bb("status")["state"]
         self.assertEqual("done", state["cards"][0]["status"])

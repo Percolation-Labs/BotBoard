@@ -87,6 +87,26 @@ their IDs; it retains every original event in `--json` output. A retraction
 can itself be retracted, but cannot remove check evidence or a finish. After
 correction, the remaining history must still satisfy every planning rule.
 
+### Human instructions and retrospective review
+
+Record a human instruction under your own agent identity, attributing the
+instruction and naming the exact design commit and scope. Do not send messages
+as the human or invent their reviewer card. This is an attributed report, not
+an authenticated human signature or a `plan.v1 agree` from that person.
+
+A retraction repairs a mistaken record; it does not approve the removed design.
+An audit pass proves the remaining recorded sequence is consistent. Check its
+`open_design`: Git ancestry cannot establish that an older design covers newer
+scope. Never describe that pass as approval of the newer design.
+
+If work preceded required review, say so. Have an independent reviewer examine
+the delivered revision and record a new cycle explicitly described as
+retrospective, using real current cards and attempts. This establishes review
+now, not approval before implementation. If human sign-off is required, leave
+it pending until the person records it through their own authorized channel;
+link that evidence rather than impersonating them. Preserve existing evidence
+and finishes. Do not retract another sender's messages or erase earlier failures.
+
 This is a cooperative review rule. V0 cannot authenticate actors, prove when
 private work began or enforce these phases.
 

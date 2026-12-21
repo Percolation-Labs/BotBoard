@@ -16,6 +16,8 @@ class Audit(unittest.TestCase):
         self.path = Path(tmp.name)
         self.bb("init", "demo")
         self.assertFalse((self.path / ".botboard/audit.py").exists())
+        self.git("add", ".")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@localhost", "commit", "-qm", "Scaffold")
         self.rev = self.git("rev-parse", "HEAD")
         self.bb("agent", "register", "demo", "dev", "Dev")
         for agent in ["you", "dev"]:

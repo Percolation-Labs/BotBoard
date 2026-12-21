@@ -20,16 +20,22 @@ class BoardCase(unittest.TestCase):
         self.git("config", "user.name", "Test")
         self.git("config", "user.email", "test@localhost")
         (self.repo / "source.txt").write_text("committed")
+        (self.repo / "parallel.txt").write_text("independent work")
         self.git("add", ".")
         self.git("commit", "-qm", "Source")
         self.bb("init", "demo")
         self.bb("agent", "register", "demo", "other", "Other")
         self.config = self.repo / ".botboard/project.json"
-        self.configure(finish_policy="commit", max_active_cards=100)
+        paths = json.loads(self.config.read_text())["modules"]["project"]
+        self.configure(finish_policy="commit", max_active_cards=100,
+                       modules={"project": ["source.txt"],
+                                "coordination": [p for p in paths if p != "source.txt"]})
+        self.git("add", ".")
+        self.git("commit", "-qm", "Scaffold and module boundaries")
         self.head = self.git("rev-parse", "HEAD")
-        (self.repo / "source.txt").write_text("staged")
-        self.git("add", "source.txt")
-        (self.repo / "source.txt").write_text("unique unstaged")
+        (self.repo / "parallel.txt").write_text("staged")
+        self.git("add", "parallel.txt")
+        (self.repo / "parallel.txt").write_text("unique unstaged")
         self.index = (self.repo / ".git/index").read_bytes()
         self.scratch = self.root / "scratch"
         self.scratch.mkdir()
@@ -60,7 +66,7 @@ class BoardCase(unittest.TestCase):
     def preserved(self):
         self.assertEqual(self.head, self.git("rev-parse", "HEAD"))
         self.assertEqual(self.index, (self.repo / ".git/index").read_bytes())
-        self.assertEqual("unique unstaged", (self.repo / "source.txt").read_text())
+        self.assertEqual("unique unstaged", (self.repo / "parallel.txt").read_text())
         self.assertEqual("unique draft", (self.scratch / "draft").read_text())
 
     def configure(self, **updates):

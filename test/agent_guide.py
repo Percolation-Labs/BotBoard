@@ -15,6 +15,8 @@ class Guide(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.repo = Path(self.tmp.name)
         self.call("init", "demo")
+        self.git("add", ".")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@localhost", "commit", "-qm", "Scaffold")
         self.call("agent", "register", "demo", "other", "Other")
 
     def call(self, *args, code=0):
@@ -66,6 +68,8 @@ class Guide(unittest.TestCase):
         self.assertEqual(["bb", "card", "resume", "demo", "work", "you", attempt],
                          self.guide()["work"][0]["next_command"])
         self.call("card", "resume", "demo", "work", "you", attempt)
+        self.git("add", ".botboard/bundle/skills/work.md")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@localhost", "commit", "-qm", "Policy")
         commit = self.git("rev-parse", "HEAD").decode().strip()
         self.call("check", "record", "demo", "work", "you", attempt, commit, "unit", "passed")
         self.assertEqual(commit, self.guide()["evidence"][0]["commit"])

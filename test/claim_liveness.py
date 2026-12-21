@@ -26,6 +26,8 @@ class Liveness(unittest.TestCase):
         self.call("init", "demo")
         self.git("config", "user.name", "Liveness Test")
         self.git("config", "user.email", "test@localhost")
+        self.git("add", ".")
+        self.git("commit", "-qm", "Scaffold")
         self.call("agent", "register", "demo", "bob", "Bob")
         self.call("card", "create", "demo", "one", "Outcome", "Checked", "project")
         self.commit = self.git("rev-parse", "HEAD").strip()
