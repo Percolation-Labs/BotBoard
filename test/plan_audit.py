@@ -32,9 +32,31 @@ class Audit(unittest.TestCase):
     def bb(self, *args):
         subprocess.check_output([BB, *args], cwd=self.path)
 
-    def send(self, phase, agent="you", detail="reviewed"):
+    def send(self, phase, agent="you", detail="reviewed", legacy=False):
+        if legacy:
+            return self.legacy_message(agent, f"plan.v1 {phase} {agent} {agent} {self.rev} {detail}")
         self.bb("message", "send", "demo", agent, "all",
                 f"plan.v1 {phase} {agent} {agent} {self.rev} {detail}")
+
+    def legacy_message(self, agent, text, operation="legacy"):
+        # Explicit pre-preflight history fixture, never a runtime validation bypass.
+        marker = "legacy fixture placeholder"
+        self.bb("--operation", operation, "message", "send", "demo", agent, "all", marker)
+        tip = self.git("rev-parse", "botboard")
+        tree = []
+        for entry in self.git("ls-tree", tip).splitlines():
+            metadata, name = entry.split("\t")
+            if name in ("state.json", "event.json"):
+                data = self.git("show", f"{tip}:{name}").replace(marker, text)
+                blob = subprocess.check_output(["git", "hash-object", "-w", "--stdin"],
+                                               input=data, cwd=self.path, text=True).strip()
+                metadata = "100644 blob " + blob
+            tree.append(metadata + "\t" + name)
+        tree_id = subprocess.check_output(["git", "mktree"], input="\n".join(tree) + "\n",
+                                          cwd=self.path, text=True).strip()
+        commit = self.git("-c", "user.name=Test", "-c", "user.email=test@localhost",
+                          "commit-tree", tree_id, "-p", tip + "^", "-m", "Legacy planning fixture")
+        self.git("update-ref", "refs/heads/botboard", commit, tip)
 
     def audit(self, error=None, command=("board", "audit")):
         before = self.git("show-ref")
@@ -56,13 +78,13 @@ class Audit(unittest.TestCase):
     def test_revised_design_requires_fresh_agreement(self):
         self.send("agree", "dev")
         self.send("design", detail="dev")
-        self.send("open")
+        self.send("open", legacy=True)
         self.audit("missing agreement")
 
     def test_waiting_reviewer(self):
         self.send("agree", "dev")
         self.bb("card", "wait", "demo", "dev", "dev", "dev", "pending")
-        self.send("open")
+        self.send("open", legacy=True)
         self.audit("stale reviewer")
 
     def test_early_check(self):
@@ -72,7 +94,7 @@ class Audit(unittest.TestCase):
     def test_object_blocks_open(self):
         self.send("agree", "dev")
         self.send("object", "dev")
-        self.send("open")
+        self.send("open", legacy=True)
         self.audit("publish revised design after objection")
 
     def test_agreed(self):
@@ -85,8 +107,7 @@ class Audit(unittest.TestCase):
         self.audit(command=("audit",))
 
     def test_retract_mistake_then_review(self):
-        self.bb("--operation", "mistake", "message", "send", "demo", "dev", "all",
-                f"plan.v1 agree you you {self.rev} borrowed attempt")
+        self.legacy_message("dev", f"plan.v1 agree you you {self.rev} borrowed attempt", "mistake")
         self.audit("inactive attempt")
         self.bb("message", "send", "demo", "dev", "all", "plan.v1 retract mistake wrong attempt")
         self.send("agree", "dev")
@@ -94,10 +115,8 @@ class Audit(unittest.TestCase):
         self.audit()
 
     def test_retract_wrong_sender_and_repair(self):
-        self.bb("--operation", "mistake", "message", "send", "demo", "dev", "all",
-                f"plan.v1 agree you you {self.rev} borrowed attempt")
-        self.bb("--operation", "bad-correction", "message", "send", "demo", "you", "all",
-                "plan.v1 retract mistake wrong sender")
+        self.legacy_message("dev", f"plan.v1 agree you you {self.rev} borrowed attempt", "mistake")
+        self.legacy_message("you", "plan.v1 retract mistake wrong sender", "bad-correction")
         self.audit("only the original sender can retract a planning message")
         self.bb("message", "send", "demo", "you", "all", "plan.v1 retract bad-correction correction")
         self.bb("message", "send", "demo", "dev", "all", "plan.v1 retract mistake wrong attempt")

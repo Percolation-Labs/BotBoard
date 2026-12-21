@@ -28,5 +28,7 @@ type t =
           are ignored. Any conflict rejects the entire set and names each conflicting path; no
           partial decision is returned. *)
   | Evidence of report
+  | Reopen of actor * string * string
+  | Correct_evidence of string * string * string * Domain.outcome * string
   | Coordinate of string * Role.command
   | Message of message

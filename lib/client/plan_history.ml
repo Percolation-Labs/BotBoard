@@ -41,13 +41,7 @@ let record project parent revision date =
       in
       Some { operation; parent; args; attached; row }
 
-let read project =
-  let store = Store.connect () in
-  let tip =
-    match Store.read store with
-    | Some (tip, _) -> tip
-    | None -> Fault.invalid "No board; run bb init first"
-  in
+let read_at ~project ~tip =
   let history =
     Process.git [ "log"; "--reverse"; "--first-parent"; "--format=%H %cI"; tip ]
     |> String.split_on_char '\n'
@@ -72,4 +66,13 @@ let read project =
             (revision, rows))
           (first, []) rest
       in
-      (Store.authority store, Array.of_list (List.rev records))
+      Array.of_list (List.rev records)
+
+let read project =
+  let store = Store.connect () in
+  let tip =
+    match Store.read store with
+    | Some (tip, _) -> tip
+    | None -> Fault.invalid "No board; run bb init first"
+  in
+  (Store.authority store, read_at ~project ~tip)

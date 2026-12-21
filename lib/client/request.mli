@@ -30,6 +30,8 @@ type t =
   | Acquire of Action.acquisition
   | Acquire_files of Action.holder * files
   | Evidence of Action.report
+  | Reopen of Action.actor * string * string
+  | Correct_evidence of string * string * string * Domain.outcome * string
   | Coordinate of string * Role.command
   | Message of Action.message  (** Parse normalized legacy/grouped CLI arguments at the boundary. *)
 

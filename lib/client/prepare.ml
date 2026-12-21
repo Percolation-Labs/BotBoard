@@ -170,6 +170,11 @@ let mutation store = function
   | Evidence r ->
       let commit = bound_commit store r.holder.actor.project r.commit in
       { (plain (Action.Evidence { r with commit })) with attached = [ Json.str commit ] }
+  | Reopen (actor, spec, reason) ->
+      let commit = bound_commit store actor.project spec in
+      { (plain (Action.Reopen (actor, commit, reason))) with attached = [ Json.str commit ] }
+  | Correct_evidence (project, actor, receipt, outcome, reason) ->
+      plain (Action.Correct_evidence (project, actor, receipt, outcome, reason))
   | Coordinate (project, command) -> plain (Action.Coordinate (project, command))
   | Message m -> plain (Action.Message m)
   | Init _ | Status | Guide _ | Messages _ | Restore _ | Bundle _ ->

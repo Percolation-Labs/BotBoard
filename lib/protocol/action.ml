@@ -25,5 +25,7 @@ type t =
   | Acquire of acquisition
   | Acquire_files of holder * string list
   | Evidence of report
+  | Reopen of actor * string * string
+  | Correct_evidence of string * string * string * Domain.outcome * string
   | Coordinate of string * Role.command
   | Message of message

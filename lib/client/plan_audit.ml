@@ -1,174 +1,42 @@
-(* Native OCaml PLAN-1 audit: replay local board and source histories without checkout or Python. *)
-
-module StringSet = Set.Make (String)
-
-module Holder = struct
-  type t = { agent : string; card : string; attempt : string }
-
-  let compare a b =
-    match String.compare a.agent b.agent with
-    | 0 -> (
-        match String.compare a.card b.card with 0 -> String.compare a.attempt b.attempt | c -> c)
-    | c -> c
-end
-
-module HolderSet = Set.Make (Holder)
+(* Git effects surround one shared pure planning rule implementation. *)
+open Plan_history
+open Plan_rules
 
 let require condition reason = if not condition then Fault.conflict reason
-let is_space = function ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c' -> true | _ -> false
 
-(* Matches Python str.split(maxsplit=...) whitespace splitting exactly. *)
-let split_ws ?maxsplit s =
-  let len = String.length s in
-  let rec skip_ws i = if i < len && is_space s.[i] then skip_ws (i + 1) else i in
-  let rec scan_word i = if i < len && not (is_space s.[i]) then scan_word (i + 1) else i in
-  let rec loop acc remaining i =
-    let i = skip_ws i in
-    if i >= len then List.rev acc
-    else
-      match remaining with
-      | Some 0 -> List.rev (String.sub s i (len - i) :: acc)
-      | _ ->
-          let j = scan_word i in
-          let word = String.sub s i (j - i) in
-          let next_rem = Option.map (fun n -> n - 1) remaining in
-          loop (word :: acc) next_rem j
-  in
-  loop [] maxsplit 0
-
-let nth_exn xs i reason = match List.nth_opt xs i with Some v -> v | None -> Fault.conflict reason
-
-let active parent project =
-  let state = Json.parse (Store.content (parent ^ ":state.json")) in
-  let cards = Json.list (Json.field "cards" state) in
+let active (state : Domain.t) project =
   List.fold_left
-    (fun acc card ->
-      if
-        Json.string (Json.field "project" card) = project
-        && Json.string (Json.field "status" card) = "doing"
-      then
-        let holding = Json.field "holding" card in
-        HolderSet.add
-          {
-            Holder.agent = Json.string (Json.field "agent" holding);
-            card = Json.string (Json.field "id" card);
-            attempt = Json.string (Json.field "attempt" holding);
-          }
-          acc
-      else acc)
-    HolderSet.empty cards
+    (fun acc (card : Domain.card) ->
+      match card.holding with
+      | Some h when card.project = project && card.status = Domain.Doing ->
+          HolderSet.add { Holder.agent = h.agent; card = card.id; attempt = h.attempt } acc
+      | _ -> acc)
+    HolderSet.empty state.cards
 
-type cycle = {
-  roster : StringSet.t;
-  source : StringSet.t;
-  mutable owner : Holder.t option;
-  mutable sketch : string;
-  mutable design : string;
-  mutable needed : StringSet.t;
-  approvals : (string, Holder.t) Hashtbl.t;
-  mutable opened : bool;
-  mutable disputed : bool;
-}
+let registered (state : Domain.t) project =
+  List.fold_left
+    (fun acc (agent : Domain.agent) ->
+      if agent.project = project then StringSet.add agent.id acc else acc)
+    StringSet.empty state.agents
 
-let create_cycle roster source =
-  {
-    roster;
-    source;
-    owner = None;
-    sketch = "";
-    design = "";
-    needed = StringSet.empty;
-    approvals = Hashtbl.create 8;
-    opened = false;
-    disputed = false;
-  }
+let state_at parent = Codec.decode (Json.parse (Store.content (parent ^ ":state.json")))
 
-let descendant cycle base commit =
-  require (StringSet.mem commit cycle.source) "expected full commit reachable from HEAD";
-  let result = Process.run [ "git"; "merge-base"; "--is-ancestor"; base; commit ] in
-  require (Process.succeeded result) "source predates or diverges from agreement"
-
-let proposal cycle commit detail =
-  descendant cycle cycle.sketch commit;
-  let reviewers = split_ws detail in
-  let needed = StringSet.of_list reviewers in
-  require (List.length reviewers = StringSet.cardinal needed) "duplicate reviewer";
-  require
-    (StringSet.is_empty cycle.roster || StringSet.equal cycle.roster needed)
-    "unexpected reviewer roster";
-  cycle.needed <- needed;
-  cycle.design <- commit;
-  Hashtbl.clear cycle.approvals;
-  cycle.disputed <- false
-
-let review cycle phase actor commit live =
-  require (commit = cycle.design) "wrong design revision";
-  if phase = "object" then cycle.disputed <- true
-  else (
-    require (not cycle.disputed) "publish revised design after objection";
-    if phase = "agree" then (
-      require (StringSet.mem actor.Holder.agent cycle.needed) "unexpected approval";
-      Hashtbl.replace cycle.approvals actor.Holder.agent actor)
-    else (
-      require (phase = "open") "unknown phase";
-      let approved_agents =
-        Hashtbl.fold (fun k _ acc -> StringSet.add k acc) cycle.approvals StringSet.empty
-      in
-      require (StringSet.equal cycle.needed approved_agents) "missing agreement";
-      let all_live =
-        Hashtbl.fold (fun _ holder ok -> ok && HolderSet.mem holder live) cycle.approvals true
-      in
-      require all_live "stale reviewer";
-      cycle.opened <- true))
-
-let work cycle commit =
-  require cycle.opened "work before agreement";
-  descendant cycle cycle.design commit
-
-let handle_message cycle agent body live =
-  let phase, card, attempt, commit, detail =
-    match split_ws ~maxsplit:5 body with
-    | [ _; phase; card; attempt; commit; detail ] -> (phase, card, attempt, commit, detail)
-    | _ -> Fault.conflict "malformed planning message"
+let create roster =
+  let source =
+    Process.git [ "rev-list"; "HEAD" ]
+    |> String.split_on_char '\n'
+    |> List.filter (( <> ) "")
+    |> StringSet.of_list
   in
-  let actor = { Holder.agent; card; attempt } in
-  require (HolderSet.mem actor live) "inactive attempt";
-  require (StringSet.mem commit cycle.source) ("unknown source commit " ^ commit);
-  if phase = "schematic" then (
-    require (cycle.owner = None || cycle.opened) "unfinished cycle";
-    cycle.owner <- Some actor;
-    cycle.sketch <- commit;
-    cycle.design <- "";
-    cycle.opened <- false)
-  else (
-    require (cycle.owner <> None) "schematic required first";
-    if phase = "iteration" then work cycle commit
-    else (
-      require (not cycle.opened) "start a new schematic before revising";
-      if phase = "design" || phase = "open" then
-        require (cycle.owner = Some actor) "wrong coordinator";
-      if phase = "proposal" then descendant cycle cycle.sketch commit
-      else if phase = "design" then proposal cycle commit detail
-      else review cycle phase actor commit live))
+  let ancestor base commit =
+    Process.run [ "git"; "merge-base"; "--is-ancestor"; base; commit ] |> Process.succeeded
+  in
+  Plan_rules.create ~roster:(StringSet.of_list roster) ~source ~ancestor
 
-let handle_event cycle args attached parent project =
-  match args with
-  | "say" :: _ :: agent :: target :: body :: _ -> (
-      match split_ws ~maxsplit:1 body with
-      | "plan.v1" :: _ ->
-          require (target = "all") "planning message must be public to project";
-          handle_message cycle agent body (active parent project)
-      | _ -> ())
-  | ("evidence" | "finish") :: _ ->
-      let commit =
-        match attached with
-        | `String oid :: _ -> oid
-        | _ -> nth_exn args 5 "malformed check or finish event"
-      in
-      work cycle commit
-  | _ -> ()
-
-open Plan_history
+let apply_message cycle project state agent target body =
+  require (target = "all") "planning message must be public to project; send to all";
+  Plan_rules.message cycle ~registered:(registered state project) ~live:(active state project)
+    ~agent body
 
 let is_plan_v1 body = match split_ws ~maxsplit:1 body with "plan.v1" :: _ -> true | _ -> false
 
@@ -211,39 +79,85 @@ let retractions (records : record array) =
   done;
   !removed
 
+let handle_event ~planning_only cycle project r =
+  match r.args with
+  | "say" :: _ :: agent :: target :: body :: _ when is_plan_v1 body ->
+      apply_message cycle project (state_at r.parent) agent target body
+  | ("evidence" | "finish") :: _ when not planning_only ->
+      let commit =
+        match (r.attached, List.nth_opt r.args 5) with
+        | `String oid :: _, _ -> oid
+        | _, Some oid -> oid
+        | _ -> Fault.conflict "malformed check or finish event"
+      in
+      Plan_rules.work cycle commit
+  | _ -> ()
+
+let replay ~planning_only ~start cycle project records removed =
+  Array.iteri
+    (fun index r ->
+      if index >= start && not (StringSet.mem r.operation removed || is_retract r.args) then
+        try handle_event ~planning_only cycle project r
+        with Fault.E (Fault.Conflict message) ->
+          Fault.conflict ("Operation " ^ r.operation ^ ": " ^ message))
+    records
+
 let audit ~project ~roster =
   Domain.id project;
   List.iter Domain.id roster;
   let authority, records = Plan_history.read project in
-  let source =
-    Process.git [ "rev-list"; "HEAD" ]
-    |> String.split_on_char '\n'
-    |> List.filter (( <> ) "")
-    |> StringSet.of_list
-  in
   let removed = retractions records in
-  let cycle = create_cycle (StringSet.of_list roster) source in
-  let retracted_rev = ref [] in
-  Array.iter
-    (fun r ->
-      if StringSet.mem r.operation removed then retracted_rev := r.operation :: !retracted_rev
-      else if not (is_retract r.args) then
-        try handle_event cycle r.args r.attached r.parent project
-        with Fault.E (Fault.Conflict message) ->
-          Fault.conflict ("Operation " ^ r.operation ^ ": " ^ message))
-    records;
-  require cycle.opened "no complete agreement";
+  let cycle = create roster in
+  replay ~planning_only:false ~start:0 cycle project records removed;
+  require (Plan_rules.opened cycle)
+    "no complete agreement; obtain required agreements and open the design";
   let events = Array.to_list (Array.map (fun r -> r.row) records) in
-  let reviewers = StringSet.elements cycle.needed in
   Json.obj
     [
       ("authority", Json.str authority);
       ("project", Json.str project);
-      ("open_design", Json.str cycle.design);
-      ("reviewers", Json.arr (List.map Json.str reviewers));
-      ("retracted", Json.arr (List.map Json.str (List.rev !retracted_rev)));
+      ("open_design", Json.str (Plan_rules.design cycle));
+      ("reviewers", Json.arr (List.map Json.str (Plan_rules.reviewers cycle)));
+      ( "retracted",
+        Json.arr
+          (Array.to_list records
+          |> List.filter_map (fun r ->
+              if StringSet.mem r.operation removed then Some (Json.str r.operation) else None)) );
       ("events", Json.arr events);
     ]
+
+let latest_cycle records removed =
+  let start = ref 0 in
+  Array.iteri
+    (fun index r ->
+      if not (StringSet.mem r.operation removed) then
+        match r.args with
+        | "say" :: _ :: _ :: _ :: body :: _ -> (
+            match split_ws ~maxsplit:2 body with
+            | "plan.v1" :: "schematic" :: _ -> start := index
+            | _ -> ())
+        | _ -> ())
+    records;
+  !start
+
+let preflight ~project ~parent ~state (message : Action.message) =
+  if is_plan_v1 message.text then (
+    require (message.project = project) "planning project mismatch";
+    let records = Plan_history.read_at ~project ~tip:parent in
+    let candidate =
+      {
+        operation = "<pending>";
+        parent;
+        args = [ "say"; project; message.actor; message.target; message.text ];
+        attached = [];
+        row = `Null;
+      }
+    in
+    let removed = retractions (Array.append records [| candidate |]) in
+    if not (is_retract candidate.args) then (
+      let cycle = create [] in
+      replay ~planning_only:true ~start:(latest_cycle records removed) cycle project records removed;
+      apply_message cycle project state message.actor message.target message.text))
 
 let run = function
   | "audit" :: project :: roster | "board" :: "audit" :: project :: roster ->

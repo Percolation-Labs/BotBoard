@@ -23,6 +23,8 @@ type t =
   | Acquire of Action.acquisition
   | Acquire_files of Action.holder * files
   | Evidence of Action.report
+  | Reopen of Action.actor * string * string
+  | Correct_evidence of string * string * string * Domain.outcome * string
   | Coordinate of string * Role.command
   | Message of Action.message
 
@@ -64,6 +66,9 @@ let parse = function
   | [ "resume"; p; c; a; attempt ] -> Resume (holder p c a attempt)
   | [ "hand-back"; p; c; a; attempt; dir ] -> Hand_back (holder p c a attempt, dir)
   | [ "finish"; p; c; a; attempt; commit ] -> Finish (holder p c a attempt, commit)
+  | [ "reopen"; p; c; a; commit; reason ] -> Reopen (actor p c a, commit, reason)
+  | [ "correct-evidence"; p; a; receipt; outcome; reason ] ->
+      Correct_evidence (p, a, receipt, Domain.outcome outcome, reason)
   | "acquire" :: args -> acquisition args
   | [ "evidence"; p; c; a; attempt; commit; check; outcome ] ->
       Evidence { holder = holder p c a attempt; commit; check; outcome = Domain.outcome outcome }
@@ -93,6 +98,9 @@ let arguments = function
   | Resume h -> "resume" :: holder_args h
   | Hand_back (h, dir) -> ("hand-back" :: holder_args h) @ [ dir ]
   | Finish (h, commit) -> ("finish" :: holder_args h) @ [ commit ]
+  | Reopen (a, commit, reason) -> ("reopen" :: actor_args a) @ [ commit; reason ]
+  | Correct_evidence (p, a, receipt, outcome, reason) ->
+      [ "correct-evidence"; p; a; receipt; Domain.outcome_name outcome; reason ]
   | Acquire r -> ("acquire" :: holder_args r.holder) @ [ Domain.resource_kind_name r.kind; r.name ]
   | Acquire_files (h, selection) -> (
       ("acquire" :: holder_args h)
