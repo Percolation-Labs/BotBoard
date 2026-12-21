@@ -31,6 +31,10 @@ Run the same suite against an installed binary:
 python3 test/integration.py /path/to/bb
 ```
 
+## Installed Studio lifecycle
+
+`python3 test/studio_startup.py /path/to/installed/bb` checks custom-port reuse, conflicting port requests, duplicate-server rejection, restart token rotation and lock-file safety against the packaged server.
+
 ## Planned v1 cases
 
 The table below is the broader v1 destination; do not add dummy green tests for its unimplemented promises.

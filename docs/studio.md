@@ -26,7 +26,7 @@ bb studio --port 7350
 bb studio --no-open
 ```
 
-The command starts the bundled local server with the current Git root, serves its bundled web assets and opens `http://127.0.0.1:7340/` unless `--no-open` is supplied. Each project gets its own server state and derives its schematic from that project's `.botboard/project.json`; it does not use a checked-in Studio fixture. `BB_BIN` can select a specific compatible `bb` executable for local development and acceptance runs.
+The command starts the bundled local server with the current Git root, serves its bundled web assets and opens `http://127.0.0.1:7340/` unless `--no-open` is supplied. Repeated launches reuse the running project’s port. An explicit different `--port` requires stopping that server first. Each project gets its own server state and derives its schematic from that project's `.botboard/project.json`; it does not use a checked-in Studio fixture. `BB_BIN` can select a specific compatible `bb` executable for local development and acceptance runs.
 
 The archive/prefix package contains `share/botboard/studio/server/main` and `share/botboard/studio/dist`. The source installer builds these before packaging. A running server does not need Node or an OCaml toolchain after installation.
 

@@ -85,6 +85,8 @@ jobs:
           python3 test/plan_audit.py "$RUNNER_TEMP/bb-installed/bin/bb" examples/plan-audit/audit.py
       - name: Studio core and runner contracts
         run: BB_BIN="$RUNNER_TEMP/bb-installed/bin/bb" opam exec -- dune runtest --root bin/studio
+      - name: Installed Studio lifecycle
+        run: python3 test/studio_startup.py "$RUNNER_TEMP/bb-installed/bin/bb"
       - name: Installer failure boundaries
         run: python3 test/install.py "$(find dist -name 'botboard-*.tar.gz' -type f)"
       - uses: actions/upload-artifact@v4
