@@ -2,13 +2,17 @@ class Botboard < Formula
   desc "Git-backed board protocol and small OCaml client"
   homepage "https://github.com/Percolation-Labs/BotBoard"
   url "https://github.com/Percolation-Labs/BotBoard.git",
-      revision: "0e9fd9ad673d521b16fffbb07ab096ffe6584bf4"
+      revision: "9ffac1d8cb2df235924591ed90bf304746eea25a"
   version "0.0.15"
-  revision 2
+  revision 3
   license "MIT"
 
   depends_on "opam" => :build
   depends_on "node" => :build
+  depends_on "pkgconf" => :build
+  depends_on "openssl@3" => :build
+  depends_on "gmp" => :build
+  depends_on "libev" => :build
   depends_on "git"
 
   def install
@@ -20,7 +24,7 @@ class Botboard < Formula
       system "opam", "install", "--yes", "--deps-only", "."
       system "opam", "exec", "--", "dune", "build", "--profile", "release", "bin/main.exe"
       system "npm", "ci", "--prefix", "bin/studio", "--no-audit", "--no-fund"
-      system "npm", "run", "build", "--prefix", "bin/studio"
+      system "opam", "exec", "--", "npm", "run", "build", "--prefix", "bin/studio"
       cd "bin/studio" do
         system "opam", "exec", "--", "dune", "build", "--root", ".", "--profile", "release", "server/main.exe"
       end
@@ -29,11 +33,12 @@ class Botboard < Formula
     runtime_libs = buildpath/"bin/studio/runtime-libs"
     system "sh", "ci/bundle-runtime.sh", runtime, runtime_libs
     bin.install "_build/default/bin/main.exe" => "bb"
-    (share/"botboard").install "README.md", "license", "AGENTS.md", "PROTOCOL.html", "VERSION",
-                              "protocol", "docs", "defaults", "examples", "lib", "bin", "test", "ci", ".botboard", ".ocamlformat"
     (share/"botboard/studio/server").install runtime => "main"
     (share/"botboard/studio/lib").install Dir[runtime_libs/"*"]
     (share/"botboard/studio").install "bin/studio/dist"
+    rm_r ["bin/studio/node_modules", "bin/studio/_build", runtime_libs]
+    (share/"botboard").install "README.md", "license", "AGENTS.md", "PROTOCOL.html", "VERSION",
+                              "protocol", "docs", "defaults", "examples", "lib", "bin", "test", "ci", ".botboard", ".ocamlformat"
   end
 
   def caveats
@@ -53,6 +58,7 @@ class Botboard < Formula
   test do
     assert_match "bb #{version}", shell_output("#{bin}/bb --version")
     assert_match "bb studio", shell_output("#{bin}/bb studio --help")
+    assert_match "executable:", shell_output("#{bin}/bb --build-info")
     system bin/"bb", "board", "init"
     assert_path_exists testpath/".git"
     system "git", "config", "user.name", "Homebrew Test"
@@ -73,6 +79,8 @@ class Botboard < Formula
     assert_path_exists share/"botboard/defaults/bundle/manifest.json"
     assert_path_exists share/"botboard/studio/server/main"
     assert_path_exists share/"botboard/studio/dist/index.html"
+    refute_path_exists share/"botboard/bin/studio/node_modules"
+    refute_path_exists share/"botboard/bin/studio/_build"
     assert_equal (share/"botboard/defaults/bundle/python-policy.md").read,
                  (testpath/".botboard/bundle/python-policy.md").read
     assert_path_exists testpath/".botboard/bundle/skills/work.md"
