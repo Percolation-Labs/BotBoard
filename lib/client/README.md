@@ -46,3 +46,23 @@ This is a local client check, not a filesystem lock or proof that a test ran.
 Unmapped files remain the responsibility of project configuration and `bb guard`.
 An accepted operation retry returns its receipt without checking today's tree.
 Check reports remain attestations and may refer to historical CI commits.
+
+## Recorded command execution (CHECK-RUN-1)
+
+`bb check run PROJECT CARD AGENT ATTEMPT CHECK -- COMMAND ARG...` is an optional
+local adapter. It captures HEAD and requires a clean tracked and nonignored
+working tree before executing argv directly, without a shell. Existing build
+outputs should be ignored by the project. This stricter check is optional in a
+busy shared tree; external CI can still use `check record`.
+
+After validating the current attempt, record `skipped` for that exact check and
+commit to invalidate any earlier pass before launching. A zero exit records
+`passed` only if HEAD and the source tree still match after execution. Nonzero
+exit, launch failure or source drift records `failed` and returns a nonzero CLI
+status. An interrupted runner leaves no valid earlier pass for this check.
+Command output goes to stderr, leaving stdout for the ordinary result receipt.
+
+Do not accept `--operation` for this adapter: repeating a command may repeat
+external effects. Check execution is never retried automatically. It adds no
+scheduler, sandbox, process lease or authenticated CI identity. Before/after
+observations cannot detect an intervening edit that was subsequently reverted.
