@@ -11,8 +11,8 @@
     "commit-evidence/v0"
   ],
   "entrypoints": [
-    "agreement.md",
     "skills/work.md",
+    "agreement.md",
     "surface-policy.md",
     "test-policy.md",
     "delivery-policy.md",
