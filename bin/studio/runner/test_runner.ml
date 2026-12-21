@@ -7,11 +7,13 @@ let exec tool args =
 let write path text =
   Out_channel.with_open_text path (fun ch -> output_string ch text)
 
+let bb = Option.value (Sys.getenv_opt "BB_BIN") ~default:"bb"
+
 let fixture () =
   exec "git" [ "init"; "-q" ];
-  exec "bb" [ "board"; "init"; "p001" ];
-  exec "bb" [ "agent"; "register"; "p001"; "studio"; "Studio" ];
-  exec "bb"
+  exec bb [ "board"; "init"; "p001" ];
+  exec bb [ "agent"; "register"; "p001"; "studio"; "Studio" ];
+  exec bb
     [ "card"; "create"; "p001"; "exercise"; "Exercise"; "Test"; "project" ];
   List.iter
     (fun name -> Unix.mkdir name 0o700)
@@ -49,7 +51,7 @@ let verify () =
   assert (
     expect commit "canvas" "unrecorded"
     = "Studio needs an active exercise card.");
-  exec "bb" [ "card"; "claim"; "p001"; "exercise"; "studio" ];
+  exec bb [ "card"; "claim"; "p001"; "exercise"; "studio" ];
   assert (expect commit "web/test.mjs" "unrecorded" = "Unknown check.");
   assert (
     expect "HEAD" "canvas" "unrecorded"

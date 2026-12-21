@@ -6,6 +6,8 @@ binary=$1
 library_dir=$2
 platform=$(uname -s)
 mkdir -p "$library_dir"
+# Dune outputs and copied system libraries can be read-only. Patch only our payload.
+chmod u+w "$binary"
 is_system() {
   path=$1
   base=${path##*/}
@@ -40,6 +42,7 @@ while [ -s "$queue" ]; do
     grep -Fxq "$name" "$seen" && continue
     [ -f "$dependency" ] || { echo "Missing runtime library: $dependency" >&2; exit 2; }
     cp -L "$dependency" "$library_dir/$name"
+    chmod u+w "$library_dir/$name"
     printf '%s\n' "$name" >> "$seen"
     printf '%s\n' "$dependency" >> "$queue"
   done < "$queue.deps"
