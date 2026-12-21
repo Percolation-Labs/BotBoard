@@ -7,7 +7,10 @@ let standard (config : Cli_output.options) command =
       | None -> (
           match Botboard.Guard.run ~multiline:(config.output <> Cli_output.Json) command with
           | Some result -> result
-          | None -> Botboard.Client.run ~operation:config.operation command))
+          | None -> (
+              match Botboard.Plan_audit.run command with
+              | Some result -> result
+              | None -> Botboard.Client.run ~operation:config.operation command)))
 
 let studio_root executable =
   match Sys.getenv_opt "BOTBOARD_STUDIO_HOME" with
@@ -125,11 +128,13 @@ let run args =
   let config, args = Cli_output.parse args in
   match args with
   | "studio" :: tail -> launch_studio tail
-  | _ ->
+  | _ -> (
       if args = [] then Coordinator.notify ();
       match Commands.help args with
-      | Some help -> Cli_output.help config help; 0
-      | None -> if Build_info.report args then 0 else run_command config args
+      | Some help ->
+          Cli_output.help config help;
+          0
+      | None -> if Build_info.report args then 0 else run_command config args)
 
 let () =
   let args = List.tl (Array.to_list Sys.argv) in

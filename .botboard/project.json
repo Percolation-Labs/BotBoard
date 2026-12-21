@@ -113,6 +113,8 @@
       "lib/client/clock.mli",
       "lib/client/guard.ml",
       "lib/client/guard.mli",
+      "lib/client/plan_audit.ml",
+      "lib/client/plan_audit.mli",
       "lib/client/prepare.ml",
       "lib/client/prepare.mli",
       "lib/client/project_setup.ml",

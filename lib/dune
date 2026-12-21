@@ -18,7 +18,6 @@
  (action (with-stdout-to %{target}
   (progn
    (echo "let start = {|%{read:../defaults/start.md}|}\n")
-   (echo "let audit = {|%{read:../examples/plan-audit/audit.py}|}\n")
    (echo "let manifest = {|%{read:../defaults/bundle/manifest.json}|}\n")
    (echo "let settings = {|%{read:../defaults/bundle/settings.json}|}\n")
    (echo "let delivery_policy = {|%{read:../defaults/bundle/delivery-policy.md}|}\n")

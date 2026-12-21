@@ -43,7 +43,7 @@ class Setup(unittest.TestCase):
                 local = self.repo / ".botboard"
                 guide = (self.repo / "AGENTS.md").read_text()
                 self.assertEqual(guide, (local / "README.md").read_text())
-                for item in ("schematic", "interface-workflow.md", "helpers", "audit.py"):
+                for item in ("schematic", "interface-workflow.md", "helpers", "bb board audit"):
                     self.assertIn(item, guide)
                 briefing = self.call("agent", "guide", "team", "you")
                 bundle = briefing["project_instructions"]["bundle"]
@@ -51,11 +51,12 @@ class Setup(unittest.TestCase):
                 for kind in ("delegate", "accept", "result", "confirm"):
                     self.assertIn("surface." + kind, workflow)
                 project = self.call("board", "status")["state"]["projects"][0]
-                self.assertIn(".botboard/audit.py", project["modules"]["project"])
-                script = local / "audit.py"
-                script.write_text("# Local customization")
+                self.assertNotIn(".botboard/audit.py", project["modules"]["project"])
+                self.assertFalse((local / "audit.py").exists())
+                readme = local / "README.md"
+                readme.write_text("# Local customization")
                 self.call(*command, "team")
-                self.assertEqual("# Local customization", script.read_text())
+                self.assertEqual("# Local customization", readme.read_text())
 
     def test_defaults_repeat_configure_and_claim(self):
         (self.repo / "notes.txt").write_text("unique draft")

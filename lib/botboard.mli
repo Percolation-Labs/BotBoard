@@ -12,5 +12,6 @@ module Request = Request
 module Response = Response
 module Process = Process
 module Guard = Guard
+module Plan_audit = Plan_audit
 module Role = Role
 module Clock = Clock

@@ -37,10 +37,10 @@ The module owns the committed files and the new scaffold files. Add new paths to
 
 Then follow the [starter workflow](../defaults/start.md): design in parallel, record agreement, then delegate.
 
-Each scaffold includes an offline planning audit. From a trusted project root with Python 3.10+, this reports incomplete planning and exits nonzero until the design is opened:
+`bb` includes a native offline planning audit. From a trusted project root, this reports incomplete planning and exits nonzero until the design is opened:
 
 ```sh
-python3 .botboard/audit.py my-project
+bb board audit my-project
 ```
 
 ```sh

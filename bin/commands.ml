@@ -10,6 +10,7 @@ let groups =
         ( "init [project] [--bare] [--remote origin]",
           "Start a default project; --bare creates only the board" );
         ("status", "Show cards, holders, check results and messages");
+        ("audit <project> [reviewer...]", "Replay PLAN-1 history against the local board and source");
         ("open", "Open a local HTML snapshot in your browser");
         ("export <file.html>", "Save a standalone HTML snapshot to a new file");
       ] );
@@ -175,12 +176,19 @@ let help = function
          existing files and the Git index stay untouched. Repeated init preserves setup.\n\
          Use bb board init --bare for board-only initialization.\n\
          Edit .botboard/project.json and run bb project configure to apply changes.\n"
+  | [ "audit"; "--help" ] | [ "audit"; "-h" ] | [ "board"; "audit"; "--help" ] ->
+      Some
+        "bb board audit <project> [reviewer...]\n\n\
+         Replays PLAN-1 planning history from the local board and source commits\n\
+         without modifying Git refs or requiring Python.\n\
+         Append reviewer IDs to require an exact reviewer roster.\n\
+         Pass --json to print the full replayed event log (keep private).\n"
   | [] | [ "--help" ] | [ "-h" ] | [ "help" ] -> Some (overview ())
   | [ g ] | [ g; "--help" ] | [ g; "-h" ] | [ "help"; g ] -> group_help g
   | _ -> None
 
 let normalize = function
-  | "board" :: (("init" | "status") as command) :: args -> command :: args
+  | "board" :: (("init" | "status" | "audit") as command) :: args -> command :: args
   | "card"
     :: (("claim" | "wait" | "resume" | "renew" | "finish" | "hand-back" | "restore") as command)
     :: args ->

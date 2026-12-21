@@ -76,8 +76,8 @@
 
 (rule
  (alias runtest)
- (deps plan_audit.py ../examples/plan-audit/audit.py)
- (action (run python3 %{dep:plan_audit.py} %{exe:../bin/main.exe} %{dep:../examples/plan-audit/audit.py})))
+ (deps plan_audit.py)
+ (action (run python3 %{dep:plan_audit.py} %{exe:../bin/main.exe})))
 
 (rule
  (alias runtest)

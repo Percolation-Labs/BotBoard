@@ -45,7 +45,6 @@ let scaffold_files id =
     [
       ("project-id", id ^ "\n");
       ("README.md", Starter_defaults.start);
-      ("audit.py", Starter_defaults.audit);
       ("bundle/manifest.json", Starter_defaults.manifest);
       ("bundle/settings.json", Starter_defaults.settings);
       ("bundle/skills/work.md", Starter_defaults.work);

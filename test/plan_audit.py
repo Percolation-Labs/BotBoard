@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-BB, AUDIT = [str(Path(sys.argv.pop(1)).resolve()) for _ in range(2)]
+BB = str(Path(sys.argv.pop(1)).resolve())
 
 
 class Audit(unittest.TestCase):
@@ -15,7 +15,7 @@ class Audit(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.path = Path(tmp.name)
         self.bb("init", "demo")
-        self.assertEqual(Path(AUDIT).read_bytes(), (self.path / ".botboard/audit.py").read_bytes())
+        self.assertFalse((self.path / ".botboard/audit.py").exists())
         self.rev = self.git("rev-parse", "HEAD")
         self.bb("agent", "register", "demo", "dev", "Dev")
         for agent in ["you", "dev"]:
@@ -34,19 +34,22 @@ class Audit(unittest.TestCase):
         self.bb("message", "send", "demo", agent, "all",
                 f"plan.v1 {phase} {agent} {agent} {self.rev} {detail}")
 
-    def audit(self, error=None):
+    def audit(self, error=None, command=("board", "audit")):
         before = self.git("show-ref")
-        result = subprocess.run([sys.executable, ".botboard/audit.py", "demo", "dev"], cwd=self.path,
+        result = subprocess.run([BB, "--json", *command, "demo", "dev"], cwd=self.path,
                                 capture_output=True, text=True)
         self.assertEqual(before, self.git("show-ref"))
-        self.assertEqual(int(error is not None), result.returncode, result.stderr)
-        rows = [json.loads(line) for line in result.stdout.splitlines()]
+        if error is not None:
+            self.assertEqual(3, result.returncode, result.stderr)
+            self.assertIn(error, result.stderr)
+            return
+        self.assertEqual(0, result.returncode, result.stderr)
+        payload = json.loads(result.stdout)
+        rows = payload["events"]
         self.assertEqual(["project", "register", "demo"], rows[0]["args"][:3])
-        self.assertTrue(any(row.get("args", [])[:2] == ["card", "create"] for row in rows[:-1]))
-        last = rows[-1]
-        self.assertEqual(error, last.get("error"))
-        if not error:
-            self.assertEqual(self.rev, last["open_design"])
+        self.assertTrue(any(row.get("args", [])[:2] == ["card", "create"] for row in rows))
+        self.assertEqual(self.rev, payload["open_design"])
+        self.assertEqual(["dev"], payload["reviewers"])
 
     def test_revised_design_requires_fresh_agreement(self):
         self.send("agree", "dev")
@@ -75,6 +78,7 @@ class Audit(unittest.TestCase):
         self.send("open")
         self.send("iteration", "dev")
         self.audit()
+        self.audit(command=("audit",))
 
     def test_retract_mistake_then_review(self):
         self.bb("--operation", "mistake", "message", "send", "demo", "dev", "all",
