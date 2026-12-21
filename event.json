@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"76676ebd6ea69d56269676523f3e5c44","expected_board":"30dd28ee3e7615049d7bce7c03944ec352732c16","observed_at":1797866367,"request":{"args":["finish","botboard","onboarding-brew","feedback","onboarding-brew","5b2f9d9"],"attached":["5b2f9d92183a2dcd30cb729ef708a6ebc45d934e"]}}
+{"format":0,"operation_id":"bulk-acquire-implementation","expected_board":"681d6e72ef5cbc6fee5e651b7d9f53ab43decf02","observed_at":1797867340,"request":{"args":["claim","botboard","acquire-many","feedback"],"attached":[]}}
