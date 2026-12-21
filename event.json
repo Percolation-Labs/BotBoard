@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"a971a8a016b42d83582d4e95e023e8ff","expected_board":"0725a22925abf70d6fe69cfb630c668ce6271927","observed_at":1797875255,"request":{"args":["claim","botboard","ux-policy","ux"],"attached":[]}}
+{"format":0,"operation_id":"b1ab7e858d88932466fb69ab414d13ab","expected_board":"f4ca5e1776893b892d6a108e5653d961b5b25957","observed_at":1797875255,"request":{"args":["acquire","botboard","studio-ux-guidance","ux","76bb51cdfb9ca666cec9420160b587e3","file","docs/studio.md"],"attached":[]}}
