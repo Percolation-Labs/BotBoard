@@ -53,7 +53,9 @@ let parse = function
       Register { project; bundle_dir; map_file }
   | [ "project"; "configure"; project; bundle_dir; map_file ] ->
       Configure { project; bundle_dir; map_file }
-  | [ "agent"; "register"; project; id; name ] -> Agent { project; id; name }
+  | [ "agent"; "register"; project; id; name ] -> Agent { project; id; name; model = None }
+  | [ "agent"; "register"; project; id; name; "--model"; model ] ->
+      Agent { project; id; name; model = Some model }
   | "card" :: "create" :: project :: card :: title :: acceptance :: modules ->
       Create { project; card; title; acceptance; modules }
   | [ "claim"; p; c; a ] -> Claim (actor p c a)
@@ -81,7 +83,9 @@ let arguments = function
   | Bundle r -> [ "bundle"; r.project; r.destination ]
   | Register r -> [ "project"; "register"; r.project; r.bundle_dir; r.map_file ]
   | Configure r -> [ "project"; "configure"; r.project; r.bundle_dir; r.map_file ]
-  | Agent a -> [ "agent"; "register"; a.project; a.id; a.name ]
+  | Agent a ->
+      [ "agent"; "register"; a.project; a.id; a.name ]
+      @ Option.fold ~none:[] ~some:(fun model -> [ "--model"; model ]) a.model
   | Create c -> [ "card"; "create"; c.project; c.card; c.title; c.acceptance ] @ c.modules
   | Claim a -> "claim" :: actor_args a
   | Renew h -> "renew" :: holder_args h

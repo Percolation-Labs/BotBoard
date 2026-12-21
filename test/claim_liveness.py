@@ -86,6 +86,15 @@ class Liveness(unittest.TestCase):
         self.assertNotIn("Shared-file contention", refused.stderr)
         self.assertEqual(before, self.tip())
 
+    def test_takeover_pins_successor_model(self):
+        self.assertNotIn("model", self.card()["holding"])
+        self.call("agent", "register", "demo", "bob", "Bob", "--model", "neon")
+        taken = self.call("card", "claim", "demo", "one", "bob", now=T0 + LEASE)
+        self.assertEqual("neon", taken["result"]["holding"]["model"])
+        state = self.call("board", "status", now=T0 + LEASE)["state"]
+        prior = next(r for r in state["receipts"] if r["id"] == self.attempt)
+        self.assertNotIn("model", prior["result"]["result"]["holding"])
+
     def test_exact_boundary_and_wait_does_not_freeze_expiry(self):
         self.call("card", "wait", *self.held(self.attempt), "Blocked", now=T0 + 10)
         self.refused("card", "claim", "demo", "one", "bob", now=T0 + LEASE - 1)

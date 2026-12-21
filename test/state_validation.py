@@ -70,6 +70,7 @@ class Boundary(unittest.TestCase):
             "open card with holder": lambda s: s["cards"][0].update(status="open"),
             "unknown holder": lambda s: s["cards"][0]["holding"].update(agent="missing"),
             "missing claim receipt": lambda s: s.update(receipts=[r for r in s["receipts"] if r["id"] != self.attempt]),
+            "changed pinned model": lambda s: s["cards"][0]["holding"].update(model="invented"),
             "changed pinned policy": lambda s: s["cards"][0]["holding"].update(policy="commit"),
             "missing evidence attempt": lambda s: s["evidence"][0].update(attempt="missing"),
             "invalid attempt": lambda s: s["cards"][0]["holding"].update(attempt="bad/id"),

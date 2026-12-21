@@ -75,12 +75,18 @@ let attempt_history project receipts =
 
 let attempts id records =
   Board_paging.table ~label:("Attempts · " ^ id)
-    [ "Agent"; "Attempt"; "Pinned bundle"; "Policy" ]
+    [ "Agent"; "Model (self-reported)"; "Attempt"; "Pinned bundle"; "Policy" ]
     (List.map
        (fun row ->
          let h = get "holding" row in
          ( Yojson.Basic.to_string row,
-           [ e "agent" h; code (value "attempt" h); code (value "bundle" h); e "policy" h ] ))
+           [
+             e "agent" h;
+             (if value "model" h = "" then "Undeclared" else e "model" h);
+             code (value "attempt" h);
+             code (value "bundle" h);
+             e "policy" h;
+           ] ))
        records)
 
 let details card resources checks history =
@@ -89,6 +95,8 @@ let details card resources checks history =
     if holding = `Null then "<p>No current attempt. Historical evidence remains below.</p>"
     else
       "<dl>"
+      ^ fact "Model (self-reported)"
+          (if value "model" holding = "" then "Undeclared" else e "model" holding)
       ^ fact "Attempt" (code (value "attempt" holding))
       ^ fact "Pinned instructions" (code (value "bundle" holding))
       ^ fact "Pinned policy" (e "policy" holding)

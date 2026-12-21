@@ -11,7 +11,7 @@ let renew ~now (h : holding) =
   | None -> Fault.conflict "Attempt predates claim leases and does not expire"
   | Some l -> { h with lease = Some { l with expires_at = now + l.seconds } }
 
-let reclaim ~now ~operation ~agent (p : project) (c : card) =
+let reclaim ~now ~operation ~agent ~model (p : project) (c : card) =
   match (c.status, c.holding) with
   | (Doing | Waiting), Some { lease = None; _ } ->
       Fault.conflict "Attempt predates claim leases and cannot be claimed again"
@@ -20,6 +20,7 @@ let reclaim ~now ~operation ~agent (p : project) (c : card) =
   | (Doing | Waiting), Some _ ->
       {
         agent;
+        model;
         attempt = operation;
         bundle = p.bundle;
         policy = p.policy;

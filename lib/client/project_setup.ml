@@ -147,7 +147,7 @@ let setup operation requested remote =
   if
     ((not registered) || exists marker)
     && not (List.exists (fun (a : Domain.agent) -> a.project = id && a.id = "you") agents)
-  then ignore (call (Request.Agent { project = id; id = "you"; name = "You" }));
+  then ignore (call (Request.Agent { project = id; id = "you"; name = "You"; model = None }));
   Json.obj
     (Json.fields initialized
     @ [

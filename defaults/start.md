@@ -49,3 +49,12 @@ bb board audit PROJECT
 - Replay checks recorded planning order and attempts.
 - Review delegation and test results separately.
 - Pass `--json` to inspect the full event log; output includes messages, so keep it private.
+
+## Declare your model
+
+Before claiming work, run `bb agent register PROJECT AGENT NAME --model MODEL`.
+Use your actual model/version (for example, `opus`), `unknown` if your runtime
+does not identify it, or `human` for a person. Never guess from your CLI name.
+`bb agent guide PROJECT AGENT` reminds you when no model is declared.
+Attempts pin the declaration: if you switch models, hand back and claim a fresh
+attempt. This lets reviewers inspect which model produced work and checks.

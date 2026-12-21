@@ -73,6 +73,42 @@ class Guide(unittest.TestCase):
         self.assertEqual([], self.guide()["work"])
         self.assertEqual([], self.guide()["resources"])
 
+    def test_model_declaration_pins_history(self):
+        guide = self.guide()
+        self.assertIsNone(guide["model"])
+        self.assertIn("Declare your model", guide["model_notice"])
+        self.assertEqual(["--model", "<model/version>"], guide["model_command"][-2:])
+        self.call("agent", "register", "demo", "you", "Worker", "--model", "opus <test>")
+        attempt = self.claim()
+        self.call("agent", "register", "demo", "you", "Worker", "--model", "neon")
+        self.call("agent", "register", "demo", "you", "Renamed")
+        self.assertEqual("neon", self.guide()["model"])
+        renewed = self.call("card", "renew", "demo", "work", "you", attempt)
+        self.assertEqual("opus <test>", renewed["result"]["holding"]["model"])
+        commit = self.git("rev-parse", "HEAD").decode().strip()
+        self.call("check", "record", "demo", "work", "you", attempt, commit, "unit", "passed")
+        self.call("card", "finish", "demo", "work", "you", attempt, commit)
+        state = self.call("board", "status")["state"]
+        receipt = next(r for r in state["receipts"] if r["id"] == attempt)
+        self.assertEqual("opus <test>", receipt["result"]["result"]["holding"]["model"])
+        self.assertEqual(attempt, state["evidence"][0]["attempt"])
+        target = self.repo / "board.html"
+        self.call("board", "export", str(target))
+        self.assertIn("opus &lt;test&gt;", target.read_text())
+        self.assertIn("neon", target.read_text())
+        self.call("card", "create", "demo", "next", "Next task", "Reviewed", "project")
+        claimed = self.call("card", "claim", "demo", "next", "you")
+        self.assertEqual("neon", claimed["result"]["holding"]["model"])
+
+    def test_invalid_model_does_not_mutate(self):
+        before = self.call("board", "status")
+        for model in ["", "  ", "x" * 129, "opus\nother", "opus\x1b[31m"]:
+            with self.subTest(model=model):
+                result = self.call("agent", "register", "demo", "you", "Worker",
+                                   "--model", model, code=2)
+                self.assertIn("Model must be", result.stderr)
+                self.assertEqual(before, self.call("board", "status"))
+
     def test_message_window_and_terminal_controls(self):
         self.call("agent", "register", "demo", "third", "Third")
         self.call("message", "send", "demo", "other", "third", "unrelated")

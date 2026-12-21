@@ -59,7 +59,14 @@ let card color j =
   let details =
     if holding = `Null then details
     else
-      details @ [ "     " ^ p "2" "attempt " ^ p "36" (value "attempt" holding) ^ expiry p holding ]
+      details
+      @ [
+          "     " ^ p "2" "attempt "
+          ^ p "36" (value "attempt" holding)
+          ^ " · model "
+          ^ (if value "model" holding = "" then "undeclared" else value "model" holding)
+          ^ expiry p holding;
+        ]
   in
   let reason = card_reason j in
   let details =
@@ -121,7 +128,12 @@ let project color state project =
       [ "open"; "doing"; "waiting"; "done" ]
     |> String.concat "    "
   in
-  let agents = owned (field_rows "agents" state) |> List.map (value "id") |> String.concat ", " in
+  let agents =
+    owned (field_rows "agents" state)
+    |> List.map (fun a ->
+        value "id" a ^ " (" ^ (if value "model" a = "" then "undeclared" else value "model" a) ^ ")")
+    |> String.concat ", "
+  in
   let cards =
     List.concat_map
       (fun status -> List.filter (fun c -> value "status" c = status) cards)
@@ -197,6 +209,10 @@ let guide color j =
   p "1;34" ("bb / guide · " ^ value "project" j ^ " / " ^ value "agent" j)
   ^ "\n  "
   ^ p "2" (value "authority" j ^ " · " ^ value "board_commit" j)
+  ^ "\n  Model: "
+  ^ (if value "model" j = "" then "undeclared" else value "model" j)
+  ^ "\n  " ^ value "model_notice" j ^ "\n  "
+  ^ guide_argv (get "model_command" j)
   ^ "\n\n  current project "
   ^ guide_rules color (get "project_instructions" j)
   ^ "\n"

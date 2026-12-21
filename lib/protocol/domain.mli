@@ -15,13 +15,15 @@ type project = {
           attempts and older encodings round-trip unchanged. *)
 }
 
-type agent = { project : string; id : string; name : string }
+type agent = { project : string; id : string; name : string; model : string option }
+(** Model is a self-reported label; absence means undeclared. *)
 
 type lease = { seconds : int; expires_at : int }
 (** An attempt's pinned lease length and its expiry as integer Unix seconds. The attempt is expired
     at an observed time [now] iff [now >= expires_at]. *)
 
 type holding = {
+  model : string option;  (** Pinned at claim; later profile edits never relabel an attempt. *)
   agent : string;
   attempt : string;
   bundle : string;
@@ -92,3 +94,6 @@ val resource_kind_name : resource_kind -> string
 val resource_kind : string -> resource_kind
 val outcome_name : outcome -> string
 val outcome : string -> outcome
+
+val model_name : string -> unit
+(** Validate a self-reported model label: nonblank, at most 128 bytes, no ASCII controls. *)

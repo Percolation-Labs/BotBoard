@@ -13,10 +13,11 @@ type project = {
   lease : int option;
 }
 
-type agent = { project : string; id : string; name : string }
+type agent = { project : string; id : string; name : string; model : string option }
 type lease = { seconds : int; expires_at : int }
 
 type holding = {
+  model : string option;
   agent : string;
   attempt : string;
   bundle : string;
@@ -171,3 +172,10 @@ let outcome = function
   | "failed" -> Failed
   | "skipped" -> Skipped
   | _ -> Fault.invalid "Outcome must be passed, failed or skipped"
+
+let model_name value =
+  if
+    String.trim value = ""
+    || String.length value > 128
+    || String.exists (fun c -> Char.code c < 32 || Char.code c = 127) value
+  then Fault.invalid "Model must be nonblank, at most 128 bytes, without control characters"

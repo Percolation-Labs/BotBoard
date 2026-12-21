@@ -135,7 +135,7 @@ let batch state (r : t) =
 
 let register state project provider token expires =
   if not (List.mem provider [ "claude"; "codex" ]) then Fault.invalid "Expected claude or codex";
-  let agent : agent = { project; id = "coordinator"; name = "Coordinator" } in
+  let agent : agent = { project; id = "coordinator"; name = "Coordinator"; model = None } in
   let agents =
     if List.exists (fun (a : agent) -> a.project = project && a.id = agent.id) state.agents then
       state.agents

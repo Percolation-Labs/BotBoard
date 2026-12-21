@@ -73,6 +73,7 @@ let check_card state (c : card) =
   | (Open | Done), None -> ()
   | (Doing | Waiting), Some h ->
       agent state c.project h.agent;
+      Option.iter model_name h.model;
       id h.attempt;
       oid h.bundle;
       let pinned = claim_receipt state c.project c.id h.attempt in
@@ -85,6 +86,9 @@ let check_card state (c : card) =
       require
         (Json.string (Json.field "policy" pinned) = policy_name h.policy)
         "Pinned policy disagrees with claim receipt";
+      require
+        (Option.map Json.string (Json.optional "model" pinned) = h.model)
+        "Pinned model disagrees with claim receipt";
       let seconds = Option.map Json.integer (Json.optional "lease_seconds" pinned) in
       require
         (seconds = Option.map (fun (l : lease) -> l.seconds) h.lease)
@@ -147,6 +151,7 @@ let validate (state : t) =
     (fun (a : agent) ->
       id a.id;
       nonempty a.name;
+      Option.iter model_name a.model;
       ignore (project state a.project))
     state.agents;
   List.iter (check_card state) state.cards;

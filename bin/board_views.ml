@@ -82,7 +82,7 @@ let surfaces project cards resources =
 let agents agents cards =
   let held = group (fun c -> [ value "agent" (get "holding" c) ]) cards in
   Board_paging.table ~label:"Agents"
-    [ "Agent"; "Name"; "Current responsibility" ]
+    [ "Agent"; "Name"; "Model (self-reported)"; "Current responsibility" ]
     (List.map
        (fun a ->
          let cards = held (value "id" a) in
@@ -90,6 +90,7 @@ let agents agents cards =
            [
              e "id" a;
              e "name" a;
+             (if value "model" a = "" then "Undeclared" else e "model" a);
              (if cards = [] then "No held cards"
               else
                 Board_paging.list

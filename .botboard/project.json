@@ -61,6 +61,8 @@
       "bin/studio/runner/runner.mli",
       "bin/studio/schema.ts",
       "bin/studio/server/activity.ml",
+      "bin/studio/server/attempt_history.ml",
+      "bin/studio/server/attempt_history.mli",
       "bin/studio/server/body.ml",
       "bin/studio/server/body.mli",
       "bin/studio/server/cards.ml",

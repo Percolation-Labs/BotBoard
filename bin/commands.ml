@@ -41,7 +41,8 @@ let groups =
       "Name the people or agents doing work",
       [
         ("next <project> <agent> <module>...", "Wait for and claim one matching open card");
-        ("register <project> <agent> <name>", "Register or rename an agent");
+        ( "register <project> <agent> <name> [--model MODEL]",
+          "Register an agent and declare its model/version" );
         ( "guide <project> <agent>",
           "Read current assignments, pinned rules and coordination context" );
       ] );

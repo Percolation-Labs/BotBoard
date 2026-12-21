@@ -18,8 +18,14 @@ val renew : now:int -> Domain.holding -> Domain.holding
     [Conflict] when the attempt predates leases. *)
 
 val reclaim :
-  now:int -> operation:string -> agent:string -> Domain.project -> Domain.card -> Domain.holding
+  now:int ->
+  operation:string ->
+  agent:string ->
+  model:string option ->
+  Domain.project ->
+  Domain.card ->
+  Domain.holding
 (** The successor holding for [agent] on a doing/waiting card whose current attempt is expired at
     [now]. The new attempt ID is [operation]; it pins the project's current bundle, finish policy
-    and lease. [Conflict] for open/done cards, live attempts or attempts without a lease. Agent
-    registration is checked by the caller. *)
+    and lease, and the supplied self-reported [model]. [Conflict] for open/done cards, live attempts
+    or attempts without a lease. Agent registration is checked by the caller. *)

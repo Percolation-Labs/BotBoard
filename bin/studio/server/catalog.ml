@@ -187,7 +187,10 @@ let assignment card =
   let reason = str "reason" card in
   str "status" card ^ (if reason = "" then "" else " · " ^ reason)
 
+let model row = match member "model" row with `String s -> s | _ -> "undeclared"
+
 let work project state =
+  let history = Attempt_history.for_project project state in
   let rows key = array key state |> List.filter (fun x -> str "project" x = project) in
   let cards = rows "cards" and checks = rows "evidence" in
   let agent a =
@@ -195,7 +198,7 @@ let work project state =
     let held = List.filter (fun c -> holder c = id) cards in
     let waiting = List.filter (fun c -> str "status" c = "waiting") held in
     let count = Printf.sprintf "%d held · %d waiting" (List.length held) (List.length waiting) in
-    record id (title (str "id" a)) (String.concat " · " (str "name" a :: count :: List.map (str "title") held))
+    record id (title (str "id" a)) (String.concat " · " (str "name" a :: ("Model: " ^ model a) :: count :: List.map (str "title") held))
       (("BotBoard · " ^ project ^ " · Assignments only. Presence unknown.") ::
        List.map (fun c -> str "title" c ^ " · " ^ assignment c) held)
   in
@@ -203,13 +206,13 @@ let work project state =
     let id = str "id" c and parent = holder c in
     let who, attempt = match member "holding" c with
       | `Null -> ("","")
-      | h -> (" · " ^ str "agent" h,"Attempt " ^ str "attempt" h) in
+      | h -> (" · " ^ str "agent" h,"Attempt " ^ str "attempt" h ^ " · Model (self-reported): " ^ model h) in
     let evidence = checks |> List.filter (fun e -> str "card" e = id)
       |> List.take 6 |> List.map (fun e ->
         str "check" e ^ " · " ^ str "outcome" e ^ " · " ^ str "commit" e) in
     record ~parent ("card/" ^ id) (str "title" c) (id ^ " · " ^ str "status" c ^ who)
       (["BotBoard · " ^ project ^ " · " ^ String.concat ", " (strings "modules" c);
-        assignment c; attempt; "Acceptance"; str "acceptance" c] @
+        assignment c; attempt; "Acceptance"; str "acceptance" c] @ history id @
        if evidence = [] then [] else "Recorded checks (up to six)" :: evidence)
   in
   List.map agent (rows "agents") @ List.map card cards

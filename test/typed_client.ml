@@ -23,7 +23,7 @@ let setup bundle =
   Process.write "map.json" {|{"modules":{"app":["hello.txt"]}}|};
   ignore
     (execute (Request.Register { project = "demo"; bundle_dir = bundle; map_file = "map.json" }));
-  ignore (execute (Request.Agent { project = "demo"; id = "ada"; name = "Ada" }));
+  ignore (execute (Request.Agent { project = "demo"; id = "ada"; name = "Ada"; model = None }));
   ignore
     (execute
        (Request.Create

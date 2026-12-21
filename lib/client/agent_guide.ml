@@ -60,6 +60,23 @@ let context (state : t) project assignments =
   let encoded = Codec.encode { empty with resources; evidence } in
   [ ("resources", Json.field "resources" encoded); ("evidence", Json.field "evidence" encoded) ]
 
+let model_declaration (state : t) project agent =
+  let a = List.find (fun (a : agent) -> a.project = project && a.id = agent) state.agents in
+  [
+    ("model", Option.fold ~none:`Null ~some:Json.str a.model);
+    ( "model_notice",
+      Json.str
+        (match a.model with
+        | Some _ ->
+            "Self-reported model. Attempts pin this label; hand back and reclaim if the model \
+             changes."
+        | None ->
+            "Declare your model/version before claiming work; use unknown if unavailable, human \
+             for a person.") );
+    ( "model_command",
+      command [ "bb"; "agent"; "register"; project; agent; a.name; "--model"; "<model/version>" ] );
+  ]
+
 let describe ~authority ~board_commit ~now (state : t) ~project ~agent =
   let selected =
     match List.find_opt (fun (p : project) -> p.id = project) state.projects with
@@ -94,4 +111,5 @@ let describe ~authority ~board_commit ~now (state : t) ~project ~agent =
             approved queue. Checks must actually run against the named commit before recording \
             results." );
      ]
+    @ model_declaration state project agent
     @ context state project assignments)

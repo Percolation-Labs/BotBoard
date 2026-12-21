@@ -10,9 +10,10 @@ let find description predicate xs =
 
 let project (s : Domain.t) p = find "project" (fun (x : project) -> x.id = p) s.projects
 
-let agent (s : Domain.t) p a =
-  ignore (find "agent" (fun (x : agent) -> x.project = p && x.id = a) s.agents)
+let registered (s : Domain.t) p a =
+  find "agent" (fun (x : agent) -> x.project = p && x.id = a) s.agents
 
+let agent s p a = ignore (registered s p a)
 let find_card (s : Domain.t) p c = find "card" (fun (x : card) -> x.project = p && x.id = c) s.cards
 let output state value = { state; output = value }
 
@@ -86,7 +87,7 @@ let create (s : Domain.t) p c title acceptance modules =
 let reclaim operation now (s : Domain.t) p c a =
   let card = find_card s p c and proj = project s p in
   let previous = Option.fold ~none:"" ~some:(fun (h : holding) -> h.attempt) card.holding in
-  let holding = Lease.reclaim ~now ~operation ~agent:a proj card in
+  let holding = Lease.reclaim ~now ~operation ~agent:a ~model:(registered s p a).model proj card in
   save (remove_resources s p c)
     { card with status = Doing; holding = Some holding; reason = "took over " ^ previous }
 
@@ -98,7 +99,15 @@ let claim operation now (s : Domain.t) p c a =
   else
     let lease = Some (Lease.grant ~now proj) in
     let holding =
-      Some { agent = a; attempt = operation; bundle = proj.bundle; policy = proj.policy; lease }
+      Some
+        {
+          model = (registered s p a).model;
+          agent = a;
+          attempt = operation;
+          bundle = proj.bundle;
+          policy = proj.policy;
+          lease;
+        }
     in
     save s { card with status = Doing; holding; reason = "" }
 
@@ -225,6 +234,26 @@ let send_message operation (s : Domain.t) (m : Action.message) =
   in
   output { s with messages = s.messages @ [ message ] } (Codec.message message)
 
+let register_agent (s : Domain.t) (a : agent) =
+  ignore (project s a.project);
+  id a.id;
+  nonempty a.name;
+  Option.iter model_name a.model;
+  let model =
+    match a.model with
+    | Some _ -> a.model
+    | None ->
+        List.find_opt (fun (x : agent) -> x.project = a.project && x.id = a.id) s.agents
+        |> Option.fold ~none:None ~some:(fun (x : agent) -> x.model)
+  in
+  let a = { a with model } in
+  output
+    {
+      s with
+      agents = a :: List.filter (fun (x : agent) -> x.project <> a.project || x.id <> a.id) s.agents;
+    }
+    (Json.obj [ ("agent", Json.str a.id) ])
+
 let apply ~operation ~now action (s : Domain.t) =
   id operation;
   match action with
@@ -235,17 +264,7 @@ let apply ~operation ~now action (s : Domain.t) =
   | Configure p ->
       ignore (project s p.id);
       project_action s p
-  | Agent a ->
-      ignore (project s a.project);
-      id a.id;
-      nonempty a.name;
-      output
-        {
-          s with
-          agents =
-            a :: List.filter (fun (x : agent) -> x.project <> a.project || x.id <> a.id) s.agents;
-        }
-        (Json.obj [ ("agent", Json.str a.id) ])
+  | Agent a -> register_agent s a
   | Create c -> create s c.project c.card c.title c.acceptance c.modules
   | Claim a -> claim operation now s a.project a.card a.agent
   | Work w ->

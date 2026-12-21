@@ -15,7 +15,7 @@ let project = function
 let description = function
   | [ "project"; "register"; p; _; _ ] -> "Created project " ^ p
   | [ "project"; "configure"; _; _; _ ] -> "Updated project configuration"
-  | [ "agent"; "register"; _; a; name ] -> "Registered or renamed " ^ a ^ " · " ^ name
+  | "agent" :: "register" :: _ :: a :: name :: _ -> "Registered or renamed " ^ a ^ " · " ^ name
   | "card" :: "create" :: _ :: c :: title :: _ -> "Created card " ^ c ^ " · " ^ title
   | [ "claim"; _; c; a ] -> a ^ " claimed " ^ c
   | [ "wait"; _; c; a; _; _ ] -> a ^ " paused " ^ c

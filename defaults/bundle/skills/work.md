@@ -128,3 +128,12 @@ Before hand-back, put every unique draft needed for recovery into the explicit s
 - Use lowercase filenames for new project files, policies, documentation and generated artifacts. Do not introduce all-caps filenames.
 - Read [the full surface-engineering classification](../surface-policy.md): culture, topology, shared things, typed flows, aspects and private detail. A module DAG is only one view.
 - Follow [spec commits and ADR delivery](../delivery-policy.md). Preserve clauses, decisions and observed acceptance in Git/PRs; update module contracts rather than adding review reports.
+
+## Declare your model
+
+Before claiming work, run `bb agent register PROJECT AGENT NAME --model MODEL`.
+Use your actual model/version (for example, `opus`), `unknown` if your runtime
+does not identify it, or `human` for a person. Never guess from your CLI name.
+`bb agent guide PROJECT AGENT` reminds you when no model is declared.
+Attempts pin the declaration: if you switch models, hand back and claim a fresh
+attempt. This lets reviewers inspect which model produced work and checks.

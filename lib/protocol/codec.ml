@@ -20,6 +20,8 @@ let project (p : project) =
      ]
     @ match p.lease with None -> [] | Some n -> [ ("claim_lease_seconds", `Int n) ])
 
+let model_fields model = Option.fold ~none:[] ~some:(fun v -> [ ("model", s v) ]) model
+
 let holding (h : holding) =
   o
     ([
@@ -28,6 +30,7 @@ let holding (h : holding) =
        ("bundle", s h.bundle);
        ("policy", s (policy_name h.policy));
      ]
+    @ model_fields h.model
     @
     match h.lease with
     | None -> []
@@ -47,7 +50,8 @@ let card (c : card) =
       ("reason", s c.reason);
     ]
 
-let agent (x : agent) = o [ ("project", s x.project); ("id", s x.id); ("name", s x.name) ]
+let agent (x : agent) =
+  o ([ ("project", s x.project); ("id", s x.id); ("name", s x.name) ] @ model_fields x.model)
 
 let resource (x : resource) =
   o
@@ -121,6 +125,7 @@ let read_lease j =
 
 let read_holding j =
   {
+    model = Option.map Json.string (Json.optional "model" j);
     agent = get "agent" j;
     attempt = get "attempt" j;
     bundle = get "bundle" j;
@@ -141,7 +146,13 @@ let read_card j =
     reason = get "reason" j;
   }
 
-let read_agent j : agent = { project = get "project" j; id = get "id" j; name = get "name" j }
+let read_agent j : agent =
+  {
+    project = get "project" j;
+    id = get "id" j;
+    name = get "name" j;
+    model = Option.map Json.string (Json.optional "model" j);
+  }
 
 let read_resource j : resource =
   {
