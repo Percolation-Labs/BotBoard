@@ -151,7 +151,7 @@ let handle_message cycle agent body live =
       else if phase = "design" then proposal cycle commit detail
       else review cycle phase actor commit live))
 
-let handle_event cycle args parent project =
+let handle_event cycle args attached parent project =
   match args with
   | "say" :: _ :: agent :: target :: body :: _ -> (
       match split_ws ~maxsplit:1 body with
@@ -160,11 +160,21 @@ let handle_event cycle args parent project =
           handle_message cycle agent body (active parent project)
       | _ -> ())
   | ("evidence" | "finish") :: _ ->
-      let commit = nth_exn args 5 "malformed check or finish event" in
+      let commit =
+        match attached with
+        | `String oid :: _ -> oid
+        | _ -> nth_exn args 5 "malformed check or finish event"
+      in
       work cycle commit
   | _ -> ()
 
-type record = { operation : string; parent : string; args : string list; row : Json.t }
+type record = {
+  operation : string;
+  parent : string;
+  args : string list;
+  attached : Json.t list;
+  row : Json.t;
+}
 
 let is_plan_v1 body = match split_ws ~maxsplit:1 body with "plan.v1" :: _ -> true | _ -> false
 
@@ -265,7 +275,7 @@ let audit ~project ~roster =
                  ("attached", Json.arr attached);
                ]
            in
-           records_rev := { operation; parent = !parent; args; row } :: !records_rev);
+           records_rev := { operation; parent = !parent; args; attached; row } :: !records_rev);
         parent := revision)
     history;
   let records = Array.of_list (List.rev !records_rev) in
@@ -275,7 +285,7 @@ let audit ~project ~roster =
   Array.iter
     (fun r ->
       if StringSet.mem r.operation removed then retracted_rev := r.operation :: !retracted_rev
-      else if not (is_retract r.args) then handle_event cycle r.args r.parent project)
+      else if not (is_retract r.args) then handle_event cycle r.args r.attached r.parent project)
     records;
   require cycle.opened "no complete agreement";
   let events = Array.to_list (Array.map (fun r -> r.row) records) in

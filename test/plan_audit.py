@@ -77,6 +77,8 @@ class Audit(unittest.TestCase):
         self.send("agree", "dev")
         self.send("open")
         self.send("iteration", "dev")
+        self.bb("check", "record", "demo", "dev", "dev", "dev", "HEAD", "unit", "passed")
+        self.bb("card", "finish", "demo", "dev", "dev", "dev", "HEAD")
         self.audit()
         self.audit(command=("audit",))
 
