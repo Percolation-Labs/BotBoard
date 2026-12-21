@@ -13,6 +13,71 @@ let accepted = function
 
 let execute ?operation request = Client.execute ~operation request
 
+let refused request expected =
+  let before = (Client.snapshot ()).board_commit in
+  (try
+     ignore (execute request);
+     failwith "Expected a completion refusal"
+   with Fault.E (Fault.Conflict message) ->
+     assert (String.starts_with ~prefix:"Commit first:" message);
+     assert (List.mem expected (String.split_on_char '"' message)));
+  assert ((Client.snapshot ()).board_commit = before)
+
+let dirty_completion holder commit =
+  let finish = Request.Finish (holder, commit) in
+  Process.write "hello.txt" "unstaged\n";
+  refused finish "hello.txt";
+  ignore (Process.git [ "add"; "hello.txt" ]);
+  Process.write "hello.txt" "hello\n";
+  refused finish "hello.txt";
+  (* Worktree matches, index does not. *)
+  ignore (Process.git [ "add"; "hello.txt" ]);
+  ignore (Process.git [ "mv"; "hello.txt"; "renamed.txt" ]);
+  refused finish "hello.txt";
+  (* Both sides of a rename matter. *)
+  ignore (Process.git [ "mv"; "renamed.txt"; "hello.txt" ]);
+  Process.write "hello.txt" "committed change\n";
+  ignore (Process.git [ "add"; "hello.txt" ]);
+  ignore (Process.git [ "commit"; "-qm"; "Changed card file" ]);
+  refused finish "hello.txt";
+  (* A clean tree cannot finish against stale card content. *)
+  Process.write "hello.txt" "hello\n";
+  ignore (Process.git [ "add"; "hello.txt" ]);
+  ignore (Process.git [ "commit"; "-qm"; "Restore card content" ])
+
+let shared_completion bundle holder commit =
+  Process.write "map.json" {|{"modules":{"app":["hello.txt","draft[1].txt","other.txt"]}}|};
+  ignore
+    (execute (Request.Configure { project = "demo"; bundle_dir = bundle; map_file = "map.json" }));
+  Process.write ".gitignore" "draft*\n";
+  Process.write "draft[1].txt" "mapped ignored draft\n";
+  refused (Request.Finish (holder, commit)) "draft[1].txt";
+  Sys.remove "draft[1].txt";
+  ignore
+    (execute
+       (Request.Create
+          {
+            project = "demo";
+            card = "other";
+            title = "Independent work";
+            acceptance = "Separate file";
+            modules = [ "app" ];
+          }));
+  let actor : Action.actor = { project = "demo"; card = "other"; agent = "ada" } in
+  let claim = execute (Request.Claim actor) |> accepted in
+  let other : Action.holder = { actor; attempt = claim.operation_id } in
+  ignore (execute (Request.Acquire { holder = other; kind = Domain.File; name = "other.txt" }));
+  Process.write "other.txt" "another card's draft\n";
+  Process.write "unrelated.txt" "unmapped independent work\n";
+  ignore (Process.git [ "add"; "unrelated.txt" ]);
+  ignore (Process.git [ "commit"; "-qm"; "Unrelated source commit" ]);
+  Unix.mkdir "nested" 0o700;
+  Unix.chdir "nested";
+  let result = execute ~operation:"typed-finish" (Request.Finish (holder, commit)) in
+  Unix.chdir "..";
+  Process.write "hello.txt" "later work\n";
+  assert (execute ~operation:"typed-finish" (Request.Finish (holder, commit)) = result)
+
 let setup bundle =
   ignore (execute (Request.Init None));
   ignore (Process.git [ "config"; "user.name"; "Typed client test" ]);
@@ -45,10 +110,12 @@ let exercise bundle =
   ignore (execute (Request.Acquire_files (holder, Request.Module "app")));
   let commit = Process.git [ "rev-parse"; "HEAD" ] in
   ignore (execute (Request.Evidence { holder; commit; check = "unit"; outcome = Domain.Passed }));
-  ignore (execute (Request.Finish (holder, commit)));
+  dirty_completion holder commit;
+  shared_completion bundle holder commit;
   let snapshot = Client.snapshot () in
-  assert ((List.hd snapshot.state.cards).status = Domain.Done);
-  assert (snapshot.state.resources = []);
+  assert (
+    (List.find (fun (c : Domain.card) -> c.id = "one") snapshot.state.cards).status = Domain.Done);
+  assert (List.for_all (fun (r : Domain.resource) -> r.card <> "one") snapshot.state.resources);
   (* An old CLI retry returns its original receipt, not a new transition. *)
   let replay = Client.run ~operation:(Some "typed-claim") [ "claim"; "demo"; "one"; "ada" ] in
   assert (replay = Response.json claim);

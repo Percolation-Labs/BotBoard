@@ -94,6 +94,52 @@ let acquire_files store (holder : Action.holder) selection =
     attached = [ Json.arr (List.map Json.str names) ];
   }
 
+let completion_paths (state : Domain.t) (holder : Action.holder) =
+  let project = holder.actor.project in
+  let card = Transition.find_card state project holder.actor.card in
+  let map = List.find (fun (p : Domain.project) -> p.id = project) state.projects in
+  let held_elsewhere path =
+    List.exists
+      (fun (r : Domain.resource) ->
+        r.project = project && r.card <> card.id && r.kind = Domain.File && r.name = path
+        && Option.fold ~none:false
+             ~some:(fun (h : Domain.holding) -> h.attempt = r.attempt)
+             (Commit_guard.live (Transition.find_card state project r.card)))
+      state.resources
+  in
+  List.concat_map (fun name -> List.assoc name map.modules) card.modules
+  |> List.sort_uniq String.compare
+  |> List.filter (fun path -> not (held_elsewhere path))
+
+let validate_workspace state = function
+  | Action.Work { holder; change = Action.Finish commit } ->
+      let paths = completion_paths state holder in
+      if paths <> [] then
+        let read args =
+          Process.git_raw args |> String.split_on_char '\000' |> List.filter (( <> ) "")
+        in
+        let diff flags =
+          read
+            ([ "diff"; "--name-only"; "--no-relative"; "--no-ext-diff"; "--no-renames"; "-z" ]
+            @ flags @ [ commit; "--" ])
+        in
+        let untracked =
+          read
+            ([ "ls-files"; "--others"; "--full-name"; "-z"; "--" ]
+            @ List.map (fun path -> ":(top,literal)" ^ path) paths)
+        in
+        let changed =
+          diff [] @ diff [ "--cached" ] @ untracked
+          |> List.filter (fun path -> List.mem path paths)
+          |> List.sort_uniq String.compare
+        in
+        if changed <> [] then
+          Fault.conflict
+            ("Commit first: card files differ from delivery commit: "
+            ^ String.concat ", " (List.map (Printf.sprintf "%S") changed)
+            ^ "; commit intended changes and supply that commit")
+  | _ -> ()
+
 let mutation store = function
   | Request.Register r -> project false r
   | Configure r -> project true r

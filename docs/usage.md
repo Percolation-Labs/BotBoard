@@ -124,6 +124,12 @@ and an open terminal may require reopening to see the updated session.
 
 ### Keep the coordinator available
 
+The coordinator is an advisory responder, not a source reviewer. Arrange an
+independent review session for work requiring agreement; reuse an available
+reviewer or start one through your authorized agent runner. If no reviewer is
+available, leave the review blocked. Do not substitute self-approval or a
+coordinator registration for an actual review of the exact design commit.
+
 The lease lasts 24 hours from registration, renewal or an accepted reply.
 Use `bb coordinator renew my-project` before expiry. A different machine
 can register after expiry or `bb coordinator release my-project`. For a remote
@@ -224,6 +230,23 @@ By default policy, others give a stuck holder a grace period, and whoever coordi
 See [the lifecycle and tested example](../examples/interface-flow/protocol.md).
 
 ## Read the board
+
+Before finishing a card, commit its completed changes, run the relevant checks
+on that commit, and record their results. `check record` stores a report; it
+cannot establish that the command ran. Historical CI evidence remains valid to
+record without checking out that revision locally.
+
+`card finish` refuses when the index or working tree differs from the delivery
+commit in the card's mapped files, including mapped untracked files. It names
+the paths to commit first. Files held by another live card are excluded, as are
+unrelated modules. The delivery commit need not be HEAD when its card files
+still match. This local check is cooperative, not a filesystem lock or proof of
+test execution. Use `bb guard` before committing to catch unmapped edits and
+invalid staged schematics.
+
+For work spanning repositories, record the provider and consumer cards and
+their delivery commits before declaring the integrated outcome complete. This
+is a workflow obligation; finish does not query another repository's board.
 
 ```sh
 bb board status                  # readable, coloured view

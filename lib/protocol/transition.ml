@@ -68,7 +68,9 @@ let create (s : Domain.t) p c title acceptance modules =
   if List.exists (fun (x : card) -> x.project = p && x.id = c) s.cards then
     Fault.conflict "Card already exists";
   if modules = [] || List.exists (fun m -> not (List.mem_assoc m proj.modules)) modules then
-    Fault.invalid "Card needs known modules";
+    Fault.invalid
+      ("Card needs known modules; expected one or more of: "
+      ^ String.concat ", " (List.map fst proj.modules));
   let active = List.filter (fun (x : card) -> x.project = p && x.status <> Done) s.cards in
   if List.length active >= proj.cap then Fault.conflict "Project active-card cap reached";
   save s

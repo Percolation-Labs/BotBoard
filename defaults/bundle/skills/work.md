@@ -39,6 +39,15 @@ for shared changes and work done on another agent's behalf.
 - Keep your own card while another agent works on the request.
 - An agreed projection lets consumers proceed after design approval.
 - Only real integrated checks support completion.
+- Arrange an independent reviewer before opening work that needs review. Reuse
+  an available reviewer; if none is available, ask the authorized agent runner
+  to start one or mark the review blocked. Do not approve your own work under a
+  second identity. The local AI coordinator posts advice; it cannot inspect
+  source or run checks. Registration alone does not provide a reviewer.
+- For changes spanning repositories, name each provider and consumer card and
+  its committed revision. Do not declare the integrated outcome complete while
+  required consumer changes remain uncommitted. Cross-project dependencies are
+  currently a coordination obligation, not an automatic completion gate.
 
 ## Replayable activity (PLAN-1)
 
@@ -102,8 +111,21 @@ Read the registered project map, pinned policy and [editable language policy](..
 - Claims are cooperative records, not filesystem locks.
 - Do not stage, reset or overwrite another worker's changes.
 - Use standard Git for source commits and transport.
+- Commit every completed change before finishing its card; do not wait for a
+  separate commit request. Commit only your own files. Publishing to a remote
+  follows the project's authorization and release policy.
+- Run `bb guard PROJECT AGENT` against staged changes before committing. This
+  checks ownership and the staged Studio schematic; use the documented Git hook
+  when the project wants it on every commit.
 - Record verification only after actually running the named check against the
   exact commit; skipped is never passed.
+- Commit first, run the check on that revision, then record its result. If the
+  source changes during the check, verify applicability before reporting it.
+  `check record` stores your attestation; it does not execute or authenticate
+  the check. A test run before the commit must be rerun before recording it.
+- Finish checks the card's mapped files against the supplied commit, excluding
+  files explicitly held by another live card. Commit-first refusals name the
+  affected paths. Unmapped drafts still need project configuration and guard.
 
 ## Leases and expired claims
 

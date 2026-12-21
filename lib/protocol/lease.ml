@@ -15,8 +15,10 @@ let reclaim ~now ~operation ~agent ~model (p : project) (c : card) =
   match (c.status, c.holding) with
   | (Doing | Waiting), Some { lease = None; _ } ->
       Fault.conflict "Attempt predates claim leases and cannot be claimed again"
-  | (Doing | Waiting), Some { lease = Some l; _ } when now < l.expires_at ->
-      Fault.conflict ("Claim is live until " ^ string_of_int l.expires_at)
+  | (Doing | Waiting), Some ({ lease = Some l; _ } as h) when now < l.expires_at ->
+      Fault.conflict
+        (Printf.sprintf "Claim is live until %d; holder %s, attempt %s; use bb agent guide %s %s"
+           l.expires_at h.agent h.attempt c.project h.agent)
   | (Doing | Waiting), Some _ ->
       {
         agent;

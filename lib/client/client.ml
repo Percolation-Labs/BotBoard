@@ -48,6 +48,7 @@ let mutate store operation request action trees =
   | None -> (
       let now = Clock.now () in
       let decision = Transition.apply ~operation ~now action state in
+      Prepare.validate_workspace state action;
       let result = Json.obj [ ("operation_id", Json.str operation); ("result", decision.output) ] in
       let state =
         { decision.state with receipts = { id = operation; request; result } :: state.receipts }
