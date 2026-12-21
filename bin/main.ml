@@ -56,14 +56,12 @@ let studio_root executable =
       let slot = Filename.dirname executable |> Filename.dirname in
       Filename.concat slot "share/botboard/studio"
 
-let studio_port = function
+let studio_port args =
+  if List.length (List.filter (( = ) "--no-open") args) > 1 then
+    Botboard.Fault.invalid "Use bb studio [--port 1024..65535] [--no-open]";
+  match List.filter (( <> ) "--no-open") args with
   | [] -> 7340
   | [ "--port"; value ] -> (
-      match int_of_string_opt value with
-      | Some port when port >= 1024 && port <= 65535 -> port
-      | _ -> Botboard.Fault.invalid "Studio port must be between 1024 and 65535")
-  | [ "--no-open" ] -> 7340
-  | [ "--port"; value; "--no-open" ] -> (
       match int_of_string_opt value with
       | Some port when port >= 1024 && port <= 65535 -> port
       | _ -> Botboard.Fault.invalid "Studio port must be between 1024 and 65535")
@@ -163,6 +161,11 @@ let run args =
           0
       | None when args = [ "--version" ] ->
           print_endline ("bb " ^ Botboard.version);
+          0
+      | None when args = [ "--build-info" ] ->
+          let executable = program_path Sys.executable_name in
+          Printf.printf "bb %s\nexecutable: %s\nexecutable digest: %s\n" Botboard.version executable
+            (Digest.to_hex (Digest.file executable));
           0
       | None -> (
           let command = Commands.normalize args in

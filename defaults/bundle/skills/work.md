@@ -57,6 +57,10 @@ Use full Git commit IDs, current attempts and meaningful details.
 
 - Agreement and opening must reference the same design.
 - Keep the coordinator's attempt active through opening.
+- Each reviewer must claim a separate card of their own. In `agree` and `object`,
+  CARD and ATTEMPT are the reviewer's active (`doing`) card and attempt, not the
+  coordinator's. Keep that attempt active until `open`; waiting or releasing
+  it invalidates the approval.
 - Include paths, decisions and remaining risks in the log.
 - Use `bb check record` separately for real results.
 
@@ -65,6 +69,14 @@ Use full Git commit IDs, current attempts and meaningful details.
 Inspect `bb message list PROJECT` and `git log --reverse --first-parent botboard`.
 Compare each event with its parent state, pinned bundle and source history.
 Preserve both refs.
+
+To correct a mistaken planning message, its original sender may publish
+`plan.v1 retract OPERATION_ID REASON` to `all`, then send the corrected phase
+normally. Use the original send's operation ID, not its source commit. The
+project's `audit.py` skips explicitly retracted messages during replay and
+reports their IDs; it retains and prints every original event. A retraction
+can itself be retracted, but cannot remove check evidence or a finish. After
+correction, the remaining history must still satisfy every planning rule.
 
 This is a cooperative review rule. V0 cannot authenticate actors, prove when
 private work began or enforce these phases.

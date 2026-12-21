@@ -90,9 +90,8 @@ let directory_parts file =
   in build "" parts
 
 let module_tree id files ?legacy () =
-  let root_files = List.filter (fun file -> not (String.contains file '/')) files in
   let legacy = Option.bind legacy (fun doc -> List.assoc_opt id (legacy_modules doc)) in
-  let root = root_node id root_files ?legacy () in
+  let root = root_node id files ?legacy () in
   let dirs = files |> List.concat_map directory_parts |> List.sort_uniq String.compare in
   let folder dir =
     let parent_dir = Filename.dirname dir in
@@ -147,13 +146,17 @@ let custom modules doc fallback =
       summary=(try string "summary" raw with _ -> ""); files;
       interfaces=optional_strings "interfaces" raw; checks=optional_strings "checks" raw;
       clauses=optional_strings "clauses" raw }) declared in
+  unique "node ID" (List.map (fun (node : node) -> node.id) additions);
+  unique "child file" (List.concat_map (fun (node : node) ->
+    if node.parent = "" then [] else node.files) additions);
   let nodes = List.fold_left (fun nodes (node : node) ->
     if node.id = node.module_id then
       List.map (fun (old : node) -> if old.id = node.id then {node with files=List.assoc node.id modules} else old) nodes
     else nodes @ [node]) roots additions in
   unique "node ID" (List.map (fun (node : node) -> node.id) nodes);
   List.iter (fun (node : node) ->
-    if node.parent <> "" && not (List.exists (fun (parent : node) -> parent.id = node.parent) nodes) then
+    if node.parent <> "" && not (List.exists (fun (parent : node) ->
+      parent.id = node.parent && parent.module_id = node.module_id) nodes) then
       invalid ("Unknown parent " ^ node.parent)) nodes;
   List.iter (fun (node : node) ->
     let rec walk seen (current : node) =

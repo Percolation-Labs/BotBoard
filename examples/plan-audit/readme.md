@@ -33,7 +33,19 @@ Follow [the message convention](../../defaults/bundle/skills/work.md).
 
 ## Failures
 
-A nonzero exit indicates incomplete history or a violation. Replay stops at the first violation. Correct the work and retain the failed history for review.
+A nonzero exit indicates incomplete history or a violation. Replay stops at the
+first uncorrected violation. The original sender can correct a mistaken planning
+message with `bb message send PROJECT AGENT all 'plan.v1 retract OPERATION_ID REASON'`,
+then send the correct phase using their own active card and attempt. The ID is
+the original message send's operation ID. Reviewers need separate active cards;
+they cannot borrow the coordinator's attempt.
+
+Retractions are explicit annotations, not deletion: output retains all original
+events and reports retracted operation IDs. Only earlier planning messages from
+the same sender and project can be retracted. A malformed retraction can itself
+be retracted. Check evidence and finishes cannot be removed this way. Replay
+still checks the remaining ordering, live attempts and approvals. This repairs
+recording mistakes; it does not certify that prematurely performed work was valid.
 
 ## Limits
 

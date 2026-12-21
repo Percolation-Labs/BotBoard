@@ -23,5 +23,8 @@ type t = { modules : string list; nodes : node list; edges : edge list; warning 
 
 val load :
   project:Yojson.Safe.t -> topology:Yojson.Safe.t option -> legacy:Yojson.Safe.t option -> t
+(** Module roots include all their mapped files. Custom non-root nodes assign
+    each file at most once; parents stay in the same module. Invalid custom
+    maps return the derived map with a warning. *)
 
 val read : git:(string list -> string Lwt.t) -> commit:string -> t Lwt.t

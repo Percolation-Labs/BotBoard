@@ -107,11 +107,40 @@ class Cycle:
             self.work(args[5])
 
 
+def retractions(records: list[tuple[str, str, list[str]]]) -> set[str]:
+    """Validate public corrections by the original sender, retaining all events.
+
+    PLAN-1 corrections name an earlier operation in this project. A later
+    correction can retract a malformed correction; no evidence is retractable.
+    Actor identity remains cooperative, just as for ordinary v0 messages.
+    """
+    earlier = {operation: (index, args) for index, (operation, _, args) in enumerate(records)}
+    removed: set[str] = set()
+    for index in range(len(records) - 1, -1, -1):
+        operation, _, args = records[index]
+        if operation in removed or args[0] != "say":
+            continue
+        words = args[4].split(maxsplit=3)
+        if words[:2] != ["plan.v1", "retract"]:
+            continue
+        require(len(words) == 4, "retraction needs operation ID and reason")
+        target = earlier.get(words[2])
+        require(target is not None and target[0] < index, "retraction must name an earlier operation")
+        assert target is not None
+        original = target[1]
+        require(args[3] == "all" and original[0] == "say"
+                and original[2] == args[2] and original[4].split()[:1] == ["plan.v1"],
+                "only the original sender can retract a planning message")
+        removed.add(words[2])
+    return removed
+
+
 def replay(project: str, roster: set[str]) -> None:
     cycle = Cycle(roster, set(git("rev-list", "HEAD").splitlines()))
     history = git("log", "--reverse", "--first-parent", "--format=%H %cI",
                   "refs/heads/botboard")
     parent = ""
+    records: list[tuple[str, str, list[str]]] = []
     for line in history.splitlines():
         revision, date = line.split()
         event = json.loads(git("show", revision + ":event.json"))
@@ -125,8 +154,14 @@ def replay(project: str, roster: set[str]) -> None:
         if args[index] == project:
             print(json.dumps(dict(board=revision, date=date, operation=event["operation_id"],
                                   args=args, attached=event["request"]["attached"])))
-            cycle.event(args, parent, project)
+            records.append((event["operation_id"], parent, args))
         parent = revision
+    removed = retractions(records)
+    for operation, parent, args in records:
+        if operation in removed:
+            print(json.dumps(dict(retracted=operation)))
+        elif not (args[0] == "say" and args[4].split()[:2] == ["plan.v1", "retract"]):
+            cycle.event(args, parent, project)
     require(cycle.opened, "no complete agreement")
     print(json.dumps(dict(open_design=cycle.design, reviewers=sorted(cycle.needed))))
 

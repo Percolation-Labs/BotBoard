@@ -42,7 +42,7 @@ class Audit(unittest.TestCase):
         self.assertEqual(int(error is not None), result.returncode, result.stderr)
         rows = [json.loads(line) for line in result.stdout.splitlines()]
         self.assertEqual(["project", "register", "demo"], rows[0]["args"][:3])
-        self.assertTrue(any(row["args"][:2] == ["card", "create"] for row in rows[:-1]))
+        self.assertTrue(any(row.get("args", [])[:2] == ["card", "create"] for row in rows[:-1]))
         last = rows[-1]
         self.assertEqual(error, last.get("error"))
         if not error:
@@ -74,6 +74,27 @@ class Audit(unittest.TestCase):
         self.send("agree", "dev")
         self.send("open")
         self.send("iteration", "dev")
+        self.audit()
+
+    def test_retract_mistake_then_review(self):
+        self.bb("--operation", "mistake", "message", "send", "demo", "dev", "all",
+                f"plan.v1 agree you you {self.rev} borrowed attempt")
+        self.audit("inactive attempt")
+        self.bb("message", "send", "demo", "dev", "all", "plan.v1 retract mistake wrong attempt")
+        self.send("agree", "dev")
+        self.send("open")
+        self.audit()
+
+    def test_retract_wrong_sender_and_repair(self):
+        self.bb("--operation", "mistake", "message", "send", "demo", "dev", "all",
+                f"plan.v1 agree you you {self.rev} borrowed attempt")
+        self.bb("--operation", "bad-correction", "message", "send", "demo", "you", "all",
+                "plan.v1 retract mistake wrong sender")
+        self.audit("only the original sender can retract a planning message")
+        self.bb("message", "send", "demo", "you", "all", "plan.v1 retract bad-correction correction")
+        self.bb("message", "send", "demo", "dev", "all", "plan.v1 retract mistake wrong attempt")
+        self.send("agree", "dev")
+        self.send("open")
         self.audit()
 
 
