@@ -116,7 +116,9 @@ let validate_workspace state = function
       let paths = completion_paths state holder in
       if paths <> [] then
         let read args =
-          Process.git_raw args |> String.split_on_char '\000' |> List.filter (( <> ) "")
+          Process.git_raw ~env:[ ("GIT_OPTIONAL_LOCKS", "0") ] args
+          |> String.split_on_char '\000'
+          |> List.filter (( <> ) "")
         in
         let diff flags =
           read

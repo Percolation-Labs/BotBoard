@@ -15,13 +15,15 @@ let execute ?operation request = Client.execute ~operation request
 
 let refused request expected =
   let before = (Client.snapshot ()).board_commit in
+  let index = Process.read ".git/index" in
   (try
      ignore (execute request);
      failwith "Expected a completion refusal"
    with Fault.E (Fault.Conflict message) ->
      assert (String.starts_with ~prefix:"Commit first:" message);
      assert (List.mem expected (String.split_on_char '"' message)));
-  assert ((Client.snapshot ()).board_commit = before)
+  assert ((Client.snapshot ()).board_commit = before);
+  assert (Process.read ".git/index" = index)
 
 let dirty_completion holder commit =
   let finish = Request.Finish (holder, commit) in
@@ -71,10 +73,13 @@ let shared_completion bundle holder commit =
   Process.write "unrelated.txt" "unmapped independent work\n";
   ignore (Process.git [ "add"; "unrelated.txt" ]);
   ignore (Process.git [ "commit"; "-qm"; "Unrelated source commit" ]);
+  Process.write "hello.txt" "hello\n";
+  let index = Process.read ".git/index" in
   Unix.mkdir "nested" 0o700;
   Unix.chdir "nested";
   let result = execute ~operation:"typed-finish" (Request.Finish (holder, commit)) in
   Unix.chdir "..";
+  assert (Process.read ".git/index" = index);
   Process.write "hello.txt" "later work\n";
   assert (execute ~operation:"typed-finish" (Request.Finish (holder, commit)) = result)
 
