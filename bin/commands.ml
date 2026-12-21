@@ -61,8 +61,13 @@ let groups =
     ( "resource",
       "Hold an exact file or interface",
       [
-        ( "acquire <project> <card> <agent> <attempt> <file|contract> <resource>",
-          "Record resource ownership" );
+        ( "acquire <project> <card> <agent> <attempt> file <path>...",
+          "Acquire all named files or none, in one board commit" );
+        ( "acquire <project> <card> <agent> <attempt> --staged",
+          "Acquire all staged paths, including both sides of renames" );
+        ( "acquire <project> <card> <agent> <attempt> --module <module>",
+          "Acquire the registered module's files within the card's scope" );
+        ("acquire <project> <card> <agent> <attempt> contract <module>", "Record contract ownership");
       ] );
     ( "check",
       "Record results of checks you have run",

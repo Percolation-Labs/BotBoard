@@ -42,6 +42,7 @@ let exercise bundle =
   let claim = execute ~operation:"typed-claim" (Request.Claim actor) in
   let holder : Action.holder = { actor; attempt = (accepted claim).operation_id } in
   ignore (execute (Request.Acquire { holder; kind = Domain.File; name = "hello.txt" }));
+  ignore (execute (Request.Acquire_files (holder, Request.Module "app")));
   let commit = Process.git [ "rev-parse"; "HEAD" ] in
   ignore (execute (Request.Evidence { holder; commit; check = "unit"; outcome = Domain.Passed }));
   ignore (execute (Request.Finish (holder, commit)));

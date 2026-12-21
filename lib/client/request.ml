@@ -1,6 +1,7 @@
 type project_files = { project : string; bundle_dir : string; map_file : string }
 type export = { project : string; destination : string }
 type restore = { project : string; card : string; destination : string }
+type files = Named of string list | Staged | Module of string
 
 type t =
   | Init of string option
@@ -20,6 +21,7 @@ type t =
   | Hand_back of Action.holder * string
   | Finish of Action.holder * string
   | Acquire of Action.acquisition
+  | Acquire_files of Action.holder * files
   | Evidence of Action.report
   | Coordinate of string * Role.command
   | Message of Action.message
@@ -28,6 +30,16 @@ let actor project card agent : Action.actor = { project; card; agent }
 
 let holder project card agent attempt : Action.holder =
   { actor = actor project card agent; attempt }
+
+let acquisition = function
+  | [ p; c; a; attempt; "--staged" ] -> Acquire_files (holder p c a attempt, Staged)
+  | [ p; c; a; attempt; "--module"; name ] -> Acquire_files (holder p c a attempt, Module name)
+  | [ p; c; a; attempt; kind; name ] ->
+      Acquire { holder = holder p c a attempt; kind = Domain.resource_kind kind; name }
+  | p :: c :: a :: attempt :: "file" :: names -> Acquire_files (holder p c a attempt, Named names)
+  | _ ->
+      Fault.invalid
+        "Use bb resource acquire PROJECT CARD AGENT ATTEMPT file PATH... | --staged | --module NAME"
 
 let parse = function
   | [ "init" ] -> Init None
@@ -50,8 +62,7 @@ let parse = function
   | [ "resume"; p; c; a; attempt ] -> Resume (holder p c a attempt)
   | [ "hand-back"; p; c; a; attempt; dir ] -> Hand_back (holder p c a attempt, dir)
   | [ "finish"; p; c; a; attempt; commit ] -> Finish (holder p c a attempt, commit)
-  | [ "acquire"; p; c; a; attempt; kind; name ] ->
-      Acquire { holder = holder p c a attempt; kind = Domain.resource_kind kind; name }
+  | "acquire" :: args -> acquisition args
   | [ "evidence"; p; c; a; attempt; commit; check; outcome ] ->
       Evidence { holder = holder p c a attempt; commit; check; outcome = Domain.outcome outcome }
   | [ "say"; project; actor; target; text ] -> Message { project; actor; target; text }
@@ -79,6 +90,13 @@ let arguments = function
   | Hand_back (h, dir) -> ("hand-back" :: holder_args h) @ [ dir ]
   | Finish (h, commit) -> ("finish" :: holder_args h) @ [ commit ]
   | Acquire r -> ("acquire" :: holder_args r.holder) @ [ Domain.resource_kind_name r.kind; r.name ]
+  | Acquire_files (h, selection) -> (
+      ("acquire" :: holder_args h)
+      @
+      match selection with
+      | Named names -> "file" :: names
+      | Staged -> [ "--staged" ]
+      | Module name -> [ "--module"; name ])
   | Evidence r ->
       ("evidence" :: holder_args r.holder) @ [ r.commit; r.check; Domain.outcome_name r.outcome ]
   | Coordinate (project, command) -> Role.arguments project command

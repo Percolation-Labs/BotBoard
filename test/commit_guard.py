@@ -135,6 +135,76 @@ class CommitGuard(unittest.TestCase):
         self.git("commit", "-qm", "held")
         self.assertNotEqual(head, self.git("rev-parse", "HEAD").stdout)
 
+    def bulk(self, *selection, operation="bulk", code=0):
+        return self.call("--operation", operation, "resource", "acquire", "demo", "mine",
+                         "you", self.mine, *selection, code=code)
+
+    def test_bulk_one_commit_and_retry(self):
+        """C2-BULK-1: a duplicate-free set has one receipt and one publication."""
+        before = self.git("rev-parse", "botboard").stdout.strip()
+        source = self.git("rev-parse", "HEAD").stdout
+        index = (self.repo / ".git/index").read_bytes()
+        result = self.bulk("file", "b.txt", "a.txt", "a.txt")
+        self.assertEqual(["a.txt", "b.txt"], result["result"]["resources"])
+        self.assertEqual("1", self.git("rev-list", "--count", before + "..botboard").stdout.strip())
+        accepted = self.git("rev-parse", "botboard").stdout
+        self.assertEqual(result, self.bulk("file", "b.txt", "a.txt", "a.txt"))
+        self.assertEqual(accepted, self.git("rev-parse", "botboard").stdout)
+        self.assertEqual(source, self.git("rev-parse", "HEAD").stdout)
+        self.assertEqual(index, (self.repo / ".git/index").read_bytes())
+
+    def test_bulk_conflicts_are_atomic_and_named(self):
+        """C2-BULK-1: scope and ownership failures cannot publish a valid prefix."""
+        theirs = self.claim("theirs", "other")
+        self.hold("b.txt", "theirs", "other", theirs)
+        before = self.git("rev-parse", "botboard").stdout
+        index = (self.repo / ".git/index").read_bytes()
+        failure = self.bulk("file", "a.txt", "b.txt", "unmapped.txt", code=3)
+        self.assertIn("b.txt: Resource held by another attempt", failure.stderr)
+        self.assertIn("unmapped.txt: Resource outside permitted surface", failure.stderr)
+        self.assertEqual(before, self.git("rev-parse", "botboard").stdout)
+        self.assertEqual(index, (self.repo / ".git/index").read_bytes())
+        resources = self.call("board", "status")["state"]["resources"]
+        self.assertEqual(["b.txt"], [r["name"] for r in resources])
+
+    def test_bulk_staged_selection_and_changed_retry(self):
+        """C2-BULK-1: selectors bind the observed paths, never the live index."""
+        before = self.git("rev-parse", "botboard").stdout
+        self.bulk("--staged", code=2)
+        self.assertEqual(before, self.git("rev-parse", "botboard").stdout)
+        self.stage("a.txt")
+        first = self.bulk("--staged")
+        self.assertEqual(["a.txt"], first["result"]["resources"])
+        self.assertEqual(first, self.bulk("--staged"))
+        self.stage("b.txt")
+        before = self.git("rev-parse", "botboard").stdout
+        self.assertIn("Operation ID already used", self.bulk("--staged", code=3).stderr)
+        self.assertEqual(before, self.git("rev-parse", "botboard").stdout)
+        result = self.bulk("--staged", operation="more")
+        self.assertEqual(["a.txt", "b.txt"], result["result"]["resources"])
+        self.assertEqual(2, len(self.call("guard", "demo", "you")["checked"]))
+
+    def test_bulk_staged_rename_and_module(self):
+        """C2-BULK-1: reuse guard rename paths and the registered module inventory."""
+        self.git("rm", "b.txt")
+        self.git("commit", "-qm", "Remove rename destination")
+        self.git("mv", "a.txt", "b.txt")
+        self.assertTrue(self.git("diff", "--cached", "--name-status").stdout.startswith("R"))
+        result = self.bulk("--staged")
+        self.assertEqual(["a.txt", "b.txt"], result["result"]["resources"])
+        self.call("guard", "demo", "you")
+        result = self.bulk("--module", "project", operation="module")
+        project = self.call("board", "status")["state"]["projects"][0]
+        self.assertEqual(sorted(project["modules"]["project"]), result["result"]["resources"])
+
+    def test_bulk_rejects_stale_attempt(self):
+        """C2-BULK-1: the bulk path grants no authority to a superseded holder."""
+        card = next(c for c in self.call("board", "status")["state"]["cards"] if c["id"] == "mine")
+        self.call("card", "claim", "demo", "mine", "other", now=card["holding"]["expires_at"])
+        before = self.git("rev-parse", "botboard").stdout
+        self.assertIn("Current holder", self.bulk("file", "a.txt", "b.txt", code=3).stderr)
+        self.assertEqual(before, self.git("rev-parse", "botboard").stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

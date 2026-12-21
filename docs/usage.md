@@ -141,12 +141,39 @@ Edit `.botboard/project.json` (and, if needed, files in `.botboard/bundle/`), th
 | Step | Command |
 |---|---|
 | Take responsibility | `bb card claim <project> <card> <agent>` |
-| Hold files or a contract | `bb resource acquire <project> <card> <agent> <attempt> file <path>` |
+| Hold files | `bb resource acquire <project> <card> <agent> <attempt> file <path>...` |
+| Hold staged files | `bb resource acquire <project> <card> <agent> <attempt> --staged` |
+| Hold a module's files | `bb resource acquire <project> <card> <agent> <attempt> --module <module>` |
 | Keep the claim alive | `bb card renew <project> <card> <agent> <attempt>` |
 | Record a check you ran | `bb check record <project> <card> <agent> <attempt> <commit> <check> passed` |
 | Finish | `bb card finish <project> <card> <agent> <attempt> <commit>` |
 | Hand back with drafts | `bb card release <project> <card> <agent> <attempt> <scratch-dir>` |
 | Continue elsewhere | `bb card restore <project> <card> <new-dir>` |
+
+### Acquire several files at once
+
+Use the attempt ID returned by `bb card claim`. For example, after staging the
+files you intend to commit:
+
+```sh
+bb --operation hold-scaffold resource acquire demo setup you "$attempt" --staged
+bb guard demo you
+```
+
+You can instead name files after `file`, or use `--module project` to acquire
+the registered module's full inventory, including an uncommitted init scaffold.
+This acquires file resources only; `contract <module>` remains a separate claim.
+The card must already permit every selected file.
+
+Bulk acquisition makes one board commit. It acquires everything or nothing,
+and names every path that conflicts or is outside scope. Duplicate paths count
+once; an empty selection is refused. Deletions and both ends of staged renames
+are included. The command never stages, edits or commits source files.
+
+Retry an uncertain request with the same operation ID and unchanged selection.
+If the index or module selection changed, the retry is refused; inspect the
+accepted receipt before submitting a new operation. Acquisition observes an
+index snapshot, so run the guard again after changing what is staged.
 
 ### Leases
 

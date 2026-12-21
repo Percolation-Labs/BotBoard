@@ -52,6 +52,35 @@ let checkpoint store (holder : Action.holder) directory =
     attached = [ Json.str tree ];
   }
 
+let module_files store project name =
+  let state =
+    match Store.read store with
+    | Some (_, state) -> state
+    | None -> Fault.invalid "No board; run bb init first"
+  in
+  match List.find_opt (fun (p : Domain.project) -> p.id = project) state.projects with
+  | None -> Fault.invalid "Unknown project"
+  | Some p -> (
+      match List.assoc_opt name p.modules with
+      | Some files -> files
+      | None -> Fault.invalid ("Unknown module " ^ name))
+
+let acquire_files store (holder : Action.holder) selection =
+  let names =
+    match selection with
+    | Request.Named names -> names
+    | Staged ->
+        ignore (bound_commit store holder.actor.project "HEAD");
+        Staged.changes () |> List.concat_map snd
+    | Module name -> module_files store holder.actor.project name
+  in
+  let names = List.sort_uniq String.compare names in
+  if names = [] then Fault.invalid "No files selected for acquisition";
+  {
+    (plain (Action.Acquire_files (holder, names))) with
+    attached = [ Json.arr (List.map Json.str names) ];
+  }
+
 let mutation store = function
   | Request.Register r -> project false r
   | Configure r -> project true r
@@ -66,6 +95,7 @@ let mutation store = function
       let commit = bound_commit store h.actor.project spec in
       { (work h (Action.Finish commit)) with attached = [ Json.str commit ] }
   | Acquire r -> plain (Action.Acquire r)
+  | Acquire_files (holder, selection) -> acquire_files store holder selection
   | Evidence r ->
       let commit = bound_commit store r.holder.actor.project r.commit in
       { (plain (Action.Evidence { r with commit })) with attached = [ Json.str commit ] }

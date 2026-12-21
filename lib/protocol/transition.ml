@@ -155,6 +155,25 @@ let acquire (s : Domain.t) p c actor attempt kind name =
   output { s with resources }
     (Json.obj [ ("resource", Json.str name); ("attempt", Json.str attempt) ])
 
+let acquire_files (s : Domain.t) (h : Action.holder) names =
+  let a = h.actor in
+  ignore (holder (find_card s a.project a.card) a.agent h.attempt);
+  let names = List.sort_uniq String.compare names in
+  if names = [] then Fault.invalid "No files selected for acquisition";
+  let state, conflicts =
+    List.fold_left
+      (fun (state, conflicts) name ->
+        try
+          let result = acquire state a.project a.card a.agent h.attempt File name in
+          (result.state, conflicts)
+        with Fault.E (Fault.Conflict reason) -> (state, (name ^ ": " ^ reason) :: conflicts))
+      (s, []) names
+  in
+  if conflicts <> [] then Fault.conflict (String.concat "; " (List.rev conflicts));
+  output state
+    (Json.obj
+       [ ("resources", Json.arr (List.map Json.str names)); ("attempt", Json.str h.attempt) ])
+
 let evidence (s : Domain.t) p c actor attempt commit check outcome =
   ignore (holder (find_card s p c) actor attempt);
   nonempty check;
@@ -216,6 +235,7 @@ let apply ~operation ~now action (s : Domain.t) =
       let h = r.holder in
       let a = h.actor in
       acquire s a.project a.card a.agent h.attempt r.kind r.name
+  | Acquire_files (h, names) -> acquire_files s h names
   | Evidence r ->
       let h = r.holder in
       let a = h.actor in

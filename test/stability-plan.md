@@ -25,6 +25,7 @@ A finite coverage argument for the implemented protocol, not a proof that arbitr
 | Request identity | fresh/same-ID-same-input/same-ID-changed-input; 0/1/64/65-byte IDs; blank/Unicode/control-containing text | Boundary table with accepted-tip/source invariants. Every mutating request family replayed, including captured registration/configuration/hand-back inputs. |
 | Scoped reads | known empty/known populated/unknown project × messages/instructions | Explicit cases; read-only board/source invariant. |
 | Commit guard | held/unheld/other-holder/unmapped × modify/add/delete/rename (both paths) × empty index; explicit/configured/missing agent; unreadable board; real pre-commit hook | `commit_guard.py` through real Git; refusals preserve board tip and index bytes. |
+| Bulk file acquisition | explicit duplicates/staged/module; empty selection; mixed valid/conflicting/unmapped paths; changed selection on retry; stale holder; rename endpoints | `commit_guard.py`: one publication, replay without a new commit, full conflict diagnostics and no partial state on refusal (C2-BULK-1). |
 | Capacity and scope | cap−1/cap/cap+1; mapped/unmapped file; same/different module; active/inactive map edit | Boundary and sequence cases. |
 | Batch interactions | independent messages; duplicate delivery; same-ID conflicting messages; competing claims; hand-back/reclaim/stale writes | Contended groups under local and remote authority. Validate winners/receipts then explicitly retry only rejected independent operations. No production auto-retry. |
 | Sequential order | evidence pass→fail→pass; policy change before/after claim; resources→wait→resume→handoff→new claim; terminal state retries | Deterministic sequences with checks after every operation, plus independent-operation order permutations. |
@@ -44,7 +45,7 @@ Same-board contention is checked under both authority modes; independent work an
 
 ### What "batch" means
 
-Batch means caller-issued operations arriving concurrently or sequentially; v0 has no atomic multi-command transaction.
+Batch means caller-issued operations arriving concurrently or sequentially; v0 has no atomic multi-command transaction. C2-BULK-1 is one atomic file-acquisition operation, not a multi-command batch.
 
 - The expected result is a valid accepted prefix with explicit conflicts and recoverable retries, not all-or-nothing batch rollback.
 - Wall-clock winner order is deliberately not asserted.

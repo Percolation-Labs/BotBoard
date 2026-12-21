@@ -23,6 +23,7 @@ type t =
   | Claim of actor
   | Work of work
   | Acquire of acquisition
+  | Acquire_files of holder * string list
   | Evidence of report
   | Coordinate of string * Role.command
   | Message of message

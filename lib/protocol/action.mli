@@ -23,6 +23,10 @@ type t =
   | Claim of actor
   | Work of work
   | Acquire of acquisition
+  | Acquire_files of holder * string list
+      (** One nonempty file set, acquired atomically using ordinary acquisition rules. Duplicates
+          are ignored. Any conflict rejects the entire set and names each conflicting path; no
+          partial decision is returned. *)
   | Evidence of report
   | Coordinate of string * Role.command
   | Message of message
