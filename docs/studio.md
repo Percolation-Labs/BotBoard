@@ -24,6 +24,7 @@ Then choose one launch command:
 bb studio
 bb studio --port 7350
 bb studio --no-open
+bb studio --no-open --port 7350
 ```
 
 The command starts the bundled local server with the current Git root, serves its bundled web assets and opens `http://127.0.0.1:7340/` unless `--no-open` is supplied. Repeated launches reuse the running project’s port. An explicit different `--port` requires stopping that server first. Each project gets its own server state and derives its schematic from that project's `.botboard/project.json`; it does not use a checked-in Studio fixture. `BB_BIN` can select a specific compatible `bb` executable for local development and acceptance runs.
@@ -79,6 +80,60 @@ changing that project's port.
 
 Projects can describe software modules, services, infrastructure layers, data flows or other systems: nodes are named parts, edges are relationships, files are optional source links, and interfaces describe the boundary. A schematic may be absent; Studio then offers the project's mapped modules as its starting surfaces. Legacy `surfaces.json` remains readable for existing projects.
 
+For example, if the `project` module in `.botboard/project.json` owns
+`src/api.ml`, `src/api.mli` and `src/store.ml`, this is a complete
+`.botboard/studio.json`:
+
+```json
+{
+  "format": 1,
+  "nodes": [
+    {
+      "id": "project/api",
+      "module": "project",
+      "parent": "project",
+      "name": "API",
+      "summary": "Accept requests and call storage",
+      "files": ["src/api.ml", "src/api.mli"],
+      "interfaces": ["src/api.mli"],
+      "checks": ["api"],
+      "clauses": ["API-1"]
+    },
+    {
+      "id": "project/store",
+      "module": "project",
+      "parent": "project",
+      "name": "Storage",
+      "files": ["src/store.ml"]
+    }
+  ],
+  "edges": [
+    {
+      "id": "api-store",
+      "from": "project/api",
+      "to": "project/store",
+      "name": "Persists requests",
+      "summary": "API calls the storage boundary",
+      "checks": ["api"]
+    }
+  ]
+}
+```
+
+`format: 1` and the `nodes` array are required; `edges` defaults to an empty
+array. Each node requires an `id`; a non-root node also needs a `parent` in the
+same module. `module` defaults to the part of the ID before `/`. Names and
+summaries are optional; `files`, `interfaces`, `checks` and `clauses` default to
+empty arrays. Module roots are created automatically and include all mapped
+files; declaring a root customizes its labels, not its file ownership.
+Each edge requires a unique `id`, `from` and `to`; both endpoints must exist.
+Its `name`, `summary` and `checks` are optional.
+
+Node IDs are unique. A file can belong to only one declared non-root node,
+including across nesting levels; the module root remains the full inventory.
+Parents cannot form cycles or cross modules. Unknown fields are rejected.
+Commit both map files to make the new schematic visible.
+
 ## MCP connection
 
 Studio serves its local MCP endpoint at `/mcp` on the same loopback host and port as the web UI. The tool catalog is generated into the packaged static assets at build time, so an installed server does not run Node to answer MCP requests. It listens only on loopback. The server creates a private `.studio-token` in the project root; MCP clients must send it as `Authorization: Bearer <token>`.
@@ -92,6 +147,10 @@ at most 1 MiB. Both count incoming chunks and return HTTP 413 as soon as the
 budget is exceeded, without waiting for the rest of the body. Body reads
 have a 30-second deadline and return HTTP 408 on expiry. These are body limits,
 not caps on connections, headers or work performed by an accepted command.
+Authorization and origin checks can reject a request before reading its body;
+an unauthorized oversized UI command therefore returns 403 rather than 413.
+Exercise body-limit checks with valid credentials or the required same-origin
+UI headers. Error precedence is not identical across the UI and MCP routes.
 
 ## Voice acknowledgements and follow-up reviews
 
