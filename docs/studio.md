@@ -36,6 +36,24 @@ printed URL if your browser did not open automatically. If the port is already
 in use, choose another with `bb studio --port 7350`. `bb board open` is a
 separate, read-only HTML snapshot; Studio is the live project UI.
 
+### Workspace and appearance
+
+The sidebar opens Map, Agents, Cards, Reviews, Specs, Decisions and History.
+Collapse it using the button beside the logo; when collapsed, the same button
+sits below the logo and the navigation icons keep their labels as tooltips.
+**Controls** lives at the bottom of the sidebar and reveals write and draft
+actions. It starts off; search, evidence and read-only navigation remain available.
+
+Use **Dark mode** or **Light mode** in the sidebar to change the palette,
+including the schematic and source reader. Studio initially follows the system
+theme, then remembers your choice in this browser. Sidebar and Controls settings
+are also local preferences; they do not change another participant's shared view.
+
+Cards keep completed work collapsed beneath active lanes. Specs, Decisions and
+History keep their dashboard and index alongside the selected record, including
+source, diffs and historical maps. On narrow screens, the detail panel follows
+the index. Back returns to the filtered list and restores its selected row.
+
 ### First steps
 
 **Clause: STUDIO-START-1.** A freshly initialized project opens its board even

@@ -87,7 +87,11 @@
       "bin/studio/web/map.tsx",
       "bin/studio/web/reader.css",
       "bin/studio/web/reader.tsx",
+      "bin/studio/web/records.tsx",
+      "bin/studio/web/shell.css",
+      "bin/studio/web/shell.tsx",
       "bin/studio/web/style.css",
+      "bin/studio/web/theme.css",
       "bin/studio/web/view.ts",
       "bin/terminal.ml",
       "bin/terminal.mli",
@@ -267,6 +271,7 @@
       "site/logo.svg"
     ],
     "tests": [
+      "bin/studio/runner/test_runner.ml",
       "test/README.md",
       "test/agent_guide.py",
       "test/board_paging.cjs",
@@ -292,6 +297,7 @@
       "test/stability_matrix.py",
       "test/stability_support.py",
       "test/state_validation.py",
+      "test/studio_startup.py",
       "test/surface_board.py",
       "test/typed_client.ml",
       "test/v1-acceptance.md"

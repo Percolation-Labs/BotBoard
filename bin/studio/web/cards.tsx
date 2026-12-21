@@ -169,7 +169,7 @@ function Tile({entry,screen}:{entry:Entry,screen:Screen}) {
     {info.state!=='done' && <span className={'excerpt '+info.state}>{info.reason || info.acceptance}</span>}
     <span className="ticket-foot">
       {info.modules.map(m=><span key={m} className={'tag '+m}>{m}</span>)}
-      {info.owner && <span className="owner"><Icon name={info.owner} size={16}/>{info.owner}</span>}
+      {info.owner && <span className="owner"><Icon name="agent" size={16}/>{info.owner}</span>}
     </span>
   </button>
 }
@@ -177,7 +177,7 @@ function Tile({entry,screen}:{entry:Entry,screen:Screen}) {
 function Lane({state,rows,screen}:{state:State,rows:Entry[],screen:Screen}){
   return <section className="lane" data-state={state} aria-label={titles[state]}>
     <h3>{state==='doing' ?
-      <span className="state" role="img" title={titles.doing} aria-label={titles.doing}><Icon name="doing"/></span> :
+      <span className="state" role="img" title={titles.doing} aria-label={titles.doing}><Icon name="doing"/>In progress</span> :
       <StateLabel state={state}/>}<span>{rows.length}</span></h3>
     <div className="pile">
       {rows.map(entry=><Tile key={entry.item.id} entry={entry} screen={screen}/>)}
@@ -272,7 +272,7 @@ export function Kanban(screen:BoardProps){
   if(rows.some(e=>e.info.state==='unknown'))lanes.push('unknown')
   const done=rows.filter(e=>e.info.state==='done')
   return <section className="kanban list" inert={screen.busy} ref={board} aria-label="Card board">
-    <div className="board-bar"><h2>Cards</h2><span>{rows.length-done.length} active</span>{screen.controls && <NewCard/>}</div>
+    <div className="board-bar"><h2 className="sr">Cards</h2><span>{rows.length-done.length} active</span>{screen.controls && <NewCard/>}</div>
     <BoardStatus {...screen}/>
     <div className="lanes">
       {lanes.map(state=><Lane key={state} state={state} screen={screen} rows={rows.filter(e=>e.info.state===state)}/>)}

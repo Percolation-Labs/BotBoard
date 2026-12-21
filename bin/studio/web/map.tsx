@@ -39,7 +39,7 @@ function Crossing(props: EdgeProps<Edge<Data>>) {
   const value = <Icon name={isDraft(item)?"draft":item.status} size={23}/>
   return <>
     <BaseEdge path={path} markerEnd={props.markerEnd} interactionWidth={44}
-      style={{strokeDasharray:isDraft(item)?"6 5":undefined,stroke:isDraft(item)?"#ffc17c":active?'#69eff8':'#6994ac',strokeWidth:active?3:2}}/>
+      style={{strokeDasharray:isDraft(item)?"6 5":undefined,stroke:isDraft(item)?"var(--warning)":active?'var(--accent)':'var(--map-edge)',strokeWidth:active?3:2}}/>
     <EdgeLabelRenderer>
       <button className={'crossing nodrag nopan ' + item.status} aria-pressed={active}
         title={item.name + ' · ' + caption(item)} aria-label={item.name + ' · ' + caption(item)}
@@ -120,7 +120,7 @@ export function Graph({view,send,controls}:Screen & {controls:boolean}) {
   }))
   const links = edges.map(item=>({
     id:item.id,source:item.from,target:item.to,type:'use',data:data(item),focusable:false,
-    markerEnd:{type:MarkerType.ArrowClosed,color:'#80b5cc',width:14,height:14}
+    markerEnd:{type:MarkerType.ArrowClosed,color:'var(--map-edge)',width:14,height:14}
   }))
   const crumbs=trail(view.items,view.scope)
   return <div className="graph">

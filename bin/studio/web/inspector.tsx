@@ -23,7 +23,7 @@ function AgentCard({item,view,send}:Screen & {item:Item}){
   return <button className="choice agent-card" aria-haspopup="dialog" data-id={item.id} data-role={id}
     aria-pressed={view.selected===item.id} onClick={()=>send('show',item.id)}>
     <span className="agent-head">
-      <span className="portrait"><Icon name={id} size={23}/></span>
+      <span className="portrait"><Icon name="agent" size={23}/></span>
       <span className="identity"><strong>{item.name}</strong><small>{role}</small></span>
       <span className="held">{held.length} held</span>
     </span>
@@ -66,7 +66,7 @@ export function List(screen:Screen){
       list.scrollTop+=rect.top-container.top-54
   },[view.selected, view.query])
   return <section ref={index} className="card list">
-    <div className="listhead"><h2>{group?.name ?? (view.query?'Results for “'+view.query+'”':'Project index')}</h2>
+    <div className="listhead"><h2 className={group?"sr":undefined}>{group?.name ?? (view.query?'Results for “'+view.query+'”':'Project index')}</h2>
       <span>{items.length}</span></div>
     {group && <p className="note">{group.note}</p>}
     {group?.query==='@agents' && <BoardStatus {...screen}/>}
@@ -95,7 +95,7 @@ function ItemDetail({item,view,send,controls}:Screen & {item:Item;controls:boole
     {item.id.startsWith('card/') ? <div className="card-status">
       <AssignmentState card={item} view={view}/><code>{item.id.slice(5)}</code>
     </div> : <small>Selected {work(item)?.label.toLowerCase() ?? item.kind}</small>}
-    <h2>{agent && <Icon name={item.id.slice(6)}/>} {item.name}</h2>
+    <h2>{agent && <Icon name="agent"/>} {item.name}</h2>
     {item.id.startsWith('card/') ? <CardFacts item={item}/> : <p>{agent?item.summary.split(' · ')[0]:timestamp(item.summary)}</p>}
     {item.id.startsWith('agent/') && <Assignments item={item} view={view} send={send}/>}
     {item.kind==='node' && <>

@@ -1,40 +1,40 @@
-.graph{position:relative;min-width:0;background:radial-gradient(ellipse,#13364e,#0b1a2b 85%);border-radius:12px;overflow:hidden;min-height:490px}
+.graph{position:relative;min-width:0;background:radial-gradient(var(--dot) .7px,transparent .7px) 0 0/18px 18px,var(--paper);border:1px solid var(--line);overflow:hidden;min-height:490px}
 .graph .react-flow{position:absolute!important;inset:0}
 .graph .react-flow__handle{opacity:0;pointer-events:none}
-.maptitle,.legend{position:absolute;left:24px;color:#b6cfde;font-size:12px;pointer-events:none;z-index:2}
-.maptitle{right:24px;top:22px;display:flex;justify-content:space-between}
-.legend{display:flex;align-items:center;gap:7px;left:auto;bottom:12px;right:72px;font-size:13px}
-.module,.crossing{background:#152f44;color:#eff8ff;border:1.5px solid #4b778f}
-.module{pointer-events:auto;width:226px;height:76px;border-radius:16px;display:flex;align-items:stretch;padding:0;overflow:hidden}
+.maptitle,.legend{position:absolute;color:var(--muted);font-size:12px;pointer-events:none;z-index:2}
+.maptitle{left:16px;right:16px;top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.legend{display:flex;align-items:center;gap:7px;bottom:16px;right:72px;font-size:12px;background:var(--paper);padding:4px}
+.module,.crossing{background:var(--surface);color:var(--ink);border:1px solid var(--map-edge)}
+.module{pointer-events:auto;width:226px;height:76px;border-radius:0;display:flex;align-items:stretch;padding:0;overflow:hidden}
 .module-main,.module-open{color:inherit;background:transparent;border:0;cursor:pointer;min-height:44px}
-.module-main{flex:1;min-width:0;text-align:left;display:flex;align-items:center;gap:12px;padding:12px;font-size:16px;text-transform:capitalize}
+.module-main{flex:1;min-width:0;text-align:left;display:flex;align-items:center;gap:10px;padding:12px;font-size:14px;text-transform:capitalize}
+.module-main svg{flex:none}
 .module-main span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.module-open{width:56px;display:grid;place-items:center;border-left:1px solid #4b778f66}
-.module-open:hover{background:#25516b}
-.module svg{color:#70e0eb}
-.module small{display:block;font-size:12px;font-weight:400;color:#b1c9dc;margin-top:5px;text-transform:none}
-.module:hover,.crossing:hover,.module-main[aria-pressed=true],.crossing[aria-pressed=true]{border-color:#6eeef1;box-shadow:0 0 0 2px #67f6ff66,0 0 40px #55ffff29}
-.crossing{position:absolute;pointer-events:auto;border-radius:14px;display:grid;place-items:center;height:56px;width:56px;background:#0e2335;font-size:25px;box-shadow:0 0 0 6px #4c82953d}
-.crossing[aria-pressed=true]{outline:1px dashed #6adce799;outline-offset:9px}
-.crossing.passed{color:#68f1ea}
-.crossing.failed,.crossing.unrecorded{color:#ff9f64}
-.graph .react-flow__controls{display:flex;border-radius:10px;overflow:hidden;bottom:12px;left:10px}
-.graph .react-flow__controls button{background:#213d55;fill:#fff;border:none;min-width:44px;min-height:44px}
-.graph .react-flow__controls button:hover{background:#285374}
-.fit-screen{position:absolute;right:12px;bottom:12px;z-index:4;display:grid;place-items:center;min-width:48px;min-height:48px;padding:0;border:1px solid #4b778f;border-radius:10px;background:#213d55;color:#eff8ff;cursor:pointer}
-.fit-screen:hover{background:#285374;border-color:#70e0eb}
-.graph button:focus-visible{outline:3px solid #70effa;outline-offset:3px}
-.maptitle nav{display:flex;gap:8px;align-items:center;pointer-events:auto;min-width:0;overflow:auto}
-.maptitle nav button{border:0;background:transparent;color:#d9edf6;text-decoration:underline;cursor:pointer;min-height:44px;padding:4px 8px;white-space:nowrap}
-.maptitle>span{margin-left:auto;white-space:nowrap;padding:0 12px}
-@media(max-width:1030px){.graph{min-height:560px;height:55vh}}
-@media(max-width:719px){.graph{height:640px;min-height:0}.legend{display:none}.maptitle{left:15px;right:15px;top:14px}}
+.module-open{width:44px;display:grid;place-items:center;border-left:1px solid var(--line)}
+.module-open:hover{background:var(--hover)}
+.module svg{color:var(--accent)}
+.module small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:5px;text-transform:none}
+.module:has([aria-pressed=true]),.crossing[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.crossing{position:absolute;pointer-events:auto;border-radius:0;display:grid;place-items:center;height:56px;width:56px;font-size:25px}
+.crossing.passed{color:var(--positive)}
+.crossing.failed,.crossing.unrecorded{color:var(--negative)}
+.graph .react-flow__controls{display:flex;border-radius:0;overflow:hidden;bottom:12px;left:10px;border:1px solid var(--line);box-shadow:none}
+.graph .react-flow__controls button{background:var(--surface);fill:var(--ink);border:none;min-width:44px;min-height:44px}
+.graph .react-flow__controls button:hover{background:var(--hover)}
+.fit-screen{position:absolute;right:12px;bottom:12px;z-index:4;display:grid;place-items:center;min-width:48px;min-height:48px;padding:0;border:1px solid var(--line);border-radius:0;background:var(--surface);color:var(--ink);cursor:pointer}
+.fit-screen:hover{background:var(--hover);border-color:var(--accent)}
+.graph button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.maptitle nav{display:flex;gap:4px;align-items:center;pointer-events:auto;min-width:0;overflow:auto}
+.maptitle nav button{border:0;background:var(--paper);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:4px 8px;white-space:nowrap}
+.maptitle>span{margin-left:auto;white-space:nowrap}
+.maptitle code{font-size:10px}
 .graph .react-flow__controls.react-flow__panel{flex-direction:row;gap:1px}
-.graph .react-flow__controls button svg{fill:white;color:white;stroke:white}
-.graph .react-flow__attribution{background:transparent;color:#89a8b9}
-.module:hover,.crossing:hover{background:#1c4057}
-.graph .module[data-id^="draft/"]{border:2px dashed #ffc17c;color:#ffe3bc;background:#342d2c}
-.graph .module-main[aria-pressed=true]{outline:2px solid #ffce7a;outline-offset:5px}
+.graph .react-flow__controls button svg{fill:var(--ink);color:var(--ink);stroke:var(--ink)}
+.graph .react-flow__attribution{background:var(--paper);color:var(--muted)}
+.module:hover,.crossing:hover{background:var(--hover)}
+.graph .module[data-id^="draft/"]{border:2px dashed var(--warning);color:var(--warning);background:var(--warning-soft)}
 .module[data-id^="draft/"] span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.module[data-id^="draft/"] svg{color:#ffce7a;flex-shrink:0}
-.module[data-id^="draft/"] small{color:#ffce7a}
+.module[data-id^="draft/"] svg,.module[data-id^="draft/"] small{color:var(--warning)}
+@media(max-width:1200px){.maptitle>span{display:none}}
+@media(max-width:1030px){.graph{min-height:500px;height:60svh}}
+@media(max-width:719px){.graph{height:560px;min-height:0}.legend{display:none}.maptitle{left:8px;right:8px;top:8px}.maptitle code{display:none}}
