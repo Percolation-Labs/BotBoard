@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"3b7e17e640663763af740b363f81525c","expected_board":"909646b10f9da1c2402ed45c84510a0f2f2fc26f","observed_at":1797865201,"request":{"args":["acquire","botboard","onboarding-docs","feedback","onboarding-docs","file","docs/studio.md"],"attached":[]}}
+{"format":0,"operation_id":"90b3c4ebeec399e0387953bb0eb3dc53","expected_board":"8f8689cdf53511abdb7f825d17705b09bd4c86b3","observed_at":1797865202,"request":{"args":["acquire","botboard","onboarding-docs","feedback","onboarding-docs","file","docs/install.md"],"attached":[]}}
