@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"77439f8cbe607d7775755f8e387ab065","expected_board":"5db45cd98f0613ec556e59237c3c608739cf306c","observed_at":1797867397,"request":{"args":["card","create","botboard","bulk-acquire-guide","Document and package bulk acquisition","Show explicit, staged and module acquisition and ship tested source","theory","root"],"attached":[]}}
+{"format":0,"operation_id":"bulk-acquire-guide","expected_board":"062c0f4c4f72c887bd1cf153be907e87c2dab9f4","observed_at":1797867397,"request":{"args":["claim","botboard","bulk-acquire-guide","feedback"],"attached":[]}}
