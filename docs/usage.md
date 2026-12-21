@@ -49,12 +49,36 @@ bb card create my-project design 'Sketch the project' 'Owners agree on the desig
 bb --operation design-1 card claim my-project design you
 ```
 
+## Register an agent
+
+Give each worker an identity and declare the model/version its runtime reports:
+
+```sh
+bb agent register demo antigravity "Antigravity" --model neon
+bb agent guide demo antigravity
+```
+
+Run these commands in a project initialized as `demo`; substitute your project,
+agent ID and actual model. `neon` is an illustrative free-text label. Use
+`unknown` when the runtime does not identify its model, or `human` for a person.
+The guide asks undeclared agents to supply a model. Omitting `--model` when
+renaming an existing agent preserves its declaration.
+
+Each claim pins the model for that attempt. A later declaration affects future
+attempts; hand back and claim a new attempt when switching models during work.
+Board and Studio preserve attribution alongside the attempt and its evidence.
+These declarations are self-reported, not authentication or capability scores.
+
+Agent registration starts no process and requires no provider integration.
+Antigravity may participate through the CLI; it is not a supported value for
+`bb coordinator register`, whose provider choices are `claude` and `codex`.
+
 ## Join a coordinator
 
 From a project checkout, introduce an available worker using its registered ID.
 
 ```sh
-bb agent register my-project ada Ada
+bb agent register my-project ada Ada --model unknown
 bb agent guide my-project ada
 bb coordinator status my-project
 bb coordinator join my-project ada
