@@ -7,7 +7,11 @@ val apply : operation:string -> now:int -> Action.t -> Domain.t -> result
     expiry (see {!Lease}); claim and renew results record it through [expires_at].
 
     [Acquire_files] returns one decision for the whole set or raises [Fault.Conflict] with all
-    conflicting paths. It never returns a partial acquisition. *)
+    conflicting paths. It never returns a partial acquisition.
+
+    CARD-DISCOVERY-1: own unexpired live claims return the existing card unchanged, including
+    Waiting status and all holds. The receipt ID remains distinct from its retained attempt. Legacy
+    own holdings without leases also remain unchanged; expired claims use normal takeover. *)
 
 (** MAP-ADD-1: [Configure] permits additional paths/modules while attempts exist, preserving every
     existing module and its path ownership regardless of ordering. Removal or reassignment

@@ -35,7 +35,8 @@ class Matrix(BoardCase):
     def test_card_state_authority_operation_product(self):
         baselines = self.card_states()
         transitions = {
-            "claim": {"open": "doing"}, "wait": {"doing": "waiting"},
+            "claim": {"open": "doing", "doing": "doing", "waiting": "waiting"},
+            "wait": {"doing": "waiting"},
             "resume": {"waiting": "doing"},
             "acquire": {"doing": "doing", "waiting": "waiting"},
             "evidence": {"doing": "doing", "waiting": "waiting"},
@@ -53,7 +54,7 @@ class Matrix(BoardCase):
                 token = "stale" if authority == "stale-attempt" else attempt
                 args = self.work_request(operation, actor, token)
                 allowed = state in transitions[operation] and (
-                    operation == "claim" or authority == "current")
+                    (operation == "claim" and state == "open") or authority == "current")
                 self.checked(args, 0 if allowed else 3)
                 card = self.state()["cards"][0]
                 expected = transitions[operation][state] if allowed else state

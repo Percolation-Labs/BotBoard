@@ -97,21 +97,23 @@ let claim operation now (s : Domain.t) p c a =
   agent s p a;
   let card = find_card s p c and proj = project s p in
   if card.status = Done then Fault.conflict "Done cards cannot be claimed";
-  if card.status <> Open then reclaim operation now s p c a
-  else
-    let lease = Some (Lease.grant ~now proj) in
-    let holding =
-      Some
-        {
-          model = (registered s p a).model;
-          agent = a;
-          attempt = operation;
-          bundle = proj.bundle;
-          policy = proj.policy;
-          lease;
-        }
-    in
-    save s { card with status = Doing; holding; reason = "" }
+  match Commit_guard.live card with
+  | Some h when h.agent = a && not (Lease.expired ~now h) -> output s (Codec.card card)
+  | _ when card.status <> Open -> reclaim operation now s p c a
+  | _ ->
+      let lease = Some (Lease.grant ~now proj) in
+      let holding =
+        Some
+          {
+            model = (registered s p a).model;
+            agent = a;
+            attempt = operation;
+            bundle = proj.bundle;
+            policy = proj.policy;
+            lease;
+          }
+      in
+      save s { card with status = Doing; holding; reason = "" }
 
 let finish (s : Domain.t) (card : card) (h : holding) commit =
   if card.status <> Doing then Fault.conflict "Finish requires doing state";
@@ -269,6 +271,12 @@ let apply ~operation ~now action (s : Domain.t) =
   | Agent a -> register_agent s a
   | Create c -> create s c.project c.card c.title c.acceptance c.modules
   | Claim a -> claim operation now s a.project a.card a.agent
+  | Reopen (actor, commit, reason) ->
+      let state, result = Repair.reopen s actor ~commit ~reason in
+      output state result
+  | Correct_evidence (project, actor, receipt, outcome, reason) ->
+      let state, result = Repair.correct s ~project ~actor ~receipt ~outcome ~reason in
+      output state result
   | Work w ->
       let h = w.holder in
       let a = h.actor in

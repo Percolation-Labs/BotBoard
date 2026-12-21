@@ -57,9 +57,12 @@ class Batches(BoardCase):
                 commands = [["--operation", f"{mode}-claim-{i}", "claim", "demo", mode, "you"]
                             for i in range(8)]
                 results = self.parallel(commands)
-                self.assertEqual(1, sum(p.returncode == 0 for p in results))
+                accepted = [json.loads(p.stdout) for p in results if p.returncode == 0]
+                self.assertGreaterEqual(len(accepted), 1)
                 self.assertTrue(all(p.returncode in (0, 3) for p in results), [p.stderr for p in results])
-                attempt = next(json.loads(p.stdout)["operation_id"] for p in results if p.returncode == 0)
+                holdings = [receipt["result"]["holding"] for receipt in accepted]
+                self.assertTrue(all(holding == holdings[0] for holding in holdings))
+                attempt = holdings[0]["attempt"]
                 self.contended_messages(mode)
                 self.bb("hand-back", "demo", mode, "you", attempt, str(self.scratch))
                 fresh = self.claim(mode, "other")
