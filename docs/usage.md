@@ -236,6 +236,18 @@ on that commit, and record their results. `check record` stores a report; it
 cannot establish that the command ran. Historical CI evidence remains valid to
 record without checking out that revision locally.
 
+For local checks, use `bb check run PROJECT CARD AGENT ATTEMPT CHECK -- COMMAND
+ARG...`. It captures HEAD, requires a clean tracked and nonignored working tree,
+and runs the command directly. For example, use `-- dune runtest`. It records
+`skipped` before launch to invalidate an earlier pass for that check, then records
+the observed result. Command failure, launch failure or source changes prevent a
+pass. Command output goes to stderr and failure returns a nonzero status.
+
+This optional runner does not lock source or detect edits reverted during the
+run. It accepts no `--operation` and never automatically repeats command effects.
+Only its named check is invalidated; the existing completion policy can still
+accept another applicable passing check. External CI can keep using `check record`.
+
 `card finish` refuses when the index or working tree differs from the delivery
 commit in the card's mapped files, including mapped untracked files. It names
 the paths to commit first. Files held by another live card are excluded, as are

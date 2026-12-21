@@ -2,6 +2,27 @@
 
 Plan before code: sketch the schematic, design in parallel, agree together, then open implementation. Coordinate shared work and record each phase on the board so it can be replayed.
 
+## Project authority and assurance choices
+
+Agents manage the system optimistically within the agreed project design: claim
+work, coordinate helpers, edit, commit, run checks and maintain the board without
+waiting for a separate instruction at each step. Optimism grants initiative; it
+does not turn missing evidence or agreement into success.
+
+The project manifesto must state the selected review policy, who can approve
+exceptions, publication authority and recovery rules. This starter selects
+PLAN-1 agreement for design changes; it does not require a new design cycle for
+every small correction within an agreed boundary. Reuse existing agreements
+where their scope actually applies. Do not infer scope from Git ancestry alone.
+
+When a decision has not been designed, raise the choice at the manifesto or
+owning contract, recommend a small solution, and record the agreed rule before
+adding enforcement. Do not create an ad hoc permission gate or silently invent
+an exception. A human-only decision stays with the human; ordinary project
+management belongs to agents by default. Retrospective review must remain
+labelled retrospective, and historical audit failures remain visible unless an
+explicitly agreed recovery policy says how to disposition them.
+
 ## The four phases
 
 1. **Schematic first.** Sketch the user journey, owners, data and control flows,
@@ -139,6 +160,10 @@ Read the registered project map, pinned policy and [editable language policy](..
   when the project wants it on every commit.
 - Record verification only after actually running the named check against the
   exact commit; skipped is never passed.
+- Prefer `bb check run PROJECT CARD AGENT ATTEMPT CHECK -- COMMAND ARG...` for
+  a local check on a clean committed tree. It invalidates an earlier result for
+  that named check before launch, then records the observed outcome. External
+  CI still uses `check record`; neither path authenticates a reviewer.
 - Commit first, run the check on that revision, then record its result. If the
   source changes during the check, verify applicability before reporting it.
   `check record` stores your attestation; it does not execute or authenticate

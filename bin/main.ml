@@ -1,16 +1,19 @@
 let standard (config : Cli_output.options) command =
-  match Botboard.Project_setup.run ~operation:config.operation command with
+  match Botboard.Check_run.run ~operation:config.operation command with
   | Some result -> result
   | None -> (
-      match Board_page.run command with
+      match Botboard.Project_setup.run ~operation:config.operation command with
       | Some result -> result
       | None -> (
-          match Botboard.Guard.run ~multiline:(config.output <> Cli_output.Json) command with
+          match Board_page.run command with
           | Some result -> result
           | None -> (
-              match Botboard.Plan_audit.run command with
+              match Botboard.Guard.run ~multiline:(config.output <> Cli_output.Json) command with
               | Some result -> result
-              | None -> Botboard.Client.run ~operation:config.operation command)))
+              | None -> (
+                  match Botboard.Plan_audit.run command with
+                  | Some result -> result
+                  | None -> Botboard.Client.run ~operation:config.operation command))))
 
 let studio_root executable =
   match Sys.getenv_opt "BOTBOARD_STUDIO_HOME" with

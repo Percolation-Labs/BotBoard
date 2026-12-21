@@ -133,7 +133,7 @@ let handle_message cycle agent body live =
   in
   let actor = { Holder.agent; card; attempt } in
   require (HolderSet.mem actor live) "inactive attempt";
-  require (StringSet.mem commit cycle.source) "unknown source commit";
+  require (StringSet.mem commit cycle.source) ("unknown source commit " ^ commit);
   if phase = "schematic" then (
     require (cycle.owner = None || cycle.opened) "unfinished cycle";
     cycle.owner <- Some actor;
@@ -168,13 +168,7 @@ let handle_event cycle args attached parent project =
       work cycle commit
   | _ -> ()
 
-type record = {
-  operation : string;
-  parent : string;
-  args : string list;
-  attached : Json.t list;
-  row : Json.t;
-}
+open Plan_history
 
 let is_plan_v1 body = match split_ws ~maxsplit:1 body with "plan.v1" :: _ -> true | _ -> false
 
@@ -217,82 +211,33 @@ let retractions (records : record array) =
   done;
   !removed
 
-let is_initialized event =
-  let fields = Json.fields event in
-  List.length fields = 2
-  && List.assoc_opt "kind" fields = Some (`String "initialized")
-  && List.assoc_opt "format" fields = Some (`Int 0)
-
 let audit ~project ~roster =
   Domain.id project;
   List.iter Domain.id roster;
-  let store = Store.connect () in
-  let tip, _ =
-    match Store.read store with
-    | Some pair -> pair
-    | None -> Fault.invalid "No board; run bb init first"
-  in
+  let authority, records = Plan_history.read project in
   let source =
     Process.git [ "rev-list"; "HEAD" ]
     |> String.split_on_char '\n'
     |> List.filter (( <> ) "")
     |> StringSet.of_list
   in
-  let history =
-    Process.git [ "log"; "--reverse"; "--first-parent"; "--format=%H %cI"; tip ]
-    |> String.split_on_char '\n'
-    |> List.filter (( <> ) "")
-  in
-  let parent = ref "" in
-  let records_rev = ref [] in
-  List.iter
-    (fun line ->
-      let revision, date =
-        match split_ws ~maxsplit:1 line with
-        | [ r; d ] -> (r, d)
-        | _ -> Fault.conflict "malformed board history entry"
-      in
-      let event = Json.parse (Store.content (revision ^ ":event.json")) in
-      if !parent = "" then (
-        require (is_initialized event) "missing initialization";
-        parent := revision)
-      else
-        let expected = Json.string (Json.field "expected_board" event) in
-        require (expected = !parent) "discontinuous board";
-        let req = Json.field "request" event in
-        let args = List.map Json.string (Json.list (Json.field "args" req)) in
-        let attached = Json.list (Json.field "attached" req) in
-        let operation = Json.string (Json.field "operation_id" event) in
-        let idx = match args with ("agent" | "project" | "card") :: _ -> 2 | _ -> 1 in
-        (if nth_exn args idx "malformed board request" = project then
-           let row =
-             Json.obj
-               [
-                 ("board", Json.str revision);
-                 ("date", Json.str date);
-                 ("operation", Json.str operation);
-                 ("args", Json.arr (List.map Json.str args));
-                 ("attached", Json.arr attached);
-               ]
-           in
-           records_rev := { operation; parent = !parent; args; attached; row } :: !records_rev);
-        parent := revision)
-    history;
-  let records = Array.of_list (List.rev !records_rev) in
   let removed = retractions records in
   let cycle = create_cycle (StringSet.of_list roster) source in
   let retracted_rev = ref [] in
   Array.iter
     (fun r ->
       if StringSet.mem r.operation removed then retracted_rev := r.operation :: !retracted_rev
-      else if not (is_retract r.args) then handle_event cycle r.args r.attached r.parent project)
+      else if not (is_retract r.args) then
+        try handle_event cycle r.args r.attached r.parent project
+        with Fault.E (Fault.Conflict message) ->
+          Fault.conflict ("Operation " ^ r.operation ^ ": " ^ message))
     records;
   require cycle.opened "no complete agreement";
   let events = Array.to_list (Array.map (fun r -> r.row) records) in
   let reviewers = StringSet.elements cycle.needed in
   Json.obj
     [
-      ("authority", Json.str (Store.authority store));
+      ("authority", Json.str authority);
       ("project", Json.str project);
       ("open_design", Json.str cycle.design);
       ("reviewers", Json.arr (List.map Json.str reviewers));

@@ -97,6 +97,21 @@ Read `protocol/v0.md` for the implemented subset.
 
 ## 7. Distributed authority must be explicit
 
+Agents manage routine project work optimistically by default. Within an agreed
+design they may coordinate, claim, edit, commit, verify, review and maintain the
+board without seeking repeated permission. Publication follows the owner's
+standing authorization and the release contract.
+
+Our selected assurance policy requires agreement when a design boundary changes;
+small corrections within that boundary reuse it. Agents may resolve ordinary
+implementation choices, but may not invent a human approval or turn an unrun
+check into a pass. Historical audit failures remain failures; no recovery
+baseline or waiver is implied by a later successful build.
+
+If the review, exception or recovery rule is undefined, discuss and settle that
+choice here or in the owning contract before enforcing it. Project policy should
+make the choice visible instead of leaving agents to invent gates mid-task.
+
 A name, role or progress message does not grant authority. An accepted claim belongs to an identifiable attempt. Revalidate authority at publication and reject an old attempt after takeover.
 
 Record decisions, scope changes and responsibility transfers durably. Keep routine progress replaceable. Polling and ordinary Git transport are sufficient until measured requirements demonstrate otherwise; do not add a broker or coordinator service by habit.

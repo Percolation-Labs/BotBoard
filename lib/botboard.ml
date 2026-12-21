@@ -13,3 +13,4 @@ module Guard = Guard
 module Plan_audit = Plan_audit
 module Role = Role
 module Clock = Clock
+module Check_run = Check_run

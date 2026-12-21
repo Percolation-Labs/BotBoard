@@ -72,8 +72,10 @@ let groups =
         ("acquire <project> <card> <agent> <attempt> contract <module>", "Record contract ownership");
       ] );
     ( "check",
-      "Record results of checks you have run",
+      "Run a local check or record an external result",
       [
+        ( "run <project> <card> <agent> <attempt> <check> -- <command> [args...]",
+          "Run on clean committed source and record the actual outcome" );
         ( "record <project> <card> <agent> <attempt> <commit> <check> <passed|failed|skipped>",
           "Save passed, failed or skipped for an exact commit; does not run checks" );
       ] );
@@ -106,7 +108,11 @@ let guidance = function
        Example\n\
       \  git rev-parse HEAD\n\
       \  bb check record demo greeting ada greeting-1 <commit> unit-tests passed\n\n\
-       This records your report; bb does not execute or authenticate the check.\n"
+       Use check run PROJECT CARD AGENT ATTEMPT CHECK -- COMMAND ARG... to run\n\
+       a local command and record its outcome. It requires a clean working tree,\n\
+       invalidates the previous result before launch and refuses a pass if source changes.\n\
+       Command output goes to stderr; a failed check returns nonzero.\n\
+       check record stores your report; it does not execute or authenticate the check.\n"
   | "guard" ->
       "\n\
        How it fits\n\

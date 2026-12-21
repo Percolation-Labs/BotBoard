@@ -13,6 +13,58 @@ let accepted = function
 
 let execute ?operation request = Client.execute ~operation request
 
+let local_check (holder : Action.holder) argv =
+  Check_run.run ~operation:None
+    ([ "check"; "run"; "demo"; "one"; "ada"; holder.attempt; "local"; "--" ] @ argv)
+
+let check_failed holder argv =
+  (try
+     ignore (local_check holder argv);
+     failwith "Expected a failed command check"
+   with Fault.E (Fault.Conflict _) -> ());
+  let report = List.hd (Client.snapshot ()).state.evidence in
+  assert (report.check = "local" && report.outcome = Domain.Failed)
+
+let check_preflight holder =
+  Process.write ".git/info/exclude" "map.json\n";
+  let before = (Client.snapshot ()).board_commit in
+  (try
+     ignore (local_check { holder with attempt = "stale" } [ "sh"; "-c"; "touch forbidden" ]);
+     failwith "Expected stale attempt refusal"
+   with Fault.E (Fault.Conflict _) -> ());
+  (try
+     ignore
+       (Check_run.run ~operation:(Some "retry")
+          [ "check"; "run"; "demo"; "one"; "ada"; holder.attempt; "local"; "--"; "true" ]);
+     failwith "Expected operation ID refusal"
+   with Fault.E (Fault.Invalid _) -> ());
+  assert (not (Sys.file_exists "forbidden"));
+  assert ((Client.snapshot ()).board_commit = before)
+
+let command_checks holder =
+  check_preflight holder;
+  ignore (local_check holder [ "sh"; "-c"; "test -f hello.txt" ]);
+  assert ((List.hd (Client.snapshot ()).state.evidence).outcome = Domain.Passed);
+  check_failed holder [ "sh"; "-c"; "exit 7" ];
+  check_failed holder [ Filename.concat (Sys.getcwd ()) "missing-command" ];
+  let before = (Client.snapshot ()).board_commit in
+  Process.write "draft.txt" "untracked\n";
+  (try
+     ignore (local_check holder [ "sh"; "-c"; "exit 0" ]);
+     failwith "Expected dirty source refusal"
+   with Fault.E (Fault.Conflict _) -> ());
+  assert ((Client.snapshot ()).board_commit = before);
+  Sys.remove "draft.txt";
+  check_failed holder [ "sh"; "-c"; "printf changed > hello.txt" ];
+  Process.write "hello.txt" "hello\n";
+  check_failed holder [ "git"; "commit"; "--allow-empty"; "-qm"; "Moved during check" ];
+  ignore (local_check holder [ "sh"; "-c"; "exit 0" ]);
+  (* The explicit command above may refresh the index; the runner itself must not. *)
+  let index = Process.read ".git/index" in
+  Process.write "hello.txt" "hello\n";
+  ignore (local_check holder [ "sh"; "-c"; "exit 0" ]);
+  assert (Process.read ".git/index" = index)
+
 let refused request expected =
   let before = (Client.snapshot ()).board_commit in
   let index = Process.read ".git/index" in
@@ -117,6 +169,7 @@ let exercise bundle =
   let actor : Action.actor = { project = "demo"; card = "one"; agent = "ada" } in
   let claim = execute ~operation:"typed-claim" (Request.Claim actor) in
   let holder : Action.holder = { actor; attempt = (accepted claim).operation_id } in
+  command_checks holder;
   ignore (execute (Request.Acquire { holder; kind = Domain.File; name = "hello.txt" }));
   ignore (execute (Request.Acquire_files (holder, Request.Module "app")));
   let commit = Process.git [ "rev-parse"; "HEAD" ] in

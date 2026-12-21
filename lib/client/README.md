@@ -66,3 +66,6 @@ Do not accept `--operation` for this adapter: repeating a command may repeat
 external effects. Check execution is never retried automatically. It adds no
 scheduler, sandbox, process lease or authenticated CI identity. Before/after
 observations cannot detect an intervening edit that was subsequently reverted.
+Runs are not serialized: concurrent runs of the same named check share its
+evidence slot, and the latest report wins. Use distinct check names for
+independent checks.
