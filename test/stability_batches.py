@@ -72,11 +72,11 @@ class Batches(BoardCase):
                 self.assertEqual(len(ids), len(set(ids)))
 
     def reject_active_map_change(self):
-        """MAP-ADD-1: existing ownership cannot be removed during active work."""
+        """MAP-ADD-1: existing ownership cannot move during active work."""
         before = self.tip()
         settings = json.loads(self.config.read_text())
         changed = dict(settings, modules={"project": [p for p in settings["modules"]["project"]
-                                                       if p != "source.txt"]})
+                                                       if p != "source.txt"], "moved": ["source.txt"]})
         self.config.write_text(json.dumps(changed))
         self.bb("project", "configure", code=3)
         self.assertEqual(before, self.tip())
