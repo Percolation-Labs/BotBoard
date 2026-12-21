@@ -32,3 +32,17 @@ let state = (Client.snapshot ()).state
 - `Project_setup` is the CLI scaffold adapter, not a protocol transition. It uses the typed client and preserves existing files.
 
 CLI/HTML presentation stays in `bin`; source editing, delivery and test execution remain external standard tools.
+
+## Completion source check (FINISH-SOURCE-1)
+
+Before accepting a new finish, compare the delivery commit with the index and
+working tree for the card's registered module files. Include mapped untracked
+files. Exclude files explicitly held by another live card so independent work in
+a shared module can continue. Refuse differences with the affected paths and a
+commit-first instruction. An older commit is acceptable when these files still
+match; unrelated commits and edits do not invalidate delivery.
+
+This is a local client check, not a filesystem lock or proof that a test ran.
+Unmapped files remain the responsibility of project configuration and `bb guard`.
+An accepted operation retry returns its receipt without checking today's tree.
+Check reports remain attestations and may refer to historical CI commits.
