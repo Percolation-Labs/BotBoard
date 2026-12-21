@@ -89,8 +89,8 @@ let groups =
     ( "guard",
       "Check staged files against your holds before a commit",
       [
-        ( "<project> [agent]",
-          "Refuse staged paths you do not hold; agent defaults to git config botboard.agent" );
+        ( "<project> [agent] [--quiet]",
+          "Refuse unheld paths; --quiet emits nothing and preserves exit status" );
       ] );
   ]
 

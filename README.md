@@ -169,3 +169,8 @@ Start with [AGENTS.md](AGENTS.md), the [manifesto](.botboard/working-protocol/MA
 | `test/` | Acceptance tests |
 
 BotBoard is available under the [MIT License](license). See the [release contract](ci/release-contract.md) for publication status.
+
+`bb --version` includes a short executable-content build identifier; identical
+release numbers can therefore distinguish changed CLI binaries. Use
+`bb --build-info` for the resolved path and full digest. This is an identity
+hint, not a security guarantee or an identity for separately changed Studio assets.

@@ -28,6 +28,22 @@ class Coordination(unittest.TestCase):
         if not code:
             return json.loads(p.stdout)
 
+    def test_signalled_handler_exit(self):
+        """WAKE-SIGNAL-1: handler deaths use native POSIX shell exit conventions."""
+        import signal
+        for sig in [signal.SIGTERM, signal.SIGKILL]:
+            handler = self.root / "signal-handler.py"
+            handler.write_text("import os,signal\nos.kill(os.getpid(), " + str(int(sig)) + ")\n")
+            self.call("coordinator", "enable", "demo", sys.executable, str(handler))
+            for _ in range(100):
+                state = self.call("coordinator", "status", "demo")["handler"]
+                if not state["running"] and state["last_exit"] == 128 + int(sig):
+                    break
+                time.sleep(.05)
+            else:
+                self.fail(str(state))
+            self.call("coordinator", "disable", "demo")
+
     def start(self, *args):
         p = subprocess.Popen([BB, *args], cwd=self.repo, stdout=subprocess.PIPE, text=True)
         self.addCleanup(p.communicate, timeout=5)

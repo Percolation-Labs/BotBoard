@@ -66,7 +66,7 @@ let schematic () =
       | Ok () -> ()
       | Error message -> Fault.invalid (".botboard/studio.json: Schematic rejected: " ^ message))
 
-let check project agent =
+let check ?(separator = "; ") project agent =
   Domain.id project;
   let agent = agent_identity agent in
   Domain.id agent;
@@ -80,7 +80,7 @@ let check project agent =
         ("Commit guard refused "
         ^ string_of_int (List.length refused)
         ^ " staged path(s) for " ^ agent ^ ": "
-        ^ String.concat "; " (List.map (explain project agent) refused))
+        ^ String.concat separator (List.map (explain project agent) refused))
   | Ok checked ->
       Json.obj
         [
@@ -92,7 +92,9 @@ let check project agent =
           ("notice", Json.str notice);
         ]
 
-let run = function
+let run ?(multiline = false) args =
+  let check = check ~separator:(if multiline then "\n" else "; ") in
+  match args with
   | [ "guard"; project ] -> Some (check project None)
   | [ "guard"; project; agent ] -> Some (check project (Some agent))
   | _ -> None

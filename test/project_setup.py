@@ -95,9 +95,42 @@ class Setup(unittest.TestCase):
         self.assertEqual(attempt, after["cards"][0]["holding"]["attempt"])
         settings["modules"]["project"].append("notes.txt")
         path.write_text(json.dumps(settings))
-        self.call("project", "configure", code=3)
-        self.assertEqual(after, self.call("board", "status")["state"])
+        self.call("project", "configure")
+        updated = self.call("board", "status")["state"]
+        self.assertIn("notes.txt", updated["projects"][0]["modules"]["project"])
+        self.assertEqual(after["cards"], updated["cards"])
         self.call("project", "configure", "unknown", ".botboard/bundle", str(path), code=2)
+
+    def test_active_map_is_additive_and_rejections_preserve_board(self):
+        """MAP-ADD-1: add/reorder safely; reject removal/move, held or unheld."""
+        self.call("init", "demo")
+        self.call("card", "create", "demo", "work", "Work", "Checked", "project")
+        attempt = self.call("card", "claim", "demo", "work", "you")["operation_id"]
+        self.call("resource", "acquire", "demo", "work", "you", attempt, "file", "AGENTS.md")
+        self.call("card", "wait", "demo", "work", "you", attempt, "Dependency")
+        path = self.repo / ".botboard/project.json"
+        settings = json.loads(path.read_text())
+        settings["modules"]["project"].append("new.ml")
+        settings["modules"]["worker"] = ["worker.ml"]
+        path.write_text(json.dumps(settings))
+        self.call("project", "configure")
+        settings["modules"]["project"].reverse()
+        path.write_text(json.dumps(settings))
+        self.call("project", "configure")
+        before = self.call("board", "status")
+        for target in ["AGENTS.md", "new.ml"]:
+            for move in [False, True]:
+                changed = json.loads(json.dumps(settings))
+                changed["modules"]["project"].remove(target)
+                if move:
+                    changed["modules"]["worker"].append(target)
+                path.write_text(json.dumps(changed))
+                self.call("project", "configure", code=3)
+                self.assertEqual(before, self.call("board", "status"))
+        del settings["modules"]["worker"]
+        path.write_text(json.dumps(settings))
+        self.call("project", "configure", code=3)
+        self.assertEqual(before, self.call("board", "status"))
 
     def test_existing_index_and_source_are_unchanged(self):
         self.git("init", "-q")

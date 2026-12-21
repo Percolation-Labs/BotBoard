@@ -1,3 +1,5 @@
+external posix_signal : int -> int = "bb_posix_signal"
+
 open Botboard
 
 type t = string
@@ -113,7 +115,7 @@ let invoke base project binding =
       Unix.putenv "BB_PROJECT" project;
       Unix.putenv "BB_WAKE_FILE" (base ^ ".json");
       let pid = Unix.create_process args.(0) args Unix.stdin Unix.stdout Unix.stderr in
-      match snd (Unix.waitpid [] pid) with WEXITED n -> n | WSIGNALED n | WSTOPPED n -> 128 + n
+      match snd (Unix.waitpid [] pid) with WEXITED n -> n | WSIGNALED n | WSTOPPED n -> 128 + posix_signal n
     with _ -> 127
 
 (* Keep the run lock until the final queue check under the publisher's gate. *)

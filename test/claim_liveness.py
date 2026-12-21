@@ -69,6 +69,23 @@ class Liveness(unittest.TestCase):
         event = json.loads(self.git("show", "refs/heads/botboard:event.json"))
         self.assertEqual(T0 + LEASE // 2, event["observed_at"])
 
+    def test_file_contention_names_holder_and_suggests_decomposition(self):
+        """CONFLICT-1: diagnostic guidance does not weaken atomic ownership."""
+        self.call("resource", "acquire", *self.held(self.attempt), "file", "AGENTS.md")
+        self.call("resource", "acquire", *self.held(self.attempt), "contract", "project")
+        self.call("card", "create", "demo", "two", "Independent work", "Checked", "project")
+        other = self.call("card", "claim", "demo", "two", "bob")["operation_id"]
+        before = self.tip()
+        refused = self.call("resource", "acquire", "demo", "two", "bob", other,
+                            "file", ".botboard/README.md", "AGENTS.md", code=3)
+        for text in ["AGENTS.md", "agent you", "card one", "Shared-file contention", "small interfaces"]:
+            self.assertIn(text, refused.stderr)
+        self.assertEqual(before, self.tip())
+        refused = self.call("resource", "acquire", "demo", "two", "bob", other,
+                            "contract", "project", code=3)
+        self.assertNotIn("Shared-file contention", refused.stderr)
+        self.assertEqual(before, self.tip())
+
     def test_exact_boundary_and_wait_does_not_freeze_expiry(self):
         self.call("card", "wait", *self.held(self.attempt), "Blocked", now=T0 + 10)
         self.refused("card", "claim", "demo", "one", "bob", now=T0 + LEASE - 1)

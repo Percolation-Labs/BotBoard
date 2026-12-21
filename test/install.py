@@ -46,7 +46,10 @@ class Install(unittest.TestCase):
         self.assertEqual(current, (self.prefix / "bin/bb").resolve())
         result = subprocess.run([str(current), "--version"], capture_output=True, text=True)
         self.assertEqual(0, result.returncode)
-        self.assertEqual("bb " + (INSTALL.parent.parent / "VERSION").read_text().strip(), result.stdout.strip())
+        version = (INSTALL.parent.parent / "VERSION").read_text().strip()
+        import hashlib
+        digest = hashlib.md5(current.read_bytes()).hexdigest()[:12]
+        self.assertEqual(f"bb {version} (build {digest})", result.stdout.strip())
 
     def test_unrelated_binary_is_preserved(self):
         (self.prefix / "bin").mkdir(parents=True)

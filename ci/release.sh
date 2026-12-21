@@ -33,7 +33,7 @@ platform=$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m)
 name="botboard-$version-$platform"
 mkdir -p "$work/$name/bin" "$work/$name/share/botboard"
 cp "$work/source/_build/default/bin/main.exe" "$work/$name/bin/bb"
-"$work/$name/bin/bb" --version | grep -qx "bb $version"
+"$work/$name/bin/bb" --version | grep -Eq "^bb $version \(build [0-9a-f]{12}\)$"
 cp "$work/source/VERSION" "$work/$name/"
 printf '%s\n' "$platform" > "$work/$name/PLATFORM"
 printf 'source_tree=%s\nocaml=%s\ndune=%s\nnode=%s\nnpm=%s\n' \

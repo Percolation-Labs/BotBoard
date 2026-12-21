@@ -1,6 +1,7 @@
 (executable
  (name main)
  (public_name bb)
+ (foreign_stubs (language c) (names signal_stubs))
  (libraries botboard))
 
 (rule

@@ -42,6 +42,26 @@ class CommitGuard(unittest.TestCase):
         self.call("card", "create", "demo", card, card, "Change files", "project")
         return self.call("card", "claim", "demo", card, agent)["operation_id"]
 
+    def test_readable_and_quiet_refusals(self):
+        """GUARD-OUTPUT-1: human refusals have separate paths; quiet preserves status."""
+        self.stage("a.txt")
+        self.stage("b.txt")
+        plain = subprocess.run([BB, "guard", "demo", "you"], cwd=self.repo,
+                               capture_output=True, text=True)
+        self.assertEqual(3, plain.returncode)
+        self.assertIn("\nbb: b.txt", plain.stderr)
+        self.assertIn("module project", plain.stderr)
+        encoded = self.call("guard", "demo", "you", code=3)
+        self.assertNotIn("\nbb: b.txt", encoded.stderr)
+        for expected in [3, 0]:
+            result = subprocess.run([BB, "guard", "demo", "you", "--quiet"],
+                                    cwd=self.repo, capture_output=True, text=True)
+            self.assertEqual(expected, result.returncode)
+            self.assertEqual(("", ""), (result.stdout, result.stderr))
+            if expected == 3:
+                self.hold("a.txt")
+                self.hold("b.txt")
+
     def hold(self, path, card="mine", agent="you", attempt=None):
         self.call("resource", "acquire", "demo", card, agent, attempt or self.mine, "file", path)
 

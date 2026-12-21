@@ -33,14 +33,22 @@ let remove_resources (s : Domain.t) p c =
 
 let nonempty s = if String.trim s = "" then Fault.invalid "Text must not be empty"
 
+let extends_map old next =
+  List.for_all
+    (fun (name, paths) ->
+      match List.assoc_opt name next with
+      | Some files -> List.for_all (fun path -> List.mem path files) paths
+      | None -> false)
+    old
+
 let project_action (s : Domain.t) (p : project) =
   (match List.find_opt (fun (old : project) -> old.id = p.id) s.projects with
   | Some old ->
       if old.source <> p.source then Fault.conflict "Project source identity cannot change";
       if
-        old.modules <> p.modules
+        (not (extends_map old.modules p.modules))
         && List.exists (fun (c : card) -> c.project = p.id && c.holding <> None) s.cards
-      then Fault.conflict "Cannot change project map while attempts are active"
+      then Fault.conflict "Active attempts allow only additive project map changes"
   | None -> ());
   List.iter
     (fun (c : card) ->
@@ -128,6 +136,17 @@ let work now (s : Domain.t) p c actor attempt change =
   | Finish commit -> finish s card h commit
   | _ -> Fault.conflict "Invalid card transition"
 
+let resource_conflict (s : Domain.t) (r : resource) =
+  let card = find_card s r.project r.card in
+  let agent = Option.fold ~none:"unknown" ~some:(fun (h : holding) -> h.agent) card.holding in
+  "Resource held by another attempt (agent " ^ agent ^ ", card " ^ r.card ^ ")"
+  ^
+  match r.kind with
+  | Contract -> ""
+  | File ->
+      ". Shared-file contention: coordinate with the holder; if responsibilities are independent, \
+       split " ^ r.name ^ " behind small interfaces before parallel edits."
+
 let acquire (s : Domain.t) p c actor attempt kind name =
   let card = find_card s p c in
   ignore (holder card actor attempt);
@@ -140,12 +159,14 @@ let acquire (s : Domain.t) p c actor attempt kind name =
     | Contract -> List.mem name card.modules
   in
   if not allowed then Fault.conflict "Resource outside permitted surface";
-  if
-    List.exists
-      (fun (r : resource) ->
-        r.project = p && r.kind = kind && r.name = name && r.attempt <> attempt)
-      s.resources
-  then Fault.conflict "Resource held by another attempt";
+  (match
+     List.find_opt
+       (fun (r : resource) ->
+         r.project = p && r.kind = kind && r.name = name && r.attempt <> attempt)
+       s.resources
+   with
+  | Some resource -> Fault.conflict (resource_conflict s resource)
+  | None -> ());
   let resources =
     { project = p; card = c; attempt; kind; name }
     :: List.filter

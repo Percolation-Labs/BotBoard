@@ -128,7 +128,7 @@ Edit `.botboard/project.json` (and, if needed, files in `.botboard/bundle/`), th
 - `finish_policy`: `verified` (default) needs passed check evidence for the exact finish commit; `commit` needs none; `central` needs a check named `central`.
 - Active claims pin their policy, bundle and lease; changes affect new attempts.
 - Unknown settings fail rather than being ignored.
-- Configuration cannot change source identity, orphan card modules, or change the map while attempts are active.
+- Configuration cannot change source identity or orphan card modules. While attempts are active, it may add new paths or modules; existing modules and path ownership must remain unchanged.
 - `project register <id> <bundle-dir> <map.json>` creates a project and refuses an existing ID; `project configure <id> <bundle-dir> <map.json>` updates one explicitly.
 
 ### Bare and remote boards

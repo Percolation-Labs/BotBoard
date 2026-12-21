@@ -5,8 +5,10 @@ Install `bb` with Homebrew, from source, or from a binary archive, then check it
 ### Check which copy is running
 
 Run `type -a bb` and `bb --build-info` to see the resolved executable and its
-digest. `bb --version` identifies a release, not unreleased checkout changes;
-two binaries can share that version while supporting different commands.
+digest. `bb --version` includes the release and a short executable digest, such
+as `bb 0.0.15 (build abc123def456)`, so different binary builds are distinguishable.
+The build identifier describes the executable, not its bundled Studio assets;
+use the package's `BUILD` record to identify the complete captured source.
 An older installation may not support `--build-info` yet. Compare its absolute
 path with the checkout's `_build/default/bin/main.exe`, then rebuild and reinstall
 the complete package when you want the checkout's CLI and bundled Studio.

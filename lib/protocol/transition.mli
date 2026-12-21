@@ -9,4 +9,14 @@ val apply : operation:string -> now:int -> Action.t -> Domain.t -> result
     [Acquire_files] returns one decision for the whole set or raises [Fault.Conflict] with all
     conflicting paths. It never returns a partial acquisition. *)
 
+(** MAP-ADD-1: [Configure] permits additional paths/modules while attempts exist, preserving every
+    existing module and its path ownership regardless of ordering. Removal or reassignment
+    conflicts; rejected configuration leaves state unchanged. Existing attempts retain their pinned
+    bundle, policy and lease. *)
+
+(** CONFLICT-1: competing file acquisitions identify the current agent/card and flag shared-file
+    contention with a decomposition hint. This does not infer a correct split or grant ownership;
+    batch refusal remains atomic. Contract conflicts do not imply that their deliberately shared
+    interface should be split. *)
+
 val find_card : Domain.t -> string -> string -> Domain.card
