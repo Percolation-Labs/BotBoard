@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"21af1f759084c5a9e47de06785e394c0","expected_board":"74dd3310e74bed360ac74dde146215ebaaa5e1b5","observed_at":1797877814,"request":{"args":["hand-back","botboard","version-build-tag","versions","3a11114d72e60473b675a3175de5761a","/tmp/bb-versions-handoff"],"attached":["f25c6ec0edaeedfe47ce3afe6143a38c49fdc24d"]}}
+{"format":0,"operation_id":"7b6fa69cc686b9f93221bc5df74d7cbd","expected_board":"851a7a6a6581ea8821178f999337b3b121194b53","observed_at":1797877814,"request":{"args":["claim","botboard","version-build-tag","ux"],"attached":[]}}
