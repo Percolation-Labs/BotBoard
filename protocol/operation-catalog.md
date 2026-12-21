@@ -17,7 +17,7 @@ This catalog names the v1 operations, their preconditions and end states, and th
 | Project | register, update surface map, select bundle | Source binding and complete map valid; changing policy does not mutate existing attempt pins |
 | Agent | register, rename | Stable ID unique; role is descriptive |
 | Card | create, extend surface, park, reopen | Acceptance and exact module membership valid; extend records why, never silently expands held resources |
-| Attempt | claim, renew, wait, resume, take over | Fresh attempt on claim/takeover; wait retains responsibility; expired attempts cannot resume/renew into new authority |
+| Attempt | claim, renew, wait, resume, take over | Fresh attempt on open/expired work; own live claim returns the existing attempt; wait retains responsibility; displaced attempts cannot resume/renew into new authority |
 | Resource | acquire, release | Active accepted attempt; exact file or contract in permitted surface; conflicting acquisition refused |
 | Workspace | open draft, prepare put, apply put, reconcile | Explicit bases and held resources; local effects kept distinct from accepted board state |
 | Evidence | record verification, record delivery, record central acceptance | Exact source identity and provider; observation is not implicit completion |

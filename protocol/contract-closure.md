@@ -53,6 +53,7 @@ The v0 slice closes:
 - exact `now >= expires_at` boundary;
 - forgiving expiry (the holder keeps authority until challenged);
 - renew by the current holder;
+- recovery of the same holder's live attempt without implicit renewal ([CARD-DISCOVERY-1](card-discovery.md));
 - a claim of expired work by any agent that fences the old attempt and its resources;
 - format-0 compatibility;
 - negative cases in `test/claim_liveness.py`.
