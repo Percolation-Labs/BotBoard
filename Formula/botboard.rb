@@ -2,9 +2,9 @@ class Botboard < Formula
   desc "Git-backed board protocol and small OCaml client"
   homepage "https://github.com/Percolation-Labs/BotBoard"
   url "https://github.com/Percolation-Labs/BotBoard.git",
-      revision: "70ba39781903d0a011fe6fb455dfe452084410fd"
+      revision: "12f81b771973cb9b0e6e2324094e3b5ce2b146ce"
   version "0.0.15"
-  revision 8
+  revision 9
   license "MIT"
 
   depends_on "opam" => :build
@@ -60,6 +60,8 @@ class Botboard < Formula
     assert_match "bb studio", shell_output("#{bin}/bb studio --help")
     assert_match "executable:", shell_output("#{bin}/bb --build-info")
     assert_match "check run", shell_output("#{bin}/bb check --help")
+    assert_match "card list", shell_output("#{bin}/bb card --help")
+    assert_match "plan design", shell_output("#{bin}/bb plan --help")
     system bin/"bb", "board", "init"
     assert_path_exists testpath/".git"
     system "git", "config", "user.name", "Homebrew Test"
@@ -73,6 +75,10 @@ class Botboard < Formula
     system bin/"bb", "agent", "register", "demo", "builder", "Builder"
     system bin/"bb", "card", "create", "demo", "greeting", "Check greeting", "Greeting works", "app"
     system bin/"bb", "--operation", "brew-claim", "card", "claim", "demo", "greeting", "builder"
+    resumed = JSON.parse(shell_output("#{bin}/bb --json card claim demo greeting builder"))
+    assert_equal "brew-claim", resumed.fetch("result").fetch("holding").fetch("attempt")
+    listed = JSON.parse(shell_output("#{bin}/bb --json card list demo --agent builder"))
+    assert_equal "greeting", listed.fetch("cards").first.fetch("card").fetch("id")
     system bin/"bb", "--operation", "brew-files", "resource", "acquire",
            "demo", "greeting", "builder", "brew-claim", "--module", "app"
     state = JSON.parse(shell_output("#{bin}/bb --json board status"))
