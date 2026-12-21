@@ -259,3 +259,30 @@ aside h2 svg{vertical-align:middle;color:var(--teal)}
 .coordinator{background:var(--surface);border:1px solid var(--line)}
 .coordinator summary{font-size:11px;font-weight:550}
 .coordinator summary span{font-size:10px}
+
+.inspector>small{font:9px/1.5 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.inspector>h2{font-size:26px;line-height:1.2;font-weight:500;margin:12px 0}
+.inspector>p{font-size:12px;line-height:1.8}
+.inspector h3{font:550 10px/1.5 -apple-system,sans-serif;letter-spacing:.07em;text-transform:uppercase;margin:22px 0 8px;color:var(--muted)}
+.surface-facts{margin:20px 0;border-block:1px solid var(--line);font-size:11px}
+.surface-facts>div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:9px 0}
+.surface-facts>div+div{border-top:1px solid var(--line)}
+.surface-facts dt{color:var(--muted)}
+.surface-facts dd{margin:0;font:10px ui-monospace,monospace;text-align:right;overflow-wrap:anywhere}
+.destination-link{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;text-align:left;border:1px solid var(--line);color:var(--accent)}
+.destination-link small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+.source-links{overflow:auto;max-height:320px;scrollbar-gutter:stable}
+.source-links button{display:flex;align-items:center;gap:9px;font-size:10px;min-width:100%;width:max-content;white-space:nowrap;padding:9px 0}
+.source-links button>svg{flex:none;color:var(--muted)}
+.source-links .link-arrow{margin-left:auto}
+.interface-list{list-style:none;padding:0;font-size:10px;overflow-x:auto;white-space:nowrap}
+.interface-list li{padding:8px 0;border-bottom:1px solid var(--line)}
+.surface-link{gap:10px;padding:12px 0}
+.surface-symbol{flex:none;color:var(--accent)}
+.choice .surface-copy{display:grid;gap:4px;flex:1;color:var(--ink);font-size:12px}
+.surface-copy strong{font-weight:500}
+.surface-copy small{font:9px ui-monospace,monospace;color:var(--muted)}
+.choice .link-arrow{font-size:16px;color:var(--accent);flex:none}
+.inspector .inspect-tools{margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.inspector .inspect-tools button{border:1px solid var(--line);background:var(--surface);font-size:11px}
+.inspector .inspect-tools button:last-child{grid-column:1/-1}

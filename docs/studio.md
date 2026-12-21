@@ -56,6 +56,16 @@ right. Selecting a record opens its details in that right panel, including sourc
 diffs and historical maps; Back restores the overview dashboard. On narrow screens, the detail panel follows
 the index. Back returns to the filtered list and restores its selected row.
 
+The map cards show each surface's recorded description and mapped-file count.
+**Explore** opens nested components. Edges name the relationship and its check
+state; proposed edges are dashed, and passed/failed states retain text labels.
+Breadcrumbs and zoom/fit controls occupy separate bars outside the canvas.
+
+The selection panel links directly to mapped source, related surfaces and
+historical views. Long file paths stay intact in horizontally scrollable lists.
+Commit and decision details use an article layout with paragraphs, section
+labels and lists; **Original record** preserves the verbatim source text.
+
 ### First steps
 
 **Clause: STUDIO-START-1.** A freshly initialized project opens its board even

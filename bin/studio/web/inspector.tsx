@@ -40,12 +40,13 @@ function AgentCard({item,view,send}:Screen & {item:Item}){
 
 export function Choices({items,view,send}:Screen & {items:Item[]}) {
   return <div className="choices">
-    {items.map(item=><button key={item.id} data-id={item.id} className="choice" data-type={work(item)?.label}
+    {items.map(item=><button key={item.id} data-id={item.id} className={"choice"+(!work(item)?" surface-link":"")} data-type={work(item)?.label}
       aria-pressed={item.id===view.selected} onClick={()=>send('show',item.id)}>
       {item.id.startsWith('commit/') && <Icon name="commit"/>}
+      {!work(item) && <svg className="surface-symbol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d={item.kind==='edge'?'M3 12h18m-6-6 6 6-6 6':'M4 4h16v16H4zM8 8h8M8 12h8M8 16h4'}/></svg>}
       {work(item)? <span className="record">
         <small>{work(item)?.label}</small>{item.name}<span>{timestamp(item.summary)}</span>
-      </span>:<span><small>{item.kind} · {caption(item)}</small>{item.name}</span>}<span>›</span>
+      </span>:<span className="surface-copy"><strong>{item.name}</strong><small>{item.kind} · {caption(item)}</small></span>}<span className="link-arrow" aria-hidden="true">→</span>
     </button>)}
     {!items.length && <p>No matches. Try another search.</p>}
   </div>
@@ -87,6 +88,22 @@ export function CopySpec({text,label="Copy spec"}:{text:string;label?:string}){
     <small role="status">{feedback}</small></div>
 }
 
+function NodeLinks({item,view,send,children}:Screen & {item:Item,children:boolean}) {
+  const files=item.files??[],interfaces=item.interfaces??[]
+  return <>
+    <dl className="surface-facts"><div><dt>Module</dt><dd>{item.module??item.id}</dd></div>
+      <div><dt>Mapped files</dt><dd>{files.length}</dd></div>
+      <div><dt>Interfaces</dt><dd>{interfaces.length}</dd></div></dl>
+    <button className="destination-link" onClick={()=>send('context',item.id)}><span>Open schematic<small>{children?'Explore nested components':'View this surface'}</small></span><Icon name="forward"/></button>
+    {files.length>0 && <><h3>Source at {view.commit.slice(0,8)}</h3><div className="changes source-links">{files.map(path=>
+      <button key={path} title={path} disabled={path.startsWith('.')} onClick={()=>send('source',view.commit,path)}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h5"/></svg>
+        <span>{path}</span><span className="link-arrow" aria-hidden="true">↗</span>
+      </button>)}</div></>}
+    {interfaces.length>0 && <><h3>Public interfaces</h3><ul className="interface-list">{interfaces.map(name=><li key={name}><code>{name}</code></li>)}</ul></>}
+  </>
+}
+
 function ItemDetail({item,view,send,controls}:Screen & {item:Item;controls:boolean}) {
   const agent=item.id.startsWith('agent/')
   const run = item.checks.length>0 && item.status!=='running'
@@ -98,14 +115,7 @@ function ItemDetail({item,view,send,controls}:Screen & {item:Item;controls:boole
     <h2>{agent && <Icon name="agent"/>} {item.name}</h2>
     {item.id.startsWith('card/') ? <CardFacts item={item}/> : <p>{agent?item.summary.split(' · ')[0]:timestamp(item.summary)}</p>}
     {item.id.startsWith('agent/') && <Assignments item={item} view={view} send={send}/>}
-    {item.kind==='node' && <>
-      <div className="pair"><button onClick={()=>send('context',item.id)}>Open schematic</button>
-        {item.parent && <button onClick={()=>send('back')}>Back</button>}</div>
-      {(item.files??[]).length>0 && <><h3>Mapped files</h3><div className="changes">{item.files!.map(path=>
-        <button key={path} disabled={path.startsWith('.')} onClick={()=>send('source',view.commit,path)}>{path}</button>)}</div></>}
-      {(item.interfaces??[]).length>0 && <><h3>Interfaces</h3><ul>{item.interfaces!.map(name=><li key={name}>{name}</li>)}</ul></>}
-      {children && <p className="scope">Contains {view.items.filter(row=>row.kind==='node' && row.parent===item.id).length} nested components.</p>}
-    </>}
+    {item.kind==='node' && <NodeLinks item={item} view={view} send={send} children={children}/> }
     {controls && item.kind==='node' && <DraftEdge key={"edge-"+view.revision} item={item} view={view} send={send}/>}
     {isDraft(item) ? <DraftDetail key={"detail-"+view.revision} item={item} view={view} send={send} controls={controls}/> : <>
     {!agent && !item.id.startsWith('card/') && <div className={'badge '+item.status}>{item.id.startsWith('review/') ?
@@ -134,8 +144,8 @@ export function Inspector(screen:Screen & {controls:boolean}) {
   const group = section(view.query)
   const focus = selected(view)
   const item = group && !focus?.id.startsWith(group.prefix) ? undefined : focus
-  const relations = item ? related(view.items,item) : group ? [] : view.items.filter(i=>i.kind==='node')
-  return <aside key={view.selected} className="card">
+  const relations = item ? related(view.items,item) : group ? [] : view.items.filter(i=>i.kind==='node' && i.parent===view.scope)
+  return <aside key={view.selected} className="card inspector" aria-label="Selection inspector">
     {screen.controls && !group && <DraftNode key={view.revision} {...screen}/>}
     {item ? <ItemDetail {...screen} item={item}/> :
       group ? <><small>Shared view</small><h2>Choose a {group.label.toLowerCase()}</h2>
@@ -226,14 +236,14 @@ function Provenance({view,send,item}:Screen & {item:Item}){
   const sha=/^(commit|decision|spec)\//.test(item.id) ? item.id.split('/')[1] : view.commit
   const {text,lines}=splitDetail(item.detail,commit?'Changed files':'Recent activity')
   return <>
-    {!view.reader && <div className="inspect-tools">
+    {!view.reader && <div className="inspect-tools" aria-label="Source navigation">
       <button onClick={()=>send('files',sha)}>Files</button>
       <button onClick={()=>send('diff',sha)}>Diff</button>
       <button onClick={()=>send('historical',sha)}>Historical map</button>
     </div>}
     {item.id.startsWith('card/') ? <details className="raw-card">
       <summary>Board record and checks</summary><p className="evidence">{text}</p>
-    </details> : !item.id.startsWith('agent/') && text && <p className="evidence">{text}</p>}
+    </details> : !item.id.startsWith('agent/') && text && <details className="raw-card"><summary>Provenance and evidence</summary><p className="evidence">{text}</p></details>}
     {lines.length>0 && <>
       <h3>{commit?'Changed files':'Recent activity'}</h3>
       {commit ? <div className="changes">{lines.map(path=>

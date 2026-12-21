@@ -58,22 +58,15 @@
 .records .listhead,.records .list>.note {padding-inline:16px}
 .records .listhead {padding-top:12px}
 .records .list>.note {margin-bottom:12px}
-.record-detail .reviewhead {padding:10px 16px}
-.record-detail .reviewhead h2 {font-size:20px;font-weight:500}
-.record-detail .review-back {margin:0 0 10px}
 .record-detail .reviewpanes {display:flex;flex-direction:column;height:auto}
-.record-detail .paths {border-right:0;border-bottom:1px solid var(--line)}
-.record-detail .paths .directory {max-height:180px}
+.record-detail .paths {border:0;border-bottom:1px solid var(--line)}
+.record-detail .paths .directory {max-height:240px}
 .record-detail .reader {height:auto;min-height:160px}
-.record-detail .reader:has(pre,.history-map) {height:54svh}
-.record-detail .review-summary {padding:20px}
+.record-detail .reader:has(pre,.history-map) {height:58svh}
+.record-detail .reader[data-kind=summary] {height:auto;max-height:none}
 .record-detail .preview-tools {flex-wrap:wrap}
-@media(min-width:1440px) {
-  .records.has-detail {grid-template-columns:minmax(320px,.7fr) minmax(0,1.3fr)}
-  .record-detail .reviewpanes {display:grid;grid-template-columns:190px minmax(0,1fr);height:max(490px,calc(100svh - 250px))}
-  .record-detail .paths {border-right:1px solid var(--line);border-bottom:0}
-  .record-detail .paths .directory {max-height:none}
-  .record-detail .reader,.record-detail .reader:has(pre,.history-map) {height:100%;min-height:0}
+@media(min-width:1200px) {
+  .records.has-detail {grid-template-columns:minmax(280px,.65fr) minmax(0,1.35fr)}
 }
 @media(max-width:1000px) {
   .records {grid-template-columns:1fr}

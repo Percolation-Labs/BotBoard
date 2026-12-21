@@ -66,7 +66,7 @@ function Directory({file,send}:Screen & {file:Reader}){
     <div className="directory">
       {!paths.length && <p className="empty">No matching files at this revision.</p>}
       {paths.map(path=><button key={path} className="file" data-path={path}
-        onClick={()=>send('source',file.sha,path,file.base||undefined)}>
+        title={path} onClick={()=>send('source',file.sha,path,file.base||undefined)}>
         <span>{path}</span>
         {file.changed.includes(path) && <small>Changed</small>}
         <span aria-hidden>›</span>
@@ -144,7 +144,7 @@ function Review({view,send,item,controls}:ReviewProps){
           <button onClick={()=>send('files',sha,undefined,base)}>Browse repository</button>)}
       </div>
     </div>
-    <div className="reviewpanes">
+    <div className={"reviewpanes"+(!file?" article-view":"")}>
       <Paths key={title} title={title} paths={full?file.files:changed} current={file?.path??''}
         open={path=>{setBrowse(!!full);send(full?'source':'diff',sha,path,base)}}/>
       <Preview item={item} view={view} send={send} controls={controls} commit={commit} text={text}/>
@@ -170,7 +170,7 @@ function Paths({title,paths,current,open}:{
       onChange={e=>setQuery(e.target.value)}/>
     <div className="directory" ref={root}>
       {list.map(path=><button key={path} className="file" data-path={path}
-        aria-pressed={current===path} onClick={()=>open(path)}>{path}</button>)}
+        title={path} aria-pressed={current===path} onClick={()=>open(path)}><span>{path}</span></button>)}
       {!list.length && <p className="empty">{paths.length?'No matching files.':'No files in this view.'}</p>}
     </div>
   </aside>
@@ -184,14 +184,16 @@ function Preview(props:PreviewProps){
   const map=file?.kind==='historical'
   const path=file?.path
   const graph=file && {...view,items:file.items,commit:file.sha,selected:''}
-  return <section className="reader" data-kind={file?.kind??'summary'}>
+  const preview=useRef<HTMLElement>(null)
+  useEffect(()=>{if(file) preview.current?.scrollIntoView({block:'nearest'})},[file?.path,file?.kind])
+  return <section ref={preview} className="reader" data-kind={file?.kind??'summary'}>
     {file && <div className="preview-tools">
       <strong>{path || (map?'Historical schematic · Read only':file.kind==='diff'?'All changes':'Repository')}</strong>
       {path && <>
         <button aria-pressed={file.kind==='diff'}
           onClick={()=>send('diff',file.sha,path,file.base||undefined)}>Diff</button>
         {file.files.includes(path) && <button aria-pressed={file.kind==='source'}
-          onClick={()=>send('source',file.sha,path,file.base||undefined)}>Source</button>}
+          title={path} onClick={()=>send('source',file.sha,path,file.base||undefined)}>Source</button>}
       </>}
       <button aria-label="Close reader" title="Close reader" onClick={()=>send('close_reader')}>×</button>
     </div>}
@@ -205,27 +207,32 @@ function Preview(props:PreviewProps){
   </section>
 }
 
+function Editorial({text}:{text:string}) {
+  const blocks=text.trim().replace(/\n(?=(?:Decision|Context|Consequences|Acceptance|Evidence|Supersedes|Clauses?):)/g,'\n\n').split(/\n\s*\n/)
+  return <div className="article-copy">{blocks.filter(Boolean).map((block,index)=>{
+    const label=/^(Decision|Context|Consequences|Alternatives|Acceptance(?: observed)?|Evidence|Observed|Supersedes|Clauses?):\s*([\s\S]*)$/i.exec(block)
+    const lines=(label?label[2]:block).split('\n')
+    const first=lines.findIndex(line=>/^\s*[-*] /.test(line))
+    const list=first>=0 && lines.slice(first).every(line=>/^\s*[-*] /.test(line))
+    const paragraph=(list?lines.slice(0,first):lines).join(' ')
+    return <section key={index}>{label && <h4>{label[1]}</h4>}{paragraph && <p>{paragraph}</p>}
+      {list && <ul>{lines.slice(first).map((line,i)=><li key={i}>{line.replace(/^\s*[-*] /,'')}</li>)}</ul>}
+    </section>
+  })}</div>
+}
+
 function RecordBody({item,commit,text,controls,send}:PreviewProps){
   const spec=item.id.startsWith('spec/')
   const history=item.id.startsWith('commit/')
   const origin=commit && !history ? '\n'+commit.name+'\nGit '+commit.id.slice(7) : ''
   const [lead,fields]=origin?item.detail.split(origin):['',text]
-  const lines=(fields??'').trim().split('\n')
-  const facts=lines.filter(line=>/^(Acceptance|Evidence|Supersedes|Clauses?): /.test(line))
-  const body=history ? lines.filter(line=>!/^(Git |Parents |Agent: |Card: |Acceptance: |Evidence: |Supersedes: |Clauses?: )/.test(line)).join('\n').trim()
-    : spec ? item.summary : lead.replace(/^Decision: */,'')
+  const clean=(fields??'').split('\nOther paths\n')[0].split('\n').filter(line=>!/^(Git |Parents |Agent: |Card: )/.test(line)).join('\n').trim()
+  const body=history ? clean : spec ? item.summary+'\n\n'+clean : lead+'\n\n'+clean
   return <article className="review-summary">
-    <h3>{history?'Commit message':spec?'Specification':'Decision'}</h3>
-    {body && <p className="lead">{body}</p>}
-    {!body && !facts.length && <p>Select a changed file to inspect its diff.</p>}
-    {facts.map((line,i)=>{
-      const colon=line.indexOf(':')
-      return <div className="fact" key={i}>
-        <h4>{line.slice(0,colon)}</h4><p>{line.slice(colon+1).trim()}</p>
-      </div>
-    })}
+    <h3>{history?'Commit journal':spec?'Specification':'Decision record'}</h3>
+    {body.trim()?<Editorial text={body}/>:<p>Select a changed file to inspect its diff.</p>}
     {commit && !history && <button className="origin-link" onClick={()=>send('show',commit.id)}>
-      View commit <code>{commit.id.slice(7,15)}</code> · {commit.name}
+      View source commit <code>{commit.id.slice(7,15)}</code><span>{commit.name}</span><span aria-hidden="true">↗</span>
     </button>}
     {spec && controls && <CopySpec text={item.detail}/>}
     <details className="record-raw"><summary>Original record</summary>
