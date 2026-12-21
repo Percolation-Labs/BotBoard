@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"3152d86514d1f6c58647cb364d01d834","expected_board":"3394b4862b6686f553ac39adc3bb63fc8e0969ef","observed_at":1797894406,"request":{"args":["agent","register","botboard","card-discovery","Card discovery","--model","GPT-6"],"attached":[]}}
+{"format":0,"operation_id":"1bff698d7ae2749aee64bfce844c8d78","expected_board":"2c69ffbb6a47e81327f8c2db8d314285051ab692","observed_at":1797894406,"request":{"args":["claim","botboard","card-discovery","card-discovery"],"attached":[]}}
