@@ -29,6 +29,9 @@ form button{display:grid;place-items:center}
 output{min-width:24px;font-size:12px;color:var(--teal);text-align:right}
 main{padding:14px}
 .notice{margin:0 0 12px;background:#e1f1f3;border:1px solid #c8e6ea;padding:9px 12px;border-radius:8px;color:#09515a;overflow-wrap:anywhere}
+.schematic-warning{margin:0 0 14px;padding:14px 18px;border:2px solid #a34e12;border-left-width:6px;border-radius:8px;background:#fff2dd;color:#6b2f08;overflow-wrap:anywhere}
+.schematic-warning strong{display:block;font-size:16px;margin-bottom:5px}
+.schematic-warning p{color:inherit;margin-top:4px}
 .workspace{display:grid;grid-template-columns:1fr clamp(340px,26vw,430px);gap:12px;min-height:calc(100svh - 85px)}
 .workspace[inert]{opacity:.74}
 .card{background:white;border-radius:12px;border:1px solid var(--line);padding:18px;overflow-wrap:anywhere;min-width:0;overflow:auto;max-height:max(490px,calc(100svh - 85px))}

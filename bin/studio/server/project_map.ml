@@ -29,6 +29,8 @@ let field key value = try member key value with _ -> `Null
 let string key value = try field key value |> to_string with _ -> invalid ("Invalid " ^ key)
 let strings key value = try field key value |> to_list |> List.map to_string with _ -> invalid ("Invalid " ^ key)
 let optional_strings key value = if field key value = `Null then [] else strings key value
+let optional_string key fallback value =
+  if field key value = `Null then fallback else string key value
 
 let slug value =
   String.length value > 0 && String.length value <= 128
@@ -42,8 +44,10 @@ let path value =
   && List.for_all (fun part -> part <> "" && part <> "." && part <> "..") parts
 
 let unique label values =
-  if List.length values <> List.length (List.sort_uniq String.compare values) then
-    invalid ("Duplicate " ^ label)
+  let seen = Hashtbl.create (List.length values) in
+  List.iter (fun value ->
+    if Hashtbl.mem seen value then invalid ("Duplicate " ^ label ^ " " ^ value);
+    Hashtbl.add seen value ()) values
 
 let module_files project =
   let modules = field "modules" project |> to_assoc in
@@ -76,7 +80,7 @@ let root_node id files ?legacy () =
   let summary = if source = `Null then Printf.sprintf "%d mapped files" (List.length files)
     else Option.value (try Some (string "summary" source) with _ -> None)
       ~default:(Printf.sprintf "%d mapped files" (List.length files)) in
-  { id; module_id=id; parent=""; name=(if source = `Null then title id else title id);
+  { id; module_id=id; parent=""; name=title id;
     summary; files; interfaces=(if source = `Null then interfaces files else optional_strings "interfaces" source);
     checks=optional_strings "checks" source; clauses=optional_strings "clauses" source }
 
@@ -123,6 +127,53 @@ let only keys value =
   try List.iter (fun (key, _) -> if not (List.mem key keys) then invalid ("Unknown architecture field " ^ key)) (to_assoc value)
   with Invalid _ as error -> raise error | _ -> invalid "Architecture entry must be an object"
 
+let parse_node modules raw =
+  let id = string "id" raw in
+  try
+    only ["id";"parent";"module";"name";"summary";"files";"interfaces";"checks";"clauses"] raw;
+    let parent = optional_string "parent" "" raw in
+    let module_id = optional_string "module" (List.hd (String.split_on_char '/' id)) raw in
+    if not (slug id) || not (slug module_id) || not (List.mem_assoc module_id modules) then invalid "Invalid architecture node ID or module";
+    if id = module_id && parent <> "" then invalid "Module roots cannot have a parent";
+    if id <> module_id && parent = "" then invalid "Nested nodes need a parent";
+    let allowed = List.assoc module_id modules in
+    let files = optional_strings "files" raw in
+    List.iter (fun file -> if not (path file && List.mem file allowed) then
+      invalid (Printf.sprintf "file %S is not mapped to module %S" file module_id)) files;
+    { id; module_id; parent; name=optional_string "name" (title id) raw;
+      summary=optional_string "summary" "" raw; files;
+      interfaces=optional_strings "interfaces" raw; checks=optional_strings "checks" raw;
+      clauses=optional_strings "clauses" raw }
+  with Invalid message -> invalid ("Node " ^ id ^ ": " ^ message)
+
+let validate_parents nodes =
+  List.iter (fun (node : node) ->
+    if node.parent <> "" && not (List.exists (fun (parent : node) ->
+      parent.id = node.parent && parent.module_id = node.module_id) nodes) then
+      invalid (Printf.sprintf "Node %s: parent %S must exist in module %S"
+        node.id node.parent node.module_id)) nodes;
+  List.iter (fun (node : node) ->
+    let rec walk seen (current : node) =
+      if List.mem current.id seen then
+        invalid ("Parent cycle: " ^ String.concat " -> " (List.rev (current.id :: seen)));
+      match List.find_opt (fun (parent : node) -> parent.id = current.parent) nodes with
+      | Some parent when current.parent <> "" -> walk (current.id :: seen) parent
+      | _ -> ()
+    in walk [] node) nodes
+
+let parse_edge nodes raw =
+  let id = string "id" raw in
+  try
+    only ["id";"from";"to";"name";"summary";"checks"] raw;
+    if not (slug id) then invalid "Invalid edge ID";
+    let source=string "from" raw and target=string "to" raw in
+    List.iter (fun endpoint ->
+      if not (List.exists (fun (n : node) -> n.id=endpoint) nodes) then
+        invalid (Printf.sprintf "unknown endpoint %S" endpoint)) [source; target];
+    let name=optional_string "name" (source ^ " → " ^ target) raw in
+    {id;source;target;name;summary=optional_string "summary" name raw;checks=optional_strings "checks" raw}
+  with Invalid message -> invalid ("Edge " ^ id ^ ": " ^ message)
+
 let custom modules doc fallback =
   only ["format";"nodes";"edges"] doc;
   if field "format" doc <> `Int 1 then invalid "Architecture format must be 1";
@@ -131,49 +182,17 @@ let custom modules doc fallback =
     | Some node -> {node with parent=""; files}
     | None -> root_node id files ()) modules in
   let declared = try field "nodes" doc |> to_list with _ -> invalid "Architecture nodes must be an array" in
-  let additions = List.map (fun raw ->
-    only ["id";"parent";"module";"name";"summary";"files";"interfaces";"checks";"clauses"] raw;
-    let id = string "id" raw in
-    let parent = try string "parent" raw with _ -> "" in
-    let module_id = try string "module" raw with _ -> List.hd (String.split_on_char '/' id) in
-    if not (slug id) || not (slug module_id) || not (List.mem_assoc module_id modules) then invalid "Invalid architecture node ID or module";
-    if id = module_id && parent <> "" then invalid "Module roots cannot have a parent";
-    if id <> module_id && parent = "" then invalid "Nested nodes need a parent";
-    let allowed = List.assoc module_id modules in
-    let files = optional_strings "files" raw in
-    List.iter (fun file -> if not (path file && List.mem file allowed) then invalid ("Unmapped architecture file " ^ file)) files;
-    { id; module_id; parent; name=(try string "name" raw with _ -> title id);
-      summary=(try string "summary" raw with _ -> ""); files;
-      interfaces=optional_strings "interfaces" raw; checks=optional_strings "checks" raw;
-      clauses=optional_strings "clauses" raw }) declared in
+  let additions = List.map (parse_node modules) declared in
   unique "node ID" (List.map (fun (node : node) -> node.id) additions);
-  unique "child file" (List.concat_map (fun (node : node) ->
-    if node.parent = "" then [] else node.files) additions);
   let nodes = List.fold_left (fun nodes (node : node) ->
     if node.id = node.module_id then
       List.map (fun (old : node) -> if old.id = node.id then {node with files=List.assoc node.id modules} else old) nodes
     else nodes @ [node]) roots additions in
   unique "node ID" (List.map (fun (node : node) -> node.id) nodes);
-  List.iter (fun (node : node) ->
-    if node.parent <> "" && not (List.exists (fun (parent : node) ->
-      parent.id = node.parent && parent.module_id = node.module_id) nodes) then
-      invalid ("Unknown parent " ^ node.parent)) nodes;
-  List.iter (fun (node : node) ->
-    let rec walk seen (current : node) =
-      if List.mem current.id seen then invalid "Architecture contains a parent cycle";
-      match List.find_opt (fun (parent : node) -> parent.id = current.parent) nodes with
-      | Some parent when current.parent <> "" -> walk (current.id :: seen) parent
-      | _ -> ()
-    in walk [] node) nodes;
+  validate_parents nodes;
   let raw_edges = if field "edges" doc = `Null then [] else
     try field "edges" doc |> to_list with _ -> invalid "Architecture edges must be an array" in
-  let edges = List.map (fun raw ->
-    only ["id";"from";"to";"name";"summary";"checks"] raw;
-    let id=string "id" raw and source=string "from" raw and target=string "to" raw in
-    if not (slug id) || not (List.exists (fun (n : node) -> n.id=source) nodes)
-      || not (List.exists (fun (n : node) -> n.id=target) nodes) then invalid "Architecture edge has an unknown endpoint";
-    let name=try string "name" raw with _ -> source ^ " → " ^ target in
-    {id;source;target;name;summary=(try string "summary" raw with _ -> name);checks=optional_strings "checks" raw}) raw_edges in
+  let edges = List.map (parse_edge nodes) raw_edges in
   unique "edge ID" (List.map (fun edge -> edge.id) edges);
   {fallback with nodes; edges}
 
@@ -187,30 +206,14 @@ let load ~project ~topology ~legacy =
     match topology with
     | None -> fallback
     | Some doc ->
-        (try custom modules doc fallback with Invalid warning -> {fallback with warning})
-  with Invalid warning -> {modules=[];nodes=[];edges=[];warning}
+        (try custom modules doc fallback with Invalid message ->
+          {fallback with warning="Schematic rejected: " ^ message ^
+            ". Derived folders shown; custom relationships were not loaded."})
+  with Invalid warning | Type_error (warning, _) -> {modules=[];nodes=[];edges=[];warning}
 
-let read ~git ~commit =
-  let open Lwt.Syntax in
-  let optional_file path =
-    Lwt.catch
-      (fun () -> let+ raw=git ["show";commit ^ ":" ^ path] in Some raw)
-      (fun _ -> Lwt.return_none)
-  in
-  let* map = optional_file ".botboard/project.json" in
-  match map with
-  | None -> Lwt.return {modules=[];nodes=[];edges=[];warning="Commit .botboard/project.json to show the project schematic."}
-  | Some map ->
-      let* topology = optional_file ".botboard/studio.json" in
-      let* legacy = optional_file "surfaces.json" in
-      let parse = Option.map (fun raw -> try Yojson.Safe.from_string raw with _ -> `Null) in
-      let project = try Yojson.Safe.from_string map with _ -> `Null in
-      let parsed_legacy = parse legacy in
-      let legacy_warning = match parsed_legacy with
-        | Some (`Assoc _) | None -> ""
-        | Some _ -> "Invalid surfaces.json; derived schematic shown without legacy connections." in
-      let graph = load ~project ~topology:(parse topology)
-          ~legacy:(if legacy_warning = "" then parsed_legacy else None) in
-      let graph = if legacy_warning = "" || graph.warning <> "" then graph
-        else {graph with warning=legacy_warning} in
-      Lwt.return graph
+let validate ~project ~topology =
+  try
+    let modules = module_files project in
+    ignore (custom modules topology (basic modules None));
+    Ok ()
+  with Invalid message | Type_error (message, _) -> Error message

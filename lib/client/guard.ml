@@ -48,6 +48,24 @@ let require_source (state : Domain.t) project =
       if Store.source_identity (Store.source_commit "HEAD") <> p.source then
         Fault.invalid ("This repository is not the registered source of project " ^ project)
 
+let schematic () =
+  let parse path raw =
+    try Yojson.Safe.from_string raw
+    with Yojson.Json_error message -> Fault.invalid (path ^ ": " ^ message)
+  in
+  match Staged.file ".botboard/studio.json" with
+  | None -> ()
+  | Some raw -> (
+      let project =
+        match Staged.file ".botboard/project.json" with
+        | Some map -> parse ".botboard/project.json" map
+        | None -> Fault.invalid ".botboard/studio.json requires .botboard/project.json in the index"
+      in
+      let topology = parse ".botboard/studio.json" raw in
+      match Project_map.validate ~project ~topology with
+      | Ok () -> ()
+      | Error message -> Fault.invalid (".botboard/studio.json: Schematic rejected: " ^ message))
+
 let check project agent =
   Domain.id project;
   let agent = agent_identity agent in
@@ -55,6 +73,7 @@ let check project agent =
   let view = Client.snapshot () in
   let changes = List.map (fun (status, paths) -> { status; paths }) (Staged.changes ()) in
   require_source view.state project;
+  schematic ();
   match decide view.state ~project ~agent changes with
   | Error refused ->
       Fault.conflict

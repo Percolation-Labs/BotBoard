@@ -18,9 +18,22 @@ let bound_commit store project_id spec =
         Fault.conflict "Commit does not belong to the registered source history");
   oid
 
+let schematic map_file settings =
+  let path = Filename.concat (Filename.dirname map_file) "studio.json" in
+  if Sys.file_exists path then
+    let project = Yojson.Safe.from_string (Json.encode settings) in
+    let topology =
+      try Yojson.Safe.from_string (Process.read path)
+      with Yojson.Json_error message -> Fault.invalid (path ^ ": " ^ message)
+    in
+    match Project_map.validate ~project ~topology with
+    | Ok () -> ()
+    | Error message -> Fault.invalid (path ^ ": Schematic rejected: " ^ message)
+
 let project configure (r : Request.project_files) =
   let tree = Capture.bundle r.bundle_dir in
   let settings = Json.parse (Process.read r.map_file) in
+  schematic r.map_file settings;
   let commit = source () in
   let root = Store.source_identity commit in
   let project = Domain.project_input r.project root tree settings in

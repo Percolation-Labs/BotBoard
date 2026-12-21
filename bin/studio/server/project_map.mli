@@ -23,8 +23,11 @@ type t = { modules : string list; nodes : node list; edges : edge list; warning 
 
 val load :
   project:Yojson.Safe.t -> topology:Yojson.Safe.t option -> legacy:Yojson.Safe.t option -> t
-(** Module roots include all their mapped files. Custom non-root nodes assign
-    each file at most once; parents stay in the same module. Invalid custom
-    maps return the derived map with a warning. *)
+(** Pure shared model, compiled by both the CLI and Studio. Module roots include
+    all mapped files. Child nodes are logical views and may reference the same
+    file within their module; they grant no ownership. Invalid custom maps return
+    the derived map with an explicit rejection warning. *)
 
-val read : git:(string list -> string Lwt.t) -> commit:string -> t Lwt.t
+val validate : project:Yojson.Safe.t -> topology:Yojson.Safe.t -> (unit, string) result
+(** The same schema and diagnostics as [load], without filesystem or Git effects.
+    Errors identify the offending node, edge or field where available. *)

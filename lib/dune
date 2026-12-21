@@ -1,4 +1,7 @@
 (include_subdirs unqualified)
+; One pure schematic model for CLI preflight and Studio rendering.
+(copy_files ../bin/studio/server/project_map.ml)
+(copy_files ../bin/studio/server/project_map.mli)
 (library
  (name botboard)
  (public_name botboard)

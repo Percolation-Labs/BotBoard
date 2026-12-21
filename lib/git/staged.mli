@@ -9,3 +9,8 @@ val changes : unit -> (string * string list) list
 
 val configured_agent : unit -> string option
 (** Git config [botboard.agent], or [None] when unset. Other Git failures raise [Fault.Io]. *)
+
+val file : string -> string option
+(** Read an exact regular-file blob from index stage 0, using a repository-root path and inherited
+    [GIT_INDEX_FILE]. [None] means absent. Unmerged or nonregular entries and unreadable indexes
+    fail; worktree bytes are never substituted. *)

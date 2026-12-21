@@ -76,7 +76,7 @@ changing that project's port.
 
 ## Project maps and nested schematics
 
-`.botboard/project.json` is the canonical map. Its module file ownership defines the top-level surfaces; optional `studio.json` in `.botboard/` adds a hierarchical schematic. A module root may declare child nodes, with each node declaring its files, interfaces, edges and optional further children. Selecting a child drills into that subsystem while the breadcrumb returns to its parent. File paths must belong to the module and must not be assigned to overlapping child nodes. Invalid map data is shown as a project warning rather than silently replaced with the sample architecture.
+`.botboard/project.json` is the canonical ownership map. Its modules define the top-level surfaces; optional `studio.json` in `.botboard/` adds a hierarchical schematic. A module root may declare child nodes, with each node referencing files, interfaces, edges and optional further children. Selecting a child drills into that subsystem while the breadcrumb returns to its parent. File paths must belong to the module, but several child nodes may reference the same file. These are logical views, not additional ownership claims.
 
 Projects can describe software modules, services, infrastructure layers, data flows or other systems: nodes are named parts, edges are relationships, files are optional source links, and interfaces describe the boundary. A schematic may be absent; Studio then offers the project's mapped modules as its starting surfaces. Legacy `surfaces.json` remains readable for existing projects.
 
@@ -129,10 +129,53 @@ files; declaring a root customizes its labels, not its file ownership.
 Each edge requires a unique `id`, `from` and `to`; both endpoints must exist.
 Its `name`, `summary` and `checks` are optional.
 
-Node IDs are unique. A file can belong to only one declared non-root node,
-including across nesting levels; the module root remains the full inventory.
+Node IDs are unique. Child nodes may share file references within the same module;
+the module root remains the full inventory. A file still has exactly one owning
+module in `project.json`.
 Parents cannot form cycles or cross modules. Unknown fields are rejected.
 Commit both map files to make the new schematic visible.
+
+### A single-file UF schematic
+
+If module `contracts` owns `functions.ml`, both logical groups can reference it:
+
+```json
+{
+  "format": 1,
+  "nodes": [
+    {"id": "contracts/planning", "parent": "contracts", "name": "Planning",
+     "summary": "Plan and validate flights", "files": ["functions.ml"]},
+    {"id": "contracts/telemetry", "parent": "contracts", "name": "Telemetry",
+     "summary": "Record flight observations", "files": ["functions.ml"]}
+  ],
+  "edges": [
+    {"id": "planning-telemetry", "from": "contracts/planning",
+     "to": "contracts/telemetry", "name": "Records observations"}
+  ]
+}
+```
+
+The views open the same source file. Their names and summaries explain the
+logical boundaries; they do not create symbol-level ownership or separate locks.
+
+### Validate before committing
+
+Run `bb project configure` to validate the working-copy schematic alongside
+the project map. Explicit register/configure paths check `studio.json` beside
+the map you supply. Fix errors before staging, then run `bb guard PROJECT AGENT`
+to check the actual indexed schematic and indexed project map. An unstaged repair
+does not hide invalid staged bytes. Neither check changes your source or index;
+failed configuration leaves the board unchanged.
+
+For example, an unmapped reference reports
+`Node contracts/planning: file "missing.ml" is not mapped to module "contracts"`.
+Unknown parents and edge endpoints name the affected node or edge as well.
+
+If invalid data reaches Studio through a commit that bypassed these checks, a
+persistent **Schematic needs attention** banner explains the rejection. The
+derived folder view is explicitly labelled as a fallback: custom relationships
+were not loaded. Correct and commit the map to restore the schematic. This
+banner stays visible alongside connection or command errors.
 
 ## MCP connection
 

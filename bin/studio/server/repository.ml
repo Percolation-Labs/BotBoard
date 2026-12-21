@@ -25,6 +25,31 @@ let git ?(limit = 4_194_304) args =
       if not (String.is_valid_utf_8 raw) then invalid "Unsupported text encoding.";
       raw)
 
+let project_map ~git ~commit =
+  let optional_file path =
+    Lwt.catch
+      (fun () -> let+ raw=git ["show";commit ^ ":" ^ path] in Some raw)
+      (fun _ -> Lwt.return_none)
+  in
+  let* map = optional_file ".botboard/project.json" in
+  match map with
+  | None -> Lwt.return {Project_map.modules=[];nodes=[];edges=[];
+      warning="Commit .botboard/project.json to show the project schematic."}
+  | Some map ->
+      let* topology = optional_file ".botboard/studio.json" in
+      let* legacy = optional_file "surfaces.json" in
+      let parse = Option.map (fun raw -> try Yojson.Safe.from_string raw with _ -> `Null) in
+      let project = try Yojson.Safe.from_string map with _ -> `Null in
+      let parsed_legacy = parse legacy in
+      let legacy_warning = match parsed_legacy with
+        | Some (`Assoc _) | None -> ""
+        | Some _ -> "Invalid surfaces.json; derived schematic shown without legacy connections." in
+      let graph = Project_map.load ~project ~topology:(parse topology)
+          ~legacy:(if legacy_warning = "" then parsed_legacy else None) in
+      let graph = if legacy_warning = "" || graph.warning <> "" then graph
+        else {graph with warning=legacy_warning} in
+      Lwt.return graph
+
 let metadata body prefix =
   String.split_on_char '\n' body |> List.find_map (field prefix)
   |> Option.value ~default:"—"
@@ -70,7 +95,7 @@ let content sha path =
   raw
 
 let diagram sha _files =
-  let+ graph = Project_map.read ~git:(fun args -> git args) ~commit:sha in
+  let+ graph = project_map ~git:(fun args -> git args) ~commit:sha in
   if graph.modules = [] then invalid (if graph.warning = "" then
     "No project map at this commit." else graph.warning);
   let items, _warning = architecture graph in

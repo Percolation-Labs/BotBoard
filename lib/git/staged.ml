@@ -20,3 +20,18 @@ let configured_agent () =
   | { status = Unix.WEXITED 0; stdout; _ } -> Some (String.trim stdout)
   | { status = Unix.WEXITED 1; _ } -> None
   | result -> Fault.io ("git config botboard.agent: " ^ Process.diagnostic result)
+
+let file path =
+  let entries =
+    Process.git_raw [ "ls-files"; "--stage"; "-z"; "--full-name"; "--"; ":(top,literal)" ^ path ]
+    |> String.split_on_char '\000'
+    |> List.filter (( <> ) "")
+  in
+  match entries with
+  | [] -> None
+  | [ entry ] -> (
+      let metadata = List.hd (String.split_on_char '\t' entry) in
+      match String.split_on_char ' ' metadata with
+      | [ ("100644" | "100755"); oid; "0" ] -> Some (Process.git_raw [ "cat-file"; "blob"; oid ])
+      | _ -> Fault.invalid (path ^ ": expected a resolved regular file in the index"))
+  | _ -> Fault.invalid (path ^ ": unresolved index entries")

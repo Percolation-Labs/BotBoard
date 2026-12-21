@@ -4,6 +4,11 @@ CANVAS-1 · React Flow renders the live graph and an equivalent list. Touch and 
 
 CANVAS-2 · Use the studio schema and HTTP contract in protocol.md. Validate incoming snapshots, ignore out-of-order updates and resync after gaps or conflicts. Never retry a run automatically. Show project-map warnings visibly, including the prompt to commit a fresh scaffold. Mark disconnection, retain the last view and disable commands until synchronized. Use text for all agent replies, live announcements for status, and words alongside colors. Keep local pan and zoom independent of selection.
 
+STUDIO-MAP-1 · Map failures have a persistent alert above the canvas with the exact
+server diagnostic and a repair instruction. Transport or command errors must not
+hide that alert. A derived folder view is explicitly labelled as a fallback;
+missing relationships must never look like a successfully loaded custom schematic.
+
 Preserve the approved design/canvas.html look with the official mark, a dark map and a light inspector. Adapt the ring to actual check coverage. Show no invented counts. Verify selection and result projection via node web/test.mjs and cross-client behavior against the integrated server.
 
 CANVAS-3 · DENSITY-1. Keep the browser's local Controls preference off by default. Reveal navigation, zoom and selection actions through the header toggle. Preserve visible search, live evidence, explanation, selection, and error recovery. Announce routine updates quietly. Keep interactive areas at least 44 CSS pixels including scaled crossings, with accessible labels and keyboard activation. No server change or new mockups.

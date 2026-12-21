@@ -32,7 +32,7 @@ function App() {
   const reviews=screen && section(screen.view.query)?.query==='@reviews' && Display===List
   const index=records && Display===List && !review && !view?.reader
   const roster=useRef<HTMLDivElement>(null)
-  const warning = !online ? 'Reconnecting to Studio. Commands paused.' : error || view?.mapWarning || ''
+  const warning = !online ? 'Reconnecting to Studio. Commands paused.' : error || ''
   function toggle(){
     setControls(!controls)
     try { localStorage.setItem(preference,controls?'off':'on') }
@@ -53,6 +53,11 @@ function App() {
       {screen && <Controls key={screen.view.query} {...screen}/>}
     </header>
     <main>
+      {view?.mapWarning && <section className="schematic-warning" role="alert">
+        <strong>Schematic needs attention</strong>
+        <p>{view.mapWarning}</p>
+        <p>Fix the reported map, then commit it to refresh Studio.</p>
+      </section>}
       <div role="status" className={warning||view?.mode==='suggest'?'notice':'sr'}>{warning||view?.message}</div>
       {screen && board && <Kanban {...screen} busy={busy||!online} warning={warning}><Inspector {...screen}/></Kanban>}
       {screen && agents && <div className="agents" ref={roster} inert={busy||!online}>

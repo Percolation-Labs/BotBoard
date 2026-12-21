@@ -197,6 +197,13 @@ def available_port():
 
 
 ARCHITECTURES = [
+        {"name": "single-file-uf", "modules": {"contracts": ["functions.ml"], "web": ["app.ts"]},
+         "nodes": [
+             {"id": "contracts/planning", "parent": "contracts", "files": ["functions.ml"]},
+             {"id": "contracts/telemetry", "parent": "contracts", "files": ["functions.ml"]}],
+         "edges": [{"id": "web-contracts", "from": "web", "to": "contracts"},
+                   {"id": "observes", "from": "contracts/planning", "to": "contracts/telemetry"}],
+         "expected": {"contracts/planning", "contracts/telemetry", "web-contracts", "observes"}},
         {"name": "event-commerce", "modules": {
             "checkout": ["src/api.ts", "src/cart/model.ts", "src/payments/authorize.ts", "src/payments/risk/evaluate.ts"],
             "catalog": ["services/catalog/query.ts"]},

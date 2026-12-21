@@ -205,6 +205,34 @@ class CommitGuard(unittest.TestCase):
         self.assertIn("Current holder", self.bulk("file", "a.txt", "b.txt", code=3).stderr)
         self.assertEqual(before, self.git("rev-parse", "botboard").stdout)
 
+    def test_guard_validates_indexed_schematic_not_worktree(self):
+        """STUDIO-MAP-1: an unstaged repair cannot conceal a rejected staged schematic."""
+        (self.repo / "scratch").mkdir()
+        self.call("card", "release", "demo", "mine", "you", self.mine, "scratch")
+        config = self.repo / ".botboard/project.json"
+        settings = json.loads(config.read_text())
+        settings["modules"]["project"].append(".botboard/studio.json")
+        config.write_text(json.dumps(settings))
+        self.call("project", "configure")
+        self.mine = self.call("card", "claim", "demo", "mine", "you")["operation_id"]
+        self.bulk("--module", "project")
+        path = self.repo / ".botboard/studio.json"
+        valid = dict(format=1, nodes=[dict(id="project/logical", parent="project", files=["a.txt"])])
+        invalid = dict(format=1, nodes=[dict(id="project/logical", parent="project", files=["missing.txt"])])
+        path.write_text(json.dumps(invalid))
+        self.git("add", ".botboard", "AGENTS.md")
+        path.write_text(json.dumps(valid))
+        before = self.git("rev-parse", "botboard").stdout
+        index = (self.repo / ".git/index").read_bytes()
+        result = self.call("guard", "demo", "you", code=2)
+        self.assertIn("Node project/logical", result.stderr)
+        self.assertIn("missing.txt", result.stderr)
+        self.assertEqual(before, self.git("rev-parse", "botboard").stdout)
+        self.assertEqual(index, (self.repo / ".git/index").read_bytes())
+        self.git("add", ".botboard/studio.json")
+        path.write_text(json.dumps(invalid))
+        self.call("guard", "demo", "you")
+
 
 if __name__ == "__main__":
     unittest.main()

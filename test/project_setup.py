@@ -145,5 +145,36 @@ class Setup(unittest.TestCase):
         self.assertEqual("existing user config", (directory / "project.json").read_text())
         self.assertEqual([], self.call("board", "status")["state"]["projects"])
 
+    def test_schematic_shared_files_and_contextual_rejections(self):
+        """STUDIO-MAP-1: logical views share files; invalid maps fail before publication."""
+        self.call("init", "demo")
+        path = self.repo / ".botboard/project.json"
+        settings = json.loads(path.read_text())
+        settings["modules"]["contracts"] = ["functions.ml"]
+        path.write_text(json.dumps(settings))
+        nodes = [{"id": "contracts/" + name, "parent": "contracts", "files": ["functions.ml"]}
+                 for name in ["planning", "telemetry"]]
+        edge = {"id": "observes", "from": "contracts/planning", "to": "contracts/telemetry"}
+        schematic = self.repo / ".botboard/studio.json"
+        schematic.write_text(json.dumps(dict(format=1, nodes=nodes, edges=[edge])))
+        self.call("project", "configure")
+        self.git("add", ".")
+        before = self.git("rev-parse", "botboard")
+        index = (self.repo / ".git/index").read_bytes()
+        cases = [
+            ([{**nodes[0], "files": ["missing.ml"]}], [], ["contracts/planning", "missing.ml"]),
+            (nodes, [{**edge, "to": "contracts/missing"}], ["Edge observes", "contracts/missing"]),
+            ([nodes[0], nodes[0]], [], ["Duplicate node ID contracts/planning"]),
+            ([{**nodes[0], "parent": 17}], [], ["Node contracts/planning", "Invalid parent"]),
+        ]
+        for declared, edges, errors in cases:
+            with self.subTest(errors=errors):
+                schematic.write_text(json.dumps(dict(format=1, nodes=declared, edges=edges)))
+                result = self.call("project", "configure", code=2)
+                for error in errors:
+                    self.assertIn(error, result.stderr)
+                self.assertEqual(before, self.git("rev-parse", "botboard"))
+                self.assertEqual(index, (self.repo / ".git/index").read_bytes())
+
 if __name__ == "__main__":
     unittest.main()
