@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"69de963c40de47ad2189a56908ba96b7","expected_board":"36fbc392009ec368cb32991be97bf8872464ccb2","observed_at":1797877579,"request":{"args":["acquire","botboard","wake-signal-exit","ux","6d311cde3e5db1cb23d5cb1b41c94f14","file","bin/signal_stubs.c"],"attached":[]}}
+{"format":0,"operation_id":"935e8575974f0f1e5a30e58e0125dcfa","expected_board":"e0a30dedeb29a95399d01ff69bed8d2ba642c583","observed_at":1797877593,"request":{"args":["claim","botboard","license","ux"],"attached":[]}}
