@@ -20,9 +20,41 @@
 
 (test
  (name typed_client)
+ (modules typed_client)
  (libraries botboard)
  (deps (source_tree ../examples) (source_tree ../defaults))
  (action (run %{test} %{dep:../defaults/bundle/manifest.json})))
+
+(test
+ (name working_agreement)
+ (modules working_agreement)
+ (libraries botboard))
+
+(executable
+ (name onboarding)
+ (modules onboarding)
+ (libraries botboard yojson))
+
+(test
+ (name test_audit_repair)
+ (modules test_audit_repair)
+ (libraries botboard)
+ (deps (source_tree ../defaults))
+ (action (run %{test} %{dep:../defaults/bundle/manifest.json})))
+
+(test
+ (name plan_commands_test)
+ (modules plan_commands_test)
+ (libraries botboard)
+ (deps (source_tree ../defaults))
+ (action (run %{test} %{dep:../defaults/bundle/manifest.json})))
+
+(test
+ (name card_discovery)
+ (modules card_discovery)
+ (libraries botboard yojson)
+ (deps (source_tree ../defaults))
+ (action (run %{test} %{exe:../bin/main.exe} %{dep:../defaults/bundle/manifest.json})))
 
 (rule
  (alias runtest)

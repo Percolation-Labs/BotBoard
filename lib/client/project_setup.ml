@@ -46,6 +46,7 @@ let scaffold_files id =
       ("project-id", id ^ "\n");
       ("README.md", Starter_defaults.start);
       ("bundle/manifest.json", Starter_defaults.manifest);
+      ("bundle/agreement.md", Starter_defaults.agreement);
       ("bundle/settings.json", Starter_defaults.settings);
       ("bundle/skills/work.md", Starter_defaults.work);
       ("bundle/language-policy.md", Starter_defaults.language_policy);

@@ -124,3 +124,11 @@ Owned by the test surface: the ordered browser journey in board_paging.cjs and f
 - Their compensating checks are the end-to-end browser assertions and fixture validation.
 - This is not a blanket exemption for tests. Production functions retain separate responsibilities.
 - Pagination bounds mounted DOM, not snapshot size, export memory or search cost.
+# Installed cross-project journey
+
+`onboarding.exe BB UF STUDIO_HOME` exercises real UF, BB and Studio installations
+in both init orders. See [the CI interface](../ci/README.md#installed-onboarding-journey).
+It is an explicit integration executable, outside the core `runtest` alias.
+Its broad success path complements the focused transport, ownership and recovery
+failure tests; those tests retain distinct failure boundaries.
+

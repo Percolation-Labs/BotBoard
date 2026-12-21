@@ -1,6 +1,6 @@
 val run : ?multiline:bool -> string list -> Json.t option
-(** [multiline] formats one refusal per line; the default preserves JSON-mode diagnostics.
-    CLI adapter for [guard <project> [<agent>]]; [None] for other commands. Without [<agent>] the
+(** [multiline] formats one refusal per line; the default preserves JSON-mode diagnostics. CLI
+    adapter for [guard <project> [<agent>]]; [None] for other commands. Without [<agent>] the
     identity comes from Git config [botboard.agent]. Reads one accepted board snapshot and the
     staged index, checks the repository is the project's registered source, then applies
     [Commit_guard.decide]. Validates an indexed [.botboard/studio.json] against the indexed project

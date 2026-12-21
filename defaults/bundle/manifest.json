@@ -3,6 +3,7 @@
   "id": "botboard.v0.shared-tree",
   "protocol_major": 0,
   "settings": "settings.json",
+  "agreement": "agreement.md",
   "required_policy_capabilities": [
     "manual-claims/v0",
     "exact-file-map/v0",
@@ -10,6 +11,7 @@
     "commit-evidence/v0"
   ],
   "entrypoints": [
+    "agreement.md",
     "skills/work.md",
     "surface-policy.md",
     "test-policy.md",

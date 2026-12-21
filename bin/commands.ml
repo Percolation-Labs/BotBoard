@@ -49,9 +49,13 @@ let groups =
     ( "card",
       "Move an outcome through its lifecycle",
       [
+        ( "list <project> [--state STATE] [--agent ID] [--module NAME]",
+          "List unfinished work and next commands; --state all includes completed cards" );
         ("create <project> <card> <title> <acceptance> <module>...", "Create open work");
         ( "claim <project> <card> <agent>",
-          "Start an attempt on open or expired work; its ID is returned" );
+          "Start or recover your live attempt; use result.holding.attempt" );
+        ( "reopen <project> <card> <agent> <delivery-commit> <reason>",
+          "Explicitly reopen a matching completed delivery, preserving history" );
         ("wait <project> <card> <agent> <attempt> <reason>", "Record an impediment");
         ("resume <project> <card> <agent> <attempt>", "Resume held work");
         ("renew <project> <card> <agent> <attempt>", "Extend your live claim lease");
@@ -74,10 +78,23 @@ let groups =
     ( "check",
       "Run a local check or record an external result",
       [
+        ( "correct <project> <agent> <evidence-operation> <failed|skipped> <reason>",
+          "Correct an overstated current check; never creates a pass" );
         ( "run <project> <card> <agent> <attempt> <check> -- <command> [args...]",
           "Run on clean committed source and record the actual outcome" );
         ( "record <project> <card> <agent> <attempt> <commit> <check> <passed|failed|skipped>",
           "Save passed, failed or skipped for an exact commit; does not run checks" );
+      ] );
+    ( "plan",
+      "Submit validated planning messages",
+      [
+        ("schematic <project> <card> <agent> <attempt> <commit> <detail>", "Start a design cycle");
+        ( "design <project> <card> <agent> <attempt> <commit> <reviewer>...",
+          "Name the exact design and required reviewers" );
+        ( "agree|object|proposal|open|iteration <project> <card> <agent> <attempt> <commit> <detail>",
+          "Record a phase under your own live attempt" );
+        ( "retract <project> <agent> <operation> <reason>",
+          "Explicitly retract your own planning message" );
       ] );
     ( "message",
       "Communicate through durable board records",
@@ -197,12 +214,14 @@ let help = function
 let normalize = function
   | "board" :: (("init" | "status" | "audit") as command) :: args -> command :: args
   | "card"
-    :: (("claim" | "wait" | "resume" | "renew" | "finish" | "hand-back" | "restore") as command)
+    :: (("claim" | "wait" | "resume" | "renew" | "finish" | "reopen" | "hand-back" | "restore") as
+        command)
     :: args ->
       command :: args
   | "card" :: "release" :: args -> "hand-back" :: args
   | "resource" :: "acquire" :: args -> "acquire" :: args
   | ("check" | "evidence") :: "record" :: args -> "evidence" :: args
+  | "check" :: "correct" :: args -> "correct-evidence" :: args
   | "message" :: "send" :: args -> "say" :: args
   | "message" :: "list" :: args -> "messages" :: args
   | ("instructions" | "bundle") :: "export" :: args -> "bundle" :: args

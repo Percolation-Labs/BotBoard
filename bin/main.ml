@@ -1,19 +1,21 @@
 let standard (config : Cli_output.options) command =
-  match Botboard.Check_run.run ~operation:config.operation command with
-  | Some result -> result
-  | None -> (
-      match Botboard.Project_setup.run ~operation:config.operation command with
-      | Some result -> result
-      | None -> (
-          match Board_page.run command with
-          | Some result -> result
-          | None -> (
-              match Botboard.Guard.run ~multiline:(config.output <> Cli_output.Json) command with
-              | Some result -> result
-              | None -> (
-                  match Botboard.Plan_audit.run command with
-                  | Some result -> result
-                  | None -> Botboard.Client.run ~operation:config.operation command))))
+  let handlers =
+    [
+      Botboard.Check_run.run ~operation:config.operation;
+      Botboard.Plan_commands.run ~operation:config.operation;
+      Botboard.Card_listing.run;
+      Botboard.Project_setup.run ~operation:config.operation;
+      Board_page.run;
+      Botboard.Guard.run ~multiline:(config.output <> Cli_output.Json);
+      Botboard.Plan_audit.run;
+    ]
+  in
+  let rec dispatch = function
+    | [] -> Botboard.Client.run ~operation:config.operation command
+    | handler :: rest -> (
+        match handler command with Some result -> result | None -> dispatch rest)
+  in
+  dispatch handlers
 
 let studio_root executable =
   match Sys.getenv_opt "BOTBOARD_STUDIO_HOME" with

@@ -16,3 +16,6 @@ module Plan_audit = Plan_audit
 module Role = Role
 module Clock = Clock
 module Check_run = Check_run
+module Card_listing = Card_listing
+module Plan_commands = Plan_commands
+module Agreement = Agreement

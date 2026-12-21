@@ -38,3 +38,19 @@ Real acceptance must download published bytes rather than testing the producer's
 `sh ci/format.sh` checks OCaml sources and interfaces under bin, lib and test using ocamlformat 0.30.0 and the checked-in .ocamlformat. The build workflow installs that version and runs the gate.
 
 File/function caps are delivery requirements, checked explicitly until a size gate is selected; ocamlformat does not enforce them.
+
+## Installed onboarding journey
+
+The separate `onboarding` CI job consumes the installed BB artifact and a pinned
+UF revision. UF dependencies belong to this integration job, not BotBoard's
+core package. The native journey also runs locally:
+
+```sh
+opam exec -- dune exec test/onboarding.exe -- /absolute/bin/bb /absolute/bin/uf /absolute/share/botboard/studio
+```
+
+It builds and calls a typed UF starter with both initialization orders, maps and
+guards a source edit, commits, interrupts and resumes a card, executes a real
+check, finishes and audits, then reads the installed Studio application and
+board view. Missing tools or assets fail explicitly. The journey creates its own
+repositories and loopback processes and cleans only those resources.

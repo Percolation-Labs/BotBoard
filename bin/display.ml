@@ -186,7 +186,15 @@ let guide_argv row = String.concat " " (List.map (fun x -> Filename.quote (text 
 
 let guide_rules color row =
   let p = Terminal.paint color in
-  p "2" ("policy " ^ value "bundle" row) ^ "\n     " ^ p "0" (guide_argv (get "read_manifest" row))
+  let agreement = get "agreement" row in
+  let details =
+    if value "status" agreement = "declared" then value "text" agreement
+    else "Working agreement: " ^ value "status" agreement ^ " — " ^ value "notice" agreement
+  in
+  p "2" ("policy " ^ value "bundle" row)
+  ^ "\n     "
+  ^ p "0" (guide_argv (get "read_manifest" row))
+  ^ "\n" ^ p "0" details
 
 let guide_work color row =
   let p = Terminal.paint color in
@@ -235,6 +243,7 @@ let guide color j =
 
 let render ~color ~command j =
   match command with
+  | "card" :: "list" :: _ -> Card_list.render ~color j
   | [ "agent"; "guide"; _; _ ] -> guide color j
   | "init" :: _ | "project" :: "init" :: _ ->
       let p = Terminal.paint color in

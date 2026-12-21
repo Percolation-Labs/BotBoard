@@ -7,6 +7,7 @@ let rules bundle =
   Json.obj
     [
       ("bundle", Json.str bundle);
+      ("agreement", Agreement.describe bundle);
       ("read_manifest", command [ "git"; "show"; bundle ^ ":manifest.json" ]);
       ("list_files", command [ "git"; "ls-tree"; "-r"; "--name-only"; bundle ]);
     ]

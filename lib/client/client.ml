@@ -48,6 +48,10 @@ let mutate store operation request action trees =
   | None -> (
       let now = Clock.now () in
       let decision = Transition.apply ~operation ~now action state in
+      (match action with
+      | Action.Message message ->
+          Plan_audit.preflight ~project:message.project ~parent:tip ~state message
+      | _ -> ());
       Prepare.validate_workspace state action;
       let result = Json.obj [ ("operation_id", Json.str operation); ("result", decision.output) ] in
       let state =

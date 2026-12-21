@@ -30,6 +30,8 @@
       "bin/board_views.mli",
       "bin/build_info.ml",
       "bin/build_info.mli",
+      "bin/card_list.ml",
+      "bin/card_list.mli",
       "bin/cli_output.ml",
       "bin/cli_output.mli",
       "bin/commands.ml",

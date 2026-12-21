@@ -19,6 +19,7 @@
   (progn
    (echo "let start = {|%{read:../defaults/start.md}|}\n")
    (echo "let manifest = {|%{read:../defaults/bundle/manifest.json}|}\n")
+   (echo "let agreement = {|%{read:../defaults/bundle/agreement.md}|}\n")
    (echo "let settings = {|%{read:../defaults/bundle/settings.json}|}\n")
    (echo "let delivery_policy = {|%{read:../defaults/bundle/delivery-policy.md}|}\n")
    (echo "let surface_policy = {|%{read:../defaults/bundle/surface-policy.md}|}\n")

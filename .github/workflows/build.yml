@@ -95,3 +95,35 @@ jobs:
           path: |
             dist/*.tar.gz
             dist/*.sha256
+
+  onboarding:
+    needs: installed-client
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Percolation-Labs/uf
+          ref: d81da1235300180db3d856f4c9f92d677f117045
+          path: uf-source
+      - uses: actions/download-artifact@v4
+        with:
+          name: bb-ubuntu-24.04
+          path: package
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.4.1"
+      - run: sudo apt-get update && sudo apt-get install -y protobuf-compiler libssl-dev libev-dev zlib1g-dev
+      - name: Install explicit integration dependencies
+        run: |
+          opam install . --deps-only
+          opam install --deps-only uf-source/runtime/uf.opam
+          opam exec -- ocamlopt -I +unix -c uf-source/cli/bootstrap.ml -o uf-source/bootstrap.cmx
+          opam exec -- ocamlopt -I +unix unix.cmxa uf-source/bootstrap.cmx -o uf-source/uf
+          sh ci/install.sh --archive "$(find package -name 'botboard-*.tar.gz' -type f)" --prefix "$RUNNER_TEMP/bb-installed"
+      - name: Real UF, BB and Studio onboarding in both orders
+        run: |
+          opam exec -- dune exec test/onboarding.exe -- \
+            "$RUNNER_TEMP/bb-installed/bin/bb" "$PWD/uf-source/uf" \
+            "$RUNNER_TEMP/bb-installed/share/botboard/studio"

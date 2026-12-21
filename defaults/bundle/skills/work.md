@@ -4,6 +4,11 @@ Plan before code: sketch the schematic, design in parallel, agree together, then
 
 ## Project authority and assurance choices
 
+The selected choices are in [the working agreement](../agreement.md), declared
+by the bundle manifest. `bb agent guide` reports the current project agreement
+and each attempt's pinned version. Keep that document as the concise source of
+project choices; this skill explains how to carry them out.
+
 Agents manage the system optimistically within the agreed project design: claim
 work, coordinate helpers, edit, commit, run checks and maintain the board without
 waiting for a separate instruction at each step. Optimism grants initiative; it
@@ -74,6 +79,13 @@ for shared changes and work done on another agent's behalf.
 
 Record each phase with a durable message:
 
+Prefer `bb plan schematic`, `bb plan design`, `bb plan agree` and `bb plan open`
+with project, card, agent, attempt and commit arguments. Design takes reviewer
+IDs as separate arguments; the other phases take one quoted detail. Both the
+structured commands and raw messages validate the current cycle before writing.
+Reviewers use their own active cards. Older history remains subject to the full
+audit and is not waived by a valid current submission.
+
 ```sh
 bb message send PROJECT AGENT all 'plan.v1 PHASE CARD ATTEMPT COMMIT DETAIL'
 ```
@@ -128,8 +140,8 @@ it pending until the person records it through their own authorized channel;
 link that evidence rather than impersonating them. Preserve existing evidence
 and finishes. Do not retract another sender's messages or erase earlier failures.
 
-This is a cooperative review rule. V0 cannot authenticate actors, prove when
-private work began or enforce these phases.
+This is cooperative validation. V0 validates submitted planning phases, but
+cannot authenticate actors or prove when private work began.
 
 # Shared-tree v0 work
 
