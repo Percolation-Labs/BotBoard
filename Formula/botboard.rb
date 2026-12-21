@@ -2,8 +2,10 @@ class Botboard < Formula
   desc "Git-backed board protocol and small OCaml client"
   homepage "https://github.com/Percolation-Labs/BotBoard"
   url "https://github.com/Percolation-Labs/BotBoard.git",
-      revision: "38a44dad03295a399ae0095b39ea569964372c90"
+      revision: "8d7bde2e9ed1064775e6addb44b9042e4a13fc6d"
   version "0.0.15"
+  revision 1
+  license "MIT"
 
   depends_on "opam" => :build
   depends_on "node" => :build
@@ -27,7 +29,7 @@ class Botboard < Formula
     runtime_libs = buildpath/"bin/studio/runtime-libs"
     system "sh", "ci/bundle-runtime.sh", runtime, runtime_libs
     bin.install "_build/default/bin/main.exe" => "bb"
-    (share/"botboard").install "README.md", "AGENTS.md", "PROTOCOL.html", "VERSION",
+    (share/"botboard").install "README.md", "license", "AGENTS.md", "PROTOCOL.html", "VERSION",
                               "protocol", "docs", "defaults", "examples", "lib", "bin", "test", "ci", ".botboard", ".ocamlformat"
     (share/"botboard/studio/server").install runtime => "main"
     (share/"botboard/studio/lib").install Dir[runtime_libs/"*"]
