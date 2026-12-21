@@ -123,9 +123,23 @@ let validate_workspace state = function
           |> List.filter (( <> ) "")
         in
         let diff flags =
+          (* Numstat compares content even with a stale stat cache; name-only can
+             report unchanged files when automatic index refresh is disabled. *)
           read
-            ([ "diff"; "--name-only"; "--no-relative"; "--no-ext-diff"; "--no-renames"; "-z" ]
+            ([
+               "diff";
+               "--numstat";
+               "--no-relative";
+               "--no-ext-diff";
+               "--no-textconv";
+               "--no-renames";
+               "-z";
+             ]
             @ flags @ [ commit; "--" ])
+          |> List.map (fun row ->
+              let first = String.index row '\t' in
+              let second = String.index_from row (first + 1) '\t' in
+              String.sub row (second + 1) (String.length row - second - 1))
         in
         let untracked =
           read

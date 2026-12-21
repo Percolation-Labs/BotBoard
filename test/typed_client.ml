@@ -77,7 +77,10 @@ let shared_completion bundle holder commit =
   let index = Process.read ".git/index" in
   Unix.mkdir "nested" 0o700;
   Unix.chdir "nested";
-  let result = execute ~operation:"typed-finish" (Request.Finish (holder, commit)) in
+  let result =
+    try execute ~operation:"typed-finish" (Request.Finish (holder, commit))
+    with Fault.E error -> failwith (snd (Fault.explain error))
+  in
   Unix.chdir "..";
   assert (Process.read ".git/index" = index);
   Process.write "hello.txt" "later work\n";
