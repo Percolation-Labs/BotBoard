@@ -84,6 +84,7 @@ let refresh_locked s =
   let* events = Activity.recent s.project (str "board_commit" board) in
   let* records =
     if commit = s.commit then Lwt.return s.sources
+    else if graph.modules = [] then Lwt.return []
     else Repository.history commit
   in
   s.sources <- records;

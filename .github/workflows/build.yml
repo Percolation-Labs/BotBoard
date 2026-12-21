@@ -29,10 +29,11 @@ jobs:
         run: |
           opam install ocamlformat.0.30.0
           opam exec -- sh ci/format.sh
-      - run: opam exec -- sh ci/release.sh pack dist
+      - run: opam exec -- sh ci/release.sh pack dist > "$RUNNER_TEMP/bb-package-path"
       - name: Install binary without building it again
         run: |
-          archive=$(find dist -name 'botboard-*.tar.gz' -type f)
+          archive=$(cat "$RUNNER_TEMP/bb-package-path")
+          test -f "$archive"
           sh ci/install.sh --archive "$archive" --prefix "$RUNNER_TEMP/bb-installed"
       - name: Installed-client acceptance
         run: python3 test/integration.py "$RUNNER_TEMP/bb-installed/bin/bb"

@@ -4,7 +4,21 @@ BotBoard Studio is bundled with the `bb` CLI. It is a local, project-aware schem
 
 ## Launch
 
-From any Git project with a BotBoard board configured:
+Install the complete Homebrew or prefix package using the [install guide](install.md).
+A plain `opam install .` or `dune build` supplies the CLI but not the bundled Studio.
+
+For a new project:
+
+```sh
+mkdir my-app && cd my-app
+bb init
+bb card create my-app login 'Add login' 'A user can sign in' project
+printf '\n.studio-token\n.studio-log\n' >> .git/info/exclude
+bb studio
+```
+
+For an existing project, run `bb init` once in its root if it has no board yet.
+Then choose one launch command:
 
 ```sh
 bb studio
@@ -15,6 +29,49 @@ bb studio --no-open
 The command starts the bundled local server with the current Git root, serves its bundled web assets and opens `http://127.0.0.1:7340/` unless `--no-open` is supplied. Each project gets its own server state and derives its schematic from that project's `.botboard/project.json`; it does not use a checked-in Studio fixture. `BB_BIN` can select a specific compatible `bb` executable for local development and acceptance runs.
 
 The archive/prefix package contains `share/botboard/studio/server/main` and `share/botboard/studio/dist`. The source installer builds these before packaging. A running server does not need Node or an OCaml toolchain after installation.
+
+The launcher returns to the shell while the server keeps running. Open the
+printed URL if your browser did not open automatically. If the port is already
+in use, choose another with `bb studio --port 7350`. `bb board open` is a
+separate, read-only HTML snapshot; Studio is the live project UI.
+
+### First steps
+
+**Clause: STUDIO-START-1.** A freshly initialized project opens its board even
+before the scaffold is committed. Click **Cards** to find **Add login**.
+After committing the map, turn on **Controls** and choose **New card** to
+create work in the browser; fill in its title, ID, module and acceptance.
+The **Coordinator offline** label is normal until you explicitly configure a
+coordinator. It does not prevent browsing or creating cards.
+The schematic shows a prompt until you commit the map:
+
+```sh
+git add .botboard AGENTS.md
+git commit -m "Configure BotBoard"
+```
+
+If Git asks for an identity, set your `user.name` and `user.email` for this
+repository, then repeat the commit. Studio refreshes automatically. Its first
+schematic has one **project** module; it does not infer an architecture from
+your source. Add your own modules and files in `.botboard/project.json`, run
+`bb project configure` before claiming work against the new map, and commit
+the map to update the schematic. Source previews and history use committed files.
+
+The local exclude entries above keep Studio's session token and log out of
+source commits. For an existing project, add them before the first launch too.
+
+### Stop or restart
+
+Closing the browser tab does not stop Studio. On macOS, identify its listener:
+
+```sh
+lsof -nP -iTCP:7340 -sTCP:LISTEN
+```
+
+Stop the displayed Studio process with `kill PID`, replacing `PID` with its
+process ID. Use the port you selected if different. Then run `bb studio` again.
+Only one Studio process can use a given project at a time; stop it before
+changing that project's port.
 
 ## Project maps and nested schematics
 

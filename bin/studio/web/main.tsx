@@ -32,7 +32,7 @@ function App() {
   const reviews=screen && section(screen.view.query)?.query==='@reviews' && Display===List
   const index=records && Display===List && !review && !view?.reader
   const roster=useRef<HTMLDivElement>(null)
-  const warning = !online ? 'Reconnecting to Studio. Commands paused.' : error
+  const warning = !online ? 'Reconnecting to Studio. Commands paused.' : error || view?.mapWarning || ''
   function toggle(){
     setControls(!controls)
     try { localStorage.setItem(preference,controls?'off':'on') }

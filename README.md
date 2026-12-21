@@ -24,8 +24,11 @@ mkdir my-app && cd my-app
 bb init                                         # board, project and editable rules
 bb card create my-app login 'Add login' 'A user can sign in' project
 bb --operation claim-1 card claim my-app login you
-bb board open                                   # see it in your browser
+bb board open                                   # open a read-only snapshot
 ```
+
+For the interactive project UI, run `bb studio` from this directory.
+See [Studio setup and first steps](docs/studio.md).
 
 Then read [using bb](docs/usage.md) for the full card lifecycle, configuration and the HTML board.
 

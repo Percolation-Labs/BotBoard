@@ -196,7 +196,7 @@ let read ~git ~commit =
   in
   let* map = optional_file ".botboard/project.json" in
   match map with
-  | None -> Lwt.return {modules=[];nodes=[];edges=[];warning="No committed .botboard/project.json map"}
+  | None -> Lwt.return {modules=[];nodes=[];edges=[];warning="Commit .botboard/project.json to show the project schematic."}
   | Some map ->
       let* topology = optional_file ".botboard/studio.json" in
       let* legacy = optional_file "surfaces.json" in

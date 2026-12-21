@@ -24,9 +24,9 @@ source_tree=$(git -C "$repo" write-tree)
 unset GIT_INDEX_FILE
 mkdir "$work/source"
 git -C "$repo" archive "$source_tree" | tar -xf - -C "$work/source"
-(cd "$work/source"; dune build --profile release)
+(cd "$work/source"; dune build --profile release) >&2
 command -v npm >/dev/null || { echo 'npm is required to bundle BotBoard Studio' >&2; exit 2; }
-(cd "$work/source/bin/studio"; npm ci --no-audit --no-fund; npm run build; dune build --root . --profile release server/main.exe)
+(cd "$work/source/bin/studio"; npm ci --no-audit --no-fund; npm run build; dune build --root . --profile release server/main.exe) >&2
 version=$(cat "$work/source/VERSION")
 case "$version" in *[!0-9.]*|'') echo 'Invalid release version' >&2; exit 2 ;; esac
 platform=$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m)

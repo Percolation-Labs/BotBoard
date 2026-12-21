@@ -2,7 +2,7 @@
 
 CANVAS-1 · React Flow renders the live graph and an equivalent list. Touch and keyboard select one node, edge or claim through show. Only the server snapshot defines "here". Expand and explain reveal related items and provenance in the inspector. Run here sends the displayed target and revision only on explicit request. Keep unbound claims inspectable with execution unavailable. Search, context and agent layouts use the same shared session.
 
-CANVAS-2 · Use the studio schema and HTTP contract in protocol.md. Validate incoming snapshots, ignore out-of-order updates and resync after gaps or conflicts. Never retry a run automatically. Mark disconnection, retain the last view and disable commands until synchronized. Use text for all agent replies, live announcements for status, and words alongside colors. Keep local pan and zoom independent of selection.
+CANVAS-2 · Use the studio schema and HTTP contract in protocol.md. Validate incoming snapshots, ignore out-of-order updates and resync after gaps or conflicts. Never retry a run automatically. Show project-map warnings visibly, including the prompt to commit a fresh scaffold. Mark disconnection, retain the last view and disable commands until synchronized. Use text for all agent replies, live announcements for status, and words alongside colors. Keep local pan and zoom independent of selection.
 
 Preserve the approved design/canvas.html look with the official mark, a dark map and a light inspector. Adapt the ring to actual check coverage. Show no invented counts. Verify selection and result projection via node web/test.mjs and cross-client behavior against the integrated server.
 

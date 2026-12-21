@@ -2,6 +2,9 @@
 
 Implemented v0: `release.sh pack OUT`, `release.sh sums OUT` and `install.sh --prefix DIR [--archive FILE]`. See [installation](../docs/install.md).
 
+`release.sh pack` writes exactly the archive path to stdout; build progress goes
+to stderr so `install.sh` and other callers can capture that path directly.
+
 Hosted publish/accept/promote/formula commands below remain proposed and fail closed. Build locally with `dune build`; no separate setup framework is needed.
 
 ## Entry points

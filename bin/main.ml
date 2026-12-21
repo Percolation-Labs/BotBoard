@@ -84,6 +84,17 @@ let studio_running root =
       true
   with _ -> false
 
+let check_studio_port port =
+  let socket = Unix.socket Unix.PF_INET Unix.SOCK_STREAM 0 in
+  Fun.protect
+    ~finally:(fun () -> Unix.close socket)
+    (fun () ->
+      Unix.setsockopt socket Unix.SO_REUSEADDR true;
+      try Unix.bind socket (Unix.ADDR_INET (Unix.inet_addr_loopback, port))
+      with Unix.Unix_error (Unix.EADDRINUSE, _, _) ->
+        Botboard.Fault.invalid
+          (Printf.sprintf "Port %d is in use; choose bb studio --port PORT" port))
+
 let open_browser url =
   let program =
     if Sys.os_type = "Unix" && Sys.file_exists "/usr/bin/open" then "/usr/bin/open" else "xdg-open"
@@ -113,6 +124,7 @@ let launch_studio args =
       Printf.printf "Studio is already running at %s\n" url;
       0)
     else (
+      check_studio_port port;
       Unix.putenv "BB_BIN" executable;
       ignore
         (Unix.create_process server

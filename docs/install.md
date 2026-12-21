@@ -20,17 +20,43 @@ The formula builds pinned source, uses Node 22 for Studio's web assets and an is
 
 ## From source
 
-With Git 2.30+, Node.js 22+, npm, OCaml 5.4+, Dune 3.21+ and the packages declared in `dune-project` through opam:
+The complete source installer includes both `bb` and Studio. It needs Git 2.30+,
+Node.js 22.18+ with native TypeScript support, npm, and an opam switch with OCaml 5.4+.
+Studio runs its small catalog generator directly as TypeScript;
+[Node 22.18 enables type stripping by default](https://nodejs.org/api/typescript.html#modules-typescript).
+
+On macOS, prepare the tools and checkout:
+
+```sh
+brew install git node opam
+git clone https://github.com/Percolation-Labs/BotBoard.git
+cd BotBoard
+```
+
+If you have no opam switch yet, create one:
+
+```sh
+opam init --bare
+opam switch create bb-demo 5.4.1
+eval "$(opam env --switch=bb-demo --set-switch)"
+```
+
+With an existing switch, use `eval "$(opam env)"` instead. From the checkout:
 
 ```sh
 opam install . --deps-only
-eval "$(opam env)"
 sh ci/install.sh --prefix "$HOME/.local"
 export PATH="$HOME/.local/bin:$PATH"
 bb --version
 ```
 
-Or `opam install .` into the current switch. Python 3 is needed only for the acceptance tests.
+Allow opam to install any system libraries it reports as missing. The first
+build downloads OCaml dependencies and Studio's npm packages and can take
+several minutes. Choose another prefix to keep an existing installation intact.
+
+`opam install .` installs the OCaml library and CLI into the active switch;
+it does **not** bundle Studio. Use Homebrew or the prefix installer for
+`bb studio`. Python 3 is needed only for the acceptance tests.
 
 ## From a binary archive
 
@@ -48,7 +74,7 @@ Homebrew installation and removal are available through the [public source tap](
 
 ### Source installation
 
-Source requirements: Git 2.30+, Node.js 22+, npm, and an opam switch with OCaml 5.4+, Dune 3.21+ and the packages declared in `dune-project`. Run `opam install . --deps-only`, activate `opam env`, then `sh ci/install.sh --prefix DIR`. The source installer builds the Studio static client and OCaml MCP server into the same verified package as `bb`.
+Source requirements: Git 2.30+, Node.js 22.18+ with native TypeScript support, npm, and an opam switch with OCaml 5.4+, Dune 3.21+ and the packages declared in `dune-project`. Run `opam install . --deps-only`, activate `opam env`, then `sh ci/install.sh --prefix DIR`. The source installer builds the Studio static client and OCaml MCP server into the same verified package as `bb`.
 
 The opam library package is `botboard`; the executable is `bb`. No shell alias is necessary.
 

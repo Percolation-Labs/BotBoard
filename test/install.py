@@ -94,6 +94,47 @@ class Install(unittest.TestCase):
         self.assertIn("bb studio", help_result.stdout)
         self.assert_dynamic_project_graph(binary, studio)
 
+    def test_studio_refuses_an_occupied_port(self):
+        """Do not announce or open another project's listener as this Studio."""
+        self.assertEqual(0, self.install().returncode)
+        binary = self.prefix / "bin/bb"
+        root = self.root / "fresh-project"
+        root.mkdir()
+        run([str(binary), "init"], root)
+        with socket.socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen()
+            result = subprocess.run(
+                [str(binary), "studio", "--port", str(listener.getsockname()[1]), "--no-open"],
+                cwd=root, capture_output=True, text=True, timeout=5)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("is in use", result.stderr)
+        self.assertNotIn("Starting BotBoard Studio", result.stdout)
+
+    def test_studio_before_first_map_commit(self):
+        """STUDIO-START-1: a fresh bb init opens its board before committing the map."""
+        self.assertEqual(0, self.install().returncode)
+        binary = (self.prefix / "bin/bb").resolve()
+        studio = binary.parent.parent / "share/botboard/studio"
+        root = self.root / "fresh-project"
+        root.mkdir()
+        run([str(binary), "init"], root)
+        run([str(binary), "card", "create", "fresh-project", "hello",
+             "Hello", "The first card is visible", "project"], root)
+        port = available_port()
+        server = subprocess.Popen(
+            [str(studio / "server/main"), "--root", str(root), "--port", str(port),
+             "--assets", str(studio / "dist")], cwd=root,
+            env={**os.environ, "BB_BIN": str(binary)},
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            view = read_view(port, server)
+            self.assertEqual("fresh-project", view["project"])
+            self.assertIn("Commit .botboard/project.json", view["mapWarning"])
+            self.assertIn("card/hello", {item["id"] for item in view["items"]})
+        finally:
+            stop_server(server)
+
     def assert_dynamic_project_graph(self, binary, studio):
         for fixture in ARCHITECTURES:
             with tempfile.TemporaryDirectory(prefix="bb-studio-project-") as folder:
