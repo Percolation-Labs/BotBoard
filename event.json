@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"a41ae090faed788a559e625f2191aef8","expected_board":"a7f31705f504cb7feb0f4017648b37d39819d491","observed_at":1797882557,"request":{"args":["claim","botboard","audit-attached-commit","feedback"],"attached":[]}}
+{"format":0,"operation_id":"bf8166a22bb35afecbe7eb2e92b59aff","expected_board":"ca6b08cbecafdb3710742d07b880ee775b461a68","observed_at":1797882557,"request":{"args":["acquire","botboard","audit-attached-commit","feedback","a41ae090faed788a559e625f2191aef8","--staged"],"attached":[["lib/client/plan_audit.ml","test/plan_audit.py"]]}}
