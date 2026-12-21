@@ -2,6 +2,20 @@
 
 BotBoard Studio is bundled with the `bb` CLI. It is a local, project-aware schematic, card board and source viewer; Studio remains a client of the BotBoard protocol and is not part of the `bb` core API.
 
+## UX style
+
+Studio follows [Surface engineering for UX](../defaults/bundle/surface-policy.md#surface-engineering-for-ux-ux-1): stable meaning, deliberate visual exploration and a coherent result. These hints ship in the starter policy bundle; they are guidance, not runtime rules enforced by `bb`.
+
+The chosen direction is Blue Hour: precise, quiet and editorial, with square cards, fine rules and a restrained blue accent. Dark mode uses charcoal surfaces. Keep the expressive schematic beside a calm inspector; the signature comes from typography, card anatomy and linked evidence as much as colour.
+
+- Map cards have an icon and title, useful description, ruled metadata and an explicit drill-down where available. Label edges and distinguish their check states.
+- Work cards use compact titles, slim edges and clear footers. Done remains collapsed initially. Keep the dashboard on the right and the sidebar handle centred on its edge.
+- Inspector destinations use icons, explanatory text and arrows. Preserve context when following source, related surfaces and evidence.
+- Commit and decision prose uses an editorial reading measure, paragraphs, section labels and lists. Keep full file paths and the original record available.
+- Keep controls out of the canvas, avoid decorative status dots and extra headings, and conserve vertical space. Express personality through tone, material and composition without moving targets or inventing state.
+
+Compare real content with the approved direction in both themes. A larger card or a new palette alone does not preserve the design.
+
 ## Launch
 
 Install the complete Homebrew or prefix package using the [install guide](install.md).

@@ -212,6 +212,47 @@ Preserved from p8-build commit 63acfc45d939c488aee25dc7f8cb940f343a6ca6:
 
 The language glossary calls itself a draft; the philosophy records supervisor sign-off. This policy restates the classifications so agents need no P8 checkout.
 
+## Surface engineering for UX (UX-1)
+
+Build a dependable model. Give its surfaces a point of view. Introduce surprise
+deliberately. Chaos is a design search method: explore unusual combinations,
+then stabilize the useful result. It is not random navigation or runtime jitter.
+
+Each layer constrains the next:
+
+| Layer | Design choices | Keep stable |
+| --- | --- | --- |
+| Meaning | Entities, relationships, authority and evidence | Truth, permissions, provenance and consequences |
+| Structure | Grouping, reading order and navigation | Controls, selection and task flow within the shipped view |
+| Tone | Typography, density, contrast and wording | Readability and consistent terms |
+| Material | Cards, icons, rules, texture and depth | Recognizable actions and legible boundaries |
+| Surprise | An unusual scale, crop, annotation or composition | Status meanings, keyboard order and click targets |
+
+Before drawing, state the job, supporting truth, visual hierarchy, tone,
+signature gesture and bounds on variation. Then **model → compose → perturb →
+select → verify**. Try genuinely different compositions, including an unlikely
+one; changing only palette or card size is insufficient. Perturb one axis at a
+time, keep the strongest result and remove decoration that adds no value.
+
+Use a small design grammar: an expressive canvas, entity cards with identity,
+context and next action, a quiet inspector, compact evidence and unmistakable
+exception banners. Choose a coherent icon family; label unfamiliar actions.
+Keep textures subtle behind content. Give typography and spacing distinct roles.
+Start with one dominant gesture and a few supporting details per view; this is
+a restraint on competing emphasis, not a numerical law.
+
+Do not randomize facts, counts, status colours, navigation, control positions or
+graph relationships. Selection must not reshuffle the map. Use stable semantic
+colours across light and dark themes; communicate state through text or shape as
+well. Keep source paths and original evidence accessible.
+
+Review actual content against the approved mockup: card anatomy, type weight,
+line length, spacing, icons, borders, edge labels, linked destinations and empty,
+error and stale states. Exercise selection → inspection → source → return, with
+long labels, connected edges, keyboard access, narrow screens and both themes.
+Respect reduced motion. Check contrast, focus and target sizes. Browser checks
+establish mechanics; observing people using the design establishes usefulness.
+
 ## Agreements and history
 
 Follow delivery-policy.md: commit messages specify behavior and clauses; PRs record ADR decisions and observed user acceptance. Keep current contracts by their owning interfaces. Do not maintain parallel decision files or chronological review reports.
