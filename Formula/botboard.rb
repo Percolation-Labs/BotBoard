@@ -2,9 +2,9 @@ class Botboard < Formula
   desc "Git-backed board protocol and small OCaml client"
   homepage "https://github.com/Percolation-Labs/BotBoard"
   url "https://github.com/Percolation-Labs/BotBoard.git",
-      revision: "f67fadfa534fe69d5ef37c0b4c7018db4a2aba12"
+      revision: "70ba39781903d0a011fe6fb455dfe452084410fd"
   version "0.0.15"
-  revision 7
+  revision 8
   license "MIT"
 
   depends_on "opam" => :build
@@ -59,6 +59,7 @@ class Botboard < Formula
     assert_match "bb #{version}", shell_output("#{bin}/bb --version")
     assert_match "bb studio", shell_output("#{bin}/bb studio --help")
     assert_match "executable:", shell_output("#{bin}/bb --build-info")
+    assert_match "check run", shell_output("#{bin}/bb check --help")
     system bin/"bb", "board", "init"
     assert_path_exists testpath/".git"
     system "git", "config", "user.name", "Homebrew Test"
