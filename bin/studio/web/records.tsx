@@ -11,6 +11,7 @@ function RecordList({items,view,send}:Screen & {items:Item[]}){
       const {date,author,agent}=commitInfo(commits.get('commit/'+sha))
       return <button key={item.id} data-id={item.id} className="choice record-row"
         aria-pressed={view.selected===item.id} onClick={()=>send('show',item.id)}>
+        <span className="record-symbol" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h6"/></svg></span>
         <span className="record-copy">
           <strong>{item.name}</strong>
           <span className="record-preview">{recordPreview(item)}</span>
@@ -20,7 +21,7 @@ function RecordList({items,view,send}:Screen & {items:Item[]}){
             <span>{agent && agent!=='—' ? agent : author}</span>
           </span>
         </span>
-        <span aria-hidden="true">›</span>
+        <span className="record-arrow" aria-hidden="true">→</span>
       </button>
     })}
   </div>
@@ -114,7 +115,6 @@ export function Records({view,send,visible,busy,group,children}:RecordProps){
   }
   return <div className={"records"+(children?" has-detail":"")} inert={busy}>
     <div className="record-index">
-    <OverviewPanel model={model} filter={filter} choose={choose} group={group}/>
     <section className="card list" ref={list}>
       <div className="listhead"><h2 className="sr">{group.name}</h2><span>{(subset??model.items).length}</span></div>
       {subset ? <button className="clear-group" onClick={()=>choose('')} aria-label={'Clear filter '+filter}>
@@ -126,6 +126,6 @@ export function Records({view,send,visible,busy,group,children}:RecordProps){
       }}/>
     </section>
     </div>
-    <section ref={detail} tabIndex={-1} className="record-detail" aria-label={group.label+" details"}>{children || <p className="record-placeholder">Select a {group.label.toLowerCase()} to read its details and source.</p>}</section>
+    <section ref={detail} tabIndex={-1} className="record-detail" aria-label={group.label+" details"}>{children || <OverviewPanel model={model} filter={filter} choose={choose} group={group}/>}</section>
   </div>
 }

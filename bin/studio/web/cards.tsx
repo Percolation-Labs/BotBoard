@@ -162,14 +162,13 @@ function Tile({entry,screen}:{entry:Entry,screen:Screen}) {
   const when=date && date.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
   return <button className="ticket" data-id={item.id} aria-haspopup="dialog"
     aria-pressed={screen.view.selected===item.id} onClick={()=>screen.send('show',item.id)}>
-    <span className="ticket-meta"><code>{info.id}</code>
-      {when && <time dateTime={info.updated} title={'Last recorded activity · '+info.updated}>{when}</time>}
-    </span>
+    <span className="ticket-meta"><code>{info.id}</code><Icon name="forward" size={16}/></span>
     <strong>{item.name}</strong>
     {info.state!=='done' && <span className={'excerpt '+info.state}>{info.reason || info.acceptance}</span>}
+    {info.modules.length>0 && <span className="ticket-tags">{info.modules.map(m=><span key={m} className={'tag '+m}>{m}</span>)}</span>}
     <span className="ticket-foot">
-      {info.modules.map(m=><span key={m} className={'tag '+m}>{m}</span>)}
-      {info.owner && <span className="owner"><Icon name="agent" size={16}/>{info.owner}</span>}
+      <span className="owner">{info.owner ? <><Icon name="agent" size={16}/>{info.owner}</> : 'Unassigned'}</span>
+      {when && <time dateTime={info.updated} title={'Last recorded activity · '+info.updated}>{when}</time>}
     </span>
   </button>
 }

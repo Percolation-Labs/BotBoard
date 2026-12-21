@@ -1,4 +1,4 @@
-import {useEffect, useLayoutEffect, useState, type ReactNode} from 'react'
+import {useEffect, useLayoutEffect, useRef, useState, type ReactNode} from 'react'
 import {Controls} from './controls.tsx'
 import {section, sections, type Screen} from './view.ts'
 import brand from './brand.svg'
@@ -35,8 +35,6 @@ const paths:Record<string,string>={
   Decisions:'M12 3v18M5 7h14M5 7l-3 6h6zM19 7l-3 6h6zM8 21h8',
   History:'M3 10a9 9 0 1 1 1 8M3 3v7h7M12 7v5l4 2',
   controls:'M3 7h8m4 0h6M3 17h3m4 0h11M11 4v6M7 14v6',
-  collapse:'M4 4h16v16H4zM9 4v16m7-12-3 4 3 4',
-  expand:'M4 4h16v16H4zM9 4v16m4-12 3 4-3 4',
   moon:'M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z',
   sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0'
 }
@@ -56,17 +54,39 @@ function Navigation({view,send}:Screen) {
 }
 type Props={screen:(Screen & {controls:boolean})|null,online:boolean,controls:boolean,
   toggleControls:()=>void,children:ReactNode}
-function Sidebar({screen,online,controls,toggleControls,collapsed,toggle}:Omit<Props,'children'> & {collapsed:boolean,toggle:()=>void}) {
+function RailHandle({collapsed,change}:{collapsed:boolean,change:(value:boolean)=>void}) {
+  const start=useRef<number|null>(null)
+  const dragged=useRef(false)
+  return <button className="sidebar-pull" title={collapsed?'Expand sidebar':'Collapse sidebar'}
+    aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} aria-controls="studio-navigation"
+    onPointerDown={event=>{
+      if(event.button!==0) return
+      start.current=event.clientX
+      dragged.current=false
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }}
+    onPointerUp={event=>{
+      if(start.current===null) return
+      const distance=event.clientX-start.current
+      start.current=null
+      if(Math.abs(distance)>24){dragged.current=true;change(distance<0)}
+    }}
+    onPointerCancel={()=>{start.current=null;dragged.current=false}}
+    onClick={()=>{if(!dragged.current) change(!collapsed);dragged.current=false}}>
+    <span><svg aria-hidden="true" width="12" height="32" viewBox="0 0 12 32" fill="none" stroke="currentColor">
+      <path d={collapsed?'M4 12l4 4-4 4':'M8 12l-4 4 4 4'}/>
+    </svg></span>
+  </button>
+}
+function Sidebar({screen,online,controls,toggleControls,collapsed,change}:Omit<Props,'children'> & {collapsed:boolean,change:(value:boolean)=>void}) {
   const {dark,toggle:theme}=useTheme()
   return <aside className="studio-sidebar">
+    <div className="sidebar-scroll">
     <div className="studio-brand"><img src={brand} alt=""/><b className="nav-label">BotBoard<span>Studio</span></b>
-      <button className="sidebar-collapse" onClick={toggle} aria-label={collapsed?'Expand sidebar':'Collapse sidebar'}
-        title={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} aria-controls="studio-navigation">
-        <Glyph name={collapsed?'expand':'collapse'}/>
-      </button>
     </div>
     <div className="sidebar-project" title={screen?.view.project}>
-      <span className={online?'online':'offline'} aria-label={online?'Connected':'Disconnected'}>●</span>
+      <svg className="project-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 5h7l2 3h9v12H3zM3 5V3h7l2 2h9v3"/></svg>
+      <span className="sr">{online?"Connected":"Disconnected"}</span>
       <div className="nav-label"><strong>{screen?.view.project??'Connecting…'}</strong><code>{screen?.view.commit.slice(0,8)}</code></div>
     </div>
     {screen && <Navigation {...screen}/>}
@@ -76,15 +96,17 @@ function Sidebar({screen,online,controls,toggleControls,collapsed,toggle}:Omit<P
         <Glyph name={dark?'sun':'moon'}/><span className="nav-label">{dark?'Light mode':'Dark mode'}</span>
       </button>
     </div>
+    </div>
+    <RailHandle collapsed={collapsed} change={change}/>
   </aside>
 }
 export function Shell({screen,children,...props}:Props) {
   const [collapsed,setCollapsed]=useState(()=>read('sidebar')==='collapsed' || (read('sidebar')===null && window.innerWidth<=720))
-  const toggle=()=>setCollapsed(current=>{remember('sidebar',current?'expanded':'collapsed');return !current})
+  const change=(value:boolean)=>{remember('sidebar',value?'collapsed':'expanded');setCollapsed(value)}
   const title=screen ? section(screen.view.query)?.name ?? (screen.view.query?'Search':'Map') : 'Studio'
   return <div className={'studio-shell'+(collapsed?' sidebar-collapsed':'')}>
     <a className="skip-link" href="#studio-content">Skip to content</a>
-    <Sidebar {...props} screen={screen} collapsed={collapsed} toggle={toggle}/>
+    <Sidebar {...props} screen={screen} collapsed={collapsed} change={change}/>
     <div className="studio-body">
       <header className="studio-header"><h1>{title}</h1>{screen && <Controls key={screen.view.query} {...screen}/>}</header>
       <main id="studio-content" tabIndex={-1}>{children}</main>

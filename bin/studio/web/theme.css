@@ -1,7 +1,7 @@
 :root {
   color-scheme:light;
   --ink:#233f60;
-  --muted:#5e7085;
+  --muted:#65778c;
   --paper:#f6f8f8;
   --surface:#ffffff;
   --rail:#eef2f5;
@@ -55,7 +55,7 @@
   --code-number:#e9b68b;
   --code-title:#9cbce5;
 }
-:root {font:14px/1.46 -apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;color:var(--ink);background:var(--paper);accent-color:var(--accent)}
+:root {font:13px/1.5 Inter,-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;color:var(--ink);background:var(--paper);accent-color:var(--accent)}
 .reader pre,.reader pre code.hljs {background:var(--code);color:var(--code-ink)}
 .hljs-comment,.hljs-quote {color:var(--muted)}
 .hljs-keyword,.hljs-selector-tag,.hljs-type,.hljs-doctag {color:var(--code-keyword)}

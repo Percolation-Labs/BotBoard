@@ -34,7 +34,7 @@
 .reviewhead{padding:9px 18px 16px;justify-content:space-between;flex-wrap:wrap;overflow-wrap:anywhere}
 .reviewhead>div{min-width:0}
 .reviewhead>div:first-child{flex:1 1 330px}
-.reviewhead h2{margin:0 0 5px;font-size:22px}
+.reviewhead h2{margin:0 0 5px;font-size:20px;font-weight:500}
 .reviewhead button{color:var(--teal)}
 .reviewhead .review-back{display:inline-flex;align-items:center;gap:9px;padding:0 15px;min-height:44px;color:var(--on-accent);background:var(--teal);font-weight:620;margin:4px 0 12px;border-radius:0}
 .reviewhead .review-back:hover{background:var(--ink)}
@@ -79,8 +79,8 @@
 .review-summary>*{max-width:72ch}
 .review-summary h3,.review-summary h4{font-size:12px;letter-spacing:.045em;color:var(--teal);margin:0 0 7px}
 .review-summary h3{text-transform:uppercase}
-.review-summary p{font-size:14px;color:var(--ink)}
-.review-summary .lead{font-size:17px;line-height:1.6;color:var(--ink)}
+.review-summary p{font-size:12px;color:var(--ink)}
+.review-summary .lead{font-size:14px;line-height:1.6;color:var(--ink)}
 .review-summary .fact{margin-top:20px}
 .review-summary .origin-link{display:block;padding:10px 0;margin-top:14px;text-align:left;overflow-wrap:anywhere;color:var(--teal)}
 .origin-link code{padding:3px 6px;background:var(--hover);border-radius:0}
