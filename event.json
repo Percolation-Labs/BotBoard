@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"c62a769a659cbb10edcf4d8c1185a630","expected_board":"398460cf840532fda4cd67787825636f47cb404d","observed_at":1797894414,"request":{"args":["agent","register","botboard","planning-preflight","Planning preflight","--model","GPT-6"],"attached":[]}}
+{"format":0,"operation_id":"19397524a7311f1bd14524ff977889ac","expected_board":"42066c04f28cbe953152b9efad3a4ab55f80fc0a","observed_at":1797894414,"request":{"args":["claim","botboard","planning-preflight","planning-preflight"],"attached":[]}}
