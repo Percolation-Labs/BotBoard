@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"d842d7c39d7f05eb648b2a365551e0fc","expected_board":"0d0afcfb568bead56ee31c9aa5ef946131b33df7","observed_at":1797865201,"request":{"args":["card","create","botboard","onboarding-docs","Clarify onboarding contracts","Document Studio schema, request precedence and executable identity","theory"],"attached":[]}}
+{"format":0,"operation_id":"onboarding-docs","expected_board":"7e10be04325251a8a3d29a5fbde9798affb02694","observed_at":1797865201,"request":{"args":["claim","botboard","onboarding-docs","feedback"],"attached":[]}}
