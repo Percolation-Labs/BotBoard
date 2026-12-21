@@ -111,43 +111,37 @@ let completion_paths (state : Domain.t) (holder : Action.holder) =
   |> List.sort_uniq String.compare
   |> List.filter (fun path -> not (held_elsewhere path))
 
+let completion_read args =
+  Process.git_raw
+    ~env:[ ("GIT_OPTIONAL_LOCKS", "0") ]
+    ([ "-c"; "diff.autoRefreshIndex=false" ] @ args)
+  |> String.split_on_char '\000'
+  |> List.filter (( <> ) "")
+
+let completion_diff commit flags =
+  (* Numstat compares content even with a stale stat cache; name-only can
+     report unchanged files when automatic index refresh is disabled. *)
+  completion_read
+    ([
+       "diff"; "--numstat"; "--no-relative"; "--no-ext-diff"; "--no-textconv"; "--no-renames"; "-z";
+     ]
+    @ flags @ [ commit; "--" ])
+  |> List.map (fun row ->
+      let first = String.index row '\t' in
+      let second = String.index_from row (first + 1) '\t' in
+      String.sub row (second + 1) (String.length row - second - 1))
+
 let validate_workspace state = function
   | Action.Work { holder; change = Action.Finish commit } ->
       let paths = completion_paths state holder in
       if paths <> [] then
-        let read args =
-          Process.git_raw
-            ~env:[ ("GIT_OPTIONAL_LOCKS", "0") ]
-            ([ "-c"; "diff.autoRefreshIndex=false" ] @ args)
-          |> String.split_on_char '\000'
-          |> List.filter (( <> ) "")
-        in
-        let diff flags =
-          (* Numstat compares content even with a stale stat cache; name-only can
-             report unchanged files when automatic index refresh is disabled. *)
-          read
-            ([
-               "diff";
-               "--numstat";
-               "--no-relative";
-               "--no-ext-diff";
-               "--no-textconv";
-               "--no-renames";
-               "-z";
-             ]
-            @ flags @ [ commit; "--" ])
-          |> List.map (fun row ->
-              let first = String.index row '\t' in
-              let second = String.index_from row (first + 1) '\t' in
-              String.sub row (second + 1) (String.length row - second - 1))
-        in
         let untracked =
-          read
+          completion_read
             ([ "ls-files"; "--others"; "--full-name"; "-z"; "--" ]
             @ List.map (fun path -> ":(top,literal)" ^ path) paths)
         in
         let changed =
-          diff [] @ diff [ "--cached" ] @ untracked
+          completion_diff commit [] @ completion_diff commit [ "--cached" ] @ untracked
           |> List.filter (fun path -> List.mem path paths)
           |> List.sort_uniq String.compare
         in

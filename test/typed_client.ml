@@ -47,14 +47,7 @@ let dirty_completion holder commit =
   ignore (Process.git [ "add"; "hello.txt" ]);
   ignore (Process.git [ "commit"; "-qm"; "Restore card content" ])
 
-let shared_completion bundle holder commit =
-  Process.write "map.json" {|{"modules":{"app":["hello.txt","draft[1].txt","other.txt"]}}|};
-  ignore
-    (execute (Request.Configure { project = "demo"; bundle_dir = bundle; map_file = "map.json" }));
-  Process.write ".gitignore" "draft*\n";
-  Process.write "draft[1].txt" "mapped ignored draft\n";
-  refused (Request.Finish (holder, commit)) "draft[1].txt";
-  Sys.remove "draft[1].txt";
+let hold_other_file () =
   ignore
     (execute
        (Request.Create
@@ -68,7 +61,17 @@ let shared_completion bundle holder commit =
   let actor : Action.actor = { project = "demo"; card = "other"; agent = "ada" } in
   let claim = execute (Request.Claim actor) |> accepted in
   let other : Action.holder = { actor; attempt = claim.operation_id } in
-  ignore (execute (Request.Acquire { holder = other; kind = Domain.File; name = "other.txt" }));
+  ignore (execute (Request.Acquire { holder = other; kind = Domain.File; name = "other.txt" }))
+
+let shared_completion bundle holder commit =
+  Process.write "map.json" {|{"modules":{"app":["hello.txt","draft[1].txt","other.txt"]}}|};
+  ignore
+    (execute (Request.Configure { project = "demo"; bundle_dir = bundle; map_file = "map.json" }));
+  Process.write ".gitignore" "draft*\n";
+  Process.write "draft[1].txt" "mapped ignored draft\n";
+  refused (Request.Finish (holder, commit)) "draft[1].txt";
+  Sys.remove "draft[1].txt";
+  hold_other_file ();
   Process.write "other.txt" "another card's draft\n";
   Process.write "unrelated.txt" "unmapped independent work\n";
   ignore (Process.git [ "add"; "unrelated.txt" ]);
