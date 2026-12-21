@@ -77,6 +77,12 @@ jobs:
           python3 test/stability_faults.py "$RUNNER_TEMP/bb-installed/bin/bb"
       - name: Typed client API
         run: opam exec -- dune exec test/typed_client.exe -- defaults/bundle/manifest.json
+      - name: Native workflow contracts
+        run: |
+          opam exec -- dune exec test/working_agreement.exe
+          opam exec -- dune exec test/plan_commands_test.exe -- defaults/bundle/manifest.json
+          opam exec -- dune exec test/test_audit_repair.exe -- defaults/bundle/manifest.json
+          opam exec -- dune exec test/card_discovery.exe -- "$RUNNER_TEMP/bb-installed/bin/bb" defaults/bundle/manifest.json
       - name: Claim, guard and coordination contracts
         run: |
           for test in agent_guide commit_guard claim_liveness coordinator role; do
