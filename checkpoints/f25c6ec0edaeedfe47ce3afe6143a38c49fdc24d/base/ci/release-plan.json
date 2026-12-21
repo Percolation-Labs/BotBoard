@@ -1,0 +1,61 @@
+{
+  "status": "scaffold-not-executable",
+  "package": "botboard",
+  "executable": "bb",
+  "version_file": "VERSION",
+  "targets": [
+    "linux-x86_64",
+    "darwin-arm64"
+  ],
+  "stages": [
+    {
+      "id": "build",
+      "needs": []
+    },
+    {
+      "id": "pack",
+      "needs": [
+        "build"
+      ]
+    },
+    {
+      "id": "sums",
+      "needs": [
+        "pack"
+      ]
+    },
+    {
+      "id": "publish-candidate",
+      "needs": [
+        "sums"
+      ]
+    },
+    {
+      "id": "accept-every-target",
+      "needs": [
+        "publish-candidate"
+      ]
+    },
+    {
+      "id": "promote",
+      "needs": [
+        "accept-every-target"
+      ]
+    },
+    {
+      "id": "formula",
+      "needs": [
+        "promote"
+      ]
+    }
+  ],
+  "required_evidence": [
+    "version",
+    "source_commit",
+    "platform",
+    "artifact_sha256",
+    "installed_checks",
+    "result"
+  ],
+  "worktrees": false
+}

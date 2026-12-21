@@ -1,0 +1,100 @@
+(rule
+ (alias runtest)
+ (deps integration.py (source_tree ../examples) (source_tree ../defaults))
+ (action (run python3 %{dep:integration.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps html_board.py (source_tree ../examples) (source_tree ../defaults))
+ (action (run python3 %{dep:html_board.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps project_setup.py (source_tree ../defaults))
+ (action (run python3 %{dep:project_setup.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps state_validation.py)
+ (action (run python3 %{dep:state_validation.py} %{exe:../bin/main.exe})))
+
+(test
+ (name typed_client)
+ (libraries botboard)
+ (deps (source_tree ../examples) (source_tree ../defaults))
+ (action (run %{test} %{dep:../defaults/bundle/manifest.json})))
+
+(rule
+ (alias runtest)
+ (deps review_boundaries.py)
+ (action (run python3 %{dep:review_boundaries.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps review_protocol_edges.py)
+ (action (run python3 %{dep:review_protocol_edges.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps review_transport.py)
+ (action (run python3 %{dep:review_transport.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps stability_matrix.py stability_support.py)
+ (action (run python3 %{dep:stability_matrix.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps stability_batches.py stability_support.py)
+ (action (run python3 %{dep:stability_batches.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps stability_faults.py stability_support.py)
+ (action (run python3 %{dep:stability_faults.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps large_board.py large_board_fixture.py)
+ (action (run python3 %{dep:large_board.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps surface_board.py)
+ (action (run python3 %{dep:surface_board.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias examples)
+ (deps ../examples/interface-flow/run.py)
+ (action (run python3 %{dep:../examples/interface-flow/run.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps agent_guide.py)
+ (action (run python3 %{dep:agent_guide.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps plan_audit.py ../examples/plan-audit/audit.py)
+ (action (run python3 %{dep:plan_audit.py} %{exe:../bin/main.exe} %{dep:../examples/plan-audit/audit.py})))
+
+(rule
+ (alias runtest)
+ (deps commit_guard.py)
+ (action (run python3 %{dep:commit_guard.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps claim_liveness.py)
+ (action (run python3 %{dep:claim_liveness.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps coordinator.py (source_tree ../defaults))
+ (action (run python3 %{dep:coordinator.py} %{exe:../bin/main.exe})))
+
+(rule
+ (alias runtest)
+ (deps role.py (source_tree ../defaults))
+ (action (run python3 %{dep:role.py} %{exe:../bin/main.exe})))

@@ -1,0 +1,94 @@
+.studio-shell {display:grid;grid-template-columns:208px minmax(0,1fr);min-height:100dvh}
+.studio-shell.sidebar-collapsed {grid-template-columns:64px minmax(0,1fr)}
+.studio-sidebar {position:sticky;top:0;height:100dvh;z-index:6;background:var(--rail);border-right:1px solid var(--line)}
+.sidebar-scroll {height:100%;overflow:auto;display:flex;flex-direction:column;padding:12px}
+.studio-brand {display:flex;align-items:center;gap:8px;height:54px;flex:none}
+.studio-brand img {width:48px;height:34px;object-fit:contain}
+:root[data-theme=dark] .studio-brand img {filter:invert(1)}
+.studio-brand b {font-size:16px;line-height:17px;letter-spacing:-.035em;font-weight:550}
+.studio-brand b span {display:block;font-weight:400}
+/* The handle is outside the scrolling rail and stays at the viewport midpoint. */
+.sidebar-pull {position:absolute;top:50%;right:-22px;transform:translateY(-50%);z-index:7;width:44px;height:72px;padding:0;display:grid;place-items:center;touch-action:none;user-select:none}
+.sidebar-pull:hover {background:transparent}
+.sidebar-pull>span {display:grid;place-items:center;width:16px;height:64px;border:1px solid var(--line);background:var(--surface);color:var(--muted);box-shadow:0 1px 4px #0000000a}
+.sidebar-pull:is(:hover,:focus-visible)>span {border-color:var(--accent);color:var(--accent);background:var(--hover)}
+.sidebar-project {display:flex;align-items:center;gap:9px;padding:14px 9px;margin:8px 0 12px;border-block:1px solid var(--line);height:72px;flex:none}
+.sidebar-project strong {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600}
+.sidebar-project .nav-label {min-width:0}
+.sidebar-project code {font:10px/1.8 ui-monospace,monospace;color:var(--muted)}
+.project-icon {display:none;color:var(--muted)}
+#studio-navigation {display:grid;gap:3px}
+#studio-navigation button,.sidebar-settings button {display:flex;align-items:center;gap:10px;text-align:left;min-height:44px;padding:0 10px;width:100%;border:1px solid transparent;font-size:12px;color:var(--muted)}
+#studio-navigation button svg,.sidebar-settings button svg {flex:none}
+#studio-navigation button[aria-current=page] {background:var(--surface);border-color:var(--line);box-shadow:inset 2px 0 var(--accent);color:var(--ink)}
+.nav-count {margin-left:auto;font:10px ui-monospace,monospace;color:var(--muted)}
+.sidebar-settings {margin-top:auto;padding-top:20px;display:grid;gap:3px}
+.sidebar-settings button[aria-pressed=true] {background:var(--selected);color:var(--accent)}
+.sidebar-collapsed .sidebar-scroll {padding-inline:8px}
+.sidebar-collapsed .nav-label,.sidebar-collapsed .nav-count {display:none}
+.sidebar-collapsed .studio-brand {justify-content:center}
+.sidebar-collapsed .sidebar-project {justify-content:center;padding-inline:0;height:72px;flex:none}
+.sidebar-collapsed .project-icon {display:block}
+.sidebar-collapsed #studio-navigation button,.sidebar-collapsed .sidebar-settings button {padding:0;justify-content:center}
+.studio-body {min-width:0}
+.studio-header {min-height:58px;display:flex;align-items:center;gap:16px;padding:6px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
+.studio-header h1 {font-size:13px;font-weight:500;letter-spacing:-.02em;line-height:1.2;margin:0}
+.studio-header .controls {margin-left:auto;min-width:0}
+.studio-header form {width:clamp(180px,25vw,360px);min-width:0;background:var(--surface);border:1px solid var(--line)}
+.studio-header form input {flex:1;width:0;min-width:0}
+.studio-header .controls>button {font-size:12px;padding-inline:8px}
+#studio-content {padding:14px;min-width:0}
+.skip-link {position:fixed;top:-100px;left:76px;z-index:100;background:var(--surface);color:var(--ink);padding:12px}
+.skip-link:focus {top:8px}
+.records {display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.12fr);gap:18px;align-items:start}
+.record-index,.record-detail {min-width:0}
+.record-index {display:grid;gap:12px}
+.records .card {margin:0;max-height:none}
+.records .list {max-height:calc(100svh - 90px);overflow:auto;padding:0}
+.records .overview {padding:24px}
+.records .metrics {margin-bottom:14px}
+.records .metrics strong {font-size:28px}
+.records .metrics>div+div {padding-left:12px}
+.records .metrics span {font-size:11px}
+.records .record-activity {padding:12px;margin-bottom:14px}
+.records .plot {height:100px}
+.records .summary-title h3 {font-size:13px}
+.records .buckets {max-height:170px;overflow:auto}
+.records .buckets button {grid-template-columns:minmax(90px,40%) 1fr 3ch 17px;gap:8px}
+.records .listhead,.records .list>.note {padding-inline:16px}
+.records .listhead {padding-top:12px}
+.records .list>.note {margin-bottom:12px}
+.record-detail .reviewpanes {display:flex;flex-direction:column;height:auto}
+.record-detail .paths {border:0;border-bottom:1px solid var(--line)}
+.record-detail .paths .directory {max-height:240px}
+.record-detail .reader {height:auto;min-height:160px}
+.record-detail .reader:has(pre,.history-map) {height:58svh}
+.record-detail .reader[data-kind=summary] {height:auto;max-height:none}
+.record-detail .preview-tools {flex-wrap:wrap}
+@media(min-width:1200px) {
+  .records.has-detail {grid-template-columns:minmax(280px,.65fr) minmax(0,1.35fr)}
+}
+@media(max-width:1000px) {
+  .records {grid-template-columns:1fr}
+  .records .list {max-height:35svh}
+  .record-detail {scroll-margin-top:12px}
+}
+@media(max-width:720px) {
+  .studio-shell {grid-template-columns:184px minmax(0,1fr)}
+  .studio-shell.sidebar-collapsed {grid-template-columns:56px minmax(0,1fr)}
+  .sidebar-scroll {padding:8px}
+  .sidebar-collapsed .sidebar-scroll {padding-inline:4px}
+  .studio-brand {gap:6px}
+  .studio-brand img {width:48px;height:34px}
+  .studio-brand b {font-size:16px;line-height:17px}
+  .studio-header {padding:7px 10px;gap:8px;flex-wrap:wrap}
+  .studio-header .controls {flex:1 1 180px;flex-wrap:wrap}
+  .studio-header form {flex:1;min-width:120px}
+  #studio-content {padding:10px}
+  .records .metrics {gap:8px}
+  .records .metrics>div+div {padding-left:8px}
+  .records .metrics strong {font-size:24px}
+  .records .metrics span {overflow-wrap:anywhere}
+  .studio-shell:not(.sidebar-collapsed) .records .metrics {grid-template-columns:1fr}
+  .studio-shell:not(.sidebar-collapsed) .records .metrics>div+div {border:0;padding:0}
+}

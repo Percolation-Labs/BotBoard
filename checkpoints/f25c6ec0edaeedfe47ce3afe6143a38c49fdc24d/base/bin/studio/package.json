@@ -1,0 +1,30 @@
+{
+  "name": "botboard-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prebuild": "dune build --root . @melange",
+    "build": "tsc --noEmit && vite build web --outDir ../dist",
+    "postbuild": "node voice/catalog.ts > dist/mcp-tools.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@xyflow/react": "13.1.0",
+    "highlight.js": "11.12.0",
+    "melange": "7.0.1",
+    "melange.js": "7.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "25.9.13",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  },
+  "license": "MIT"
+}

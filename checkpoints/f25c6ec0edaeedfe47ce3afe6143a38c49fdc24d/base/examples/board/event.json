@@ -1,0 +1,13 @@
+{
+  "protocol_version": "0.1-draft",
+  "operation_id": "register-shared-tree-001",
+  "project": "shop",
+  "kind": "working_protocol.registered",
+  "actor": "supervisor",
+  "expected_board": "<previous-board-commit-oid>",
+  "observed_at": "2026-12-17T00:00:00Z",
+  "payload": {
+    "bundle_id": "botboard.shared-tree",
+    "bundle_tree": "<git-tree-oid-of-registered-bundle>"
+  }
+}

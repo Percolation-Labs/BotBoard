@@ -1,0 +1,49 @@
+name: public board
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          repository: Percolation-Labs/BotBoard
+          ref: 134a9c77e6aea893b549a855cad7bbd44f1a6354
+          path: .bb-client
+          persist-credentials: false
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "4.14"
+      - name: Build the pinned client
+        working-directory: .bb-client
+        run: |
+          opam install . --deps-only --yes
+          opam exec -- dune build --profile release bin/main.exe
+      - name: Read the existing board and export only HTML
+        run: |
+          git fetch origin refs/heads/botboard:refs/heads/botboard
+          git config botboard.remote origin
+          mkdir "$RUNNER_TEMP/board-site"
+          .bb-client/_build/default/bin/main.exe board export "$RUNNER_TEMP/board-site/index.html"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/board-site
+      - uses: actions/deploy-pages@v4
+        id: deployment

@@ -1,0 +1,16 @@
+val version : string
+(** Package metadata. *)
+
+val status : string
+
+module Client = Client
+module Fault = Fault
+module Project_setup = Project_setup
+module Domain = Domain
+module Action = Action
+module Request = Request
+module Response = Response
+module Process = Process
+module Guard = Guard
+module Role = Role
+module Clock = Clock

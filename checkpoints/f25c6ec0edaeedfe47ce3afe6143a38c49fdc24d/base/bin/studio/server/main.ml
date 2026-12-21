@@ -1,0 +1,86 @@
+open Lwt.Syntax
+
+let option name fallback args =
+  let rec find = function
+    | key :: value :: _ when key = name -> value
+    | _ :: rest -> find rest
+    | [] -> fallback
+  in find args
+
+let project_id () =
+  let candidate = try In_channel.with_open_text ".botboard/project-id" In_channel.input_all |> String.trim
+    with _ -> Filename.basename (Sys.getcwd ()) in
+  let valid = function 'a'..'z' | '0'..'9' | '-' -> true | _ -> false in
+  let fallback = Filename.basename (Sys.getcwd ()) |> String.lowercase_ascii
+    |> String.map (fun c -> if valid c then c else '-') in
+  let fallback = if fallback = "" || fallback.[0] < 'a' || fallback.[0] > 'z'
+    then "local" else String.sub fallback 0 (min 32 (String.length fallback)) in
+  if candidate <> "" && candidate.[0] >= 'a' && candidate.[0] <= 'z'
+     && String.length candidate <= 32 && String.for_all valid candidate
+  then candidate else fallback
+
+let secret () =
+  let token =
+    In_channel.with_open_bin "/dev/urandom" (fun ic ->
+        really_input_string ic 32 |> String.to_seq
+        |> Seq.map (fun c -> Printf.sprintf "%02x" (Char.code c))
+        |> List.of_seq |> String.concat "")
+  in
+  let path = ".studio-token" in
+  let tmp, out =
+    Filename.open_temp_file ~temp_dir:"." ".studio-token-" ".tmp"
+  in
+  output_string out token;
+  close_out out;
+  Unix.rename tmp path;
+  token
+
+let rec watch s =
+  let* () = Lwt_unix.sleep 5. in
+  let* () =
+    Lwt.catch
+      (fun () -> Session.refresh s)
+      (fun e ->
+        prerr_endline (Printexc.to_string e);
+        Lwt.return_unit)
+  in
+  watch s
+
+let () =
+  let args = Array.to_list Sys.argv |> List.tl in
+  let root = option "--root" (Sys.getcwd ()) args in
+  let port = try option "--port" "7340" args |> int_of_string with _ -> failwith "Invalid port" in
+  let assets = option "--assets" "dist" args in
+  if port < 1024 || port > 65535 then failwith "Port must be between 1024 and 65535";
+  Unix.chdir root;
+  Http.configure ~port ~assets;
+  Mcp.configure ~assets;
+  if Sys.argv = [|Sys.argv.(0); "--check"|] then (
+    let entries = Mcp.definitions () in
+    let dispatch = Mcp.dispatcher (Session.create ~project:(project_id ()) ()) entries in
+    let ping = Yojson.Safe.from_string {|{"jsonrpc":"2.0","id":1,"method":"tools/list"}|} in
+    let response = Lwt_main.run (dispatch ping) |> Option.get in
+    let open Yojson.Safe.Util in
+    Printf.printf "%d MCP tools\n" (List.length (response |> member "result" |> member "tools" |> to_list));
+    exit 0);
+  (try
+     if (Unix.lstat ".studio-log").Unix.st_kind <> Unix.S_REG then
+       failwith ".studio-log must be a regular file"
+   with Unix.Unix_error (Unix.ENOENT, _, _) -> ());
+  let lock =
+    Unix.openfile ".studio-log" [ Unix.O_CREAT; Unix.O_WRONLY ] 0o600
+  in
+  (try Unix.lockf lock Unix.F_TLOCK 0
+   with Unix.Unix_error _ ->
+     failwith "Studio already running for this project");
+  let address = string_of_int port ^ "\n" in
+  Unix.ftruncate lock 0;
+  if Unix.write_substring lock address 0 (String.length address) <> String.length address then
+    failwith "Could not record Studio port";
+  let s = Session.create ~project:(project_id ()) () in
+  Lwt_main.run (Session.refresh s);
+  let entries = Mcp.definitions () in
+  let token = secret () in
+  Lwt.async (fun () -> watch s);
+  Dream.run ~interface:"127.0.0.1" ~port
+    (Http.protect token (Http.router s (Mcp.endpoint s token entries)))

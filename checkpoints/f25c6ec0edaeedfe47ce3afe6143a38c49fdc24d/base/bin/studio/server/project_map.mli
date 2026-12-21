@@ -1,0 +1,33 @@
+type node = {
+  id : string;
+  module_id : string;
+  parent : string;
+  name : string;
+  summary : string;
+  files : string list;
+  interfaces : string list;
+  checks : string list;
+  clauses : string list;
+}
+
+type edge = {
+  id : string;
+  source : string;
+  target : string;
+  name : string;
+  summary : string;
+  checks : string list;
+}
+
+type t = { modules : string list; nodes : node list; edges : edge list; warning : string }
+
+val load :
+  project:Yojson.Safe.t -> topology:Yojson.Safe.t option -> legacy:Yojson.Safe.t option -> t
+(** Pure shared model, compiled by both the CLI and Studio. Module roots include
+    all mapped files. Child nodes are logical views and may reference the same
+    file within their module; they grant no ownership. Invalid custom maps return
+    the derived map with an explicit rejection warning. *)
+
+val validate : project:Yojson.Safe.t -> topology:Yojson.Safe.t -> (unit, string) result
+(** The same schema and diagnostics as [load], without filesystem or Git effects.
+    Errors identify the offending node, edge or field where available. *)
