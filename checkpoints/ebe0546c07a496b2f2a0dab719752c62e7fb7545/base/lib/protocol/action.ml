@@ -1,0 +1,29 @@
+type actor = { project : string; card : string; agent : string }
+type holder = { actor : actor; attempt : string }
+
+type new_card = {
+  project : string;
+  card : string;
+  title : string;
+  acceptance : string;
+  modules : string list;
+}
+
+type change = Wait of string | Resume | Renew | Checkpoint of string | Finish of string
+type work = { holder : holder; change : change }
+type acquisition = { holder : holder; kind : Domain.resource_kind; name : string }
+type report = { holder : holder; commit : string; check : string; outcome : Domain.outcome }
+type message = { project : string; actor : string; target : string; text : string }
+
+type t =
+  | Project of Domain.project
+  | Configure of Domain.project
+  | Agent of Domain.agent
+  | Create of new_card
+  | Claim of actor
+  | Work of work
+  | Acquire of acquisition
+  | Acquire_files of holder * string list
+  | Evidence of report
+  | Coordinate of string * Role.command
+  | Message of message

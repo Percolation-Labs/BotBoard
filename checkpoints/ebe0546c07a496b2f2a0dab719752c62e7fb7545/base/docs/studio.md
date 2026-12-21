@@ -1,0 +1,217 @@
+# BotBoard Studio
+
+BotBoard Studio is bundled with the `bb` CLI. It is a local, project-aware schematic, card board and source viewer; Studio remains a client of the BotBoard protocol and is not part of the `bb` core API.
+
+## Launch
+
+Install the complete Homebrew or prefix package using the [install guide](install.md).
+A plain `opam install .` or `dune build` supplies the CLI but not the bundled Studio.
+
+For a new project:
+
+```sh
+mkdir my-app && cd my-app
+bb init
+bb card create my-app login 'Add login' 'A user can sign in' project
+printf '\n.studio-token\n.studio-log\n' >> .git/info/exclude
+bb studio
+```
+
+For an existing project, run `bb init` once in its root if it has no board yet.
+Then choose one launch command:
+
+```sh
+bb studio
+bb studio --port 7350
+bb studio --no-open
+bb studio --no-open --port 7350
+```
+
+The command starts the bundled local server with the current Git root, serves its bundled web assets and opens `http://127.0.0.1:7340/` unless `--no-open` is supplied. Repeated launches reuse the running project’s port. An explicit different `--port` requires stopping that server first. Each project gets its own server state and derives its schematic from that project's `.botboard/project.json`; it does not use a checked-in Studio fixture. `BB_BIN` can select a specific compatible `bb` executable for local development and acceptance runs.
+
+The archive/prefix package contains `share/botboard/studio/server/main` and `share/botboard/studio/dist`. The source installer builds these before packaging. A running server does not need Node or an OCaml toolchain after installation.
+
+The launcher returns to the shell while the server keeps running. Open the
+printed URL if your browser did not open automatically. If the port is already
+in use, choose another with `bb studio --port 7350`. `bb board open` is a
+separate, read-only HTML snapshot; Studio is the live project UI.
+
+### First steps
+
+**Clause: STUDIO-START-1.** A freshly initialized project opens its board even
+before the scaffold is committed. Click **Cards** to find **Add login**.
+After committing the map, turn on **Controls** and choose **New card** to
+create work in the browser; fill in its title, ID, module and acceptance.
+The **Coordinator offline** label is normal until you explicitly configure a
+coordinator. It does not prevent browsing or creating cards.
+The schematic shows a prompt until you commit the map:
+
+```sh
+git add .botboard AGENTS.md
+git commit -m "Configure BotBoard"
+```
+
+If Git asks for an identity, set your `user.name` and `user.email` for this
+repository, then repeat the commit. Studio refreshes automatically. Its first
+schematic has one **project** module; it does not infer an architecture from
+your source. Add your own modules and files in `.botboard/project.json`, run
+`bb project configure` before claiming work against the new map, and commit
+the map to update the schematic. Source previews and history use committed files.
+
+The local exclude entries above keep Studio's session token and log out of
+source commits. For an existing project, add them before the first launch too.
+
+### Stop or restart
+
+Closing the browser tab does not stop Studio. On macOS, identify its listener:
+
+```sh
+lsof -nP -iTCP:7340 -sTCP:LISTEN
+```
+
+Stop the displayed Studio process with `kill PID`, replacing `PID` with its
+process ID. Use the port you selected if different. Then run `bb studio` again.
+Only one Studio process can use a given project at a time; stop it before
+changing that project's port.
+
+## Project maps and nested schematics
+
+`.botboard/project.json` is the canonical ownership map. Its modules define the top-level surfaces; optional `studio.json` in `.botboard/` adds a hierarchical schematic. A module root may declare child nodes, with each node referencing files, interfaces, edges and optional further children. Selecting a child drills into that subsystem while the breadcrumb returns to its parent. File paths must belong to the module, but several child nodes may reference the same file. These are logical views, not additional ownership claims.
+
+Projects can describe software modules, services, infrastructure layers, data flows or other systems: nodes are named parts, edges are relationships, files are optional source links, and interfaces describe the boundary. A schematic may be absent; Studio then offers the project's mapped modules as its starting surfaces. Legacy `surfaces.json` remains readable for existing projects.
+
+For example, if the `project` module in `.botboard/project.json` owns
+`src/api.ml`, `src/api.mli` and `src/store.ml`, this is a complete
+`.botboard/studio.json`:
+
+```json
+{
+  "format": 1,
+  "nodes": [
+    {
+      "id": "project/api",
+      "module": "project",
+      "parent": "project",
+      "name": "API",
+      "summary": "Accept requests and call storage",
+      "files": ["src/api.ml", "src/api.mli"],
+      "interfaces": ["src/api.mli"],
+      "checks": ["api"],
+      "clauses": ["API-1"]
+    },
+    {
+      "id": "project/store",
+      "module": "project",
+      "parent": "project",
+      "name": "Storage",
+      "files": ["src/store.ml"]
+    }
+  ],
+  "edges": [
+    {
+      "id": "api-store",
+      "from": "project/api",
+      "to": "project/store",
+      "name": "Persists requests",
+      "summary": "API calls the storage boundary",
+      "checks": ["api"]
+    }
+  ]
+}
+```
+
+`format: 1` and the `nodes` array are required; `edges` defaults to an empty
+array. Each node requires an `id`; a non-root node also needs a `parent` in the
+same module. `module` defaults to the part of the ID before `/`. Names and
+summaries are optional; `files`, `interfaces`, `checks` and `clauses` default to
+empty arrays. Module roots are created automatically and include all mapped
+files; declaring a root customizes its labels, not its file ownership.
+Each edge requires a unique `id`, `from` and `to`; both endpoints must exist.
+Its `name`, `summary` and `checks` are optional.
+
+Node IDs are unique. Child nodes may share file references within the same module;
+the module root remains the full inventory. A file still has exactly one owning
+module in `project.json`.
+Parents cannot form cycles or cross modules. Unknown fields are rejected.
+Commit both map files to make the new schematic visible.
+
+### A single-file UF schematic
+
+If module `contracts` owns `functions.ml`, both logical groups can reference it:
+
+```json
+{
+  "format": 1,
+  "nodes": [
+    {"id": "contracts/planning", "parent": "contracts", "name": "Planning",
+     "summary": "Plan and validate flights", "files": ["functions.ml"]},
+    {"id": "contracts/telemetry", "parent": "contracts", "name": "Telemetry",
+     "summary": "Record flight observations", "files": ["functions.ml"]}
+  ],
+  "edges": [
+    {"id": "planning-telemetry", "from": "contracts/planning",
+     "to": "contracts/telemetry", "name": "Records observations"}
+  ]
+}
+```
+
+The views open the same source file. Their names and summaries explain the
+logical boundaries; they do not create symbol-level ownership or separate locks.
+
+### Validate before committing
+
+Run `bb project configure` to validate the working-copy schematic alongside
+the project map. Explicit register/configure paths check `studio.json` beside
+the map you supply. Fix errors before staging, then run `bb guard PROJECT AGENT`
+to check the actual indexed schematic and indexed project map. An unstaged repair
+does not hide invalid staged bytes. Neither check changes your source or index;
+failed configuration leaves the board unchanged.
+
+For example, an unmapped reference reports
+`Node contracts/planning: file "missing.ml" is not mapped to module "contracts"`.
+Unknown parents and edge endpoints name the affected node or edge as well.
+
+If invalid data reaches Studio through a commit that bypassed these checks, a
+persistent **Schematic needs attention** banner explains the rejection. The
+derived folder view is explicitly labelled as a fallback: custom relationships
+were not loaded. Correct and commit the map to restore the schematic. This
+banner stays visible alongside connection or command errors.
+
+## MCP connection
+
+Studio serves its local MCP endpoint at `/mcp` on the same loopback host and port as the web UI. The tool catalog is generated into the packaged static assets at build time, so an installed server does not run Node to answer MCP requests. It listens only on loopback. The server creates a private `.studio-token` in the project root; MCP clients must send it as `Authorization: Bearer <token>`.
+
+The UI and MCP server share project context. UI actions such as opening a schematic node or selecting a card are available as context for follow-up requests; MCP actions can navigate, search, inspect and update the same project view.
+
+## Request limits
+
+**Clause: STUDIO-HTTP-1.** UI commands accept at most 16 KiB and MCP requests
+at most 1 MiB. Both count incoming chunks and return HTTP 413 as soon as the
+budget is exceeded, without waiting for the rest of the body. Body reads
+have a 30-second deadline and return HTTP 408 on expiry. These are body limits,
+not caps on connections, headers or work performed by an accepted command.
+Authorization and origin checks can reject a request before reading its body;
+an unauthorized oversized UI command therefore returns 403 rather than 413.
+Exercise body-limit checks with valid credentials or the required same-origin
+UI headers. Error precedence is not identical across the UI and MCP routes.
+
+## Voice acknowledgements and follow-up reviews
+
+**Clause: STUDIO-VOICE-1.** A voice action must return a concise acknowledgement without waiting for detail that can arrive later. For a Universal Functions Durable or Workflow call, the returned `run_id` is the stable follow-up reference. The voice client stages a pending review with that ID, title, short summary and the selected Studio context. It can later update the same review with a ready or failed state and detail from `uf status`; it must not create another row for the same run.
+
+Studio exposes the review stack as **Reviews** in its shared view. Selecting an entry opens its full detail and context. `pending` may advance to `ready` or `failed`; a terminal state cannot regress. Repeating the same state and content is idempotent. The stack is local Studio session state, bounded to 32 entries; UF's durable run remains the source of truth after a Studio restart, and the review can be restaged by run ID. Every update uses the current Studio revision and a stable request ID. A stale update is rejected for readback before retry.
+
+Retain the UF operation name alongside its `run_id`. Resume the same MCP operation with `{"run_id":"..."}` to retrieve its typed outcome without shell access or resubmitting business input. Keep the Studio review pending while UF returns `pending`; when UF returns a terminal outcome, write its summary and evidence into the same review. `uf status <run_id>` and authenticated `GET /runs/<run_id>` remain available for generic status inspection.
+
+**Clause: STUDIO-VOICE-2.** The spoken acknowledgement is the fast path. Follow-up status and explanation are placed in the review stack and never delay the initial response. A failed or expired UF run is visible as a failed review with its diagnostic detail.
+
+## Build and acceptance
+
+For source development, run `npm ci && npm run build` in `bin/studio`, then
+`dune build --root . server/main.exe`. Start `_build/default/server/main.exe`
+with `--root` pointing to the project and `--assets` pointing to the absolute
+`bin/studio/dist` path. The supported installed launcher is `bb studio`.
+Connect MCP clients directly to the authenticated `/mcp` endpoint; no Node
+forwarder, background-service installer or coordinator daemon is shipped.
+
+See [install.md](install.md) for source prerequisites and installer behavior. `ci/release.sh pack OUT` builds the client and server, packages both with `bb`, and writes a SHA-256 sidecar. `python3 test/install.py PACKAGE.tar.gz` verifies installer failure boundaries, the bundled MCP catalog and the packaged server against fresh event commerce, Kubernetes control plane and compiler pipeline project maps.

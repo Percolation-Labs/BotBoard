@@ -1,0 +1,97 @@
+name: bb-v0
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  installed-client:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.4.1"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Linux runtime bundler
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y patchelf
+      - run: opam install . --deps-only
+      - name: Project formatter gate
+        run: |
+          opam install ocamlformat.0.30.0
+          opam exec -- sh ci/format.sh
+      - run: opam exec -- sh ci/release.sh pack dist > "$RUNNER_TEMP/bb-package-path"
+      - name: Install binary without building it again
+        run: |
+          archive=$(cat "$RUNNER_TEMP/bb-package-path")
+          test -f "$archive"
+          sh ci/install.sh --archive "$archive" --prefix "$RUNNER_TEMP/bb-installed"
+      - name: Installed-client acceptance
+        run: python3 test/integration.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: HTML snapshot acceptance
+        run: python3 test/html_board.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Concurrent interface negotiation
+        run: python3 examples/interface-flow/run.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Surface declarations and editable policy
+        run: python3 test/surface_board.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Large snapshot export acceptance
+        run: python3 test/large_board.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Large board browser acceptance
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bb-browser" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/bb-browser/node_modules/.bin/playwright" install --with-deps chromium
+          python3 test/large_board_fixture.py "$RUNNER_TEMP/bb-large" "$RUNNER_TEMP/bb-installed/bin/bb"
+          (cd "$RUNNER_TEMP/bb-large" && "$RUNNER_TEMP/bb-installed/bin/bb" board export board.html)
+          node test/board_paging.cjs "$RUNNER_TEMP/bb-browser/node_modules/playwright" "$RUNNER_TEMP/bb-large/board.html" "$RUNNER_TEMP/bb-large"
+      - name: Default project setup acceptance
+        run: python3 test/project_setup.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Snapshot and publication failure boundaries
+        run: python3 test/state_validation.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Paths and checkpoint durability
+        run: python3 test/review_boundaries.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Source isolation and preparation boundaries
+        run: python3 test/review_protocol_edges.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Transport and setup side effects
+        run: python3 test/review_transport.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Finite protocol matrix and batch invariants
+        run: |
+          python3 test/stability_matrix.py "$RUNNER_TEMP/bb-installed/bin/bb"
+          python3 test/stability_batches.py "$RUNNER_TEMP/bb-installed/bin/bb"
+          python3 test/stability_faults.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: SHA-256 protocol matrix and batch invariants
+        env:
+          GIT_DEFAULT_HASH: sha256
+        run: |
+          python3 test/stability_matrix.py "$RUNNER_TEMP/bb-installed/bin/bb"
+          python3 test/stability_batches.py "$RUNNER_TEMP/bb-installed/bin/bb"
+          python3 test/stability_faults.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Typed client API
+        run: opam exec -- dune exec test/typed_client.exe -- defaults/bundle/manifest.json
+      - name: Claim, guard and coordination contracts
+        run: |
+          for test in agent_guide commit_guard claim_liveness coordinator role; do
+            python3 "test/$test.py" "$RUNNER_TEMP/bb-installed/bin/bb"
+          done
+          python3 test/plan_audit.py "$RUNNER_TEMP/bb-installed/bin/bb" examples/plan-audit/audit.py
+      - name: Studio core and runner contracts
+        run: BB_BIN="$RUNNER_TEMP/bb-installed/bin/bb" opam exec -- dune runtest --root bin/studio
+      - name: Installed Studio lifecycle
+        run: python3 test/studio_startup.py "$RUNNER_TEMP/bb-installed/bin/bb"
+      - name: Installer failure boundaries
+        run: python3 test/install.py "$(find dist -name 'botboard-*.tar.gz' -type f)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bb-${{ matrix.os }}
+          path: |
+            dist/*.tar.gz
+            dist/*.sha256

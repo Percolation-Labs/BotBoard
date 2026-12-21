@@ -1,0 +1,7 @@
+{
+  "project_id": "shop",
+  "source_repository": "<configured-source-repository-id>",
+  "working_protocol_tree": "<git-tree-oid-of-registered-bundle>",
+  "accepted_by": "supervisor",
+  "registration_operation": "register-shared-tree-001"
+}

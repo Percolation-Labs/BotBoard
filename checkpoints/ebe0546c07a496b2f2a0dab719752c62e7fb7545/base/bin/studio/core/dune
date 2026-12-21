@@ -1,0 +1,2 @@
+(library (name focus) (modes native byte melange))
+(melange.emit (target browser) (modules) (libraries focus) (module_systems esm))

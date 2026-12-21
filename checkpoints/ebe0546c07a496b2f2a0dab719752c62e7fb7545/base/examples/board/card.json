@@ -1,0 +1,10 @@
+{
+  "id": "discount",
+  "title": "Checkout displays the agreed discounted total",
+  "acceptance": "A discounted basket shows the agreed total and currency",
+  "surface": ["payments", "checkout"],
+  "status": "doing",
+  "holder": "ada",
+  "attempt_id": "discount-attempt-001",
+  "working_protocol_tree": "<git-tree-oid-pinned-when-claimed>"
+}

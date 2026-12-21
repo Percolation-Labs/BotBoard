@@ -1,0 +1,40 @@
+.graph{position:relative;min-width:0;background:radial-gradient(ellipse,#13364e,#0b1a2b 85%);border-radius:12px;overflow:hidden;min-height:490px}
+.graph .react-flow{position:absolute!important;inset:0}
+.graph .react-flow__handle{opacity:0;pointer-events:none}
+.maptitle,.legend{position:absolute;left:24px;color:#b6cfde;font-size:12px;pointer-events:none;z-index:2}
+.maptitle{right:24px;top:22px;display:flex;justify-content:space-between}
+.legend{display:flex;align-items:center;gap:7px;left:auto;bottom:12px;right:72px;font-size:13px}
+.module,.crossing{background:#152f44;color:#eff8ff;border:1.5px solid #4b778f}
+.module{pointer-events:auto;width:226px;height:76px;border-radius:16px;display:flex;align-items:stretch;padding:0;overflow:hidden}
+.module-main,.module-open{color:inherit;background:transparent;border:0;cursor:pointer;min-height:44px}
+.module-main{flex:1;min-width:0;text-align:left;display:flex;align-items:center;gap:12px;padding:12px;font-size:16px;text-transform:capitalize}
+.module-main span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.module-open{width:56px;display:grid;place-items:center;border-left:1px solid #4b778f66}
+.module-open:hover{background:#25516b}
+.module svg{color:#70e0eb}
+.module small{display:block;font-size:12px;font-weight:400;color:#b1c9dc;margin-top:5px;text-transform:none}
+.module:hover,.crossing:hover,.module-main[aria-pressed=true],.crossing[aria-pressed=true]{border-color:#6eeef1;box-shadow:0 0 0 2px #67f6ff66,0 0 40px #55ffff29}
+.crossing{position:absolute;pointer-events:auto;border-radius:14px;display:grid;place-items:center;height:56px;width:56px;background:#0e2335;font-size:25px;box-shadow:0 0 0 6px #4c82953d}
+.crossing[aria-pressed=true]{outline:1px dashed #6adce799;outline-offset:9px}
+.crossing.passed{color:#68f1ea}
+.crossing.failed,.crossing.unrecorded{color:#ff9f64}
+.graph .react-flow__controls{display:flex;border-radius:10px;overflow:hidden;bottom:12px;left:10px}
+.graph .react-flow__controls button{background:#213d55;fill:#fff;border:none;min-width:44px;min-height:44px}
+.graph .react-flow__controls button:hover{background:#285374}
+.fit-screen{position:absolute;right:12px;bottom:12px;z-index:4;display:grid;place-items:center;min-width:48px;min-height:48px;padding:0;border:1px solid #4b778f;border-radius:10px;background:#213d55;color:#eff8ff;cursor:pointer}
+.fit-screen:hover{background:#285374;border-color:#70e0eb}
+.graph button:focus-visible{outline:3px solid #70effa;outline-offset:3px}
+.maptitle nav{display:flex;gap:8px;align-items:center;pointer-events:auto;min-width:0;overflow:auto}
+.maptitle nav button{border:0;background:transparent;color:#d9edf6;text-decoration:underline;cursor:pointer;min-height:44px;padding:4px 8px;white-space:nowrap}
+.maptitle>span{margin-left:auto;white-space:nowrap;padding:0 12px}
+@media(max-width:1030px){.graph{min-height:560px;height:55vh}}
+@media(max-width:719px){.graph{height:640px;min-height:0}.legend{display:none}.maptitle{left:15px;right:15px;top:14px}}
+.graph .react-flow__controls.react-flow__panel{flex-direction:row;gap:1px}
+.graph .react-flow__controls button svg{fill:white;color:white;stroke:white}
+.graph .react-flow__attribution{background:transparent;color:#89a8b9}
+.module:hover,.crossing:hover{background:#1c4057}
+.graph .module[data-id^="draft/"]{border:2px dashed #ffc17c;color:#ffe3bc;background:#342d2c}
+.graph .module-main[aria-pressed=true]{outline:2px solid #ffce7a;outline-offset:5px}
+.module[data-id^="draft/"] span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.module[data-id^="draft/"] svg{color:#ffce7a;flex-shrink:0}
+.module[data-id^="draft/"] small{color:#ffce7a}

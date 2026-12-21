@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target":"ES2023","module":"ESNext","moduleResolution":"Bundler",
+    "jsx":"react-jsx","strict":true,"skipLibCheck":true,"allowImportingTsExtensions":true,
+    "allowJs":true,"noEmit":true,"types":["node","vite/client"]
+  },
+  "include":["schema.ts","voice/**/*.ts","web/**/*.ts","web/**/*.tsx"]
+}

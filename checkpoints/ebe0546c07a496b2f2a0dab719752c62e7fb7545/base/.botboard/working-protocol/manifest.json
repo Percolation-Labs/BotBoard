@@ -1,0 +1,26 @@
+{
+  "bundle_format": "0.1-draft",
+  "id": "botboard.development",
+  "title": "BotBoard development: interfaces, small surfaces and lean distributed work",
+  "protocol_major": 0,
+  "settings": "settings.json",
+  "required_policy_capabilities": [
+    "surface-ownership/v1",
+    "file-and-contract-claims/v1",
+    "exact-content-evidence/v1",
+    "checkpoint-handoff/v1"
+  ],
+  "entrypoints": [
+    "surface-policy.md",
+    "test-policy.md",
+    "delivery-policy.md",
+    "language-policy.md",
+    "python-policy.md",
+    "ocaml-policy.md",
+    "typescript-policy.md",
+    "interface-workflow.md",
+    "skills/00-start/SKILL.md",
+    "skills/01-interfaces/SKILL.md",
+    "skills/02-lean-work/SKILL.md"
+  ]
+}

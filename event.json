@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"49ce8825b703ae072c87d67d04450272","expected_board":"05976494fb1a7a30e7d63fcb21b0adbd24727138","observed_at":1797872340,"request":{"args":["claim","botboard","studio-spacing","ux"],"attached":[]}}
+{"format":0,"operation_id":"3fcddbd429db74764cc0d5a1eb5f74bc","expected_board":"b6096852bf5ff029573da7cf8be7990e92031494","observed_at":1797872347,"request":{"args":["hand-back","botboard","studio-spacing","ux","49ce8825b703ae072c87d67d04450272","/tmp/bb-studio-spacing-recovery"],"attached":["ebe0546c07a496b2f2a0dab719752c62e7fb7545"]}}
