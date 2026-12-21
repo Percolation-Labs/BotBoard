@@ -1,18 +1,18 @@
-.studio-shell {display:grid;grid-template-columns:208px minmax(0,1fr);min-height:100dvh}
+.studio-shell {--studio-header-height:60px;display:grid;grid-template-columns:208px minmax(0,1fr);min-height:100dvh}
 .studio-shell.sidebar-collapsed {grid-template-columns:64px minmax(0,1fr)}
 .studio-sidebar {position:sticky;top:0;height:100dvh;z-index:6;background:var(--rail);border-right:1px solid var(--line)}
-.sidebar-scroll {height:100%;overflow:auto;display:flex;flex-direction:column;padding:12px}
-.studio-brand {display:flex;align-items:center;gap:8px;height:54px;flex:none}
-.studio-brand img {width:48px;height:34px;object-fit:contain}
+.sidebar-scroll {height:100%;overflow:auto;display:flex;flex-direction:column;padding:0 12px 12px}
+.studio-brand {display:flex;align-items:center;gap:8px;height:var(--studio-header-height);flex:none;border-bottom:1px solid var(--line)}
+.studio-brand img {width:40px;height:28px;object-fit:contain}
 :root[data-theme=dark] .studio-brand img {filter:invert(1)}
-.studio-brand b {font-size:16px;line-height:17px;letter-spacing:-.035em;font-weight:550}
+.studio-brand b {font-size:14px;line-height:14px;letter-spacing:-.035em;font-weight:550}
 .studio-brand b span {display:block;font-weight:400}
 /* The handle is outside the scrolling rail and stays at the viewport midpoint. */
 .sidebar-pull {position:absolute;top:50%;right:-22px;transform:translateY(-50%);z-index:7;width:44px;height:72px;padding:0;display:grid;place-items:center;touch-action:none;user-select:none}
 .sidebar-pull:hover {background:transparent}
 .sidebar-pull>span {display:grid;place-items:center;width:16px;height:64px;border:1px solid var(--line);background:var(--surface);color:var(--muted);box-shadow:0 1px 4px #0000000a}
 .sidebar-pull:is(:hover,:focus-visible)>span {border-color:var(--accent);color:var(--accent);background:var(--hover)}
-.sidebar-project {display:flex;align-items:center;gap:9px;padding:14px 9px;margin:8px 0 12px;border-block:1px solid var(--line);height:72px;flex:none}
+.sidebar-project {display:flex;align-items:center;gap:9px;padding:14px 9px;margin:0 0 12px;border-top:0;border-bottom:1px solid var(--line);height:72px;flex:none}
 .sidebar-project strong {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600}
 .sidebar-project .nav-label {min-width:0}
 .sidebar-project code {font:10px/1.8 ui-monospace,monospace;color:var(--muted)}
@@ -31,7 +31,7 @@
 .sidebar-collapsed .project-icon {display:block}
 .sidebar-collapsed #studio-navigation button,.sidebar-collapsed .sidebar-settings button {padding:0;justify-content:center}
 .studio-body {min-width:0}
-.studio-header {min-height:58px;display:flex;align-items:center;gap:16px;padding:6px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
+.studio-header {min-height:var(--studio-header-height);display:flex;align-items:center;gap:16px;padding:6px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
 .studio-header h1 {font-size:13px;font-weight:500;letter-spacing:-.02em;line-height:1.2;margin:0}
 .studio-header .controls {margin-left:auto;min-width:0}
 .studio-header form {width:clamp(180px,25vw,360px);min-width:0;background:var(--surface);border:1px solid var(--line)}
@@ -76,11 +76,9 @@
 @media(max-width:720px) {
   .studio-shell {grid-template-columns:184px minmax(0,1fr)}
   .studio-shell.sidebar-collapsed {grid-template-columns:56px minmax(0,1fr)}
-  .sidebar-scroll {padding:8px}
+  .sidebar-scroll {padding:0 8px 8px}
   .sidebar-collapsed .sidebar-scroll {padding-inline:4px}
   .studio-brand {gap:6px}
-  .studio-brand img {width:48px;height:34px}
-  .studio-brand b {font-size:16px;line-height:17px}
   .studio-header {padding:7px 10px;gap:8px;flex-wrap:wrap}
   .studio-header .controls {flex:1 1 180px;flex-wrap:wrap}
   .studio-header form {flex:1;min-width:120px}
