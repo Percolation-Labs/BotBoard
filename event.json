@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"f3ce0c010779fba385b6c94d6cf494cc","expected_board":"fa611057a4eebae96b52c19075aec9e2b38582a3","observed_at":1797875255,"request":{"args":["card","create","botboard","ux-policy","Ship controlled-chaos UX policy","UX-1: all self-contained policy bundles include the same lean UX guidance.","policy","examples"],"attached":[]}}
+{"format":0,"operation_id":"a971a8a016b42d83582d4e95e023e8ff","expected_board":"0725a22925abf70d6fe69cfb630c668ce6271927","observed_at":1797875255,"request":{"args":["claim","botboard","ux-policy","ux"],"attached":[]}}
