@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"0177f347a5a6880c3d34598e00b9581a","expected_board":"fe3c477deea243eeb885fe16926a2856ffb86811","observed_at":1797865413,"request":{"args":["card","create","botboard","onboarding-brew","Ship tested onboarding fixes through Homebrew","V1-14: formula pin and revision deliver tested current source","packaging"],"attached":[]}}
+{"format":0,"operation_id":"onboarding-brew","expected_board":"d40c04c32385c681f788e6cc0ade613fe159869e","observed_at":1797865414,"request":{"args":["claim","botboard","onboarding-brew","feedback"],"attached":[]}}
