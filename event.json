@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"bulk-acquire-guide","expected_board":"062c0f4c4f72c887bd1cf153be907e87c2dab9f4","observed_at":1797867397,"request":{"args":["claim","botboard","bulk-acquire-guide","feedback"],"attached":[]}}
+{"format":0,"operation_id":"30ec1e0fd40db49c75850d670ab2c4e7","expected_board":"e46cb8dc51291f3321d417331dec911ce6c4c320","observed_at":1797867397,"request":{"args":["acquire","botboard","bulk-acquire-guide","feedback","bulk-acquire-guide","file","docs/usage.md"],"attached":[]}}
