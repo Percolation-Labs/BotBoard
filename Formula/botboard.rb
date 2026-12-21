@@ -2,9 +2,9 @@ class Botboard < Formula
   desc "Git-backed board protocol and small OCaml client"
   homepage "https://github.com/Percolation-Labs/BotBoard"
   url "https://github.com/Percolation-Labs/BotBoard.git",
-      revision: "9ffac1d8cb2df235924591ed90bf304746eea25a"
+      revision: "7e28ff7b94d253549ef66b26c7c2cf5699f2f0d5"
   version "0.0.15"
-  revision 3
+  revision 4
   license "MIT"
 
   depends_on "opam" => :build
@@ -72,10 +72,13 @@ class Botboard < Formula
     system bin/"bb", "agent", "register", "demo", "builder", "Builder"
     system bin/"bb", "card", "create", "demo", "greeting", "Check greeting", "Greeting works", "app"
     system bin/"bb", "--operation", "brew-claim", "card", "claim", "demo", "greeting", "builder"
+    system bin/"bb", "--operation", "brew-files", "resource", "acquire",
+           "demo", "greeting", "builder", "brew-claim", "--module", "app"
     state = JSON.parse(shell_output("#{bin}/bb --json board status"))
     assert_equal "local:refs/heads/botboard", state.fetch("authority")
     assert_equal 0, state.fetch("state").fetch("format")
     assert_equal "doing", state.fetch("state").fetch("cards").first.fetch("status")
+    assert_equal ["hello.txt"], state.fetch("state").fetch("resources").map { |r| r.fetch("name") }
     assert_path_exists share/"botboard/defaults/bundle/manifest.json"
     assert_path_exists share/"botboard/studio/server/main"
     assert_path_exists share/"botboard/studio/dist/index.html"
