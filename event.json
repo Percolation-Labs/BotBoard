@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"b70394f2f7a0272a6ce8a27f65ed494a","expected_board":"662690c4cc477b295bca714c34c495a2a59333a5","observed_at":1797877940,"request":{"args":["acquire","botboard","version-build-tag","ux","7b6fa69cc686b9f93221bc5df74d7cbd","file","ci/install.sh"],"attached":[]}}
+{"format":0,"operation_id":"d203f3f40d6b47f9b156325e6d284e43","expected_board":"e7d8144941ac257202a5fd3bde99855df84e8f01","observed_at":1797878097,"request":{"args":["renew","botboard","version-build-tag","ux","7b6fa69cc686b9f93221bc5df74d7cbd"],"attached":[]}}
