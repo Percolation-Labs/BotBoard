@@ -38,7 +38,8 @@ payload=$1
 platform=$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m)
 [ "$(cat "$payload/PLATFORM")" = "$platform" ] || { echo 'Unsupported package platform' >&2; exit 2; }
 command -v git >/dev/null
-"$payload/bin/bb" --version | grep -qx "bb $(cat "$payload/VERSION")"
+reported=$("$payload/bin/bb" --version | sed -E 's/ \(build [0-9a-f]{12}\)$//')
+[ "$reported" = "bb $(cat "$payload/VERSION")" ] || { echo 'Package version mismatch' >&2; exit 2; }
 mkdir -p "$prefix/bin" "$prefix/libexec/botboard"
 prefix=$(CDPATH= cd -- "$prefix" && pwd)
 if [ -e "$prefix/bin/bb" ] || [ -L "$prefix/bin/bb" ]; then
