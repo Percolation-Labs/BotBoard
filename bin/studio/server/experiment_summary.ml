@@ -46,6 +46,7 @@ let report ~root ~commits ~usable ~no_source ~large ~labelled ~paths ~packages
       ("future_pair_count", List.assoc "future_pairs" measures);
       ("prediction", List.assoc "predictions" measures);
       ("fix_proxy", List.assoc "fix_proxy" measures);
+      ("change_locality", Experiment_locality.report ~packages ~train ~future);
       ( "noise_rules",
         strings
           [

@@ -129,6 +129,12 @@ reads dependency keys in package manifests; target-specific dependency tables
 may be missed. A separate “possible repair” summary counts holdout commit subjects
 that start with `fix`, `revert` or `bugfix`; those labels are only a heuristic.
 
+These are evidence for experiments, not direct outcomes: co-change prediction
+and cross-boundary coupling identify places to investigate H4, but they do not
+count refused claims or merge conflicts. Fix/revert subjects are an H6
+repair-label proxy, not proof of rework. Studio does not currently estimate
+H1, H2, H5, H7, H9 or H10 from arbitrary repository clones.
+
 The boundary rate uses only strong pairs whose two files both belong to a
 selected group. The report shows the count of classified and unmapped pairs;
 it marks the rating unavailable when no pair can be classified.
@@ -139,6 +145,16 @@ missing shared contract, an intentionally coordinated seam or an inaccurate
 module map. Studio reports the pair and boundary classification without
 choosing among those explanations. Boundary coverage is shown separately;
 unmapped files do not count as either inside or across a boundary.
+
+**Change locality (H3 proxy).** Studio classifies each training and six-month
+holdout source commit against the selected groups. A commit is local when all
+its selected source files map to one group, cross-boundary when they map to
+multiple groups, and unmapped when any selected file has no group. The local
+share uses only classified commits. Since a public repository clone has no
+BotBoard card-to-commit relation, commits proxy for finished cards here; this
+does not establish card scope compliance. BotBoard projects can measure the
+exact H3 card metric from card modules, file maps and source diffs in a future
+experiment view.
 
 The surface coverage panel applies BotBoard's five surface classes to this
 evidence. Git co-change informs topology; directory-based boundaries are

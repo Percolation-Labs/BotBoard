@@ -84,3 +84,10 @@ Cargo manifest dependencies. The same report audits the current project's
 durable event kinds and marks protocol gaps. Cloning and analysis are
 read-only with respect to the cloned source; Studio does not build or execute
 the external repository.
+
+Studio also reports H3 change locality over the training history and the
+six-month holdout. It uses source commits as a proxy because ordinary clones
+have no BotBoard card-to-commit relation. A commit is local when all selected
+files map to one group, crossing when they map to multiple groups, and unmapped
+when any selected file has no group. The classified denominator and unmapped
+count are shown; this proxy is not a measure of card scope compliance.

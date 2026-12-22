@@ -9,6 +9,7 @@ const auditSchema=z.object({board:z.string(),project:z.string(),events:z.array(e
   agent_models:z.object({declared:z.int(),undeclared:z.int(),agents:z.array(z.object({agent:z.string(),model:z.string()}))})})
 const recall=z.object({predicted:z.int().nonnegative(),hits:z.int().nonnegative(),of:z.int().nonnegative(),fraction:z.number(),precision:z.number()})
 const touch=z.object({commits:z.int().nonnegative(),of:z.int().nonnegative(),fraction:z.number()})
+const localityWindow=z.object({commits:z.int().nonnegative(),local:z.int().nonnegative(),cross_boundary:z.int().nonnegative(),unmapped:z.int().nonnegative(),local_fraction:z.number(),classified:z.int().nonnegative()})
 const boardSchema=z.object({branch:z.string(),project:z.string(),records_scanned:z.int(),truncated:z.boolean(),
   events:z.array(event),ci_breaks:z.array(event).optional(),agents_declared:z.int(),agents_undeclared:z.int()})
 const hotspot=z.object({left:z.string(),right:z.string(),cochanges:z.int().positive(),boundary:z.enum(['within','crosses','unmapped'])})
@@ -19,6 +20,7 @@ const reportSchema=z.object({repository:z.string(),head:z.string(),commits:z.int
   cochange_hotspots:z.array(hotspot).optional(),future_pair_count:z.int(),
   prediction:z.object({cochange_map:recall,busy_files:recall,cargo_dependencies:recall}),
   fix_proxy:z.object({candidate_fix_or_revert_commits:z.int(),touching_cross_boundary_linked_files:touch,touching_busy_files:touch}),
+  change_locality:z.object({basis:z.string(),training:localityWindow,holdout:localityWindow}).optional(),
   board_observability:z.array(boardSchema),
   noise_rules:z.array(z.string()),sample_window:z.string(),packages:z.array(z.string())})
 type Audit=z.infer<typeof auditSchema>
@@ -113,15 +115,18 @@ function Analysis({data}:{data:Report}){
       <div><code>{pair.left}</code><span aria-hidden="true">↔</span><code>{pair.right}</code></div>
       <b>{pair.cochanges}×</b><small>{pair.boundary==='crosses'?'Crosses the selected boundary':pair.boundary==='within'?'Within one selected group':'Boundary not assigned'}</small>
     </div>)}</div>}
-    <h3>Out-of-time coordination signal</h3>
+    <h3>Out-of-time coordination signal · H4 context</h3>
     <p className="experiment-intro">Share of future co-changing file pairs seen in each earlier signal. Cargo dependencies form the declared package graph for this sample. Future co-change is a coordination proxy, not an observed defect.</p>
     <div className="experiment-rates"><Rate label="Co-change map" value={data.prediction.cochange_map}/>
       <Rate label="Busy files" value={data.prediction.busy_files}/><Rate label="Declared groups" value={data.prediction.cargo_dependencies}/></div>
+    <h3>Change locality · H3 proxy</h3>
+    {!data.change_locality?<p className="experiment-intro">This saved report predates the H3 measure. Refresh the snapshot to calculate it.</p>:<><p className="experiment-intro">Source commits are used as a proxy for finished cards. A commit is local when every selected source file maps to one declared group; commits with unmapped files are excluded from the fraction.</p>
+    <div className="experiment-columns">{([['Training',data.change_locality.training],['Six-month holdout',data.change_locality.holdout]] as const).map(([label,value])=><div key={label}><h3>{label}</h3><p>{value.classified===0?'No classified source commits':`${Math.round(value.local_fraction*100)}% local · ${value.local} of ${value.classified} classified commits`}</p><p>{value.cross_boundary} crossed groups · {value.unmapped} had unmapped files · {value.commits} total commits.</p></div>)}</div></>}
     <SurfaceCoverage data={data}/>
     <div className="experiment-columns"><div><h3>Sample</h3><p>{data.commits_used.toLocaleString()} commits kept · {data.excluded_commits.toLocaleString()} excluded · {data.boundary_groups} declared boundary groups.</p>
       <p>{data.excluded_by_rule.no_source_files.toLocaleString()} had no selected source paths · {data.excluded_by_rule.more_than_40_source_paths.toLocaleString()} were large changes · {data.excluded_by_rule.noise_subject.toLocaleString()} matched noise labels.</p></div>
       <div><h3>Noise rules</h3><ul>{data.noise_rules.map(x=><li key={x}>{x}</li>)}</ul></div></div>
-    <div className="experiment-columns"><div><h3>Possible repair signals</h3><p>{data.fix_proxy.candidate_fix_or_revert_commits.toLocaleString()} holdout commits have a fix or revert subject. This message heuristic is not verified defect data.</p></div>
+    <div className="experiment-columns"><div><h3>Repair labels · H6 proxy</h3><p>{data.fix_proxy.candidate_fix_or_revert_commits.toLocaleString()} holdout commits have a fix or revert subject. This message heuristic is not verified defect or rework data.</p></div>
       <div><h3>Files touched by candidate repairs</h3><p>{Math.round(data.fix_proxy.touching_cross_boundary_linked_files.fraction*100)}% touched historically linked cross-boundary files · {Math.round(data.fix_proxy.touching_busy_files.fraction*100)}% touched busy files.</p></div></div>
     <h3>BotBoard protocol observability</h3>
     {data.board_observability.length===0?<p className="experiment-intro">No matching BotBoard board ref was found in the clone. Protocol event metrics are unavailable for this repository snapshot.</p>:<div className="board-stream-grid">{data.board_observability.map(board=><div key={board.branch+'@'+board.project}>

@@ -328,12 +328,14 @@ from the client's clock. Trust them only inside a controlled experiment harness.
 
 - **Metric:** Share of finished cards whose source changes stay inside permitted modules' files. Modules per card.
 - **Data:** Card modules, exact file map, source diff per card
+- **Current experiment:** Studio reports a labelled proxy for cloned repositories: the share of source commits whose selected files all map to one declared group, split between training history and a six-month holdout. It excludes commits with unmapped files and does not claim to measure card scope compliance.
 - **Falsified if:** Locality falls across epochs
 
 ### H4 Collisions are refused early, not merged late
 
 - **Metric:** Refused acquisitions or claims per card; source merge conflicts per card; both against active agent count
 - **Data:** Harness log of exit code 3 refusals; Git rebase/merge conflict logs
+- **Current experiment:** Studio can count explicitly submitted `ci.break.v1` reports and use repeated cross-boundary changes to select likely coordination seams. It does not observe refused claims/acquisitions or infer conflicts from co-change; H4 is not yet directly measured.
 - **Falsified if:** Rates rise with age or grow superlinearly with agent count
 
 ### H5 Interfaces stabilise
@@ -346,6 +348,7 @@ from the client's clock. Trust them only inside a controlled experiment harness.
 
 - **Metric:** Share of finished cards whose changed lines are modified or reverted by a fix card within the next 20 finished cards; failed evidence on later commits for the same check
 - **Data:** Source blame across cards; board evidence
+- **Current experiment:** Studio only reports a fix/revert subject heuristic and whether those commits touch files previously linked across a boundary. This is a candidate repair signal, not the H6 source-line rework measure.
 - **Falsified if:** Rework share rises with age or exceeds control
 
 ### H7 Defects are caught earlier over time
