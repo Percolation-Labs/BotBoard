@@ -8,15 +8,20 @@ const auditSchema=z.object({board:z.string(),project:z.string(),events:z.array(e
   agent_models:z.object({declared:z.int(),undeclared:z.int(),agents:z.array(z.object({agent:z.string(),model:z.string()}))})})
 const recall=z.object({predicted:z.int().nonnegative(),hits:z.int().nonnegative(),of:z.int().nonnegative(),fraction:z.number(),precision:z.number()})
 const touch=z.object({commits:z.int().nonnegative(),of:z.int().nonnegative(),fraction:z.number()})
+const boardSchema=z.object({branch:z.string(),project:z.string(),records_scanned:z.int(),truncated:z.boolean(),
+  events:z.array(event),agents_declared:z.int(),agents_undeclared:z.int()})
 const reportSchema=z.object({repository:z.string(),head:z.string(),commits:z.int(),commits_used:z.int(),
   excluded_commits:z.int(),excluded_by_rule:z.object({no_source_files:z.int(),more_than_40_source_paths:z.int(),noise_subject:z.int()}),
-  source_files:z.int(),cargo_packages:z.int(),strong_pairs:z.int(),
+  source_files:z.int(),boundary_groups:z.int(),strong_pairs:z.int(),
   cross_directory_pairs:z.int(),boundary_gap:z.number(),boundary_basis:z.string(),dependency_basis:z.string(),future_pair_count:z.int(),
   prediction:z.object({cochange_map:recall,busy_files:recall,cargo_dependencies:recall}),
   fix_proxy:z.object({candidate_fix_or_revert_commits:z.int(),touching_cross_boundary_linked_files:touch,touching_busy_files:touch}),
+  board_observability:z.array(boardSchema),
   noise_rules:z.array(z.string()),sample_window:z.string(),packages:z.array(z.string())})
 type Audit=z.infer<typeof auditSchema>
 type Report=z.infer<typeof reportSchema>
+const savedSchema=z.object({url:z.string(),analyzedAt:z.string(),report:reportSchema})
+type Saved=z.infer<typeof savedSchema>
 
 async function getAudit():Promise<Audit>{
   const response=await fetch('/v1/experiment/self',{cache:'no-store'})
@@ -39,11 +44,29 @@ function Rate({label,value}:{label:string,value:z.infer<typeof recall>}){
     <small>Recall · {value.hits} of {value.of} future pairs</small>
     <small>Precision · {Math.round(value.precision*100)}% of {value.predicted.toLocaleString()} candidates</small></div>
 }
+function profile(data:Report){
+  const coupling=data.boundary_gap>=.4?'High':data.boundary_gap>=.15?'Moderate':'Low'
+  const map=data.prediction.cochange_map, busy=data.prediction.busy_files
+  const recallAhead=map.fraction>busy.fraction, precisionAhead=map.precision>busy.precision
+  const signal=recallAhead&&precisionAhead?'Ahead of busy-file baseline':!recallAhead&&!precisionAhead?'Behind busy-file baseline':'Mixed against busy-file baseline'
+  const support=data.future_pair_count>=1000&&data.commits_used>=100?'Broad':data.future_pair_count>=100&&data.commits_used>=30?'Usable':'Limited'
+  return {coupling,signal,support}
+}
+function Profile({data}:{data:Report}){
+  const rating=profile(data)
+  return <div className="rating-grid" aria-label={`Metric profile for ${data.repository}`}>
+    <div><small>Boundary coupling</small><b>{rating.coupling}</b><span>{Math.round(data.boundary_gap*100)}% of strong pairs cross the declared boundary</span></div>
+    <div><small>Co-change signal</small><b>{rating.signal}</b><span>Recall {Math.round(data.prediction.cochange_map.fraction*100)}% vs {Math.round(data.prediction.busy_files.fraction*100)}%; precision {Math.round(data.prediction.cochange_map.precision*100)}% vs {Math.round(data.prediction.busy_files.precision*100)}%</span></div>
+    <div><small>Sample support</small><b>{rating.support}</b><span>{data.commits_used.toLocaleString()} usable commits · {data.future_pair_count.toLocaleString()} holdout pairs</span></div>
+  </div>
+}
 function Audit({data}:{data:Audit}){
+  const seen=data.events.filter(row=>row.count>0).length
   return <section className="experiment-section">
     <div className="experiment-heading"><div><p className="eyebrow">BOTBOARD · OBSERVED EVENTS</p><h2>What the board can measure</h2></div>
       <code>{data.board.slice(0,12)}</code></div>
     <p className="experiment-intro">Counts are read from {data.records_scanned.toLocaleString()} board records on this project. Older records are classified from their stored request.{data.truncated?' The scan reached its 10,000-record limit.':''}</p>
+    <div className="instrumentation"><b>{seen} of {data.events.length} event kinds occurred in this history</b><span>Zero means no matching event was observed; it does not mean the protocol cannot record that event.</span></div>
     <div className="event-grid">{data.events.map(row=><div key={row.kind}><code>{row.kind}</code><b>{row.count}</b></div>)}</div>
     <div className="experiment-columns"><div><h3>Model declarations</h3><p>{data.agent_models.declared} declared · {data.agent_models.undeclared} undeclared. Labels are self-reported and do not authenticate the runtime.</p></div>
       <div><h3>Can derive from Git</h3><ul>{data.derived.map(x=><li key={x}>{x}</li>)}</ul></div>
@@ -58,44 +81,81 @@ function Analysis({data}:{data:Report}){
       <div><b>{data.source_files.toLocaleString()}</b><span>source files</span></div>
       <div><b>{data.strong_pairs.toLocaleString()}</b><span>strong file pairs</span></div>
       <div><b>{Math.round(data.boundary_gap*100)}%</b><span>strong pairs across declared boundaries</span></div></div>
-    <p className="experiment-intro">Boundary basis: {data.boundary_basis}. Import baseline: {data.dependency_basis}. Prediction candidate counts differ, so these coverage rates screen hypotheses; they do not rank a winning model.</p>
+    <h3>Metric profile</h3><Profile data={data}/>
+    <p className="experiment-intro">Boundary basis: {data.boundary_basis}. Declared-group baseline: {data.dependency_basis}. Prediction candidate counts differ, so these coverage rates screen hypotheses; they do not rank a winning model.</p>
     <h3>Out-of-time coordination signal</h3>
     <p className="experiment-intro">Share of future co-changing file pairs seen in each earlier signal. Cargo dependencies form the declared package graph for this sample. Future co-change is a coordination proxy, not an observed defect.</p>
     <div className="experiment-rates"><Rate label="Co-change map" value={data.prediction.cochange_map}/>
-      <Rate label="Busy files" value={data.prediction.busy_files}/><Rate label="Cargo dependencies" value={data.prediction.cargo_dependencies}/></div>
-    <div className="experiment-columns"><div><h3>Sample</h3><p>{data.commits_used.toLocaleString()} commits kept · {data.excluded_commits.toLocaleString()} excluded · {data.cargo_packages} Cargo packages.</p>
+      <Rate label="Busy files" value={data.prediction.busy_files}/><Rate label="Declared groups" value={data.prediction.cargo_dependencies}/></div>
+    <div className="experiment-columns"><div><h3>Sample</h3><p>{data.commits_used.toLocaleString()} commits kept · {data.excluded_commits.toLocaleString()} excluded · {data.boundary_groups} declared boundary groups.</p>
       <p>{data.excluded_by_rule.no_source_files.toLocaleString()} had no selected source paths · {data.excluded_by_rule.more_than_40_source_paths.toLocaleString()} were large changes · {data.excluded_by_rule.noise_subject.toLocaleString()} matched noise labels.</p></div>
       <div><h3>Noise rules</h3><ul>{data.noise_rules.map(x=><li key={x}>{x}</li>)}</ul></div></div>
     <div className="experiment-columns"><div><h3>Possible repair signals</h3><p>{data.fix_proxy.candidate_fix_or_revert_commits.toLocaleString()} holdout commits have a fix or revert subject. This message heuristic is not verified defect data.</p></div>
       <div><h3>Files touched by candidate repairs</h3><p>{Math.round(data.fix_proxy.touching_cross_boundary_linked_files.fraction*100)}% touched historically linked cross-boundary files · {Math.round(data.fix_proxy.touching_busy_files.fraction*100)}% touched busy files.</p></div></div>
-    <details><summary>Packages in sample</summary><p>{data.packages.join(' · ')||'No Cargo packages found.'}</p></details>
+    <h3>BotBoard protocol observability</h3>
+    {data.board_observability.length===0?<p className="experiment-intro">No matching BotBoard board ref was found in the clone. Protocol event metrics are unavailable for this repository snapshot.</p>:<div className="board-stream-grid">{data.board_observability.map(board=><div key={board.branch+'@'+board.project}>
+      <div className="experiment-heading"><b>{board.project}</b><code>{board.branch}</code></div>
+      <p>{board.records_scanned.toLocaleString()} board records scanned{board.truncated?' · scan reached 10,000 records':''} · {board.agents_declared} model declarations · {board.agents_undeclared} undeclared agents</p>
+      <div className="event-grid">{board.events.map(row=><div key={row.kind}><code>{row.kind}</code><b>{row.count}</b></div>)}</div>
+    </div>)}</div>}
+    <details><summary>Declared groups in sample</summary><p>{data.packages.join(' · ')||'No declared groups found.'}</p></details>
+  </section>
+}
+function Comparison({saved,active,onOpen,onRemove}:{saved:Saved[],active:string,onOpen:(key:string)=>void,onRemove:(key:string)=>void}){
+  if(saved.length===0)return null
+  return <section className="experiment-section">
+    <div className="experiment-heading"><div><p className="eyebrow">LOCAL PROJECT LIBRARY</p><h2>Compare opened repositories</h2></div><span className="experiment-count">{saved.length} saved</span></div>
+    <p className="experiment-intro">Reports are stored in this browser. Each row keeps its inspected Git head so comparisons remain tied to a specific snapshot.</p>
+    <div className="comparison-scroll"><table className="comparison-table"><thead><tr><th>Repository</th><th>Boundary coupling</th><th>Co-change signal</th><th>Sample support</th><th>BotBoard event log</th><th/></tr></thead>
+      <tbody>{saved.map(item=>{const key=item.report.repository+'@'+item.report.head;const rate=profile(item.report);const boards=item.report.board_observability;return <tr key={key} className={key===active?'is-active':''}>
+        <th><button className="project-open" onClick={()=>onOpen(key)}>{item.report.repository}</button><small>{item.report.head.slice(0,12)}</small></th>
+        <td>{rate.coupling}<small>{Math.round(item.report.boundary_gap*100)}% cross-boundary</small></td>
+        <td>{rate.signal}</td><td>{rate.support}<small>{item.report.future_pair_count.toLocaleString()} pairs</small></td>
+        <td>{boards.length===0?<span className="metric-unavailable">No matching board</span>:<span>{boards.length} board project{boards.length===1?'':'s'}</span>}<small>{boards.length===0?'Protocol events unavailable':`${boards.reduce((total,board)=>total+board.records_scanned,0).toLocaleString()} records · ${boards.reduce((total,board)=>total+board.events.length,0)} event kinds`}</small></td>
+        <td><button className="project-remove" onClick={()=>onRemove(key)} aria-label={`Remove ${item.report.repository}`}>Remove</button></td>
+      </tr>})}</tbody></table></div>
   </section>
 }
 export function Experiment(){
   const [audit,setAudit]=useState<Audit>()
   const [url,setUrl]=useState('https://github.com/astral-sh/uv')
-  const [report,setReport]=useState<Report>()
+  const [saved,setSaved]=useState<Saved[]>(()=>{try{return z.array(savedSchema).max(12).parse(JSON.parse(localStorage.getItem('bb-experiment-projects')||'[]'))}catch{return []}})
+  const [active,setActive]=useState('')
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   useEffect(()=>{getAudit().then(setAudit).catch(e=>setError(e.message))},[])
+  useEffect(()=>{localStorage.setItem('bb-experiment-projects',JSON.stringify(saved))},[saved])
+  useEffect(()=>{if(!active&&saved[0])setActive(saved[0].report.repository+'@'+saved[0].report.head)},[active,saved])
+  const report=saved.find(item=>item.report.repository+'@'+item.report.head===active)?.report
   async function run(event:FormEvent){
-    event.preventDefault();setBusy(true);setError('');setReport(undefined)
-    try{setReport(await clone(url.trim()))}catch(e){setError(e instanceof Error?e.message:'Experiment failed.')}
+    event.preventDefault();setBusy(true);setError('')
+    try{const result=await clone(url.trim());const key=result.repository+'@'+result.head
+      setSaved(current=>[{url:url.trim(),analyzedAt:new Date().toISOString(),report:result},...current.filter(item=>item.report.repository+'@'+item.report.head!==key)].slice(0,12));setActive(key)
+    }catch(e){setError(e instanceof Error?e.message:'Experiment failed.')}
     finally{setBusy(false)}
   }
   return <div className="experiment-page"><div className="experiment-title"><p className="eyebrow">A TESTABLE SURFACE HYPOTHESIS</p>
-    <h1>Do change boundaries follow the work?</h1>
-    <p>Compare repository structure with historical co-change, then ask whether the earlier map predicts where files will change together later.</p></div>
+    <h1>Measure how projects change</h1>
+    <p>Explore the observable signals, see how a repository rates on each one, and compare its surface map with later work.</p></div>
     {audit&&<Audit data={audit}/>}
     <section className="experiment-section">
-      <p className="eyebrow">REPOSITORY EXPERIMENT</p><h2>Clone a project with its full history</h2>
+      <p className="eyebrow">OPEN A REPOSITORY</p><h2>Clone a project with its full history</h2>
       <p className="experiment-intro">Studio reads Git history and Cargo manifests. It does not build or run the cloned project. Only HTTPS GitHub repository URLs are accepted.</p>
       <form className="experiment-form" onSubmit={run}><label htmlFor="experiment-url">Repository URL</label>
         <div><input id="experiment-url" type="url" required value={url} onChange={e=>setUrl(e.target.value)} disabled={busy}/>
           <button type="submit" disabled={busy}>{busy?'Cloning and analyzing…':'Clone and analyze'}</button></div>
       </form>
       {error&&<p className="experiment-error" role="alert">{error}</p>}
-      {report&&<Analysis data={report}/>}
+    </section>
+    <Comparison saved={saved} active={active} onOpen={setActive} onRemove={key=>{setSaved(current=>current.filter(item=>item.report.repository+'@'+item.report.head!==key));if(active===key)setActive('')}}/>
+    {report&&<Analysis data={report}/>}
+    <section className="experiment-section metric-catalogue"><p className="eyebrow">HOW TO READ THE RATINGS</p><h2>Metric catalogue</h2>
+      <p className="experiment-intro">These are separate lenses, not a single project-quality score. High boundary coupling is a prompt to inspect the surface; it is not automatically a failing grade. Signal status compares historical co-change against the busy-file baseline. “Broad”, “Usable” and “Limited” sample labels use the visible thresholds below.</p>
+      <div className="catalogue-grid"><div><b>Boundary coupling</b><p>Strong file pairs crossing the BotBoard module map, Cargo package or top-level directory boundary. Low &lt;15%; moderate 15–40%; high ≥40%.</p></div>
+        <div><b>Co-change signal</b><p>“Ahead” means both recall and precision beat the busiest 10% of files; “behind” means both trail; otherwise mixed.</p></div>
+        <div><b>Sample support</b><p>Broad: at least 100 usable commits and 1,000 holdout pairs. Usable: at least 30 commits and 100 pairs. Otherwise limited.</p></div>
+        <div><b>BotBoard event observability</b><p>Studio matches board refs to source history and counts accepted event kinds. No matching board ref means unavailable, not zero activity.</p></div>
+        <div><b>Repair-message proxy</b><p>Counts commit subjects beginning with fix, revert or bugfix. It is a label heuristic and does not establish a defect.</p></div></div>
     </section>
   </div>
 }

@@ -108,6 +108,7 @@
       "bin/wake.mli",
       "bin/studio/server/experiment.ml",
       "bin/studio/server/experiment_analysis.ml",
+      "bin/studio/server/experiment_board.ml",
       "bin/studio/server/experiment_history.ml",
       "bin/studio/server/experiment_summary.ml",
       "bin/studio/server/experiment_types.ml",

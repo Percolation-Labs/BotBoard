@@ -102,7 +102,9 @@ the default branch's first-parent timeline. It does not build or execute the
 clone. The repository is identified in the report by its inspected HEAD.
 
 The first analysis uses tracked source files with supported source or Cargo
-manifest extensions. It excludes `target`, `vendor`, `.git`, `node_modules`
+manifest extensions. If `.botboard/project.json` declares modules, Studio uses
+that file map as the boundary set; otherwise it uses Cargo package manifests,
+then top-level directories. It excludes `target`, `vendor`, `.git`, `node_modules`
 and `generated` paths; commits with more than 40 selected source paths; and
 commit subjects beginning with formatting, generated, vendor or rename labels.
 The panel gives the sample counts and each exclusion count so these choices can
@@ -110,20 +112,32 @@ be reviewed.
 
 Studio treats a pair as strongly linked when it changed together at least
 three times before the holdout. The boundary gap is the share of these pairs
-that cross a declared Cargo package or direct dependency boundary; when no
-Cargo packages can be read, top-level directories are used and named instead.
+that cross a declared BotBoard module, Cargo package or directory boundary.
+BotBoard module maps do not declare dependencies, so that baseline treats
+files in different modules as separate groups. Cargo uses direct dependency
+keys; directory fallback treats top-level directories as groups.
 The cutoff is six calendar months before the newest first-parent commit.
 Earlier commits form the training period, and commits after the cutoff form
 the holdout. Future co-change is a proxy for coordination demand, not a
 measured conflict or defect.
 
 The report compares held-out pair coverage and precision for three signals:
-the historical co-change map, the busiest 10% of training files, and files in
-the same or directly dependent Cargo packages. Candidate counts differ, so
-the first version does not declare a winner. The Cargo baseline reads
-dependency keys in package manifests; target-specific dependency tables may
-be missed. A separate “possible repair” summary counts holdout commit subjects
+the historical co-change map, the busiest 10% of training files, and pairs
+inside the same declared group or connected by a direct dependency. Candidate
+counts differ, so the experiment does not declare a winner. The Cargo baseline
+reads dependency keys in package manifests; target-specific dependency tables
+may be missed. A separate “possible repair” summary counts holdout commit subjects
 that start with `fix`, `revert` or `bugfix`; those labels are only a heuristic.
+
+Studio keeps analyzed repository snapshots in a browser-local project list and
+compares three separate ratings: cross-boundary coupling, co-change signal
+against the busy-file baseline, and sample support. These ratings do not combine
+into a project-quality grade. The UI shows the thresholds and underlying values.
+For a clone, Studio also checks remote refs for a BotBoard board whose source
+identity exists in that repository history. Matching board refs contribute
+accepted event-kind counts and model declaration counts. A repository without
+such a ref reports those observables as unavailable; source commits are not
+presented as BotBoard events.
 
 Studio keeps clones under its temporary cache. Repeating a repository URL
 reuses that local snapshot; the report names its HEAD so results can be

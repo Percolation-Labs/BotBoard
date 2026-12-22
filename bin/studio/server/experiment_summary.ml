@@ -3,7 +3,7 @@ open Yojson.Safe.Util
 let strings rows = `List (List.map (fun value -> `String value) rows)
 
 let report ~root ~commits ~usable ~no_source ~large ~labelled ~paths ~packages
-    ~cutoff ~train ~future =
+    ~boundary_basis ~dependency_basis ~cutoff ~train ~future =
   let measures =
     Experiment_analysis.model_predictions packages paths train future
     |> to_assoc
@@ -31,19 +31,11 @@ let report ~root ~commits ~usable ~no_source ~large ~labelled ~paths ~packages
             ("noise_subject", `Int labelled);
           ] );
       ("source_files", `Int (List.length paths));
-      ("cargo_packages", `Int (List.length packages));
+      ("boundary_groups", `Int (List.length packages));
       ("strong_pairs", strong);
       ("cross_directory_pairs", cross);
-      ( "boundary_basis",
-        `String
-          (if packages = [] then "top-level directories"
-           else "Cargo package and direct dependency boundaries") );
-      ( "dependency_basis",
-        `String
-          (if packages = [] then "unavailable"
-           else
-             "Cargo dependency keys; target-specific dependency tables are not \
-              resolved") );
+      ("boundary_basis", `String boundary_basis);
+      ("dependency_basis", `String dependency_basis);
       ("boundary_gap", `Float (float cross_count /. float (max 1 strong_count)));
       ("future_pair_count", List.assoc "future_pairs" measures);
       ("prediction", List.assoc "predictions" measures);

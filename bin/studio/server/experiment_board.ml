@@ -1,0 +1,189 @@
+open Lwt.Syntax
+
+let invalid message = raise (Experiment_types.Invalid message)
+
+let string name json =
+  match Yojson.Safe.Util.member name json with
+  | `String value -> value
+  | _ -> ""
+
+let list name json =
+  match Yojson.Safe.Util.member name json with
+  | `List rows -> rows
+  | _ -> []
+
+let source_oid value =
+  List.mem (String.length value) [ 40; 64 ]
+  && String.for_all
+       (function '0' .. '9' | 'a' .. 'f' -> true | _ -> false)
+       value
+
+let process ?(timeout = 30.) root args =
+  let command = ("git", Array.of_list ("git" :: args)) in
+  Lwt_process.with_process_in ~timeout ~cwd:root ~stdin:`Dev_null
+    ~stderr:`Dev_null command (fun process ->
+      let output = Buffer.create 4096 in
+      let rec read () =
+        let* chunk = Lwt_io.read ~count:8192 process#stdout in
+        if chunk = "" then Lwt.return_unit
+        else if Buffer.length output + String.length chunk > 67_108_864 then
+          Lwt.fail
+            (Experiment_types.Invalid
+               "BotBoard event history exceeds the analysis limit")
+        else (Buffer.add_string output chunk; read ())
+      in
+      let* () = read () in
+      let+ status = process#status in
+      match status with
+      | Unix.WEXITED 0 -> Buffer.contents output |> String.trim
+      | _ -> invalid "Git could not read the BotBoard event history")
+
+let batch root input =
+  let command = ("git", [| "git"; "cat-file"; "--batch" |]) in
+  Lwt_process.with_process_full ~timeout:60. ~cwd:root command
+    (fun process ->
+      let output = Buffer.create 65536 in
+      let rec read () =
+        let* chunk = Lwt_io.read ~count:8192 process#stdout in
+        if chunk = "" then Lwt.return_unit
+        else if Buffer.length output + String.length chunk > 67_108_864 then
+          Lwt.fail
+            (Experiment_types.Invalid
+               "BotBoard event history exceeds the analysis limit")
+        else (Buffer.add_string output chunk; read ())
+      in
+      let write =
+        let* () = Lwt_io.write process#stdin input in
+        Lwt_io.close process#stdin
+      in
+      let* (), () = Lwt.both (read ()) write in
+      let+ status = process#status in
+      match status with
+      | Unix.WEXITED 0 -> Buffer.contents output
+      | _ -> invalid "Git could not read the BotBoard event history")
+
+let project_models state project =
+  let agents =
+    list "agents" state
+    |> List.filter (fun agent -> string "project" agent = project)
+  in
+  let declared =
+    List.filter (fun agent -> string "model" agent <> "") agents
+    |> List.length
+  in
+  (declared, List.length agents - declared)
+
+let matching_projects root refname =
+  let* raw = process root [ "show"; refname ^ ":state.json" ] in
+  let state = try Yojson.Safe.from_string raw with _ -> `Null in
+  Lwt_list.filter_map_s
+    (fun row ->
+      let project = string "id" row and source = string "source" row in
+      if project = "" || not (source_oid source) then Lwt.return_none
+      else
+        Lwt.catch
+          (fun () ->
+            let+ _ = process root [ "cat-file"; "-e"; source ^ "^{commit}" ] in
+            let declared, undeclared = project_models state project in
+            Some (project, declared, undeclared))
+          (fun _ -> Lwt.return_none))
+    (list "projects" state)
+
+let request_project args =
+  let index =
+    match args with
+    | ("agent" | "project" | "card") :: _ -> 2
+    | _ -> 1
+  in
+  Option.value (List.nth_opt args index) ~default:""
+
+let event_counts root refname project =
+  let* log =
+    process ~timeout:60. root
+      [ "log"; "--first-parent"; "-10000"; "--format=%H"; refname ]
+  in
+  let revisions =
+    String.split_on_char '\n' log |> List.filter (( <> ) "")
+  in
+  let input =
+    String.concat "" (List.map (fun rev -> rev ^ ":event.json\n") revisions)
+  in
+  let* raw = batch root input in
+  let rec parse offset counts = function
+    | [] -> counts
+    | _ :: rest ->
+        let eol = String.index_from raw offset '\n' in
+        let header = String.sub raw offset (eol - offset) in
+        (match String.split_on_char ' ' header with
+        | [ _; "blob"; bytes ] ->
+            let size = int_of_string bytes in
+            let body = String.sub raw (eol + 1) size in
+            let counts =
+              try
+                let event = Yojson.Safe.from_string body in
+                let request = Yojson.Safe.Util.member "request" event in
+                let args =
+                  list "args" request
+                  |> List.filter_map (function
+                       | `String value -> Some value
+                       | _ -> None)
+                in
+                if request_project args <> project then counts
+                else
+                  let kind = string "event_kind" event in
+                  let kind =
+                    if kind = "" then Activity.event_kind args else kind
+                  in
+                  if kind = "" then counts
+                  else
+                    (kind, 1 + Option.value ~default:0 (List.assoc_opt kind counts))
+                    :: List.remove_assoc kind counts
+              with _ -> counts
+            in
+            parse (eol + size + 2) counts rest
+        | _ -> parse (eol + 1) counts rest)
+  in
+  let counts = parse 0 [] revisions |> List.sort compare in
+  Lwt.return (counts, List.length revisions, List.length revisions = 10000)
+
+let row root refname (project, declared, undeclared) =
+  let+ counts, scanned, truncated = event_counts root refname project in
+  let events =
+    `List
+      (List.map
+         (fun (kind, count) ->
+           `Assoc [ ("kind", `String kind); ("count", `Int count) ])
+         counts)
+  in
+  let branch = String.split_on_char '/' refname |> List.rev |> List.hd in
+  `Assoc
+    [
+      ("branch", `String branch);
+      ("project", `String project);
+      ("records_scanned", `Int scanned);
+      ("truncated", `Bool truncated);
+      ("events", events);
+      ("agents_declared", `Int declared);
+      ("agents_undeclared", `Int undeclared);
+    ]
+
+let read root =
+  let* refs =
+    process root
+      [ "for-each-ref"; "--format=%(refname)"; "refs/remotes/origin" ]
+  in
+  let refs =
+    String.split_on_char '\n' refs |> List.filter (( <> ) "")
+  in
+  let+ rows =
+    Lwt_list.fold_left_s
+      (fun rows refname ->
+        Lwt.catch
+          (fun () ->
+            let* projects = matching_projects root refname in
+            let+ found = Lwt_list.map_s (row root refname) projects in
+            List.rev_append found rows)
+          (fun _ -> Lwt.return rows))
+      [] refs
+  in
+  `List (List.rev rows)

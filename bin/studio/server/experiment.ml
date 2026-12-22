@@ -1,6 +1,6 @@
 open Lwt.Syntax
 
-exception Invalid of string
+exception Invalid = Experiment_types.Invalid
 
 let invalid message = raise (Invalid message)
 
@@ -89,10 +89,24 @@ let analysis root =
   let paths =
     String.split_on_char '\000' tree |> List.filter Experiment_history.file_path
   in
-  let packages =
-    Experiment_analysis.package_manifests root paths
-    |> List.sort (fun (_, a, _) (_, b, _) ->
-        compare (String.length b) (String.length a))
+  let mapped = Experiment_analysis.project_modules root paths in
+  let packages, boundary_basis, dependency_basis =
+    if mapped <> [] then
+      ( mapped,
+        "BotBoard declared module map",
+        "Module ownership only; no dependency edges are declared in the project map" )
+    else
+      let packages =
+        Experiment_analysis.package_manifests root paths
+        |> List.sort (fun (_, a, _) (_, b, _) ->
+            compare (String.length b) (String.length a))
+      in
+      ( packages,
+        (if packages = [] then "top-level directories"
+         else "Cargo package and direct dependency boundaries"),
+        (if packages = [] then "unavailable"
+         else
+           "Cargo dependency keys; target-specific dependency tables are not resolved") )
   in
   let usable, no_source, large, labelled =
     Experiment_analysis.split_commits commits
@@ -106,7 +120,8 @@ let analysis root =
   in
   Lwt.return
     (Experiment_summary.report ~root ~commits ~usable ~no_source ~large
-       ~labelled ~paths ~packages ~cutoff ~train ~future)
+       ~labelled ~paths ~packages ~boundary_basis ~dependency_basis ~cutoff ~train
+       ~future)
 
 let clone_locked url =
   let owner, repo = url_parts url in
@@ -156,11 +171,13 @@ let clone_locked url =
     invalid
       "Repository clone is shallow; the full-history experiment needs all \
        commits";
-  let+ report = analysis path in
+  let* report = analysis path in
+  let+ boards = Experiment_board.read path in
   match report with
   | `Assoc fields ->
       `Assoc
         (("repository", `String (owner ^ "/" ^ repo))
+        :: ("board_observability", boards)
         :: List.remove_assoc "repository" fields)
   | _ -> report
 

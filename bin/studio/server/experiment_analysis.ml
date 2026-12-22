@@ -1,4 +1,5 @@
 open Experiment_types
+open Yojson.Safe.Util
 
 let package_manifests root paths =
   let manifests =
@@ -50,10 +51,29 @@ let package_manifests root paths =
       with Sys_error _ -> None)
     manifests
 
+let project_modules root paths =
+  let config = Filename.concat root ".botboard/project.json" in
+  if not (Sys.file_exists config) then []
+  else
+    try
+      let json = Yojson.Safe.from_file config in
+      member "modules" json |> to_assoc
+      |> List.filter_map (fun (name, files) ->
+          let source_files =
+            (match files with `List rows -> rows | _ -> [])
+            |> List.filter_map (function `String path -> Some path | _ -> None)
+            |> List.filter (fun path -> List.mem path paths)
+          in
+          if source_files = [] then None
+          else Some (name, "\000" ^ String.concat "\000" source_files ^ "\000", []))
+    with _ -> []
+
 let package_for packages path =
   packages
   |> List.find_map (fun (name, root, _) ->
-      if root = "." || String.starts_with ~prefix:(root ^ "/") path then
+      if String.starts_with ~prefix:"\000" root then
+        (if List.mem path (String.split_on_char '\000' root) then Some name else None)
+      else if root = "." || String.starts_with ~prefix:(root ^ "/") path then
         Some name
       else None)
 
