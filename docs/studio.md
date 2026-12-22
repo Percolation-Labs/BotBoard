@@ -111,8 +111,8 @@ The panel gives the sample counts and each exclusion count so these choices can
 be reviewed.
 
 Studio treats a pair as strongly linked when it changed together at least
-three times before the holdout. The boundary gap is the share of these pairs
-that cross a declared BotBoard module, Cargo package or directory boundary.
+three times before the holdout. The boundary gap is the share of classified
+strong pairs that cross a declared BotBoard module, Cargo package or directory boundary.
 BotBoard module maps do not declare dependencies, so that baseline treats
 files in different modules as separate groups. Cargo uses direct dependency
 keys; directory fallback treats top-level directories as groups.
@@ -128,6 +128,17 @@ counts differ, so the experiment does not declare a winner. The Cargo baseline
 reads dependency keys in package manifests; target-specific dependency tables
 may be missed. A separate “possible repair” summary counts holdout commit subjects
 that start with `fix`, `revert` or `bugfix`; those labels are only a heuristic.
+
+The boundary rate uses only strong pairs whose two files both belong to a
+selected group. The report shows the count of classified and unmapped pairs;
+it marks the rating unavailable when no pair can be classified.
+
+The report also lists the most repeated training pairs. These make the signal
+inspectable: a pair that repeatedly crosses a selected boundary may reveal a
+missing shared contract, an intentionally coordinated seam or an inaccurate
+module map. Studio reports the pair and boundary classification without
+choosing among those explanations. Boundary coverage is shown separately;
+unmapped files do not count as either inside or across a boundary.
 
 Studio keeps analyzed repository snapshots in a browser-local project list and
 compares three separate ratings: cross-boundary coupling, co-change signal

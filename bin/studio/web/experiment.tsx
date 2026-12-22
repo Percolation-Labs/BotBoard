@@ -10,10 +10,12 @@ const recall=z.object({predicted:z.int().nonnegative(),hits:z.int().nonnegative(
 const touch=z.object({commits:z.int().nonnegative(),of:z.int().nonnegative(),fraction:z.number()})
 const boardSchema=z.object({branch:z.string(),project:z.string(),records_scanned:z.int(),truncated:z.boolean(),
   events:z.array(event),agents_declared:z.int(),agents_undeclared:z.int()})
+const hotspot=z.object({left:z.string(),right:z.string(),cochanges:z.int().positive(),boundary:z.enum(['within','crosses','unmapped'])})
 const reportSchema=z.object({repository:z.string(),head:z.string(),commits:z.int(),commits_used:z.int(),
   excluded_commits:z.int(),excluded_by_rule:z.object({no_source_files:z.int(),more_than_40_source_paths:z.int(),noise_subject:z.int()}),
   source_files:z.int(),boundary_groups:z.int(),strong_pairs:z.int(),
-  cross_directory_pairs:z.int(),boundary_gap:z.number(),boundary_basis:z.string(),dependency_basis:z.string(),future_pair_count:z.int(),
+  cross_directory_pairs:z.int(),classified_boundary_pairs:z.int().optional(),unmapped_boundary_pairs:z.int().optional(),boundary_gap:z.number(),boundary_basis:z.string(),dependency_basis:z.string(),
+  cochange_hotspots:z.array(hotspot).optional(),future_pair_count:z.int(),
   prediction:z.object({cochange_map:recall,busy_files:recall,cargo_dependencies:recall}),
   fix_proxy:z.object({candidate_fix_or_revert_commits:z.int(),touching_cross_boundary_linked_files:touch,touching_busy_files:touch}),
   board_observability:z.array(boardSchema),
@@ -45,7 +47,7 @@ function Rate({label,value}:{label:string,value:z.infer<typeof recall>}){
     <small>Precision · {Math.round(value.precision*100)}% of {value.predicted.toLocaleString()} candidates</small></div>
 }
 function profile(data:Report){
-  const coupling=data.boundary_gap>=.4?'High':data.boundary_gap>=.15?'Moderate':'Low'
+  const coupling=data.classified_boundary_pairs===undefined?'Refresh needed':data.classified_boundary_pairs===0?'Unrated':data.boundary_gap>=.4?'High':data.boundary_gap>=.15?'Moderate':'Low'
   const map=data.prediction.cochange_map, busy=data.prediction.busy_files
   const recallAhead=map.fraction>busy.fraction, precisionAhead=map.precision>busy.precision
   const signal=recallAhead&&precisionAhead?'Ahead of busy-file baseline':!recallAhead&&!precisionAhead?'Behind busy-file baseline':'Mixed against busy-file baseline'
@@ -55,7 +57,7 @@ function profile(data:Report){
 function Profile({data}:{data:Report}){
   const rating=profile(data)
   return <div className="rating-grid" aria-label={`Metric profile for ${data.repository}`}>
-    <div><small>Boundary coupling</small><b>{rating.coupling}</b><span>{Math.round(data.boundary_gap*100)}% of strong pairs cross the declared boundary</span></div>
+    <div><small>Boundary coupling</small><b>{rating.coupling}</b><span>{Math.round(data.boundary_gap*100)}% of mapped strong pairs cross the declared boundary</span></div>
     <div><small>Co-change signal</small><b>{rating.signal}</b><span>Recall {Math.round(data.prediction.cochange_map.fraction*100)}% vs {Math.round(data.prediction.busy_files.fraction*100)}%; precision {Math.round(data.prediction.cochange_map.precision*100)}% vs {Math.round(data.prediction.busy_files.precision*100)}%</span></div>
     <div><small>Sample support</small><b>{rating.support}</b><span>{data.commits_used.toLocaleString()} usable commits · {data.future_pair_count.toLocaleString()} holdout pairs</span></div>
   </div>
@@ -74,15 +76,23 @@ function Audit({data}:{data:Audit}){
   </section>
 }
 function Analysis({data}:{data:Report}){
+  const mapped=data.classified_boundary_pairs
+  const boundaryPercent=mapped===undefined||mapped===0?'—':`${Math.round(data.boundary_gap*100)}%`
   return <section className="experiment-section">
     <div className="experiment-heading"><div><p className="eyebrow">FULL HISTORY · FIRST-PARENT TIMELINE</p><h2>{data.repository}</h2></div><code>{data.head.slice(0,12)}</code></div>
     <p className="experiment-intro">{data.sample_window}. Commits label coordination demand here; they do not establish defects or conflicts.</p>
     <div className="experiment-stats"><div><b>{data.commits.toLocaleString()}</b><span>commits read</span></div>
       <div><b>{data.source_files.toLocaleString()}</b><span>source files</span></div>
       <div><b>{data.strong_pairs.toLocaleString()}</b><span>strong file pairs</span></div>
-      <div><b>{Math.round(data.boundary_gap*100)}%</b><span>strong pairs across declared boundaries</span></div></div>
+      <div><b>{boundaryPercent}</b><span>mapped strong pairs across declared boundaries</span></div></div>
     <h3>Metric profile</h3><Profile data={data}/>
-    <p className="experiment-intro">Boundary basis: {data.boundary_basis}. Declared-group baseline: {data.dependency_basis}. Prediction candidate counts differ, so these coverage rates screen hypotheses; they do not rank a winning model.</p>
+    <p className="experiment-intro">Boundary basis: {data.boundary_basis}. {mapped===undefined?'This saved report predates boundary coverage accounting; fetch the latest snapshot for a corrected rating.':`${mapped.toLocaleString()} of ${data.strong_pairs.toLocaleString()} strong pairs fit that map; ${(data.unmapped_boundary_pairs??0).toLocaleString()} could not be assigned and are left out of the boundary rate.`} {mapped===0?'There is not enough mapped repeated-pair evidence to rate this boundary. ':''}Declared-group baseline: {data.dependency_basis}. Prediction candidate counts differ, so these coverage rates screen hypotheses; they do not rank a winning model.</p>
+    <h3>Repeatedly coupled surfaces</h3>
+    <p className="experiment-intro">These file pairs changed together at least three times in the training history. A cross-boundary pair is a place to inspect a shared contract or a deliberate coordination seam; it is not a defect by itself.</p>
+    {!data.cochange_hotspots?<p className="experiment-intro">This saved report predates file-pair detail; fetch the latest snapshot to inspect the seams.</p>:data.cochange_hotspots.length===0?<p className="experiment-intro">No file pair met the repeat threshold in the training sample.</p>:<div className="hotspot-list">{data.cochange_hotspots.map(pair=><div key={pair.left+'|'+pair.right}>
+      <div><code>{pair.left}</code><span aria-hidden="true">↔</span><code>{pair.right}</code></div>
+      <b>{pair.cochanges}×</b><small>{pair.boundary==='crosses'?'Crosses the selected boundary':pair.boundary==='within'?'Within one selected group':'Boundary not assigned'}</small>
+    </div>)}</div>}
     <h3>Out-of-time coordination signal</h3>
     <p className="experiment-intro">Share of future co-changing file pairs seen in each earlier signal. Cargo dependencies form the declared package graph for this sample. Future co-change is a coordination proxy, not an observed defect.</p>
     <div className="experiment-rates"><Rate label="Co-change map" value={data.prediction.cochange_map}/>
@@ -154,7 +164,7 @@ export function Experiment(){
     {report&&<Analysis data={report}/>}
     <section className="experiment-section metric-catalogue"><p className="eyebrow">HOW TO READ THE RATINGS</p><h2>Metric catalogue</h2>
       <p className="experiment-intro">These are separate lenses, not a single project-quality score. High boundary coupling is a prompt to inspect the surface; it is not automatically a failing grade. Signal status compares historical co-change against the busy-file baseline. “Broad”, “Usable” and “Limited” sample labels use the visible thresholds below.</p>
-      <div className="catalogue-grid"><div><b>Boundary coupling</b><p>Strong file pairs crossing the BotBoard module map, Cargo package or top-level directory boundary. Low &lt;15%; moderate 15–40%; high ≥40%.</p></div>
+      <div className="catalogue-grid"><div><b>Boundary coupling</b><p>Strong file pairs crossing the BotBoard module map, Cargo package or top-level directory boundary. The rate excludes pairs with an unmapped file; the report shows map coverage. Low &lt;15%; moderate 15–40%; high ≥40%.</p></div>
         <div><b>Co-change signal</b><p>“Ahead” means both recall and precision beat the busiest 10% of files; “behind” means both trail; otherwise mixed.</p></div>
         <div><b>Sample support</b><p>Broad: at least 100 usable commits and 1,000 holdout pairs. Usable: at least 30 commits and 100 pairs. Otherwise limited.</p></div>
         <div><b>BotBoard event observability</b><p>Studio matches board refs to source history and counts accepted event kinds. No matching board ref means unavailable, not zero activity.</p></div>

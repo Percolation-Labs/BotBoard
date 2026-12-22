@@ -167,11 +167,40 @@ let model_predictions packages paths train future =
   let train_pairs = pair_counts train in
   let future_pairs = pair_counts future |> List.map fst in
   let strong = List.filter (fun (_, n) -> n >= 3) train_pairs in
-  let crosses ((a, b), _) =
-    if packages = [] then Experiment_history.dir a <> Experiment_history.dir b
-    else package_for packages a <> package_for packages b
+  let boundary_pair (a, b) =
+    if packages = [] then
+      Some (Experiment_history.dir a <> Experiment_history.dir b)
+    else
+      match (package_for packages a, package_for packages b) with
+      | Some left, Some right -> Some (left <> right)
+      | _ -> None
   in
-  let cross = List.filter crosses strong in
+  let cross = List.filter (fun (pair, _) -> boundary_pair pair = Some true) strong in
+  let classified =
+    List.filter (fun (pair, _) -> boundary_pair pair <> None) strong
+  in
+  let hotspots =
+    strong
+    |> List.sort (fun (left_pair, left_count) (right_pair, right_count) ->
+           let count_order = compare right_count left_count in
+           if count_order <> 0 then count_order
+           else compare left_pair right_pair)
+    |> List.take 12
+    |> List.map (fun ((left, right), count) ->
+           let boundary =
+             match boundary_pair (left, right) with
+             | Some true -> "crosses"
+             | Some false -> "within"
+             | None -> "unmapped"
+           in
+           `Assoc
+             [
+               ("left", `String left);
+               ("right", `String right);
+               ("cochanges", `Int count);
+               ("boundary", `String boundary);
+             ])
+  in
   let frequencies = file_frequency train in
   let busy_count = max 1 (List.length frequencies / 10) in
   let busiest =
@@ -217,6 +246,9 @@ let model_predictions packages paths train future =
     [
       ("strong", `Int (List.length strong));
       ("cross", `Int (List.length cross));
+      ("classified", `Int (List.length classified));
+      ("unmapped", `Int (List.length strong - List.length classified));
+      ("hotspots", `List hotspots);
       ("future_pairs", `Int (List.length future_pairs));
       ( "predictions",
         `Assoc

@@ -9,8 +9,11 @@ let report ~root ~commits ~usable ~no_source ~large ~labelled ~paths ~packages
     |> to_assoc
   in
   let strong = List.assoc "strong" measures
-  and cross = List.assoc "cross" measures in
-  let strong_count = to_int strong and cross_count = to_int cross in
+  and cross = List.assoc "cross" measures
+  and classified = List.assoc "classified" measures
+  and unmapped = List.assoc "unmapped" measures in
+  let classified_count = to_int classified
+  and cross_count = to_int cross in
   let latest =
     match List.rev commits with
     | commit :: _ -> commit.Experiment_types.sha
@@ -34,9 +37,12 @@ let report ~root ~commits ~usable ~no_source ~large ~labelled ~paths ~packages
       ("boundary_groups", `Int (List.length packages));
       ("strong_pairs", strong);
       ("cross_directory_pairs", cross);
+      ("classified_boundary_pairs", classified);
+      ("unmapped_boundary_pairs", unmapped);
       ("boundary_basis", `String boundary_basis);
       ("dependency_basis", `String dependency_basis);
-      ("boundary_gap", `Float (float cross_count /. float (max 1 strong_count)));
+      ("boundary_gap", `Float (float cross_count /. float (max 1 classified_count)));
+      ("cochange_hotspots", List.assoc "hotspots" measures);
       ("future_pair_count", List.assoc "future_pairs" measures);
       ("prediction", List.assoc "predictions" measures);
       ("fix_proxy", List.assoc "fix_proxy" measures);
