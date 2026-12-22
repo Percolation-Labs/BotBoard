@@ -186,9 +186,18 @@ let router (s : Session.t) mcp =
     | Some raw -> (
         let body = Yojson.Safe.from_string raw in
         match body with
-        | `Assoc [ ("url", `String url) ] ->
-            let* report = Experiment.clone url in
-            Dream.json (Yojson.Safe.to_string report)
+        | `Assoc fields
+          when List.for_all (fun (key, _) -> List.mem key [ "url"; "refresh" ]) fields -> (
+            match (List.assoc_opt "url" fields, List.assoc_opt "refresh" fields) with
+            | Some (`String url), None | Some (`String url), Some (`Bool false) ->
+                let* report = Experiment.clone url in
+                Dream.json (Yojson.Safe.to_string report)
+            | Some (`String url), Some (`Bool true) ->
+                let* report = Experiment.clone ~refresh:true url in
+                Dream.json (Yojson.Safe.to_string report)
+            | _ ->
+                error 400
+                  "Expected {\"url\":\"https://github.com/owner/repository\",\"refresh\":true|false}")
         | _ ->
             error 400
               "Expected {\"url\":\"https://github.com/owner/repository\"}")

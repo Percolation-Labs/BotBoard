@@ -141,7 +141,10 @@ presented as BotBoard events.
 
 Studio keeps clones under its temporary cache. Repeating a repository URL
 reuses that local snapshot; the report names its HEAD so results can be
-reproduced. The view does not update remote refs or mutate the cloned source.
+reproduced. Ordinary analysis does not update remote refs.
+Use **Fetch latest and compare** on a selected report to fetch `origin` in the
+temporary clone and analyze the latest default-branch head. The earlier head
+stays in the browser's comparison list; source files are not reset or built.
 
 ### First steps
 

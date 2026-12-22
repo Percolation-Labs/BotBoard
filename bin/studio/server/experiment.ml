@@ -68,7 +68,7 @@ let process ?(timeout = 30.) ?cwd args =
           invalid
             "Git could not read this repository. Check the URL and try again.")
 
-let analysis root =
+let analysis ?(revision = "HEAD") root =
   let* raw =
     process ~timeout:120. ~cwd:root
       [
@@ -78,13 +78,13 @@ let analysis root =
         "-z";
         "--pretty=format:%H%x00%aI%x00%s%x00";
         "--name-only";
-        "HEAD";
+        revision;
       ]
   in
   let commits = Experiment_history.parse raw |> List.rev in
   let* tree =
     process ~timeout:120. ~cwd:root
-      [ "ls-tree"; "-r"; "--name-only"; "-z"; "HEAD" ]
+      [ "ls-tree"; "-r"; "--name-only"; "-z"; revision ]
   in
   let paths =
     String.split_on_char '\000' tree |> List.filter Experiment_history.file_path
@@ -123,7 +123,7 @@ let analysis root =
        ~labelled ~paths ~packages ~boundary_basis ~dependency_basis ~cutoff ~train
        ~future)
 
-let clone_locked url =
+let clone_locked ~refresh url =
   let owner, repo = url_parts url in
   let canonical = "https://github.com/" ^ owner ^ "/" ^ repo ^ ".git" in
   let path =
@@ -171,7 +171,27 @@ let clone_locked url =
     invalid
       "Repository clone is shallow; the full-history experiment needs all \
        commits";
-  let* report = analysis path in
+  let* revision =
+    if not refresh then Lwt.return "HEAD"
+    else
+      let* remote = process ~cwd:path [ "remote"; "get-url"; "origin" ] in
+      if remote <> canonical then
+        invalid "Experiment cache remote does not match this repository URL"
+      else
+        let* _ = process ~timeout:180. ~cwd:path [ "fetch"; "--prune"; "origin" ] in
+        let* refname =
+          Lwt.catch
+            (fun () ->
+              process ~cwd:path
+                [ "symbolic-ref"; "--quiet"; "refs/remotes/origin/HEAD" ])
+            (fun _ ->
+              let* _ = process ~cwd:path [ "remote"; "set-head"; "origin"; "--auto" ] in
+              process ~cwd:path
+                [ "symbolic-ref"; "--quiet"; "refs/remotes/origin/HEAD" ])
+        in
+        Lwt.return refname
+  in
+  let* report = analysis ~revision path in
   let+ boards = Experiment_board.read path in
   match report with
   | `Assoc fields ->
@@ -182,4 +202,5 @@ let clone_locked url =
   | _ -> report
 
 let clone_lock = Lwt_mutex.create ()
-let clone url = Lwt_mutex.with_lock clone_lock (fun () -> clone_locked url)
+let clone ?(refresh = false) url =
+  Lwt_mutex.with_lock clone_lock (fun () -> clone_locked ~refresh url)

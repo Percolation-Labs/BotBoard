@@ -28,9 +28,9 @@ async function getAudit():Promise<Audit>{
   if(!response.ok) throw new Error('Could not read the BotBoard event history.')
   return auditSchema.parse(await response.json())
 }
-async function clone(url:string):Promise<Report>{
+async function clone(url:string,refresh=false):Promise<Report>{
   const response=await fetch('/v1/experiment/clone',{method:'POST',headers:{'X-Studio':'1','Content-Type':'application/json'},
-    body:JSON.stringify({url}),signal:AbortSignal.timeout(240000)})
+    body:JSON.stringify({url,refresh}),signal:AbortSignal.timeout(240000)})
   const body:unknown=await response.json()
   if(!response.ok){
     if(typeof body==='object'&&body&&'error'in body&&typeof body.error==='string') throw new Error(body.error)
@@ -127,13 +127,15 @@ export function Experiment(){
   useEffect(()=>{localStorage.setItem('bb-experiment-projects',JSON.stringify(saved))},[saved])
   useEffect(()=>{if(!active&&saved[0])setActive(saved[0].report.repository+'@'+saved[0].report.head)},[active,saved])
   const report=saved.find(item=>item.report.repository+'@'+item.report.head===active)?.report
-  async function run(event:FormEvent){
-    event.preventDefault();setBusy(true);setError('')
-    try{const result=await clone(url.trim());const key=result.repository+'@'+result.head
-      setSaved(current=>[{url:url.trim(),analyzedAt:new Date().toISOString(),report:result},...current.filter(item=>item.report.repository+'@'+item.report.head!==key)].slice(0,12));setActive(key)
+  const selected=saved.find(item=>item.report.repository+'@'+item.report.head===active)
+  async function analyze(target:string,refresh=false){
+    setBusy(true);setError('')
+    try{const result=await clone(target,refresh);const key=result.repository+'@'+result.head
+      setSaved(current=>[{url:target,analyzedAt:new Date().toISOString(),report:result},...current.filter(item=>item.report.repository+'@'+item.report.head!==key)].slice(0,12));setActive(key)
     }catch(e){setError(e instanceof Error?e.message:'Experiment failed.')}
     finally{setBusy(false)}
   }
+  function run(event:FormEvent){event.preventDefault();void analyze(url.trim())}
   return <div className="experiment-page"><div className="experiment-title"><p className="eyebrow">A TESTABLE SURFACE HYPOTHESIS</p>
     <h1>Measure how projects change</h1>
     <p>Explore the observable signals, see how a repository rates on each one, and compare its surface map with later work.</p></div>
@@ -145,6 +147,7 @@ export function Experiment(){
         <div><input id="experiment-url" type="url" required value={url} onChange={e=>setUrl(e.target.value)} disabled={busy}/>
           <button type="submit" disabled={busy}>{busy?'Cloning and analyzing…':'Clone and analyze'}</button></div>
       </form>
+      {selected&&<div className="experiment-refresh"><span>Selected snapshot · {selected.report.head.slice(0,12)}</span><button type="button" disabled={busy} onClick={()=>void analyze(selected.url,true)}>Fetch latest and compare</button></div>}
       {error&&<p className="experiment-error" role="alert">{error}</p>}
     </section>
     <Comparison saved={saved} active={active} onOpen={setActive} onRemove={key=>{setSaved(current=>current.filter(item=>item.report.repository+'@'+item.report.head!==key));if(active===key)setActive('')}}/>
