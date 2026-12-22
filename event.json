@@ -1,1 +1,1 @@
-{"format":0,"operation_id":"7cb4163e1c9e486cff5acdceb8c392b7","expected_board":"0125c1ef7192feb01c07ebc375115f70647c1438","observed_at":1797949365,"request":{"args":["claim","botboard","surface-experiment","codex"],"attached":[]}}
+{"format":0,"event_kind":"card.claimed","operation_id":"af6b7b728cbf4ab7f54b4fe2c2e0cfda","expected_board":"1178281dbb488ffb19cd1b739df30c680d5b34fc","observed_at":1797951780,"request":{"args":["claim","botboard","surface-experiment","codex"],"attached":[]}}
