@@ -141,7 +141,9 @@ choosing among those explanations. Boundary coverage is shown separately;
 unmapped files do not count as either inside or across a boundary.
 
 The surface coverage panel applies BotBoard's five surface classes to this
-evidence. Git co-change informs topology; file pairs are only a proxy for
+evidence. Git co-change informs topology; directory-based boundaries are
+inferred, while declared module and Cargo package boundaries are observed.
+File pairs are only a proxy for
 shared things. Cargo dependency edges show package structure, not typed values
 or contracts. Git history cannot establish project culture or identify
 cross-cutting aspects such as authorization and logging. A matching board stream

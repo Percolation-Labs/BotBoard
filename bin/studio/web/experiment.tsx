@@ -66,9 +66,10 @@ function SurfaceCoverage({data}:{data:Report}){
   const cargo=data.boundary_basis.includes('Cargo')
   const board=data.board_observability.length>0
   const mapped=data.classified_boundary_pairs??0
+  const topology=mapped===0?'Limited':data.boundary_basis.includes('top-level directories')?'Inferred':'Observed'
   const rows=[
     ['Culture',board?'Partial':'Unmeasured',board?'Board events show accepted workflow activity; Git cannot establish whether project conventions are followed.':'Git history cannot establish whether project conventions are followed.'],
-    ['Topology',mapped?'Observed':'Limited',`${data.boundary_basis}; repeated file pairs show where changes span the selected groups.`],
+    ['Topology',topology,`${data.boundary_basis}; repeated file pairs show where changes span the selected groups.`],
     ['Shared things','Proxy','File pairs are visible, but named shared types, refs, settings and commands are not identified.'],
     ['Typed flows',cargo?'Partial':'Unmeasured',cargo?'Cargo dependency edges are visible; the values and contracts carried across them are not.':'Dependency and value flow need a declared project map or language-aware analysis.'],
     ['Aspects','Unmeasured','Cross-cutting concerns such as auth, logging and retries are not inferred from file paths.'],
