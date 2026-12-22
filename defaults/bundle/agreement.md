@@ -16,11 +16,16 @@ second identity. Arrange reviewers before starting work that needs them.
 Only an observed passing check may be reported as passed. Scope and exact source
 revision matter; neither a green command nor Git ancestry proves design approval.
 
-**Publication.** Commit completed work without waiting to be asked. Remote
-publication follows the owner's standing authorization and project release
-policy. If neither specifies publication authority, settle that choice before
-publishing. Never overwrite another worker's unpublished changes or force-push
-shared history as routine recovery.
+**Publication.** Push every trusted completed commit to `origin` promptly, as
+the normal way to keep collaborators aligned. Do not wait for a separate push
+request. Trust means the change is committed, its required checks have run on
+that commit, and its scope and ownership are clear. Failed or unknown checks,
+uncommitted work, unresolved ownership conflicts, secrets and destructive
+changes stay local until resolved. Push normally; never force-push shared
+history to erase drift. If `origin` rejects a push, fetch and reconcile before
+retrying. This policy accepts the risk of exposing a trusted but imperfect
+change in exchange for keeping shared work current; follow-up fixes should be
+pushed as soon as they are checked.
 
 **Exceptions and recovery.** Settle undefined choices in this agreement or the
 owning contract before enforcing them. Agents may correct records explicitly,

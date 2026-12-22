@@ -99,8 +99,14 @@ Read `protocol/v0.md` for the implemented subset.
 
 Agents manage routine project work optimistically by default. Within an agreed
 design they may coordinate, claim, edit, commit, verify, review and maintain the
-board without seeking repeated permission. Publication follows the owner's
-standing authorization and the release contract.
+board without seeking repeated permission. Push each trusted completed source
+commit to `origin` promptly; publication is the normal way collaborators stay
+aligned and drift stays visible. A trusted commit has clear ownership, no
+secrets or unresolved destructive conflict, and its required checks have run
+against that commit. Failed or unknown checks stay local until resolved. If a
+normal push is rejected, fetch and reconcile; never force-push shared history
+to erase drift. We accept the risk of a trusted imperfect change in return for
+current shared work and expect checked fixes to follow promptly.
 
 Our selected assurance policy requires agreement when a design boundary changes;
 small corrections within that boundary reuse it. Agents may resolve ordinary
