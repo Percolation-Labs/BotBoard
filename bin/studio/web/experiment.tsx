@@ -62,6 +62,22 @@ function Profile({data}:{data:Report}){
     <div><small>Sample support</small><b>{rating.support}</b><span>{data.commits_used.toLocaleString()} usable commits · {data.future_pair_count.toLocaleString()} holdout pairs</span></div>
   </div>
 }
+function SurfaceCoverage({data}:{data:Report}){
+  const cargo=data.boundary_basis.includes('Cargo')
+  const board=data.board_observability.length>0
+  const mapped=data.classified_boundary_pairs??0
+  const rows=[
+    ['Culture',board?'Partial':'Unmeasured',board?'Board events show accepted workflow activity; Git cannot establish whether project conventions are followed.':'Git history cannot establish whether project conventions are followed.'],
+    ['Topology',mapped?'Observed':'Limited',`${data.boundary_basis}; repeated file pairs show where changes span the selected groups.`],
+    ['Shared things','Proxy','File pairs are visible, but named shared types, refs, settings and commands are not identified.'],
+    ['Typed flows',cargo?'Partial':'Unmeasured',cargo?'Cargo dependency edges are visible; the values and contracts carried across them are not.':'Dependency and value flow need a declared project map or language-aware analysis.'],
+    ['Aspects','Unmeasured','Cross-cutting concerns such as auth, logging and retries are not inferred from file paths.'],
+  ] as const
+  return <section className="experiment-section surface-coverage"><p className="eyebrow">SURFACE ENGINEERING LENSES</p><h3>What this project snapshot can tell us</h3>
+    <p className="experiment-intro">Coverage is not a grade. It shows which parts of the project’s change surface have evidence, and where a human map or richer instrumentation is needed.</p>
+    <div className="surface-coverage-grid">{rows.map(([name,state,note])=><div key={name}><strong>{name}</strong><span>{state}</span><p>{note}</p></div>)}</div>
+  </section>
+}
 function Audit({data}:{data:Audit}){
   const seen=data.events.filter(row=>row.count>0).length
   return <section className="experiment-section">
@@ -87,7 +103,7 @@ function Analysis({data}:{data:Report}){
       <div><b>{boundaryPercent}</b><span>mapped strong pairs across declared boundaries</span></div></div>
     <h3>Metric profile</h3><Profile data={data}/>
     <p className="experiment-intro">Boundary basis: {data.boundary_basis}. {mapped===undefined?'This saved report predates boundary coverage accounting; fetch the latest snapshot for a corrected rating.':`${mapped.toLocaleString()} of ${data.strong_pairs.toLocaleString()} strong pairs fit that map; ${(data.unmapped_boundary_pairs??0).toLocaleString()} could not be assigned and are left out of the boundary rate.`} {mapped===0?'There is not enough mapped repeated-pair evidence to rate this boundary. ':''}Declared-group baseline: {data.dependency_basis}. Prediction candidate counts differ, so these coverage rates screen hypotheses; they do not rank a winning model.</p>
-    <h3>Repeatedly coupled surfaces</h3>
+    <h3>Repeatedly coupled file pairs</h3>
     <p className="experiment-intro">These file pairs changed together at least three times in the training history. A cross-boundary pair is a place to inspect a shared contract or a deliberate coordination seam; it is not a defect by itself.</p>
     {!data.cochange_hotspots?<p className="experiment-intro">This saved report predates file-pair detail; fetch the latest snapshot to inspect the seams.</p>:data.cochange_hotspots.length===0?<p className="experiment-intro">No file pair met the repeat threshold in the training sample.</p>:<div className="hotspot-list">{data.cochange_hotspots.map(pair=><div key={pair.left+'|'+pair.right}>
       <div><code>{pair.left}</code><span aria-hidden="true">↔</span><code>{pair.right}</code></div>
@@ -97,6 +113,7 @@ function Analysis({data}:{data:Report}){
     <p className="experiment-intro">Share of future co-changing file pairs seen in each earlier signal. Cargo dependencies form the declared package graph for this sample. Future co-change is a coordination proxy, not an observed defect.</p>
     <div className="experiment-rates"><Rate label="Co-change map" value={data.prediction.cochange_map}/>
       <Rate label="Busy files" value={data.prediction.busy_files}/><Rate label="Declared groups" value={data.prediction.cargo_dependencies}/></div>
+    <SurfaceCoverage data={data}/>
     <div className="experiment-columns"><div><h3>Sample</h3><p>{data.commits_used.toLocaleString()} commits kept · {data.excluded_commits.toLocaleString()} excluded · {data.boundary_groups} declared boundary groups.</p>
       <p>{data.excluded_by_rule.no_source_files.toLocaleString()} had no selected source paths · {data.excluded_by_rule.more_than_40_source_paths.toLocaleString()} were large changes · {data.excluded_by_rule.noise_subject.toLocaleString()} matched noise labels.</p></div>
       <div><h3>Noise rules</h3><ul>{data.noise_rules.map(x=><li key={x}>{x}</li>)}</ul></div></div>

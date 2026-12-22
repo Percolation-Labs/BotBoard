@@ -140,6 +140,14 @@ module map. Studio reports the pair and boundary classification without
 choosing among those explanations. Boundary coverage is shown separately;
 unmapped files do not count as either inside or across a boundary.
 
+The surface coverage panel applies BotBoard's five surface classes to this
+evidence. Git co-change informs topology; file pairs are only a proxy for
+shared things. Cargo dependency edges show package structure, not typed values
+or contracts. Git history cannot establish project culture or identify
+cross-cutting aspects such as authorization and logging. A matching board stream
+adds accepted workflow events, but does not prove that project conventions were
+followed. “Unmeasured” is an explicit evidence gap, not a zero score.
+
 Studio keeps analyzed repository snapshots in a browser-local project list and
 compares three separate ratings: cross-boundary coupling, co-change signal
 against the busy-file baseline, and sample support. These ratings do not combine
