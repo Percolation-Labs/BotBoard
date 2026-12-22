@@ -36,6 +36,14 @@ local Git operations and failed remote publication do not create board commits.
 Retried accepted operations resolve to their stored receipt and do not create a
 second transition.
 
+CI-BREAK-1 reports are accepted public messages with a `ci.break.v1` body, so
+their general event kind remains `message.sent`. Studio also counts the
+validated subtype (`rebase_conflict`, `post_rebase_fail`, `main_broken`,
+`flaky_check` or `purge_blocked`) as recorded CI break evidence. A report is an
+explicit operator observation, not automatic detection of the underlying
+failure. It does not count a rejected guard or push unless someone separately
+records an applicable break report.
+
 ## Derivable source events
 
 Studio may derive source commits, changed paths, likely bulk changes, candidate

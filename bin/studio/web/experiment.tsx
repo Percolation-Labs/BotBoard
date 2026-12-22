@@ -5,11 +5,12 @@ import './experiment.css'
 const event=z.object({kind:z.string(),count:z.int().nonnegative()})
 const auditSchema=z.object({board:z.string(),project:z.string(),events:z.array(event),
   unavailable:z.array(z.string()),derived:z.array(z.string()),records_scanned:z.int(),truncated:z.boolean(),
+  ci_breaks:z.array(event),
   agent_models:z.object({declared:z.int(),undeclared:z.int(),agents:z.array(z.object({agent:z.string(),model:z.string()}))})})
 const recall=z.object({predicted:z.int().nonnegative(),hits:z.int().nonnegative(),of:z.int().nonnegative(),fraction:z.number(),precision:z.number()})
 const touch=z.object({commits:z.int().nonnegative(),of:z.int().nonnegative(),fraction:z.number()})
 const boardSchema=z.object({branch:z.string(),project:z.string(),records_scanned:z.int(),truncated:z.boolean(),
-  events:z.array(event),agents_declared:z.int(),agents_undeclared:z.int()})
+  events:z.array(event),ci_breaks:z.array(event).optional(),agents_declared:z.int(),agents_undeclared:z.int()})
 const hotspot=z.object({left:z.string(),right:z.string(),cochanges:z.int().positive(),boundary:z.enum(['within','crosses','unmapped'])})
 const reportSchema=z.object({repository:z.string(),head:z.string(),commits:z.int(),commits_used:z.int(),
   excluded_commits:z.int(),excluded_by_rule:z.object({no_source_files:z.int(),more_than_40_source_paths:z.int(),noise_subject:z.int()}),
@@ -87,6 +88,8 @@ function Audit({data}:{data:Audit}){
     <p className="experiment-intro">Counts are read from {data.records_scanned.toLocaleString()} board records on this project. Older records are classified from their stored request.{data.truncated?' The scan reached its 10,000-record limit.':''}</p>
     <div className="instrumentation"><b>{seen} of {data.events.length} event kinds occurred in this history</b><span>Zero means no matching event was observed; it does not mean the protocol cannot record that event.</span></div>
     <div className="event-grid">{data.events.map(row=><div key={row.kind}><code>{row.kind}</code><b>{row.count}</b></div>)}</div>
+    <div className="recorded-breaks"><b>Recorded CI breaks</b>{data.ci_breaks.length===0?<span>None recorded.</span>:data.ci_breaks.map(item=><span key={item.kind}>{item.kind} · {item.count}</span>)}</div>
+    <p className="experiment-intro">Break reports are explicit `bb ci break` messages. A recorded report does not mean Studio observed or captured the original refusal.</p>
     <div className="experiment-columns"><div><h3>Model declarations</h3><p>{data.agent_models.declared} declared · {data.agent_models.undeclared} undeclared. Labels are self-reported and do not authenticate the runtime.</p></div>
       <div><h3>Can derive from Git</h3><ul>{data.derived.map(x=><li key={x}>{x}</li>)}</ul></div>
       <div><h3>Not recorded by the protocol</h3><ul>{data.unavailable.map(x=><li key={x}>{x}</li>)}</ul></div></div>
@@ -124,6 +127,8 @@ function Analysis({data}:{data:Report}){
     {data.board_observability.length===0?<p className="experiment-intro">No matching BotBoard board ref was found in the clone. Protocol event metrics are unavailable for this repository snapshot.</p>:<div className="board-stream-grid">{data.board_observability.map(board=><div key={board.branch+'@'+board.project}>
       <div className="experiment-heading"><b>{board.project}</b><code>{board.branch}</code></div>
       <p>{board.records_scanned.toLocaleString()} board records scanned{board.truncated?' · scan reached 10,000 records':''} · {board.agents_declared} model declarations · {board.agents_undeclared} undeclared agents</p>
+      <div className="recorded-breaks"><b>Recorded CI breaks</b>{!board.ci_breaks?<span>Refresh snapshot for this metric.</span>:board.ci_breaks.length===0?<span>None recorded.</span>:board.ci_breaks.map(item=><span key={item.kind}>{item.kind} · {item.count}</span>)}</div>
+      <p className="experiment-intro">These are explicit `bb ci break` reports. Rejected guards and pushes are not captured automatically.</p>
       <div className="event-grid">{board.events.map(row=><div key={row.kind}><code>{row.kind}</code><b>{row.count}</b></div>)}</div>
     </div>)}</div>}
     <details><summary>Declared groups in sample</summary><p>{data.packages.join(' · ')||'No declared groups found.'}</p></details>

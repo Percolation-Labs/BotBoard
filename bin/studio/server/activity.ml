@@ -52,6 +52,22 @@ let event_kind args =
   | "say" :: _ -> "message.sent"
   | _ -> ""
 
+let ci_break_kind args =
+  match args with
+  | "say" :: _project :: _agent :: _target :: body :: _ ->
+      (match String.split_on_char ' ' body |> List.filter (( <> ) "") with
+      | "ci.break.v1" :: kind :: _
+        when List.mem kind
+               [
+                 "rebase_conflict";
+                 "post_rebase_fail";
+                 "main_broken";
+                 "flaky_check";
+                 "purge_blocked";
+               ] -> Some kind
+      | _ -> None)
+  | _ -> None
+
 let read project head =
   let* log =
     Lwt_process.pread
@@ -156,8 +172,8 @@ let inventory project head =
     in
     Option.value (List.nth_opt args index) ~default:""
   in
-  let rec parse offset counts = function
-    | [] -> counts
+  let rec parse offset counts breaks = function
+    | [] -> (counts, breaks)
     | _revision :: rest -> (
         let eol = String.index_from batch offset '\n' in
         let header = String.sub batch offset (eol - offset) in
@@ -165,29 +181,39 @@ let inventory project head =
         | [ _; "blob"; bytes ] ->
             let size = int_of_string bytes in
             let raw = String.sub batch (eol + 1) size in
-            let counts =
+            let counts, breaks =
               try
                 let event = Yojson.Safe.from_string raw in
                 let request = member "request" event in
                 let args = strings "args" request in
-                if request_project args = project then
+                if request_project args <> project then (counts, breaks)
+                else
+                  let breaks =
+                    match ci_break_kind args with
+                    | None -> breaks
+                    | Some kind ->
+                        let count =
+                          Option.value ~default:0 (List.assoc_opt kind breaks)
+                        in
+                        (kind, count + 1) :: List.remove_assoc kind breaks
+                  in
                   let kind =
                     try member "event_kind" event |> to_string with _ -> ""
                   in
                   let kind = if kind = "" then event_kind args else kind in
-                  if kind = "" then counts
+                  if kind = "" then (counts, breaks)
                   else
                     let count =
                       Option.value ~default:0 (List.assoc_opt kind counts)
                     in
-                    (kind, count + 1) :: List.remove_assoc kind counts
-                else counts
-              with _ -> counts
+                    ((kind, count + 1) :: List.remove_assoc kind counts, breaks)
+              with _ -> (counts, breaks)
             in
-            parse (eol + size + 2) counts rest
-        | _ -> parse (eol + 1) counts rest)
+            parse (eol + size + 2) counts breaks rest
+        | _ -> parse (eol + 1) counts breaks rest)
   in
   let revisions =
     String.split_on_char '\n' (String.trim log) |> List.filter (( <> ) "")
   in
-  (parse 0 [] revisions, List.length revisions, List.length revisions = 10000)
+  let counts, breaks = parse 0 [] [] revisions in
+  (counts, breaks, List.length revisions, List.length revisions = 10000)

@@ -93,6 +93,7 @@ let request_project args =
   let index =
     match args with
     | ("agent" | "project" | "card") :: _ -> 2
+    | "ci" :: _ -> 2
     | _ -> 1
   in
   Option.value (List.nth_opt args index) ~default:""
@@ -109,8 +110,8 @@ let event_counts root refname project =
     String.concat "" (List.map (fun rev -> rev ^ ":event.json\n") revisions)
   in
   let* raw = batch root input in
-  let rec parse offset counts = function
-    | [] -> counts
+  let rec parse offset counts breaks = function
+    | [] -> (counts, breaks)
     | _ :: rest ->
         let eol = String.index_from raw offset '\n' in
         let header = String.sub raw offset (eol - offset) in
@@ -118,7 +119,7 @@ let event_counts root refname project =
         | [ _; "blob"; bytes ] ->
             let size = int_of_string bytes in
             let body = String.sub raw (eol + 1) size in
-            let counts =
+            let counts, breaks =
               try
                 let event = Yojson.Safe.from_string body in
                 let request = Yojson.Safe.Util.member "request" event in
@@ -128,26 +129,38 @@ let event_counts root refname project =
                        | `String value -> Some value
                        | _ -> None)
                 in
-                if request_project args <> project then counts
+                if request_project args <> project then (counts, breaks)
                 else
+                  let breaks =
+                    match Activity.ci_break_kind args with
+                    | None -> breaks
+                    | Some kind ->
+                        (kind, 1 + Option.value ~default:0 (List.assoc_opt kind breaks))
+                        :: List.remove_assoc kind breaks
+                  in
                   let kind = string "event_kind" event in
                   let kind =
                     if kind = "" then Activity.event_kind args else kind
                   in
-                  if kind = "" then counts
+                  if kind = "" then (counts, breaks)
                   else
-                    (kind, 1 + Option.value ~default:0 (List.assoc_opt kind counts))
-                    :: List.remove_assoc kind counts
-              with _ -> counts
+                    ( (kind, 1 + Option.value ~default:0 (List.assoc_opt kind counts))
+                      :: List.remove_assoc kind counts,
+                      breaks )
+              with _ -> (counts, breaks)
             in
-            parse (eol + size + 2) counts rest
-        | _ -> parse (eol + 1) counts rest)
+            parse (eol + size + 2) counts breaks rest
+        | _ -> parse (eol + 1) counts breaks rest)
   in
-  let counts = parse 0 [] revisions |> List.sort compare in
-  Lwt.return (counts, List.length revisions, List.length revisions = 10000)
+  let counts, breaks = parse 0 [] [] revisions in
+  Lwt.return
+    ( List.sort compare counts,
+      List.sort compare breaks,
+      List.length revisions,
+      List.length revisions = 10000 )
 
 let row root refname (project, declared, undeclared) =
-  let+ counts, scanned, truncated = event_counts root refname project in
+  let+ counts, breaks, scanned, truncated = event_counts root refname project in
   let events =
     `List
       (List.map
@@ -156,6 +169,13 @@ let row root refname (project, declared, undeclared) =
          counts)
   in
   let branch = String.split_on_char '/' refname |> List.rev |> List.hd in
+  let ci_breaks =
+    `List
+      (List.map
+         (fun (kind, count) ->
+           `Assoc [ ("kind", `String kind); ("count", `Int count) ])
+         breaks)
+  in
   `Assoc
     [
       ("branch", `String branch);
@@ -163,6 +183,7 @@ let row root refname (project, declared, undeclared) =
       ("records_scanned", `Int scanned);
       ("truncated", `Bool truncated);
       ("events", events);
+      ("ci_breaks", ci_breaks);
       ("agents_declared", `Int declared);
       ("agents_undeclared", `Int undeclared);
     ]

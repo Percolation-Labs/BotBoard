@@ -86,7 +86,7 @@ let router (s : Session.t) mcp =
     let head =
       Yojson.Safe.Util.member "board_commit" board |> Yojson.Safe.Util.to_string
     in
-    let* counts, scanned, truncated = Activity.inventory s.project head in
+    let* counts, breaks, scanned, truncated = Activity.inventory s.project head in
     let kinds =
       [
         "project.registered";
@@ -140,12 +140,20 @@ let router (s : Session.t) mcp =
              `Assoc [ ("kind", `String kind); ("count", `Int (count kind)) ])
            kinds)
     in
+    let ci_breaks =
+      `List
+        (List.map
+           (fun (kind, value) ->
+             `Assoc [ ("kind", `String kind); ("count", `Int value) ])
+           (List.sort compare breaks))
+    in
     Yojson.Safe.to_string
       (`Assoc
          [
            ("board", `String head);
            ("project", `String s.project);
            ("events", known);
+           ("ci_breaks", ci_breaks);
            ("records_scanned", `Int scanned);
            ("truncated", `Bool truncated);
            ( "agent_models",
@@ -160,8 +168,8 @@ let router (s : Session.t) mcp =
                (List.map
                   (fun value -> `String value)
                   [
-                    "guard.rejected";
-                    "push.rejected";
+                    "unrecorded guard refusals";
+                    "unrecorded push refusals";
                     "check.duration";
                     "shared-tree failure";
                     "escaped defect";

@@ -160,6 +160,11 @@ accepted event-kind counts and model declaration counts. A repository without
 such a ref reports those observables as unavailable; source commits are not
 presented as BotBoard events.
 
+Studio separately counts valid `ci.break.v1` messages by break kind. These are
+explicit reports made with `bb ci break`; they are not automatic counts of
+rejected commands, guards or pushes. `message.sent` still counts the underlying
+durable board transition.
+
 Studio keeps clones under its temporary cache. Repeating a repository URL
 reuses that local snapshot; the report names its HEAD so results can be
 reproduced. Ordinary analysis does not update remote refs.
