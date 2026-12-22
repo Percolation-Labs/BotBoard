@@ -165,14 +165,22 @@ Read the registered project map, pinned policy and [editable language policy](..
 - Do not stage, reset or overwrite another worker's changes.
 - Use standard Git for source commits and transport.
 - Commit every completed change before finishing its card; do not wait for a
-  separate commit request. Commit only your own files. Push every trusted
-  completed commit to `origin` promptly without waiting for a separate push
-  request. A trusted commit has clear ownership, no secrets or unresolved
-  destructive conflict, and its required checks have run against that commit.
-  Failed or unknown checks stay local until resolved. If a normal push is
-  rejected, fetch and reconcile; do not force-push to erase drift. This project
-  accepts the risk of a trusted imperfect change and expects prompt checked
-  follow-up fixes.
+  separate commit or merge request. Commit only your own files.
+- **`CI-REBASE-1`:** Once required checks pass, rebase onto `origin/main`, rerun
+  affected checks on the exact rebased commit, record the check result, and
+  rebase-merge into `main` promptly. A trusted commit has clear ownership, no
+  secrets or unresolved destructive conflict, and its required checks have run
+  against that exact rebased commit. Failed or unknown checks stay local until
+  resolved. Never force-push `main`.
+- **`CI-BREAK-1`:** If rebase-CI breaks (`rebase_conflict`, `post_rebase_fail`,
+  `main_broken`, `flaky_check`, or `purge_blocked`), emit
+  `bb ci break PROJECT KIND CARD AGENT COMMIT DETAIL` immediately so the break
+  is recorded durably on the board and visible in `bb ci breaks` and
+  `bb board audit`.
+- **`PURGE-1`:** Enforce one way to do a thing. When a replacement lands, delete
+  superseded files, flags, shims, tests and stale exceptions in the same
+  delivery without waiting to be asked. Remove deleted unheld files from
+  `.botboard/project.json` and run `bb project configure --purge`.
 - Run `bb guard PROJECT AGENT` against staged changes before committing. This
   checks ownership and the staged Studio schematic; use the documented Git hook
   when the project wants it on every commit.

@@ -111,6 +111,15 @@ let audit ~project ~roster =
   replay ~planning_only:false ~start:0 cycle project records removed;
   require (Plan_rules.opened cycle)
     "no complete agreement; obtain required agreements and open the design";
+  let ci_breaks =
+    Array.to_list records
+    |> List.filter_map (fun r ->
+        match r.args with
+        | "say" :: _ :: actor :: _ :: body :: _ when Ci_break.is_ci_break body -> (
+            try Some (Ci_break.json ~operation:r.operation ~actor (Ci_break.parse body))
+            with Fault.E _ -> None)
+        | _ -> None)
+  in
   let events = Array.to_list (Array.map (fun r -> r.row) records) in
   Json.obj
     [
@@ -123,6 +132,7 @@ let audit ~project ~roster =
           (Array.to_list records
           |> List.filter_map (fun r ->
               if StringSet.mem r.operation removed then Some (Json.str r.operation) else None)) );
+      ("ci_breaks", Json.arr ci_breaks);
       ("events", Json.arr events);
     ]
 
@@ -141,7 +151,15 @@ let latest_cycle records removed =
   !start
 
 let preflight ~project ~parent ~state (message : Action.message) =
-  if is_plan_v1 message.text then (
+  if Ci_break.is_ci_break message.text then (
+    require (message.project = project) "CI break project mismatch";
+    let entry = Ci_break.validate ~state ~project ~target:message.target ~text:message.text in
+    let exists =
+      Process.run [ "git"; "rev-parse"; "--verify"; "--quiet"; entry.commit ^ "^{commit}" ]
+      |> Process.succeeded
+    in
+    require exists ("unknown source commit " ^ entry.commit ^ "; use a valid local Git commit"))
+  else if is_plan_v1 message.text then (
     require (message.project = project) "planning project mismatch";
     let records = Plan_history.read_at ~project ~tip:parent in
     let candidate =

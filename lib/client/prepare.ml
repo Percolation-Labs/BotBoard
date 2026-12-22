@@ -30,7 +30,42 @@ let schematic map_file settings =
     | Ok () -> ()
     | Error message -> Fault.invalid (path ^ ": Schematic rejected: " ^ message)
 
-let project_with_bundle configure (r : Request.project_files) tree =
+let file_exists path =
+  try
+    ignore (Unix.lstat path);
+    true
+  with Unix.Unix_error (Unix.ENOENT, _, _) -> false
+
+let repo_root () =
+  let path = Process.git_raw [ "rev-parse"; "--show-toplevel" ] in
+  if String.ends_with ~suffix:"\n" path then String.sub path 0 (String.length path - 1) else path
+
+let purged_paths store (project : Domain.project) =
+  let state =
+    match Store.read store with
+    | Some (_, state) -> state
+    | None -> Fault.invalid "No board; run bb init first"
+  in
+  let existing =
+    match List.find_opt (fun (p : Domain.project) -> p.id = project.id) state.projects with
+    | Some p -> p
+    | None -> Fault.invalid ("Unknown project: " ^ project.id)
+  in
+  let next_paths = List.concat_map snd project.modules in
+  let removed =
+    List.concat_map snd existing.modules
+    |> List.filter (fun path -> not (List.mem path next_paths))
+    |> List.sort_uniq String.compare
+  in
+  let root = repo_root () in
+  List.iter
+    (fun path ->
+      if file_exists (Filename.concat root path) then
+        Fault.conflict ("Cannot purge existing file: " ^ path ^ "; delete it first"))
+    removed;
+  removed
+
+let project_with_bundle ?(purge = false) store configure (r : Request.project_files) tree =
   let settings = Json.parse (Process.read r.map_file) in
   schematic r.map_file settings;
   let commit = source () in
@@ -46,18 +81,23 @@ let project_with_bundle configure (r : Request.project_files) tree =
       if path <> "" && not (List.mem path owned) then
         Fault.invalid ("Unmapped tracked file: " ^ path))
     tracked;
-  {
-    action = (if configure then Action.Configure project else Action.Project project);
-    trees = [ ("bundles/" ^ tree, tree) ];
-    attached = [ Json.str tree; Codec.project project ];
-  }
+  let action, attached =
+    if purge then
+      let purged = purged_paths store project in
+      ( Action.Configure_purge (project, purged),
+        [ Json.str tree; Codec.project project; Json.arr (List.map Json.str purged) ] )
+    else
+      ( (if configure then Action.Configure project else Action.Project project),
+        [ Json.str tree; Codec.project project ] )
+  in
+  { action; trees = [ ("bundles/" ^ tree, tree) ]; attached }
 
-let project configure (r : Request.project_files) =
-  project_with_bundle configure r (Capture.bundle r.bundle_dir)
+let project ?(purge = false) store configure (r : Request.project_files) =
+  project_with_bundle ~purge store configure r (Capture.bundle r.bundle_dir)
 
-let project_map (r : Request.project_map) =
+let project_map ?(purge = false) store (r : Request.project_map) =
   let state =
-    match Store.read (Store.connect ()) with
+    match Store.read store with
     | Some (_, state) -> state
     | None -> Fault.invalid "No board; run bb init first"
   in
@@ -66,7 +106,8 @@ let project_map (r : Request.project_map) =
     | Some project -> project
     | None -> Fault.invalid ("Unknown project: " ^ r.project)
   in
-  project_with_bundle true { project = r.project; bundle_dir = ""; map_file = r.map_file }
+  project_with_bundle ~purge store true
+    { project = r.project; bundle_dir = ""; map_file = r.map_file }
     existing.bundle
 
 let plain action = { action; trees = []; attached = [] }
@@ -169,9 +210,11 @@ let validate_workspace state = function
   | _ -> ()
 
 let mutation store = function
-  | Request.Register r -> project false r
-  | Configure r -> project true r
-  | Configure_map r -> project_map r
+  | Request.Register r -> project store false r
+  | Configure r -> project store true r
+  | Configure_purge r -> project ~purge:true store true r
+  | Configure_map r -> project_map store r
+  | Configure_map_purge r -> project_map ~purge:true store r
   | Agent a -> plain (Action.Agent a)
   | Create c -> plain (Action.Create c)
   | Claim a -> plain (Action.Claim a)

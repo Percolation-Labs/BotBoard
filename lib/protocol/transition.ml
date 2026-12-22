@@ -34,22 +34,9 @@ let remove_resources (s : Domain.t) p c =
 
 let nonempty s = if String.trim s = "" then Fault.invalid "Text must not be empty"
 
-let extends_map old next =
-  List.for_all
-    (fun (name, paths) ->
-      match List.assoc_opt name next with
-      | Some files -> List.for_all (fun path -> List.mem path files) paths
-      | None -> false)
-    old
-
-let project_action (s : Domain.t) (p : project) =
+let project_action ?(purged = []) (s : Domain.t) (p : project) =
   (match List.find_opt (fun (old : project) -> old.id = p.id) s.projects with
-  | Some old ->
-      if old.source <> p.source then Fault.conflict "Project source identity cannot change";
-      if
-        (not (extends_map old.modules p.modules))
-        && List.exists (fun (c : card) -> c.project = p.id && c.holding <> None) s.cards
-      then Fault.conflict "Active attempts allow only additive project map changes"
+  | Some old -> Map_policy.validate_update ~purged s ~old ~next:p
   | None -> ());
   List.iter
     (fun (c : card) ->
@@ -268,6 +255,9 @@ let apply ~operation ~now action (s : Domain.t) =
   | Configure p ->
       ignore (project s p.id);
       project_action s p
+  | Configure_purge (p, purged) ->
+      ignore (project s p.id);
+      project_action ~purged s p
   | Agent a -> register_agent s a
   | Create c -> create s c.project c.card c.title c.acceptance c.modules
   | Claim a -> claim operation now s a.project a.card a.agent

@@ -20,8 +20,11 @@ let groups =
         ("init [project]", "Start a shell project with shared-tree defaults");
         ("register <project> <bundle-dir> <map.json>", "Create a project; refuses an existing ID");
         ("configure", "Apply edited .botboard/project.json and bundle to the local project");
-        ("configure <project> --map <map.json>", "Update the file/module map and preserve the accepted policy");
-        ("configure <project> <bundle-dir> <map.json>", "Explicitly update an existing project");
+        ("configure --purge", "Apply edited map and prune deleted unheld files during active work");
+        ( "configure <project> --map <map.json> [--purge]",
+          "Update the file/module map and preserve the accepted policy" );
+        ( "configure <project> <bundle-dir> <map.json> [--purge]",
+          "Explicitly update an existing project" );
       ] );
     ( "coordinator",
       "Connect local work listeners",
@@ -96,6 +99,14 @@ let groups =
           "Record a phase under your own live attempt" );
         ( "retract <project> <agent> <operation> <reason>",
           "Explicitly retract your own planning message" );
+      ] );
+    ( "ci",
+      "Record and inspect aggressive rebase-CI breaks",
+      [
+        ( "break <project> <kind> <card> <agent> <commit> <detail>",
+          "Record a durable ci.break.v1 event \
+           (rebase_conflict|post_rebase_fail|main_broken|flaky_check|purge_blocked)" );
+        ("breaks <project>", "List recorded ci.break.v1 events for root-cause learning");
       ] );
     ( "message",
       "Communicate through durable board records",

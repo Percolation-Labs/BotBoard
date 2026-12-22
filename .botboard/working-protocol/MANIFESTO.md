@@ -67,7 +67,7 @@ Implement the current acceptance, not an imagined platform. Prefer a direct solu
 
 Reuse Git's object store, hashes, trees, commits, refs and transport. Use established test runners and integrations where they fit. Add custom machinery only for a missing capability or a measured constraint; record the reason.
 
-Small code is not merely fewer lines. Keep transitions readable, failures explicit and dependencies easy to trace. Measure before optimizing. Remove obsolete paths when a change supersedes them.
+Small code is not merely fewer lines. Keep transitions readable, failures explicit and dependencies easy to trace. Measure before optimizing. **Purging is mandatory (`PURGE-1`):** there is one way to do a thing; delete obsolete implementations, flags, shims, dead tests and stale exceptions in the same delivery rather than waiting to be asked, then run `bb project configure --purge`.
 
 ## 5. Put decisions in a pure core
 
@@ -99,14 +99,16 @@ Read `protocol/v0.md` for the implemented subset.
 
 Agents manage routine project work optimistically by default. Within an agreed
 design they may coordinate, claim, edit, commit, verify, review and maintain the
-board without seeking repeated permission. Push each trusted completed source
-commit to `origin` promptly; publication is the normal way collaborators stay
-aligned and drift stays visible. A trusted commit has clear ownership, no
-secrets or unresolved destructive conflict, and its required checks have run
-against that commit. Failed or unknown checks stay local until resolved. If a
-normal push is rejected, fetch and reconcile; never force-push shared history
-to erase drift. We accept the risk of a trusted imperfect change in return for
-current shared work and expect checked fixes to follow promptly.
+board without seeking repeated permission. **Continuous rebase integration
+(`CI-REBASE-1`):** once required checks pass, do not ask to merge; rebase onto
+`origin/main`, rerun checks on the exact rebased commit, record the evidence,
+and rebase-merge into `main` so trunk stays linear and continuously tested until
+it breaks. A trusted commit has clear ownership, no secrets or unresolved
+destructive conflict, and its required checks have run against that exact
+rebased commit. Failed or unknown checks stay local until resolved. Never
+force-push `main`. Whenever aggressive rebase-CI breaks, record a durable
+`ci.break.v1` event (`CI-BREAK-1`) with `bb ci break` so failures stay auditable
+and teach us where CI actually breaks.
 
 Our selected assurance policy requires agreement when a design boundary changes;
 small corrections within that boundary reuse it. Agents may resolve ordinary

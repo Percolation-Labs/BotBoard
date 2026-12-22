@@ -129,6 +129,68 @@ class Setup(unittest.TestCase):
         self.call("project", "configure", code=3)
         self.assertEqual(before, self.call("board", "status"))
 
+    def test_active_map_purge_allows_deleted_unheld_files_only(self):
+        """PURGE-1: --purge prunes deleted unheld files during active work; blocks live/held/moves."""
+        self.git("init", "-q")
+        self.git("config", "user.name", "Test")
+        self.git("config", "user.email", "test@localhost")
+        for name in ("keep.ml", "obsolete.ml", "held.ml"):
+            (self.repo / name).write_text("content\n")
+        self.git("add", "keep.ml", "obsolete.ml", "held.ml")
+        self.git("commit", "-qm", "Initial files")
+        self.call("init", "demo")
+        self.call("card", "create", "demo", "work", "Work", "Checked", "project")
+        attempt = self.call("card", "claim", "demo", "work", "you")["operation_id"]
+        self.call("resource", "acquire", "demo", "work", "you", attempt, "file", "held.ml")
+        path = self.repo / ".botboard/project.json"
+        settings = json.loads(path.read_text())
+        settings["modules"]["project"].append("draft.ml")
+        settings["modules"]["worker"] = ["worker.ml"]
+        path.write_text(json.dumps(settings))
+        self.call("project", "configure")
+        # Delete obsolete.ml in Git and remove it from the map.
+        self.git("rm", "-q", "obsolete.ml")
+        self.git("commit", "-qm", "Purge obsolete.ml")
+        pruned = json.loads(json.dumps(settings))
+        pruned["modules"]["project"].remove("obsolete.ml")
+        path.write_text(json.dumps(pruned))
+        # Plain configure still refuses removal during active work (MAP-ADD-1).
+        before = self.call("board", "status")
+        self.call("project", "configure", code=3)
+        self.assertEqual(before, self.call("board", "status"))
+        # Explicit --purge succeeds and preserves active holding.
+        self.call("project", "configure", "--purge")
+        after = self.call("board", "status")
+        self.assertNotIn("obsolete.ml", after["state"]["projects"][0]["modules"]["project"])
+        self.assertEqual(attempt, after["state"]["cards"][0]["holding"]["attempt"])
+        # Existing untracked file cannot be purged.
+        (self.repo / "draft.ml").write_text("still here\n")
+        drop_draft = json.loads(json.dumps(pruned))
+        drop_draft["modules"]["project"].remove("draft.ml")
+        path.write_text(json.dumps(drop_draft))
+        self.call("project", "configure", "--purge", code=3)
+        self.assertEqual(after, self.call("board", "status"))
+        # Held file resource cannot be purged even if deleted from source.
+        self.git("rm", "-q", "held.ml")
+        self.git("commit", "-qm", "Delete held file")
+        drop_held = json.loads(json.dumps(pruned))
+        drop_held["modules"]["project"].remove("held.ml")
+        path.write_text(json.dumps(drop_held))
+        self.call("project", "configure", "--purge", code=3)
+        self.assertEqual(after, self.call("board", "status"))
+        # Module moves and module deletion still fail under --purge.
+        moved = json.loads(json.dumps(pruned))
+        moved["modules"]["project"].remove("keep.ml")
+        moved["modules"]["worker"].append("keep.ml")
+        path.write_text(json.dumps(moved))
+        self.call("project", "configure", "--purge", code=3)
+        self.assertEqual(after, self.call("board", "status"))
+        drop_mod = json.loads(json.dumps(pruned))
+        del drop_mod["modules"]["worker"]
+        path.write_text(json.dumps(drop_mod))
+        self.call("project", "configure", "--purge", code=3)
+        self.assertEqual(after, self.call("board", "status"))
+
     def test_existing_index_and_source_are_unchanged(self):
         self.git("init", "-q")
         self.git("config", "user.name", "Test")

@@ -3,6 +3,7 @@ let standard (config : Cli_output.options) command =
     [
       Botboard.Check_run.run ~operation:config.operation;
       Botboard.Plan_commands.run ~operation:config.operation;
+      Botboard.Ci_commands.run ~operation:config.operation;
       Botboard.Card_listing.run;
       Botboard.Project_setup.run ~operation:config.operation;
       Board_page.run;

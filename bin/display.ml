@@ -244,6 +244,7 @@ let guide color j =
 let render ~color ~command j =
   match command with
   | "card" :: "list" :: _ -> Card_list.render ~color j
+  | [ "ci"; "breaks"; _ ] -> Ci_display.render ~color j
   | [ "agent"; "guide"; _; _ ] -> guide color j
   | "init" :: _ | "project" :: "init" :: _ ->
       let p = Terminal.paint color in
@@ -262,26 +263,7 @@ let render ~color ~command j =
       ^ (if value "next" j = "" then "bb board status · bb project --help" else value "next" j)
       ^ "\n"
   | [ "status" ] -> status color j
-  | "audit" :: _ ->
-      let p = Terminal.paint color in
-      let reviewers =
-        match List.map text (field_rows "reviewers" j) with
-        | [] -> "none"
-        | xs -> String.concat ", " xs
-      in
-      let retracted = field_rows "retracted" j in
-      let retracted_line =
-        if retracted = [] then ""
-        else "\n  " ^ p "2" "retracted  " ^ p "0" (String.concat ", " (List.map text retracted))
-      in
-      p "32" ("✓ Audit passed · " ^ value "project" j)
-      ^ "\n  "
-      ^ p "2" (value "authority" j)
-      ^ "\n  " ^ p "2" "open_design  "
-      ^ p "0" (value "open_design" j)
-      ^ "\n  " ^ p "2" "reviewers  " ^ p "0" reviewers ^ "\n  " ^ p "2" "events  "
-      ^ p "0" (string_of_int (List.length (field_rows "events" j)))
-      ^ retracted_line ^ "\n"
+  | "audit" :: _ -> Ci_display.audit ~color j
   | [ "messages"; project ] ->
       Terminal.paint color "1;34" ("bb / messages · " ^ project)
       ^ "\n"
