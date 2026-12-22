@@ -18,6 +18,7 @@ type message = { project : string; actor : string; target : string; text : strin
 type t =
   | Project of Domain.project
   | Configure of Domain.project
+  | Configure_purge of Domain.project * string list
   | Agent of Domain.agent
   | Create of new_card
   | Claim of actor
@@ -50,7 +51,7 @@ type event_kind =
 
 let event_kind = function
   | Project _ -> Project_registered
-  | Configure _ -> Project_configured
+  | Configure _ | Configure_purge _ -> Project_configured
   | Agent _ -> Agent_registered
   | Create _ -> Card_created
   | Claim _ -> Card_claimed

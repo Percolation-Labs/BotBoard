@@ -16,16 +16,25 @@ second identity. Arrange reviewers before starting work that needs them.
 Only an observed passing check may be reported as passed. Scope and exact source
 revision matter; neither a green command nor Git ancestry proves design approval.
 
-**Publication.** Push every trusted completed commit to `origin` promptly, as
-the normal way to keep collaborators aligned. Do not wait for a separate push
-request. Trust means the change is committed, its required checks have run on
-that commit, and its scope and ownership are clear. Failed or unknown checks,
-uncommitted work, unresolved ownership conflicts, secrets and destructive
-changes stay local until resolved. Push normally; never force-push shared
-history to erase drift. If `origin` rejects a push, fetch and reconcile before
-retrying. This policy accepts the risk of exposing a trusted but imperfect
-change in exchange for keeping shared work current; follow-up fixes should be
-pushed as soon as they are checked.
+**Continuous integration (`CI-REBASE-1` & `CI-BREAK-1`).** Do not ask for
+permission to merge once required checks pass. Rebase your topic branch onto
+`origin/main`, rerun affected checks on the exact rebased commit, record the
+result, and rebase-merge into `main` so trunk history stays linear and
+continuously tested until it breaks. Trust means the change is committed, its
+required checks have run on that exact rebased commit, and its scope and
+ownership are clear. Failed or unknown checks, uncommitted work, unresolved
+ownership conflicts, secrets and destructive changes stay local until resolved.
+Never force-push `main`; rebasing applies to your unmerged branch before
+integration. Whenever aggressive rebase-CI breaks, record a durable `ci.break.v1`
+event with `bb ci break PROJECT KIND CARD AGENT COMMIT DETAIL` (`rebase_conflict`,
+`post_rebase_fail`, `main_broken`, `flaky_check`, or `purge_blocked`) so the
+failure mode stays queryable in `bb ci breaks` and `bb board audit`.
+
+**One way to do a thing (`PURGE-1`).** Purging is mandatory. When a replacement
+lands, delete the superseded implementation, flags, compatibility shims, dead
+tests and stale policy exceptions in the same delivery without waiting to be
+asked. Remove deleted unheld files from `.botboard/project.json` and run
+`bb project configure --purge`.
 
 **Exceptions and recovery.** Settle undefined choices in this agreement or the
 owning contract before enforcing them. Agents may correct records explicitly,

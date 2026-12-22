@@ -24,6 +24,7 @@ let check action expected =
 let () =
   check (Action.Project project) "project.registered";
   check (Action.Configure project) "project.configured";
+  check (Action.Configure_purge (project, [ "old.ml" ])) "project.configured";
   check
     (Action.Agent { project = "demo"; id = "ada"; name = "Ada"; model = Some "test" })
     "agent.registered";

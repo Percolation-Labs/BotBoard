@@ -55,6 +55,13 @@
  (action (run %{test} %{dep:../defaults/bundle/manifest.json})))
 
 (test
+ (name ci_commands_test)
+ (modules ci_commands_test)
+ (libraries botboard yojson)
+ (deps (source_tree ../defaults))
+ (action (run %{test} %{dep:../defaults/bundle/manifest.json})))
+
+(test
  (name card_discovery)
  (modules card_discovery)
  (libraries botboard yojson)

@@ -77,8 +77,14 @@ Use these sections; keep them short for a change within one stable interface:
 - Prepare the message/PR body in private scratch; do not retain a duplicate decision file in the source tree.
 - With no host, the same Git branch/commits carry the decision.
 - Do not add empty decision commits.
-- Preserve spec commits when integrating; do not squash away clauses.
-- Do not rewrite already shared history just to retrofit this format.
+- Preserve spec commits when integrating via rebase (`CI-REBASE-1`); do not squash away clauses.
+- Do not rewrite already shared history on `main`.
+
+## Aggressive rebase CI, break learning and mandatory purging
+
+- **`CI-REBASE-1` (PR rebase into `main`).** Once required checks pass, do not wait for merge permission. Rebase onto `origin/main`, rerun affected checks on the exact rebased commit, record evidence for that commit, and rebase-merge into `main` (`gh pr merge --rebase` or fast-forward push). Never force-push `main`.
+- **`CI-BREAK-1` (Break learning).** When rebase-CI breaks (`rebase_conflict`, `post_rebase_fail`, `main_broken`, `flaky_check`, `purge_blocked`), emit `bb ci break PROJECT KIND CARD AGENT COMMIT DETAIL` so the failure is preserved durably on the board and visible in `bb ci breaks` and `bb board audit`.
+- **`PURGE-1` (One way to do a thing).** Every subsystem keeps one authoritative path. Delete superseded code, flags, tests, shims and stale exceptions in the same delivery without being asked, then run `bb project configure --purge` to prune deleted unheld files from `.botboard/project.json`.
 
 ## What bb enforces
 
@@ -86,7 +92,7 @@ These are agent/reviewer obligations, not a commit-message parser or an ADR engi
 
 Use `git commit` and the host's normal PR tooling, then record actual exact-revision checks on the board. Its generated board event commits are wire-protocol records, not source spec commits; do not change their schema for this convention.
 
-Delivery/merge and CI timing remain project policy. This convention does not import P8's automatic merge, no-PR-tests or custom commit wrapper. Do not rewrite another worker's index/history. An existing user instruction to push or deliver governs authorization.
+`CI-REBASE-1` requires rebasing passing PRs onto `origin/main` and rebase-merging them promptly rather than pausing to ask for merge approval. Do not rewrite another worker's index or shared `main` history. `CI-BREAK-1` (`bb ci break`) and `PURGE-1` (`bb project configure --purge`) are enforced by the client so breaks remain auditable and deleted files can be purged cleanly during active work.
 
 ### Provenance
 

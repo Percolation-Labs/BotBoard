@@ -173,6 +173,15 @@ let run ~operation args =
         Fault.invalid
           "No local scaffold; use bb project configure <project> <bundle-dir> <map.json>";
       Some (call ~operation (Request.Configure (local_project root (project_id root))))
+  | [ "project"; "configure"; "--purge" ] ->
+      let root = root () in
+      if not (exists (local root "project-id")) then
+        Fault.invalid
+          "No local scaffold; use bb project configure <project> <bundle-dir> <map.json> --purge";
+      Some (call ~operation (Request.Configure_purge (local_project root (project_id root))))
   | [ "project"; "configure"; project; "--map"; map_file ] ->
       Some (call ~operation (Request.Configure_map { project; map_file }))
+  | [ "project"; "configure"; project; "--map"; map_file; "--purge" ]
+  | [ "project"; "configure"; "--purge"; project; "--map"; map_file ] ->
+      Some (call ~operation (Request.Configure_map_purge { project; map_file }))
   | _ -> None

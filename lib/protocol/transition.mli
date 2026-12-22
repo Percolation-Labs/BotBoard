@@ -13,10 +13,12 @@ val apply : operation:string -> now:int -> Action.t -> Domain.t -> result
     Waiting status and all holds. The receipt ID remains distinct from its retained attempt. Legacy
     own holdings without leases also remain unchanged; expired claims use normal takeover. *)
 
-(** MAP-ADD-1: [Configure] permits additional paths/modules while attempts exist, preserving every
-    existing module and its path ownership regardless of ordering. Removal or reassignment
-    conflicts; rejected configuration leaves state unchanged. Existing attempts retain their pinned
-    bundle, policy and lease. *)
+(** MAP-ADD-1 / PURGE-1: [Configure] permits additional paths/modules while attempts exist,
+    preserving every existing module and its path ownership regardless of ordering. Removal or
+    reassignment conflicts; rejected configuration leaves state unchanged. [Configure_purge]
+    additionally permits removing unheld paths verified deleted from source while still blocking
+    module deletion, path reassignment and held-resource removal. Existing attempts retain their
+    pinned bundle, policy and lease. *)
 
 (** CONFLICT-1: competing file acquisitions identify the current agent/card and flag shared-file
     contention with a decomposition hint. This does not infer a correct split or grant ownership;

@@ -16,4 +16,6 @@ module Clock = Clock
 module Check_run = Check_run
 module Card_listing = Card_listing
 module Plan_commands = Plan_commands
+module Ci_break = Ci_break
+module Ci_commands = Ci_commands
 module Agreement = Agreement

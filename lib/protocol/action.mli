@@ -36,6 +36,9 @@ type event_kind =
 type t =
   | Project of Domain.project
   | Configure of Domain.project
+  | Configure_purge of Domain.project * string list
+      (** PURGE-1: configure a project map while explicitly pruning deleted, unheld file paths
+          during active attempts. Reassigned paths, existing files and held resources still fail. *)
   | Agent of Domain.agent
   | Create of new_card
   | Claim of actor

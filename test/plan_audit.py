@@ -124,6 +124,22 @@ class Audit(unittest.TestCase):
         self.send("open")
         self.audit()
 
+    def test_audit_reports_ci_breaks(self):
+        self.send("agree", "dev")
+        self.send("open")
+        self.bb("ci", "break", "demo", "post_rebase_fail", "dev", "dev", "HEAD",
+                "unit suite broke after rebase onto main")
+        breaks = json.loads(subprocess.check_output(
+            [BB, "--json", "ci", "breaks", "demo"], cwd=self.path, text=True))
+        self.assertEqual(1, breaks["count"])
+        self.assertEqual("post_rebase_fail", breaks["breaks"][0]["kind"])
+        self.assertEqual(self.rev, breaks["breaks"][0]["commit"])
+        audit = json.loads(subprocess.check_output(
+            [BB, "--json", "board", "audit", "demo", "dev"], cwd=self.path, text=True))
+        self.assertEqual(1, len(audit["ci_breaks"]))
+        self.assertEqual("post_rebase_fail", audit["ci_breaks"][0]["kind"])
+        self.assertEqual("dev", audit["ci_breaks"][0]["card"])
+
 
 if __name__ == "__main__":
     unittest.main()

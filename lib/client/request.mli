@@ -20,7 +20,9 @@ type t =
   | Bundle of export
   | Register of project_files
   | Configure of project_files
+  | Configure_purge of project_files
   | Configure_map of project_map
+  | Configure_map_purge of project_map
   | Agent of Domain.agent
   | Create of Action.new_card
   | Claim of Action.actor
