@@ -3,6 +3,7 @@ open Lwt.Syntax
 let base = "/v1/views/local"
 let host = ref "127.0.0.1:7340"
 let assets = ref "dist"
+
 let configure ~port ~assets:directory =
   host := "127.0.0.1:" ^ string_of_int port;
   assets := directory
@@ -34,6 +35,7 @@ let protect token handler req =
       (function
         | Lwt_unix.Timeout -> error 408 "Request body timed out"
         | Repository.Invalid why -> error 400 why
+        | Experiment.Invalid why -> error 400 why
         | Session.Reject (code, why) -> error code why
         | Yojson.Json_error _ | Yojson.Safe.Util.Type_error _ ->
             error 400 "Invalid JSON body"
@@ -51,11 +53,16 @@ let coordinator _ =
     else
       let raw = In_channel.with_open_bin path In_channel.input_all in
       let fields = Yojson.Safe.from_string raw |> Yojson.Safe.Util.to_assoc in
-      let keys = ["checkedAt";"state";"ready";"waiting";"last"] in
-      let body = `Assoc (List.map (fun k -> k,List.assoc k fields) keys) in
-      Dream.json ~headers:["Cache-Control","no-store"] (Yojson.Safe.to_string body)
-  with Sys_error _ | Unix.Unix_error _ | Not_found | Yojson.Json_error _
-     | Yojson.Safe.Util.Type_error _ -> unavailable ()
+      let keys = [ "checkedAt"; "state"; "ready"; "waiting"; "last" ] in
+      let body = `Assoc (List.map (fun k -> (k, List.assoc k fields)) keys) in
+      Dream.json
+        ~headers:[ ("Cache-Control", "no-store") ]
+        (Yojson.Safe.to_string body)
+  with
+  | Sys_error _ | Unix.Unix_error _ | Not_found | Yojson.Json_error _
+  | Yojson.Safe.Util.Type_error _
+  ->
+    unavailable ()
 
 let router (s : Session.t) mcp =
   let get _ = Dream.json (Session.snapshot s) in
@@ -69,15 +76,129 @@ let router (s : Session.t) mcp =
     match raw with
     | None -> error 413 "Command too large"
     | Some raw ->
-      let action = Dream.param req "action" in
-      let body = Yojson.Safe.from_string raw in
-      let* result = Cards.handle s action body in
-      Dream.json result
+        let action = Dream.param req "action" in
+        let body = Yojson.Safe.from_string raw in
+        let* result = Cards.handle s action body in
+        Dream.json result
+  in
+  let event_audit _ =
+    let* board = Runner.read s.project in
+    let head =
+      Yojson.Safe.Util.member "board_commit" board |> Yojson.Safe.Util.to_string
+    in
+    let* counts, scanned, truncated = Activity.inventory s.project head in
+    let kinds =
+      [
+        "project.registered";
+        "project.configured";
+        "agent.registered";
+        "card.created";
+        "card.claimed";
+        "card.waited";
+        "card.resumed";
+        "lease.renewed";
+        "checkpoint.created";
+        "card.finished";
+        "resource.acquired";
+        "check.recorded";
+        "card.reopened";
+        "evidence.corrected";
+        "coordinator.changed";
+        "message.sent";
+      ]
+    in
+    let count kind = Option.value ~default:0 (List.assoc_opt kind counts) in
+    let agents =
+      Yojson.Safe.Util.member "agents" (Yojson.Safe.Util.member "state" board)
+      |> Yojson.Safe.Util.to_list
+      |> List.filter (fun agent ->
+          Yojson.Safe.Util.member "project" agent = `String s.project)
+    in
+    let model agent =
+      match Yojson.Safe.Util.member "model" agent with
+      | `String value when String.trim value <> "" -> value
+      | _ -> "undeclared"
+    in
+    let model_rows =
+      List.map
+        (fun agent ->
+          `Assoc
+            [
+              ("agent", Yojson.Safe.Util.member "id" agent);
+              ("model", `String (model agent));
+            ])
+        agents
+    in
+    let declared =
+      List.filter (fun agent -> model agent <> "undeclared") agents
+      |> List.length
+    in
+    let known =
+      `List
+        (List.map
+           (fun kind ->
+             `Assoc [ ("kind", `String kind); ("count", `Int (count kind)) ])
+           kinds)
+    in
+    Yojson.Safe.to_string
+      (`Assoc
+         [
+           ("board", `String head);
+           ("project", `String s.project);
+           ("events", known);
+           ("records_scanned", `Int scanned);
+           ("truncated", `Bool truncated);
+           ( "agent_models",
+             `Assoc
+               [
+                 ("declared", `Int declared);
+                 ("undeclared", `Int (List.length agents - declared));
+                 ("agents", `List model_rows);
+               ] );
+           ( "unavailable",
+             `List
+               (List.map
+                  (fun value -> `String value)
+                  [
+                    "guard.rejected";
+                    "push.rejected";
+                    "check.duration";
+                    "shared-tree failure";
+                    "escaped defect";
+                    "unrecorded human intervention";
+                  ]) );
+           ( "derived",
+             `List
+               (List.map
+                  (fun value -> `String value)
+                  [
+                    "source commits and changed paths from Git";
+                    "surface misses from card scope and source diffs";
+                    "candidate fixes and reverts from commit messages";
+                  ]) );
+         ])
+    |> Dream.json
+  in
+  let clone req =
+    let* raw = Body.read ~limit:2048 req in
+    match raw with
+    | None -> error 413 "Request too large"
+    | Some raw -> (
+        let body = Yojson.Safe.from_string raw in
+        match body with
+        | `Assoc [ ("url", `String url) ] ->
+            let* report = Experiment.clone url in
+            Dream.json (Yojson.Safe.to_string report)
+        | _ ->
+            error 400
+              "Expected {\"url\":\"https://github.com/owner/repository\"}")
   in
   Dream.router
     [
       Dream.any "/mcp" mcp;
       Dream.get "/v1/coordinator" coordinator;
+      Dream.get "/v1/experiment/self" event_audit;
+      Dream.post "/v1/experiment/clone" clone;
       Dream.get base get;
       Dream.get (base ^ "/") get;
       Dream.get (base ^ "/search") search;

@@ -9,6 +9,7 @@ import {Inspector, Detail, List} from './inspector.tsx'
 import './style.css'
 import {Shell} from './shell.tsx'
 import {Records} from './records.tsx'
+import {Experiment} from './experiment.tsx'
 
 const Reader=lazy(()=>import('./reader.tsx').then(m=>({default:m.SourceReader})))
 const preference='botboard.controls'
@@ -22,6 +23,7 @@ function Workspace({busy,warning,...screen}:WorkspaceProps) {
   const roster=useRef<HTMLDivElement>(null)
   const Display=view.mode==='search' || view.layout==='list' ? List : view.layout==='detail' ? Detail : Graph
   const group=section(view.query), record=selected(view), records=recordSection(view.query)
+  if(group?.query==='@experiment') return <Experiment/>
   const review=record && /^(commit|spec|decision)\//.test(record.id) && (view.reader ?
     view.reader.sha===record.id.split('/')[1] : group===work(record) && view.layout==='list')
   if(!view.reader && group?.query==='@cards')

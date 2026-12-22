@@ -173,4 +173,6 @@ let run ~operation args =
         Fault.invalid
           "No local scaffold; use bb project configure <project> <bundle-dir> <map.json>";
       Some (call ~operation (Request.Configure (local_project root (project_id root))))
+  | [ "project"; "configure"; project; "--map"; map_file ] ->
+      Some (call ~operation (Request.Configure_map { project; map_file }))
   | _ -> None

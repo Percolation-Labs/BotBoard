@@ -1,0 +1,168 @@
+open Lwt.Syntax
+
+exception Invalid of string
+
+let invalid message = raise (Invalid message)
+
+let cache_root =
+  Filename.concat (Filename.get_temp_dir_name ()) "botboard-studio-experiments"
+
+let ensure_dir path =
+  try
+    let stat = Unix.lstat path in
+    if stat.Unix.st_kind <> Unix.S_DIR then
+      invalid "Experiment cache path is not a directory"
+  with Unix.Unix_error (Unix.ENOENT, _, _) -> Unix.mkdir path 0o700
+
+let url_parts url =
+  let prefix = "https://github.com/" in
+  if not (String.starts_with ~prefix url) then
+    invalid "Use an HTTPS GitHub repository URL";
+  let parts =
+    String.sub url (String.length prefix)
+      (String.length url - String.length prefix)
+    |> String.trim |> String.split_on_char '/'
+  in
+  match parts with
+  | [ owner; raw_name ] when owner <> "" && raw_name <> "" ->
+      let valid_char c =
+        (c >= 'a' && c <= 'z')
+        || (c >= 'A' && c <= 'Z')
+        || (c >= '0' && c <= '9')
+        || c = '-' || c = '_'
+      in
+      let valid_name =
+        String.for_all (fun c -> valid_char c || c = '.') raw_name
+      in
+      if not (String.for_all valid_char owner && valid_name) then
+        invalid "Use https://github.com/owner/repository";
+      let name =
+        if Filename.check_suffix raw_name ".git" then
+          Filename.chop_suffix raw_name ".git"
+        else raw_name
+      in
+      if name = "." || name = ".." then invalid "Invalid repository name";
+      (owner, name)
+  | _ -> invalid "Use https://github.com/owner/repository"
+
+let process ?(timeout = 30.) ?cwd args =
+  let command = ("git", Array.of_list ("git" :: args)) in
+  Lwt_process.with_process_in ?cwd ~timeout ~stdin:`Dev_null ~stderr:`Dev_null
+    command (fun process ->
+      let output = Buffer.create 4096 in
+      let rec read () =
+        let* chunk = Lwt_io.read ~count:8192 process#stdout in
+        if chunk = "" then Lwt.return_unit
+        else if Buffer.length output + String.length chunk > 67_108_864 then
+          Lwt.fail
+            (Invalid "Git history output is too large for this experiment")
+        else (
+          Buffer.add_string output chunk;
+          read ())
+      in
+      let* () = read () in
+      let+ status = process#status in
+      match status with
+      | Unix.WEXITED 0 -> String.trim (Buffer.contents output)
+      | _ ->
+          invalid
+            "Git could not read this repository. Check the URL and try again.")
+
+let analysis root =
+  let* raw =
+    process ~timeout:120. ~cwd:root
+      [
+        "log";
+        "--first-parent";
+        "--no-renames";
+        "-z";
+        "--pretty=format:%H%x00%aI%x00%s%x00";
+        "--name-only";
+        "HEAD";
+      ]
+  in
+  let commits = Experiment_history.parse raw |> List.rev in
+  let* tree =
+    process ~timeout:120. ~cwd:root
+      [ "ls-tree"; "-r"; "--name-only"; "-z"; "HEAD" ]
+  in
+  let paths =
+    String.split_on_char '\000' tree |> List.filter Experiment_history.file_path
+  in
+  let packages =
+    Experiment_analysis.package_manifests root paths
+    |> List.sort (fun (_, a, _) (_, b, _) ->
+        compare (String.length b) (String.length a))
+  in
+  let usable, no_source, large, labelled =
+    Experiment_analysis.split_commits commits
+  in
+  let latest_date =
+    match List.rev commits with c :: _ -> c.Experiment_types.date | [] -> ""
+  in
+  let cutoff = Experiment_analysis.six_months_before latest_date in
+  let train, future =
+    List.partition (fun commit -> commit.Experiment_types.date < cutoff) usable
+  in
+  Lwt.return
+    (Experiment_summary.report ~root ~commits ~usable ~no_source ~large
+       ~labelled ~paths ~packages ~cutoff ~train ~future)
+
+let clone_locked url =
+  let owner, repo = url_parts url in
+  let canonical = "https://github.com/" ^ owner ^ "/" ^ repo ^ ".git" in
+  let path =
+    Filename.concat cache_root (Digest.to_hex (Digest.string canonical))
+  in
+  ensure_dir cache_root;
+  let exists =
+    try
+      let stat = Unix.lstat path in
+      if stat.Unix.st_kind <> Unix.S_DIR then
+        invalid "Experiment cache entry is not a directory";
+      true
+    with Unix.Unix_error (Unix.ENOENT, _, _) -> false
+  in
+  let* is_repo =
+    Lwt.catch
+      (fun () ->
+        let+ _ = process ~cwd:path [ "rev-parse"; "--git-dir" ] in
+        true)
+      (fun _ -> Lwt.return false)
+  in
+  let* () =
+    if is_repo then Lwt.return_unit
+    else if exists then
+      invalid "Experiment cache entry exists but is not a Git repository"
+    else
+      Lwt.catch
+        (fun () ->
+          let suffix =
+            Printf.sprintf ".clone-%d-%d" (Unix.getpid ())
+              (int_of_float (Unix.gettimeofday () *. 1000.))
+          in
+          let staging = path ^ suffix in
+          let+ _ =
+            process ~timeout:180. ~cwd:cache_root
+              [ "clone"; "--no-tags"; canonical; staging ]
+          in
+          Unix.rename staging path)
+        (function
+          | Invalid reason -> Lwt.fail (Invalid reason)
+          | error -> Lwt.fail error)
+  in
+  let* shallow = process ~cwd:path [ "rev-parse"; "--is-shallow-repository" ] in
+  if shallow = "true" then
+    invalid
+      "Repository clone is shallow; the full-history experiment needs all \
+       commits";
+  let+ report = analysis path in
+  match report with
+  | `Assoc fields ->
+      `Assoc
+        (("repository", `String (owner ^ "/" ^ repo))
+        :: List.remove_assoc "repository" fields)
+  | _ -> report
+
+let clone_lock = Lwt_mutex.create ()
+let clone url = Lwt_mutex.with_lock clone_lock (fun () -> clone_locked url)

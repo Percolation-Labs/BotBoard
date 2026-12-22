@@ -11,6 +11,17 @@ let accepted = function
   | Response.Accepted result -> result
   | _ -> failwith "Expected a mutation receipt"
 
+let contains text part =
+  let rec scan at =
+    at + String.length part <= String.length text
+    && (String.sub text at (String.length part) = part || scan (at + 1))
+  in
+  scan 0
+
+let assert_event_kind expected =
+  let event = Process.git [ "show"; "refs/heads/botboard:event.json" ] in
+  assert (contains event ("\"event_kind\":\"" ^ expected ^ "\""))
+
 let execute ?operation request = Client.execute ~operation request
 
 let local_check (holder : Action.holder) argv =
@@ -151,7 +162,9 @@ let setup bundle =
   Process.write "map.json" {|{"modules":{"app":["hello.txt"]}}|};
   ignore
     (execute (Request.Register { project = "demo"; bundle_dir = bundle; map_file = "map.json" }));
+  assert_event_kind "project.registered";
   ignore (execute (Request.Agent { project = "demo"; id = "ada"; name = "Ada"; model = None }));
+  assert_event_kind "agent.registered";
   ignore
     (execute
        (Request.Create
@@ -162,20 +175,31 @@ let setup bundle =
             acceptance = "Exact evidence";
             modules = [ "app" ];
           }));
+  assert_event_kind "card.created";
   ()
 
 let exercise bundle =
   setup bundle;
   let actor : Action.actor = { project = "demo"; card = "one"; agent = "ada" } in
   let claim = execute ~operation:"typed-claim" (Request.Claim actor) in
+  assert_event_kind "card.claimed";
   let holder : Action.holder = { actor; attempt = (accepted claim).operation_id } in
   command_checks holder;
   ignore (execute (Request.Acquire { holder; kind = Domain.File; name = "hello.txt" }));
+  assert_event_kind "resource.acquired";
   ignore (execute (Request.Acquire_files (holder, Request.Module "app")));
   let commit = Process.git [ "rev-parse"; "HEAD" ] in
   ignore (execute (Request.Evidence { holder; commit; check = "unit"; outcome = Domain.Passed }));
+  assert_event_kind "check.recorded";
   dirty_completion holder commit;
   shared_completion bundle holder commit;
+  Process.write "notes.txt" "new module\n";
+  ignore (Process.git [ "add"; "notes.txt" ]);
+  ignore (Process.git [ "commit"; "-qm"; "Add a mapped notes file" ]);
+  Process.write "map.json"
+    {|{"modules":{"app":["hello.txt","draft[1].txt","other.txt","unrelated.txt"],"notes":["notes.txt"]}}|};
+  ignore (execute (Request.Configure_map { project = "demo"; map_file = "map.json" }));
+  assert_event_kind "project.configured";
   let snapshot = Client.snapshot () in
   assert (
     (List.find (fun (c : Domain.card) -> c.id = "one") snapshot.state.cards).status = Domain.Done);

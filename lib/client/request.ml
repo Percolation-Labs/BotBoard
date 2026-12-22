@@ -1,4 +1,5 @@
 type project_files = { project : string; bundle_dir : string; map_file : string }
+type project_map = { project : string; map_file : string }
 type export = { project : string; destination : string }
 type restore = { project : string; card : string; destination : string }
 type files = Named of string list | Staged | Module of string
@@ -12,6 +13,7 @@ type t =
   | Bundle of export
   | Register of project_files
   | Configure of project_files
+  | Configure_map of project_map
   | Agent of Domain.agent
   | Create of Action.new_card
   | Claim of Action.actor
@@ -53,6 +55,8 @@ let parse = function
   | [ "bundle"; project; destination ] -> Bundle { project; destination }
   | [ "project"; "register"; project; bundle_dir; map_file ] ->
       Register { project; bundle_dir; map_file }
+  | [ "project"; "configure"; project; "--map"; map_file ] ->
+      Configure_map { project; map_file }
   | [ "project"; "configure"; project; bundle_dir; map_file ] ->
       Configure { project; bundle_dir; map_file }
   | [ "agent"; "register"; project; id; name ] -> Agent { project; id; name; model = None }
@@ -88,6 +92,7 @@ let arguments = function
   | Bundle r -> [ "bundle"; r.project; r.destination ]
   | Register r -> [ "project"; "register"; r.project; r.bundle_dir; r.map_file ]
   | Configure r -> [ "project"; "configure"; r.project; r.bundle_dir; r.map_file ]
+  | Configure_map r -> [ "project"; "configure"; r.project; "--map"; r.map_file ]
   | Agent a ->
       [ "agent"; "register"; a.project; a.id; a.name ]
       @ Option.fold ~none:[] ~some:(fun model -> [ "--model"; model ]) a.model

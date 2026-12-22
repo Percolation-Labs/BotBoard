@@ -30,8 +30,7 @@ let schematic map_file settings =
     | Ok () -> ()
     | Error message -> Fault.invalid (path ^ ": Schematic rejected: " ^ message)
 
-let project configure (r : Request.project_files) =
-  let tree = Capture.bundle r.bundle_dir in
+let project_with_bundle configure (r : Request.project_files) tree =
   let settings = Json.parse (Process.read r.map_file) in
   schematic r.map_file settings;
   let commit = source () in
@@ -52,6 +51,23 @@ let project configure (r : Request.project_files) =
     trees = [ ("bundles/" ^ tree, tree) ];
     attached = [ Json.str tree; Codec.project project ];
   }
+
+let project configure (r : Request.project_files) =
+  project_with_bundle configure r (Capture.bundle r.bundle_dir)
+
+let project_map (r : Request.project_map) =
+  let state =
+    match Store.read (Store.connect ()) with
+    | Some (_, state) -> state
+    | None -> Fault.invalid "No board; run bb init first"
+  in
+  let existing =
+    match List.find_opt (fun (p : Domain.project) -> p.id = r.project) state.projects with
+    | Some project -> project
+    | None -> Fault.invalid ("Unknown project: " ^ r.project)
+  in
+  project_with_bundle true { project = r.project; bundle_dir = ""; map_file = r.map_file }
+    existing.bundle
 
 let plain action = { action; trees = []; attached = [] }
 let work holder change = plain (Action.Work { holder; change })
@@ -155,6 +171,7 @@ let validate_workspace state = function
 let mutation store = function
   | Request.Register r -> project false r
   | Configure r -> project true r
+  | Configure_map r -> project_map r
   | Agent a -> plain (Action.Agent a)
   | Create c -> plain (Action.Create c)
   | Claim a -> plain (Action.Claim a)

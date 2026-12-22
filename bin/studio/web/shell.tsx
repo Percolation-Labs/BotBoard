@@ -34,6 +34,7 @@ const paths:Record<string,string>={
   Specs:'M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h6',
   Decisions:'M12 3v18M5 7h14M5 7l-3 6h6zM19 7l-3 6h6zM8 21h8',
   History:'M3 10a9 9 0 1 1 1 8M3 3v7h7M12 7v5l4 2',
+  Experiment:'M4 4h16M7 4v7l-3 7a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-3-7V4M7 14h10',
   controls:'M3 7h8m4 0h6M3 17h3m4 0h11M11 4v6M7 14v6',
   moon:'M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z',
   sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0'
@@ -49,7 +50,7 @@ function Navigation({view,send}:Screen) {
       aria-current={(page.query?active?.query===page.query:!active && view.layout==='map')?'page':undefined}
       onClick={()=>page.query?send('search',undefined,page.query):send('context','')}>
       <Glyph name={page.name}/><span className="nav-label">{page.name}</span>
-      {page.prefix && <span className="nav-count" aria-hidden="true">{view.items.filter(i=>i.id.startsWith(page.prefix)).length}</span>}
+      {page.prefix && page.name!=='Experiment' && <span className="nav-count" aria-hidden="true">{view.items.filter(i=>i.id.startsWith(page.prefix)).length}</span>}
     </button>)}</nav>
 }
 type Props={screen:(Screen & {controls:boolean})|null,online:boolean,controls:boolean,

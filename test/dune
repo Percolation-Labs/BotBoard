@@ -26,6 +26,11 @@
  (action (run %{test} %{dep:../defaults/bundle/manifest.json})))
 
 (test
+ (name protocol_events)
+ (modules protocol_events)
+ (libraries botboard))
+
+(test
  (name working_agreement)
  (modules working_agreement)
  (libraries botboard))

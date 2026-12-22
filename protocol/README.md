@@ -59,4 +59,7 @@ The initial topology is one configured board ref, `refs/heads/botboard`, on one 
 
 See [wire layout](wire-layout.md), [record fields](records.md) and [conformance cases](../test/README.md).
 
+The experimental durable event vocabulary and observation limits are defined
+in [the experiment event contract](experiment-events.md).
+
 The v1 wire schema and transition details remain bounded contract work. The separate v0 encoding and transition implementation are defined by v0.md and the current client.

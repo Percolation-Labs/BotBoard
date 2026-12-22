@@ -17,7 +17,7 @@ Draft field contract for the records stored on the board. Serialization schemas 
 | Card | ID, title, acceptance, permitted modules, status; holder/attempt when held; current checkpoint when present. |
 | Attempt | ID, card, agent, pinned bundle tree, accepted start/renewal, expiry, lifecycle disposition. |
 | Claim | ID, card, agent, attempt, resource kind and identity, accepted renewal, expiry. |
-| Event | protocol version, operation ID, project, kind, actor, expected board commit, observed time, typed payload; attempt when relevant. |
+| Event | protocol version, stable `event_kind`, operation ID, project, actor, expected board commit, observed time, canonical request payload; attempt when relevant. |
 | Operation receipt | operation ID, canonical request identity, result; stored in the same accepted commit. |
 | Message | ID, kind, actor, target/broadcast, body, related card/attempt when applicable; explicit reply/need resolution references. |
 | Reader acknowledgment | Reader ID, message ID, delivery acknowledgment; action outcome is a separate message. |
@@ -58,3 +58,7 @@ Domain records and boundary errors have one typed owner. Serialization is derive
 A dictionary of ad hoc JSON fields in each adapter is not an interface.
 
 Concrete types/codecs and compatibility vectors are C1, not an invitation to add a second schema framework. See the [closure register](contract-closure.md).
+
+The format-0 event vocabulary and the distinction between durable, Git-derived
+and unavailable experiment observations are in
+[experiment-events.md](experiment-events.md).

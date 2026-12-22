@@ -20,6 +20,7 @@ let groups =
         ("init [project]", "Start a shell project with shared-tree defaults");
         ("register <project> <bundle-dir> <map.json>", "Create a project; refuses an existing ID");
         ("configure", "Apply edited .botboard/project.json and bundle to the local project");
+        ("configure <project> --map <map.json>", "Update the file/module map and preserve the accepted policy");
         ("configure <project> <bundle-dir> <map.json>", "Explicitly update an existing project");
       ] );
     ( "coordinator",

@@ -80,6 +80,55 @@ historical views. Long file paths stay intact in horizontally scrollable lists.
 Commit and decision details use an article layout with paragraphs, section
 labels and lists; **Original record** preserves the verbatim source text.
 
+## Surface Engineering experiment
+
+The Experiment view is a research tool. Its coverage measures are exploratory
+signals, not defect rates or automatic architecture advice.
+
+**BotBoard event audit.** The first panel counts accepted, durable board
+transitions for the current project. Each newer transition has a canonical
+`event_kind`; Studio classifies older records from their stored request. It
+also shows current agent model declarations, the board revision scanned, facts
+that can be derived from Git, and event categories the protocol cannot prove.
+Rejected guards or pushes, check duration, an escaped defect and an
+unrecorded human intervention remain unavailable. Studio does not turn them
+into board events.
+
+**Clone and analyze.** Enter an HTTPS GitHub URL such as
+`https://github.com/astral-sh/uv` and select **Clone and analyze**. Studio
+accepts only `github.com/owner/repository` URLs, clones the repository with
+its full history into the operating system's temporary directory, and reads
+the default branch's first-parent timeline. It does not build or execute the
+clone. The repository is identified in the report by its inspected HEAD.
+
+The first analysis uses tracked source files with supported source or Cargo
+manifest extensions. It excludes `target`, `vendor`, `.git`, `node_modules`
+and `generated` paths; commits with more than 40 selected source paths; and
+commit subjects beginning with formatting, generated, vendor or rename labels.
+The panel gives the sample counts and each exclusion count so these choices can
+be reviewed.
+
+Studio treats a pair as strongly linked when it changed together at least
+three times before the holdout. The boundary gap is the share of these pairs
+that cross a declared Cargo package or direct dependency boundary; when no
+Cargo packages can be read, top-level directories are used and named instead.
+The cutoff is six calendar months before the newest first-parent commit.
+Earlier commits form the training period, and commits after the cutoff form
+the holdout. Future co-change is a proxy for coordination demand, not a
+measured conflict or defect.
+
+The report compares held-out pair coverage and precision for three signals:
+the historical co-change map, the busiest 10% of training files, and files in
+the same or directly dependent Cargo packages. Candidate counts differ, so
+the first version does not declare a winner. The Cargo baseline reads
+dependency keys in package manifests; target-specific dependency tables may
+be missed. A separate “possible repair” summary counts holdout commit subjects
+that start with `fix`, `revert` or `bugfix`; those labels are only a heuristic.
+
+Studio keeps clones under its temporary cache. Repeating a repository URL
+reuses that local snapshot; the report names its HEAD so results can be
+reproduced. The view does not update remote refs or mutate the cloned source.
+
 ### First steps
 
 **Clause: STUDIO-START-1.** A freshly initialized project opens its board even

@@ -105,7 +105,14 @@
       "bin/terminal.ml",
       "bin/terminal.mli",
       "bin/wake.ml",
-      "bin/wake.mli"
+      "bin/wake.mli",
+      "bin/studio/server/experiment.ml",
+      "bin/studio/server/experiment_analysis.ml",
+      "bin/studio/server/experiment_history.ml",
+      "bin/studio/server/experiment_summary.ml",
+      "bin/studio/server/experiment_types.ml",
+      "bin/studio/web/experiment.css",
+      "bin/studio/web/experiment.tsx"
     ],
     "client": [
       "lib/client/README.md",
@@ -161,7 +168,8 @@
       "protocol/v0.md",
       "protocol/v1-destination.md",
       "protocol/wire-layout.md",
-      "protocol/working-agreement.md"
+      "protocol/working-agreement.md",
+      "protocol/experiment-events.md"
     ],
     "examples": [
       "examples/README.md",
@@ -335,7 +343,8 @@
       "test/test_audit_repair.ml",
       "test/typed_client.ml",
       "test/v1-acceptance.md",
-      "test/working_agreement.ml"
+      "test/working_agreement.ml",
+      "test/protocol_events.ml"
     ],
     "theory": [
       "docs/install.md",

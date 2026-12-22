@@ -1,4 +1,5 @@
 type project_files = { project : string; bundle_dir : string; map_file : string }
+type project_map = { project : string; map_file : string }
 type export = { project : string; destination : string }
 type restore = { project : string; card : string; destination : string }
 
@@ -19,6 +20,7 @@ type t =
   | Bundle of export
   | Register of project_files
   | Configure of project_files
+  | Configure_map of project_map
   | Agent of Domain.agent
   | Create of Action.new_card
   | Claim of Action.actor

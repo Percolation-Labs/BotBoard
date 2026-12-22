@@ -144,7 +144,7 @@ Release and reset leave the original conversation in the provider's storage.
 
 ## Change the configuration
 
-Edit `.botboard/project.json` (and, if needed, files in `.botboard/bundle/`), then run `bb project configure`. The shape is:
+Edit `.botboard/project.json` (and, if needed, files in `.botboard/bundle/`), then run `bb project configure`. When only the file/module map changed, use `bb project configure <id> --map .botboard/project.json`; this preserves the policy bundle already accepted by the board. The shape is:
 
 ```json
 {
@@ -159,7 +159,7 @@ Edit `.botboard/project.json` (and, if needed, files in `.botboard/bundle/`), th
 - Active claims pin their policy, bundle and lease; changes affect new attempts.
 - Unknown settings fail rather than being ignored.
 - Configuration cannot change source identity or orphan card modules. While attempts are active, it may add new paths or modules; existing modules and path ownership must remain unchanged.
-- `project register <id> <bundle-dir> <map.json>` creates a project and refuses an existing ID; `project configure <id> <bundle-dir> <map.json>` updates one explicitly.
+- `project register <id> <bundle-dir> <map.json>` creates a project and refuses an existing ID; `project configure <id> <bundle-dir> <map.json>` updates the map and policy bundle explicitly; `project configure <id> --map <map.json>` updates only the map and preserves the accepted bundle.
 
 ### Bare and remote boards
 

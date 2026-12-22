@@ -62,6 +62,7 @@ let mutate store operation request action trees =
         Json.obj
           [
             ("format", `Int 0);
+            ("event_kind", Json.str (Action.event_kind action |> Action.event_name));
             ("operation_id", Json.str operation);
             ("expected_board", Json.str tip);
             ("observed_at", `Int now);
