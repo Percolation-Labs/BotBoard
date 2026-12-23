@@ -212,6 +212,8 @@ class Liveness(unittest.TestCase):
         self.forge(legacy)
         far = T0 + 100 * LEASE
         self.assertNotIn("expires_at", self.card(now=far)["holding"])
+        reclaimed = self.call("card", "claim", "demo", "one", "you", now=far)
+        self.assertEqual(self.attempt, reclaimed["result"]["holding"]["attempt"])
         self.refused("card", "claim", "demo", "one", "bob", now=far)
         self.refused("card", "renew", *self.held(self.attempt), now=far)
         self.call("resource", "acquire", *self.held(self.attempt), "contract", "project", now=far)
