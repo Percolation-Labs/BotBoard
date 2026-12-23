@@ -30,6 +30,8 @@ type holding = {
   policy : policy;
   lease : lease option;
       (** [None] only for format-0 attempts accepted before claim leases; they never expire. *)
+  base_commit : string option;
+      (** Source commit HEAD recorded when the attempt was claimed; [None] for earlier attempts. *)
 }
 
 type card = {

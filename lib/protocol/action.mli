@@ -41,7 +41,7 @@ type t =
           during active attempts. Reassigned paths, existing files and held resources still fail. *)
   | Agent of Domain.agent
   | Create of new_card
-  | Claim of actor
+  | Claim of actor * string option
   | Work of work
   | Acquire of acquisition
   | Acquire_files of holder * string list

@@ -22,6 +22,7 @@ val reclaim :
   operation:string ->
   agent:string ->
   model:string option ->
+  base_commit:string option ->
   Domain.project ->
   Domain.card ->
   Domain.holding

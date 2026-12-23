@@ -79,17 +79,31 @@ let exercise bundle =
       [ "break"; "demo"; "rebase_conflict"; "ci-work"; "ada"; "HEAD"; "Conflict in source.txt" ]
     = first);
   assert (snapshot () = before);
+  ignore (execute (Request.Claim { project = "demo"; card = "ci-work"; agent = "ada" }));
+  let claimed_card =
+    List.find (fun (c : Domain.card) -> c.id = "ci-work") (Client.snapshot ()).state.cards
+  in
+  (match claimed_card.holding with
+  | Some h -> assert (h.base_commit = Some commit)
+  | None -> failwith "Expected live holding with base_commit");
   List.iter
     (fun kind ->
       ignore
         (command
            [ "break"; "demo"; kind; "ci-work"; "ada"; commit; "Observed failure for " ^ kind ]))
-    [ "post_rebase_fail"; "main_broken"; "flaky_check"; "purge_blocked" ];
+    [
+      "post_rebase_fail";
+      "main_broken";
+      "flaky_check";
+      "purge_blocked";
+      "boundary_escape";
+      "promise_breach";
+    ];
   let listed = command [ "breaks"; "demo" ] in
   let open Yojson.Basic.Util in
-  assert (listed |> member "count" |> to_int = 5);
+  assert (listed |> member "count" |> to_int = 7);
   let rows = listed |> member "breaks" |> to_list in
-  assert (List.length rows = 5);
+  assert (List.length rows = 7);
   let first_row = List.hd rows in
   assert (first_row |> member "operation" |> to_string = "ci-break-1");
   assert (first_row |> member "kind" |> to_string = "rebase_conflict");

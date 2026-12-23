@@ -23,6 +23,7 @@ type holding = {
   bundle : string;
   policy : policy;
   lease : lease option;
+  base_commit : string option;
 }
 
 type card = {

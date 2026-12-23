@@ -1,4 +1,12 @@
-type kind = Rebase_conflict | Post_rebase_fail | Main_broken | Flaky_check | Purge_blocked
+type kind =
+  | Rebase_conflict
+  | Post_rebase_fail
+  | Main_broken
+  | Flaky_check
+  | Purge_blocked
+  | Boundary_escape
+  | Promise_breach
+
 type entry = { kind : kind; card : string; commit : string; detail : string }
 
 let kinds =
@@ -8,6 +16,8 @@ let kinds =
     ("main_broken", Main_broken);
     ("flaky_check", Flaky_check);
     ("purge_blocked", Purge_blocked);
+    ("boundary_escape", Boundary_escape);
+    ("promise_breach", Promise_breach);
   ]
 
 let valid_kinds = List.map fst kinds
@@ -25,6 +35,8 @@ let kind_name = function
   | Main_broken -> "main_broken"
   | Flaky_check -> "flaky_check"
   | Purge_blocked -> "purge_blocked"
+  | Boundary_escape -> "boundary_escape"
+  | Promise_breach -> "promise_breach"
 
 let is_space = function ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c' -> true | _ -> false
 

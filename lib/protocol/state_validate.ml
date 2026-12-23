@@ -89,6 +89,10 @@ let check_card state (c : card) =
       require
         (Option.map Json.string (Json.optional "model" pinned) = h.model)
         "Pinned model disagrees with claim receipt";
+      Option.iter oid h.base_commit;
+      require
+        (Option.map Json.string (Json.optional "base_commit" pinned) = h.base_commit)
+        "Pinned base_commit disagrees with claim receipt";
       let seconds = Option.map Json.integer (Json.optional "lease_seconds" pinned) in
       require
         (seconds = Option.map (fun (l : lease) -> l.seconds) h.lease)
