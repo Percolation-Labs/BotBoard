@@ -68,12 +68,17 @@ let check_studio_port port =
         Botboard.Fault.invalid
           (Printf.sprintf "Port %d is in use; choose bb studio --port PORT" port))
 
+let spawn_detached program argv =
+  let devnull = Unix.openfile "/dev/null" [ Unix.O_RDWR ] 0 in
+  Fun.protect
+    ~finally:(fun () -> Unix.close devnull)
+    (fun () -> ignore (Unix.create_process program argv devnull devnull devnull))
+
 let open_browser url =
   let program =
     if Sys.os_type = "Unix" && Sys.file_exists "/usr/bin/open" then "/usr/bin/open" else "xdg-open"
   in
-  try ignore (Unix.create_process program [| program; url |] Unix.stdin Unix.stdout Unix.stderr)
-  with _ -> ()
+  try spawn_detached program [| program; url |] with _ -> ()
 
 let existing_studio args port running =
   let url = studio_url running in
@@ -100,15 +105,14 @@ let launch_studio args =
       Botboard.Fault.invalid "Studio is missing from this bb install. Reinstall the package.";
     let url = studio_url port in
     let no_open = List.mem "--no-open" args in
+    Botboard.Project_setup.ensure_local_excludes ();
     match studio_running root with
     | Some running -> existing_studio args port running
     | None ->
         check_studio_port port;
         Unix.putenv "BB_BIN" executable;
-        ignore
-          (Unix.create_process server
-             [| server; "--root"; root; "--port"; string_of_int port; "--assets"; assets |]
-             Unix.stdin Unix.stdout Unix.stderr);
+        spawn_detached server
+          [| server; "--root"; root; "--port"; string_of_int port; "--assets"; assets |];
         if not no_open then open_browser url;
         print_endline ("Starting BotBoard Studio at " ^ url);
         flush stdout;

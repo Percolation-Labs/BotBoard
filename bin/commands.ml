@@ -105,7 +105,8 @@ let groups =
       [
         ( "break <project> <kind> <card> <agent> <commit> <detail>",
           "Record a durable ci.break.v1 event \
-           (rebase_conflict|post_rebase_fail|main_broken|flaky_check|purge_blocked)" );
+           (rebase_conflict|post_rebase_fail|main_broken|flaky_check|purge_blocked|boundary_escape|promise_breach)"
+        );
         ("breaks <project>", "List recorded ci.break.v1 events for root-cause learning");
       ] );
     ( "message",
@@ -120,7 +121,7 @@ let groups =
         ("export <project> <new-dir>", "Copy the registered rules into a new directory for reading");
       ] );
     ( "guard",
-      "Check staged files against your holds before a commit",
+      "Check staged files against active live holds before a commit (SHARED-TREE-1)",
       [
         ( "<project> [agent] [--quiet]",
           "Refuse unheld paths; --quiet emits nothing and preserves exit status" );
@@ -146,7 +147,8 @@ let guidance = function
       "\n\
        How it fits\n\
       \  Every staged path (added, modified, deleted, both sides of a rename)\n\
-      \  must be held as a file resource by your active attempt.\n\
+      \  must be held as a file resource by an active live attempt (SHARED-TREE-1).\n\
+      \  Committing staged files held by another live agent is legal and expected.\n\
       \  Unmapped new files are refused until the project map includes them.\n\
       \  Exit 0 passes, 3 refuses, 2 bad project/agent, 4 board or index unreadable.\n\n\
        Install as a pre-commit hook (never overwrites an existing hook)\n\

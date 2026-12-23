@@ -15,6 +15,24 @@ let root () =
   let path = Process.git_raw [ "rev-parse"; "--show-toplevel" ] in
   if String.ends_with ~suffix:"\n" path then String.sub path 0 (String.length path - 1) else path
 
+let ensure_local_excludes () =
+  try
+    let exclude = Process.git [ "rev-parse"; "--git-path"; "info/exclude" ] in
+    let info_dir = Filename.dirname exclude in
+    if not (exists info_dir) then Unix.mkdir info_dir 0o755;
+    let existing = if exists exclude then Process.read exclude else "" in
+    let lines = String.split_on_char '\n' existing |> List.map String.trim in
+    let missing =
+      List.filter (fun entry -> not (List.mem entry lines)) [ "/.studio-log"; "/.studio-token" ]
+    in
+    if missing <> [] then
+      let prefix = if existing = "" || String.ends_with ~suffix:"\n" existing then "" else "\n" in
+      let ch = open_out_gen [ Open_wronly; Open_creat; Open_append; Open_binary ] 0o644 exclude in
+      Fun.protect
+        ~finally:(fun () -> close_out_noerr ch)
+        (fun () -> output_string ch (prefix ^ String.concat "\n" missing ^ "\n"))
+  with _ -> ()
+
 let default_id root =
   let name =
     Filename.basename root
@@ -136,6 +154,7 @@ let setup operation requested remote =
       if id.[0] = '-' then Fault.invalid "Unknown init option; see bb init --help"
   | None -> ());
   let initialized = call (Request.Init remote) in
+  ensure_local_excludes ();
   let root = root () in
   let state = (Client.snapshot ()).state in
   let projects = state.projects in

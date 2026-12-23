@@ -211,9 +211,24 @@ let guide_work color row =
   ^ "\n     "
   ^ p "0" ("suggested: " ^ guide_argv (get "next_command" row))
 
+let guide_peer color row =
+  let p = Terminal.paint color in
+  let files = List.map text (field_rows "files" row) in
+  let held = if files = [] then "no held files" else String.concat ", " files in
+  let base = value "base_commit" row in
+  "  "
+  ^ p "36" ("@" ^ value "agent" row)
+  ^ "  "
+  ^ p "1" (value "card" row)
+  ^ "  "
+  ^ p "2" (if base = "" then "" else "base " ^ Terminal.short base)
+  ^ "\n     " ^ p "0" held
+
 let guide color j =
   let p = Terminal.paint color in
   let resource row = p "0" (value "kind" row ^ " " ^ value "name" row ^ " · " ^ value "card" row) in
+  let peers = field_rows "active_peers" j in
+  let breaks = field_rows "recent_ci_breaks" j in
   p "1;34" ("bb / guide · " ^ value "project" j ^ " / " ^ value "agent" j)
   ^ "\n  "
   ^ p "2" (value "authority" j ^ " · " ^ value "board_commit" j)
@@ -226,6 +241,9 @@ let guide color j =
   ^ "\n"
   ^ section color "Your active work" (List.map (guide_work color) (field_rows "work" j))
   ^ section color "Your held resources" (List.map resource (field_rows "resources" j))
+  ^ (if peers = [] then "" else section color "Active peers" (List.map (guide_peer color) peers))
+  ^ (if breaks = [] then ""
+     else section color "Recent CI breaks" (List.map (Ci_display.entry color) breaks))
   ^ section color "Reported checks · inspect exact commits"
       (List.map (evidence color) (field_rows "evidence" j))
   ^ section color
@@ -245,6 +263,7 @@ let render ~color ~command j =
   match command with
   | "card" :: "list" :: _ -> Card_list.render ~color j
   | [ "ci"; "breaks"; _ ] -> Ci_display.render ~color j
+  | "guard" :: _ -> Ci_display.guard ~color j
   | [ "agent"; "guide"; _; _ ] -> guide color j
   | "init" :: _ | "project" :: "init" :: _ ->
       let p = Terminal.paint color in

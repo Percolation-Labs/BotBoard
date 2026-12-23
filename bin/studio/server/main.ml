@@ -8,16 +8,42 @@ let option name fallback args =
   in find args
 
 let project_id () =
-  let candidate = try In_channel.with_open_text ".botboard/project-id" In_channel.input_all |> String.trim
-    with _ -> Filename.basename (Sys.getcwd ()) in
-  let valid = function 'a'..'z' | '0'..'9' | '-' -> true | _ -> false in
-  let fallback = Filename.basename (Sys.getcwd ()) |> String.lowercase_ascii
-    |> String.map (fun c -> if valid c then c else '-') in
-  let fallback = if fallback = "" || fallback.[0] < 'a' || fallback.[0] > 'z'
-    then "local" else String.sub fallback 0 (min 32 (String.length fallback)) in
-  if candidate <> "" && candidate.[0] >= 'a' && candidate.[0] <= 'z'
-     && String.length candidate <= 32 && String.for_all valid candidate
-  then candidate else fallback
+  let candidate =
+    try In_channel.with_open_text ".botboard/project-id" In_channel.input_all |> String.trim
+    with _ -> Filename.basename (Sys.getcwd ())
+  in
+  let valid = function 'a'..'z' | 'A'..'Z' | '0'..'9' | '_' | '-' -> true | _ -> false in
+  let fallback =
+    Filename.basename (Sys.getcwd ()) |> String.map (fun c -> if valid c then c else '-')
+  in
+  let fallback =
+    if fallback = "" then "project"
+    else String.sub fallback 0 (min 64 (String.length fallback))
+  in
+  if candidate <> "" && String.length candidate <= 64 && String.for_all valid candidate then
+    candidate
+  else fallback
+
+let ensure_git_excludes () =
+  try
+    let exclude = Lwt_main.run (Repository.git [ "rev-parse"; "--git-path"; "info/exclude" ]) |> String.trim in
+    if exclude <> "" then (
+      let dir = Filename.dirname exclude in
+      if not (Sys.file_exists dir) then Unix.mkdir dir 0o755;
+      let existing =
+        if Sys.file_exists exclude then In_channel.with_open_bin exclude In_channel.input_all
+        else ""
+      in
+      let lines = String.split_on_char '\n' existing |> List.map String.trim in
+      let missing =
+        List.filter (fun entry -> not (List.mem entry lines)) [ "/.studio-log"; "/.studio-token" ]
+      in
+      if missing <> [] then (
+        let prefix = if existing = "" || String.ends_with ~suffix:"\n" existing then "" else "\n" in
+        let ch = open_out_gen [ Open_wronly; Open_creat; Open_append; Open_binary ] 0o644 exclude in
+        Fun.protect ~finally:(fun () -> close_out_noerr ch) (fun () ->
+          output_string ch (prefix ^ String.concat "\n" missing ^ "\n"))))
+  with _ -> ()
 
 let secret () =
   let token =
@@ -85,6 +111,7 @@ let () =
        failwith ".studio-log must be a regular file"
    with Unix.Unix_error (Unix.ENOENT, _, _) -> ());
   let lock =
+    ensure_git_excludes ();
     Unix.openfile ".studio-log" [ Unix.O_CREAT; Unix.O_WRONLY ] 0o600
   in
   (try Unix.lockf lock Unix.F_TLOCK 0

@@ -103,6 +103,47 @@ class Startup(unittest.TestCase):
         self.assertNotEqual(0, process.wait(timeout=10))
         self.assertEqual("keep me", target.read_text())
 
+    def stop_root_studio(self, root):
+        out = subprocess.run(["pgrep", "-f", str(root.resolve())],
+                             capture_output=True, text=True).stdout
+        for line in out.splitlines():
+            if line.strip().isdigit():
+                try:
+                    os.kill(int(line.strip()), 15)
+                except OSError:
+                    pass
+
+    def test_bb_studio_detaches_pipes_excludes_runtime_and_preserves_project_id(self):
+        """bb studio returns promptly under captured pipes, hides runtime files, and keeps mixed-case IDs."""
+        temporary = tempfile.TemporaryDirectory(prefix="bb-studio-My_App_")
+        self.addCleanup(temporary.cleanup)
+        repo = Path(temporary.name) / "My_App_2026"
+        repo.mkdir()
+        subprocess.run([BB, "init"], cwd=repo, check=True, stdout=subprocess.DEVNULL)
+        port = free_port()
+        self.addCleanup(self.stop_root_studio, repo)
+        launched = subprocess.run(
+            [BB, "studio", "--port", str(port), "--no-open"],
+            cwd=repo, text=True, capture_output=True, timeout=5)
+        self.assertEqual(0, launched.returncode, launched.stderr)
+        self.assertIn(f":{port}/", launched.stdout)
+        view = None
+        for _ in range(100):
+            try:
+                with urllib.request.urlopen(
+                        f"http://127.0.0.1:{port}/v1/views/local", timeout=1) as response:
+                    view = json.load(response)
+                break
+            except OSError:
+                time.sleep(.1)
+        self.assertIsNotNone(view, "Studio launched via bb studio did not become ready")
+        self.assertEqual("My_App_2026", view["project"])
+        status = subprocess.run(
+            ["git", "status", "--porcelain"], cwd=repo, text=True, capture_output=True, check=True
+        ).stdout
+        self.assertNotIn(".studio-log", status)
+        self.assertNotIn(".studio-token", status)
+
 
 if __name__ == "__main__":
     unittest.main()

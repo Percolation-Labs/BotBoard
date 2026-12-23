@@ -149,6 +149,14 @@ class Guide(unittest.TestCase):
         self.assertEqual("promise_breach", brk["kind"])
         self.assertEqual("peer-work", brk["card"])
         self.assertEqual(head, brk["commit"])
+        pretty = subprocess.check_output(
+            [BB, "--pretty", "--color", "never", "agent", "guide", "demo", "you"],
+            cwd=self.repo, text=True)
+        self.assertIn("Active peers", pretty)
+        self.assertIn("@other", pretty)
+        self.assertIn("AGENTS.md", pretty)
+        self.assertIn("Recent CI breaks", pretty)
+        self.assertIn("promise_breach", pretty)
 
 
 if __name__ == "__main__":
