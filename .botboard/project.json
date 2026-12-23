@@ -121,6 +121,7 @@
       "bin/studio/server/experiment_structure.ml",
       "bin/studio/server/experiment_summary.ml",
       "bin/studio/server/experiment_surfaces.ml",
+      "bin/studio/server/experiment_tests.ml",
       "bin/studio/server/experiment_types.ml",
       "bin/studio/web/experiment.css",
       "bin/studio/web/experiment.tsx",
@@ -214,6 +215,7 @@
       "examples/interface-flow/run.py",
       "examples/plan-audit/audit.py",
       "examples/plan-audit/readme.md",
+      "examples/test-pruning/subsumption.py",
       "examples/v0/README.md",
       "examples/v0/project.json"
     ],
@@ -339,6 +341,7 @@
       "test/coordinator.py",
       "test/dune",
       "test/experiment_observatory.py",
+      "test/test_pruning_workbench.py",
       "test/html_board.py",
       "test/install.py",
       "test/integration.py",

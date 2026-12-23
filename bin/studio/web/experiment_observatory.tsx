@@ -46,6 +46,13 @@ export const observatoryFields={
     capped_file_hunks:z.int(),capped_file_rework_rate:z.number(),
     oversized_file_hunks:z.int(),oversized_file_rework_rate:z.number(),
     median_survival_commits:z.number(),median_survival_hours:z.number()}).optional(),
+  test_taxonomy:z.object({test_files_scanned:z.int(),test_cases_scanned:z.int(),
+    redundant_candidate_cases:z.int(),redundant_candidate_fraction:z.number(),
+    classes:z.object({wiring_mock:z.int(),shape_only:z.int(),echo_trivial:z.int(),
+      assertionless:z.int(),snapshot:z.int(),volatile_skipped:z.int(),behavioral:z.int()}),
+    missing_guard_coverage:z.object({error_path_cases:z.int(),error_path_fraction:z.number(),
+      relation_property_cases:z.int(),relation_property_fraction:z.number(),
+      concurrency_lifecycle_cases:z.int(),concurrency_lifecycle_fraction:z.number()})}).optional(),
 }
 
 const obsSchema=z.object(observatoryFields)
@@ -106,5 +113,14 @@ export function ObservatoryPanels({data}:{data:Obs}){
       <div><b>{pct(r.capped_file_rework_rate)} vs {pct(r.oversized_file_rework_rate)}</b><span>≤300 LOC vs &gt;300 LOC file rework</span></div>
       <div><b>{dec(af.median_exposure_hours,1)}h</b><span>median repair exposure ({dec(af.median_exposure_commits,1)} commits · leak Δ {dec(af.leak_rate_delta*100,1)}pp)</span></div>
     </div>
+    {data.test_taxonomy&&data.test_taxonomy.test_cases_scanned>0&&<>
+      <h3>Test taxonomy &amp; pruning · H10 static rubric</h3>
+      <div className="experiment-stats">
+        <div><b>{pct(data.test_taxonomy.redundant_candidate_fraction)}</b><span>static redundant candidates ({data.test_taxonomy.redundant_candidate_cases}/{data.test_taxonomy.test_cases_scanned} cases)</span></div>
+        <div><b>{data.test_taxonomy.classes.wiring_mock}</b><span>mock/wiring · {data.test_taxonomy.classes.shape_only} shape · {data.test_taxonomy.classes.echo_trivial} echo · {data.test_taxonomy.classes.assertionless} assertionless</span></div>
+        <div><b>{pct(data.test_taxonomy.missing_guard_coverage.error_path_fraction)}</b><span>error-path coverage ({data.test_taxonomy.missing_guard_coverage.error_path_cases} cases)</span></div>
+        <div><b>{pct(data.test_taxonomy.missing_guard_coverage.relation_property_fraction)} / {pct(data.test_taxonomy.missing_guard_coverage.concurrency_lifecycle_fraction)}</b><span>relation/property vs concurrency/lifecycle cases</span></div>
+      </div>
+    </>}
   </>
 }

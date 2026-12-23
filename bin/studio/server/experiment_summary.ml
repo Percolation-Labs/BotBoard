@@ -57,6 +57,7 @@ let report ~root ~commits ~usable ~no_source ~large ~labelled ~paths ~packages
       ("concurrency", Experiment_concurrency.report ~classify ~usable);
       ("antifragility", Experiment_dynamics.antifragility_report ~classify ~usable);
       ("hunk_rework", hunk_rework);
+      ("test_taxonomy", Experiment_tests.report ~root ~paths ~usable);
       ("board_observability", `List []);
       ( "noise_rules",
         strings
