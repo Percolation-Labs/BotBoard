@@ -33,20 +33,16 @@ BOOL_FLIPS = {ast.And: ast.Or, ast.Or: ast.And}
 
 def collect_mutants(source: str, max_mutants: int):
     tree = ast.parse(source)
-    mutants = []
+    all_mutants = []
 
     def add(desc, lineno, mutated_tree):
-        if len(mutants) >= max_mutants:
-            return
         ast.fix_missing_locations(mutated_tree)
         code = ast.unparse(mutated_tree)
         if code != source:
-            mutants.append({"id": f"M{len(mutants)+1:03d}", "line": lineno, "desc": desc, "code": code})
+            all_mutants.append({"line": lineno, "desc": desc, "code": code})
 
     nodes = list(ast.walk(tree))
     for idx, node in enumerate(nodes):
-        if len(mutants) >= max_mutants:
-            break
         line = getattr(node, "lineno", 0)
         if isinstance(node, ast.Compare) and len(node.ops) == 1 and type(node.ops[0]) in CMP_FLIPS:
             new_op = CMP_FLIPS[type(node.ops[0])]()
@@ -81,7 +77,15 @@ def collect_mutants(source: str, max_mutants: int):
             t2 = copy.deepcopy(tree)
             list(ast.walk(t2))[idx].value = ast.Constant(value=None)
             add("return None", line, t2)
-    return mutants
+
+    all_mutants.sort(key=lambda m: (m["line"], m["desc"]))
+    if max_mutants > 0 and len(all_mutants) > max_mutants:
+        # Stratified uniform sampling across the entire file (never truncates bottom functions)
+        step = len(all_mutants) / max_mutants
+        selected = [all_mutants[int(i * step)] for i in range(max_mutants)]
+    else:
+        selected = all_mutants
+    return [{"id": f"M{i+1:03d}", **m} for i, m in enumerate(selected)]
 
 
 def run_suite(cwd: Path, runner: str, test_target: str, timeout: int):
