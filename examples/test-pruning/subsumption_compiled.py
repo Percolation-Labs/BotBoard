@@ -22,30 +22,38 @@ def collect_compiled_mutants(source: str, lang: str, max_mutants: int):
     mutants = []
     if lang == "rust":
         rules = [
-            (r" >= ", " > ", "flip >= to >"),
-            (r" <= ", " < ", "flip <= to <"),
-            (r" == ", " != ", "flip == to !="),
-            (r" != ", " == ", "flip != to =="),
-            (r" && ", " || ", "flip && to ||"),
-            (r" \|\| ", " && ", "flip || to &&"),
-            (r"\btrue\b", "false", "flip true to false"),
-            (r"\bfalse\b", "true", "flip false to true"),
-            (r" \+ 1\b", " - 1", "flip +1 to -1"),
-            (r" - 1\b", " + 1", "flip -1 to +1"),
+            ("value_relation", r" >= ", " > ", "flip >= to >"),
+            ("value_relation", r" <= ", " < ", "flip <= to <"),
+            ("value_relation", r" == ", " != ", "flip == to !="),
+            ("value_relation", r" != ", " == ", "flip != to =="),
+            ("value_relation", r" && ", " || ", "flip && to ||"),
+            ("value_relation", r" \|\| ", " && ", "flip || to &&"),
+            ("value_relation", r"\btrue\b", "false", "flip true to false"),
+            ("value_relation", r"\bfalse\b", "true", "flip false to true"),
+            ("value_relation", r" \+ 1\b", " - 1", "flip +1 to -1"),
+            ("value_relation", r" - 1\b", " + 1", "flip -1 to +1"),
+            ("type_shape", r"\bSome\(", "Err(", "swap Some( to Err("),
+            ("type_shape", r"\bOk\(", "Some(", "swap Ok( to Some("),
+            ("type_shape", r"\.to_string\(\)", ".len()", "swap to_string() to len()"),
+            ("type_shape", r"\.into\(\)", ".to_string()", "swap into() to to_string()"),
         ]
         skip_re = re.compile(r"^\s*(//|/\*|\*|#|use |mod |pub struct |struct |enum |type |const |static )")
     else:  # ocaml
         rules = [
-            (r" >= ", " > ", "flip >= to >"),
-            (r" <= ", " < ", "flip <= to <"),
-            (r" <> ", " = ", "flip <> to ="),
-            (r" && ", " || ", "flip && to ||"),
-            (r" \|\| ", " && ", "flip || to &&"),
-            (r"\btrue\b", "false", "flip true to false"),
-            (r"\bfalse\b", "true", "flip false to true"),
-            (r" \+ 1\b", " - 1", "flip +1 to -1"),
-            (r" - 1\b", " + 1", "flip -1 to +1"),
-            (r"\bif not ", "if ", "drop negation in if"),
+            ("value_relation", r" >= ", " > ", "flip >= to >"),
+            ("value_relation", r" <= ", " < ", "flip <= to <"),
+            ("value_relation", r" <> ", " = ", "flip <> to ="),
+            ("value_relation", r" && ", " || ", "flip && to ||"),
+            ("value_relation", r" \|\| ", " && ", "flip || to &&"),
+            ("value_relation", r"\btrue\b", "false", "flip true to false"),
+            ("value_relation", r"\bfalse\b", "true", "flip false to true"),
+            ("value_relation", r" \+ 1\b", " - 1", "flip +1 to -1"),
+            ("value_relation", r" - 1\b", " + 1", "flip -1 to +1"),
+            ("value_relation", r"\bif not ", "if ", "drop negation in if"),
+            ("type_shape", r"\bSome ", "Error ", "swap Some to Error"),
+            ("type_shape", r"String\.length ", "String.trim ", "swap int length to string trim"),
+            ("type_shape", r"Option\.value ", "List.length ", "swap Option.value to List.length"),
+            ("type_shape", r"Json\.str ", "Json.arr ", "swap Json.str to Json.arr"),
         ]
         skip_re = re.compile(r"^\s*(\(\*|\*|type |open |module |exception |val |external )")
 
@@ -54,7 +62,7 @@ def collect_compiled_mutants(source: str, lang: str, max_mutants: int):
             break
         if skip_re.match(line) or '"' in line:
             continue
-        for pat, repl, desc in rules:
+        for category, pat, repl, desc in rules:
             if len(mutants) >= max_mutants:
                 break
             m = re.search(pat, line)
@@ -63,7 +71,13 @@ def collect_compiled_mutants(source: str, lang: str, max_mutants: int):
             new_line = line[: m.start()] + repl + line[m.end() :]
             if new_line != line:
                 code = "".join(lines[:idx] + [new_line] + lines[idx + 1 :])
-                mutants.append({"id": f"M{len(mutants)+1:03d}", "line": idx + 1, "desc": desc, "code": code})
+                mutants.append({
+                    "id": f"M{len(mutants)+1:03d}",
+                    "line": idx + 1,
+                    "category": category,
+                    "desc": desc,
+                    "code": code,
+                })
     return mutants
 
 
@@ -128,7 +142,7 @@ def analyze_compiled(repo: Path, target_rel: str, lang: str, max_mutants: int, t
             target.write_text(mut["code"])
             st, _, failed = run_once()
             if st == "compile_error":
-                compiler_rejected.append({"id": mut["id"], "line": mut["line"], "desc": mut["desc"]})
+                compiler_rejected.append({"id": mut["id"], "line": mut["line"], "category": mut["category"], "desc": mut["desc"]})
             elif st == "timeout":
                 mutant_killers[mut["id"]] = ["__TIMEOUT__"]
             elif failed:
@@ -136,7 +150,7 @@ def analyze_compiled(repo: Path, target_rel: str, lang: str, max_mutants: int, t
                 for t in failed:
                     test_kills.setdefault(t, set()).add(mut["id"])
             else:
-                surviving.append({"id": mut["id"], "line": mut["line"], "desc": mut["desc"]})
+                surviving.append({"id": mut["id"], "line": mut["line"], "category": mut["category"], "desc": mut["desc"]})
     finally:
         target.write_text(original)
         if lang == "ocaml":
@@ -157,6 +171,10 @@ def analyze_compiled(repo: Path, target_rel: str, lang: str, max_mutants: int, t
     hitting = greedy_k_cover(test_kills, set(killed_ids), k=1)
     cv = cross_validate_pruning(test_kills, killed_ids)
     total_t = max(1, len(test_kills))
+    ts_all = [m for m in mutants if m["category"] == "type_shape"]
+    vr_all = [m for m in mutants if m["category"] == "value_relation"]
+    ts_comp = sum(1 for m in compiler_rejected if m["category"] == "type_shape")
+    vr_comp = sum(1 for m in compiler_rejected if m["category"] == "value_relation")
     return {
         "language": lang,
         "target_file": target_rel,
@@ -166,6 +184,12 @@ def analyze_compiled(repo: Path, target_rel: str, lang: str, max_mutants: int, t
         "compilable_mutants": compilable,
         "mutants_killed": killed_n,
         "mutation_score_compilable": killed_n / max(1, compilable),
+        "guard_ladder": {
+            "type_shape_total": len(ts_all),
+            "type_shape_caught_by_compiler": ts_comp,
+            "value_relation_total": len(vr_all),
+            "value_relation_caught_by_compiler": vr_comp,
+        },
         "surviving_mutants": surviving,
         "unique_kill_tests": len(unique_t),
         "duplicate_kill_only_tests": len(dup_t),
