@@ -108,20 +108,47 @@ def run_suite(cwd: Path, runner: str, test_target: str, timeout: int):
     return sorted(passed | failed), failed, False
 
 
-def greedy_hitting_set(test_to_mutants: dict):
-    uncovered = set().union(*test_to_mutants.values()) if test_to_mutants else set()
+def greedy_k_cover(test_to_mutants: dict, allowed_mutants: set, k: int = 1):
+    need = {m: k for m in allowed_mutants}
     chosen = []
-    while uncovered:
-        best_test = max(
-            test_to_mutants.keys(),
-            key=lambda t: (len(test_to_mutants[t] & uncovered), t),
-        )
-        gain = test_to_mutants[best_test] & uncovered
-        if not gain:
+    chosen_set = set()
+    while any(v > 0 for v in need.values()):
+        best_t, best_gain = None, 0
+        for t in sorted(test_to_mutants.keys()):
+            if t in chosen_set:
+                continue
+            gain = sum(1 for m in test_to_mutants[t] if need.get(m, 0) > 0)
+            if gain > best_gain:
+                best_t, best_gain = t, gain
+        if best_t is None or best_gain == 0:
             break
-        chosen.append({"test": best_test, "new_kills": len(gain), "total_kills": len(test_to_mutants[best_test])})
-        uncovered -= gain
+        chosen_set.add(best_t)
+        chosen.append({"test": best_t, "new_kills": best_gain, "total_kills": len(test_to_mutants[best_t] & allowed_mutants)})
+        for m in test_to_mutants[best_t]:
+            if need.get(m, 0) > 0:
+                need[m] -= 1
     return chosen
+
+
+def cross_validate_pruning(test_kills: dict, killed_ids: list):
+    """50/50 odd-even split of killed mutants into train vs unseen held-out set."""
+    if len(killed_ids) < 4:
+        return None
+    train_ids = {m for i, m in enumerate(killed_ids) if i % 2 == 0}
+    holdout_ids = {m for i, m in enumerate(killed_ids) if i % 2 == 1}
+    total_t = max(1, len(test_kills))
+    out = {"train_killed_mutants": len(train_ids), "holdout_killed_mutants": len(holdout_ids)}
+    for k in (1, 2):
+        cover = greedy_k_cover(test_kills, train_ids, k=k)
+        kept = [x["test"] for x in cover]
+        holdout_caught = set().union(*(test_kills[t] & holdout_ids for t in kept)) if kept else set()
+        out[f"cover_{k}"] = {
+            "kept_tests": len(kept),
+            "pruned_fraction": (len(test_kills) - len(kept)) / total_t,
+            "holdout_mutants_caught": len(holdout_caught),
+            "holdout_retention_fraction": len(holdout_caught) / max(1, len(holdout_ids)),
+        }
+    return out
 
 
 def analyze(repo: Path, target_rel: str, test_target: str, runner: str, max_mutants: int, timeout: int):
@@ -160,7 +187,9 @@ def analyze(repo: Path, target_rel: str, test_target: str, runner: str, max_muta
             unique_tests.append(t)
         else:
             dup_only_tests.append(t)
-    hitting = greedy_hitting_set(test_kills)
+    all_killed = sorted(m for m, ks in mutant_killers.items() if ks and ks != ["__TIMEOUT__"])
+    hitting = greedy_k_cover(test_kills, set(all_killed), k=1)
+    cv = cross_validate_pruning(test_kills, all_killed)
     total_t = max(1, len(test_kills))
     return {
         "target_file": target_rel,
@@ -176,6 +205,7 @@ def analyze(repo: Path, target_rel: str, test_target: str, runner: str, max_muta
         "zero_kill_tests": len(zero_kill_tests),
         "minimal_hitting_set_size": len(hitting),
         "prunable_without_kill_loss_fraction": (len(test_kills) - len(hitting)) / total_t,
+        "cross_validation": cv,
         "minimal_hitting_set": hitting,
         "duplicate_kill_only_list": dup_only_tests[:30],
         "zero_kill_list": zero_kill_tests[:30],

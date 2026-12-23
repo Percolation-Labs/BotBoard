@@ -16,7 +16,7 @@ let assert_markers =
     "raises("; "assertraises"; "equal"; "fail(" ]
 
 let snapshot_markers =
-  [ "tomatchsnapshot"; "tomatchinlinesnapshot"; "assert_snapshot!"; "insta::" ]
+  [ "tomatchsnapshot"; "tomatchinlinesnapshot"; "assert_snapshot!"; "insta::"; "uv_snapshot!" ]
 
 let volatile_markers =
   [ "@pytest.mark.skip"; "@unittest.skip"; "#[ignore]"; "test.skip("; "it.skip("; "xfail" ]
@@ -49,6 +49,7 @@ let is_case_start ext line =
   else if ext = ".ml" then
     String.starts_with ~prefix:"let test_" t || Experiment_history.contains t "test_case "
   else if ext = ".rs" then t = "#[test]" || String.starts_with ~prefix:"#[tokio::test" t
+  else if ext = ".go" then String.starts_with ~prefix:"func Test" t
   else
     String.starts_with ~prefix:"test(" t || String.starts_with ~prefix:"it(" t
     || String.starts_with ~prefix:"test.skip(" t || String.starts_with ~prefix:"it.skip(" t

@@ -161,6 +161,27 @@ let extract_rust stem_index path text =
            | _ -> ());
   Hashtbl.fold (fun t () acc -> t :: acc) found []
 
+let extract_go stem_index path text =
+  let found = Hashtbl.create 8 in
+  String.split_on_char '\n' text
+  |> List.iter (fun raw ->
+         let line = String.trim raw in
+         match String.index_opt line '"' with
+         | Some i -> (
+             match String.index_from_opt line (i + 1) '"' with
+             | Some j ->
+                 let spec = String.sub line (i + 1) (j - i - 1) in
+                 let parts = String.split_on_char '/' spec |> List.rev in
+                 let key = match parts with last :: _ -> last | [] -> "" in
+                 if key <> "" then
+                   (match Hashtbl.find_opt stem_index key with
+                   | Some ts when List.length ts <= 4 ->
+                       List.iter (fun t -> if t <> path then Hashtbl.replace found t ()) ts
+                   | _ -> ())
+             | None -> ())
+         | None -> ());
+  Hashtbl.fold (fun t () acc -> t :: acc) found []
+
 let tarjan_cycles nodes edges_of =
   let index = ref 0 and stack = ref [] and cycles = ref [] in
   let on_stack = Hashtbl.create 64 and idx_map = Hashtbl.create 64 and low_map = Hashtbl.create 64 in
@@ -249,6 +270,7 @@ let extract_graph ~root ~paths ~packages ~classify =
             else if List.exists (Filename.check_suffix p) [ ".ts"; ".tsx"; ".js"; ".jsx" ] then extract_ts path_set p text
             else if Filename.check_suffix p ".py" then extract_py stem_idx p text
             else if Filename.check_suffix p ".rs" then extract_rust stem_idx p text
+            else if Filename.check_suffix p ".go" then extract_go stem_idx p text
             else []
           in
           let src_g = classify p in
