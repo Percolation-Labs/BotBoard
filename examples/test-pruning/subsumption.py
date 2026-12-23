@@ -86,7 +86,7 @@ def collect_mutants(source: str, max_mutants: int):
 
 def run_suite(cwd: Path, runner: str, test_target: str, timeout: int):
     if runner == "pytest":
-        cmd = [sys.executable, "-m", "pytest", "-v", "--tb=no", "-q", test_target]
+        cmd = [sys.executable, "-m", "pytest", "-v", "--tb=no", "--no-header", "-o", "addopts=", test_target]
     else:
         cmd = [sys.executable, "-m", "unittest", "-v", test_target]
     try:
@@ -130,6 +130,8 @@ def analyze(repo: Path, target_rel: str, test_target: str, runner: str, max_muta
     all_tests, base_fail, base_to = run_suite(repo, runner, test_target, timeout)
     if base_fail or base_to:
         raise RuntimeError(f"Baseline suite failed before mutation: {sorted(base_fail)}")
+    if not all_tests:
+        raise RuntimeError(f"No tests discovered for {test_target} with runner={runner}")
     mutants = collect_mutants(original, max_mutants)
     test_kills = {t: set() for t in all_tests}
     mutant_killers = {}
