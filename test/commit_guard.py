@@ -1,4 +1,4 @@
-"""C2 commit guard: staged paths must be held by the agent; failures never look like success."""
+"""C2 commit guard (SHARED-TREE-1): staged paths must be held by any live attempt; failures never look like success."""
 import json
 import os
 import shlex
@@ -85,7 +85,7 @@ class CommitGuard(unittest.TestCase):
         self.stage("a.txt")
         result = self.call("guard", "demo", "you")
         self.assertEqual([{"path": "a.txt", "status": "M", "module": "project",
-                           "card": "mine", "attempt": self.mine}], result["checked"])
+                           "card": "mine", "attempt": self.mine, "holder": "you"}], result["checked"])
         self.assertIn("--no-verify", result["notice"])
 
     def test_expired_lease_holds_until_another_claim_is_accepted(self):
@@ -96,15 +96,22 @@ class CommitGuard(unittest.TestCase):
         self.assertEqual("a.txt", self.call("guard", "demo", "you", now=expires + 1)["checked"][0]["path"])
         self.call("card", "claim", "demo", "mine", "other", now=expires)
         result = self.call("guard", "demo", "you", code=3, now=expires + 1)
-        self.assertIn("a.txt (M): module project, not held by you", result.stderr)
+        self.assertIn("a.txt (M): module project, not held by any live attempt", result.stderr)
 
-    def test_unheld_and_other_agents_files_are_refused(self):
+    def test_unheld_refused_and_collective_live_holder_passes(self):
+        """SHARED-TREE-1: unheld paths are refused; another live agent's staged file is committable."""
         self.stage("b.txt")
-        self.refused("b.txt (M): module project, not held by you", "bb resource acquire")
+        self.refused("b.txt (M): module project, not held by any live attempt", "bb resource acquire")
         theirs = self.claim("theirs", "other")
         self.hold("b.txt", "theirs", "other", theirs)
-        self.refused("b.txt (M): module project, held by agent other")
-        self.assertEqual("b.txt", self.call("guard", "demo", "other")["checked"][0]["path"])
+        collective = self.call("guard", "demo", "you")["checked"]
+        self.assertEqual([{"path": "b.txt", "status": "M", "module": "project",
+                           "card": "theirs", "attempt": theirs, "holder": "other"}], collective)
+        self.hold("a.txt")
+        self.stage("a.txt")
+        mixed = self.call("guard", "demo", "you")["checked"]
+        self.assertEqual({"you", "other"}, {row["holder"] for row in mixed})
+        self.assertEqual("b.txt", self.call("guard", "demo", "other")["checked"][1]["path"])
 
     def test_unmapped_new_file_is_refused(self):
         self.hold("a.txt")
@@ -115,11 +122,11 @@ class CommitGuard(unittest.TestCase):
 
     def test_deletion_and_both_rename_paths_are_refused(self):
         self.git("rm", "-q", "b.txt")
-        self.refused("b.txt (D): module project, not held by you")
+        self.refused("b.txt (D): module project, not held by any live attempt")
         self.git("reset", "-q")
         self.git("checkout", "--", "b.txt")
         self.git("mv", "b.txt", "moved.txt")
-        self.refused("2 staged path", "b.txt (R): module project, not held by you",
+        self.refused("2 staged path", "b.txt (R): module project, not held by any live attempt",
                      "moved.txt (R): not in any module")
         self.hold("b.txt")
         self.assertNotIn("b.txt (R)", self.refused("moved.txt (R)"))

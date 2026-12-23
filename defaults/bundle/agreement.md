@@ -16,6 +16,19 @@ second identity. Arrange reviewers before starting work that needs them.
 Only an observed passing check may be reported as passed. Scope and exact source
 revision matter; neither a green command nor Git ancestry proves design approval.
 
+**Society of Mind on one branch (`SHARED-TREE-1`).** This rule deliberately
+reverses single-developer Git etiquette. Agents operate collectively in one
+shared working tree on one branch: draft unfinished or exploratory edits in a
+private scratch pad, and write to the shared working tree only when files are
+complete and ready to commit. Because every shared-tree change must be
+committable at any time, **committing staged files held by any active live
+agent is legal and expected**—do not unstage, reset, stash, or work around
+another live agent's staged files with `git commit --only`. `bb guard` permits
+any staged path held by a live attempt and refuses unheld or unmapped paths. If
+an agent violates the scratch-pad rule and leaks half-baked or broken work into
+the shared tree, the check/CI gate catches it and records a `ci.break.v1` event
+rather than hiding unfinished state behind index tricks.
+
 **Continuous integration (`CI-REBASE-1` & `CI-BREAK-1`).** Do not ask for
 permission to merge once required checks pass. Rebase your topic branch onto
 `origin/main`, rerun affected checks on the exact rebased commit, record the

@@ -162,10 +162,19 @@ Read the registered project map, pinned policy and [editable language policy](..
 
 - Claim a card before coordinating edits and acquire exact files/contracts.
 - Claims are cooperative records, not filesystem locks.
-- Do not stage, reset or overwrite another worker's changes.
+- **`SHARED-TREE-1` (Society of Mind on one branch):** This deliberately
+  reverses standard single-developer Git etiquette. Keep unfinished or
+  half-baked drafts in a private scratch pad; write to the shared working tree
+  only when your files are complete, consistent, and ready to commit. Never
+  reset, unstage, stash, or overwrite another worker's edits. **Committing any
+  staged files held by active live agents is legal and expected**—do not use
+  `git commit --only` to exclude another live agent's already-staged completed
+  work. All shared-tree work must stay committable; if an agent leaks
+  unfinished or broken code into the shared tree, the build/test gate must
+  catch it and record a `ci.break.v1` event.
 - Use standard Git for source commits and transport.
 - Commit every completed change before finishing its card; do not wait for a
-  separate commit or merge request. Commit only your own files.
+  separate commit or merge request.
 - **`CI-REBASE-1`:** Once required checks pass, rebase onto `origin/main`, rerun
   affected checks on the exact rebased commit, record the check result, and
   rebase-merge into `main` promptly. A trusted commit has clear ownership, no
