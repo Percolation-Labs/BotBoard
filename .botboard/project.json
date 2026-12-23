@@ -102,6 +102,7 @@
     ],
     "studio-observatory": [
       "bin/studio/server/experiment.ml",
+      "bin/studio/server/experiment_advisor.ml",
       "bin/studio/server/experiment_analysis.ml",
       "bin/studio/server/experiment_board.ml",
       "bin/studio/server/experiment_boundaries.ml",

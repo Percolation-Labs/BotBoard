@@ -21,6 +21,17 @@ let report ~root ~commits ~usable ~no_source ~large ~labelled ~paths ~packages
     | [] -> ""
   in
   let file_sizes = structure_info.Experiment_structure.file_sizes in
+  let structure = structure_info.Experiment_structure.structure_json in
+  let promise_seams = structure_info.Experiment_structure.promise_seams_json in
+  let aging = Experiment_dynamics.aging_report ~classify ~file_sizes ~usable in
+  let interfaces = Experiment_dynamics.interface_report ~classify ~paths ~usable in
+  let concurrency = Experiment_concurrency.report ~classify ~usable in
+  let antifragility = Experiment_dynamics.antifragility_report ~classify ~usable in
+  let test_taxonomy = Experiment_tests.report ~root ~paths ~usable in
+  let recommendations =
+    Experiment_advisor.advise ~structure ~promise_seams ~latent_surfaces
+      ~concurrency ~interfaces ~test_taxonomy
+  in
   `Assoc
     [
       ("repository", `String (Filename.basename root));
@@ -49,15 +60,16 @@ let report ~root ~commits ~usable ~no_source ~large ~labelled ~paths ~packages
       ("prediction", List.assoc "predictions" measures);
       ("fix_proxy", List.assoc "fix_proxy" measures);
       ("change_locality", Experiment_locality.report ~classify ~train ~future);
-      ("structure", structure_info.Experiment_structure.structure_json);
-      ("promise_seams", structure_info.Experiment_structure.promise_seams_json);
+      ("structure", structure);
+      ("promise_seams", promise_seams);
       ("latent_surfaces", latent_surfaces);
-      ("aging", Experiment_dynamics.aging_report ~classify ~file_sizes ~usable);
-      ("interfaces", Experiment_dynamics.interface_report ~classify ~paths ~usable);
-      ("concurrency", Experiment_concurrency.report ~classify ~usable);
-      ("antifragility", Experiment_dynamics.antifragility_report ~classify ~usable);
+      ("aging", aging);
+      ("interfaces", interfaces);
+      ("concurrency", concurrency);
+      ("antifragility", antifragility);
       ("hunk_rework", hunk_rework);
-      ("test_taxonomy", Experiment_tests.report ~root ~paths ~usable);
+      ("test_taxonomy", test_taxonomy);
+      ("recommendations", recommendations);
       ("board_observability", `List []);
       ( "noise_rules",
         strings
