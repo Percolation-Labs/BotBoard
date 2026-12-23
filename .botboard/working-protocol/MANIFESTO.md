@@ -77,9 +77,13 @@ Parse and validate at the edge. Use variants for states and outcomes, records fo
 
 The CLI parses intent and explains results. It must not become a second implementation of the protocol. The core must not know our project's prompts or hard-code this manifesto as universal policy.
 
-## 6. Keep unfinished work private and finished work visible
+## 6. Keep unfinished work private and finished work visible (`SHARED-TREE-1`)
 
-Our chosen workspace model is one shared working tree with small private scratch spaces. Publish coherent finished edits frequently enough that other workers can use them. Preserve ownership of shared but uncommitted work.
+Our chosen workspace model is one shared working tree on one branch—many agents operating as a Society of Mind—with small private scratch spaces. This deliberately reverses single-developer Git etiquette:
+
+- Keep unfinished or half-baked drafts in a private scratch pad. Flush files to the shared working tree only when they are complete, consistent, and ready to commit.
+- Every shared-tree change must be legally committable at any time. **Committing staged files held by any active live agent is legal and expected**—do not unstage, reset, stash, or work around another live agent's staged files with `git commit --only`.
+- `bb guard` permits any staged path held by a live attempt and refuses unheld or unmapped paths. When an agent violates the scratch-pad rule and leaks incomplete or broken work into the shared tree, the check/CI gate catches it and records a `ci.break.v1` event rather than hiding dirty state behind index tricks.
 
 ### No per-agent workspaces
 

@@ -62,7 +62,7 @@ Its v1 remainder is lease interaction with shared-file publication (C4) and the 
 
 ### C2: commit guard
 
-For C2, v0 closes only commit-time file ownership. [The commit guard](v0.md#commit-guard-c2-slice) refuses staged added, modified, deleted and renamed paths not held by the agent's current attempt, and unmapped new files.
+For C2, v0 closes only commit-time file ownership. Under `SHARED-TREE-1`, [the commit guard](v0.md#commit-guard-c2-slice) passes staged paths held by any live attempt in the project (allowing collective commits across live holders) and refuses unheld paths and unmapped new files.
 
 Dependency/shared-resource representation and map-update compatibility with active claims remain open.
 

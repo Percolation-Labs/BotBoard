@@ -17,11 +17,9 @@ let explain project agent { path; status; reason } =
   let because =
     match reason with
     | Held _ -> "held"
-    | Not_held { module_name; holder = Some other } ->
-        "module " ^ module_name ^ ", held by agent " ^ other
-    | Not_held { module_name; holder = None } ->
-        "module " ^ module_name ^ ", not held by " ^ agent ^ "; run bb resource acquire " ^ project
-        ^ " <card> " ^ agent ^ " <attempt> file " ^ path
+    | Not_held { module_name } ->
+        "module " ^ module_name ^ ", not held by any live attempt; run bb resource acquire "
+        ^ project ^ " <card> " ^ agent ^ " <attempt> file " ^ path
     | Unmapped ->
         "not in any module of " ^ project
         ^ "; map it in .botboard/project.json and run bb project configure"
@@ -36,6 +34,7 @@ let row { path; status; reason } =
           ("module", Json.str h.module_name);
           ("card", Json.str h.card);
           ("attempt", Json.str h.attempt);
+          ("holder", Json.str h.agent);
         ]
     | Not_held _ | Unmapped -> []
   in

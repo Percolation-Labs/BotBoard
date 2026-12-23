@@ -27,7 +27,7 @@ These instructions select our working protocol locally.
 - Work in the existing shared working tree. Do not create a Git worktree, per-agent clone or branch workspace for ordinary development, review, packaging or handoff. Never create one merely to avoid coordinating edits.
   - A user explicitly requesting an isolated experiment is the exception; `try` must remain outside the default flow.
   - Disposable clones in tests may model different machines; they are test fixtures, not agent workspaces.
-- Keep unfinished edits in small private scratch files when useful. Preserve other workers' edits and unique local work. Do not reset, stash, clean or overwrite shared work to obtain a clean build.
+- **Society of Mind on one branch (`SHARED-TREE-1`).** Keep unfinished or half-baked edits in small private scratch files; write to the shared working tree only when files are complete and ready to commit. All work in the shared tree must stay committable: committing staged files held by any active live agent is legal and expected—do not unstage, reset, stash, overwrite, or sidestep a sibling's staged files with `git commit --only`. When an agent leaks incomplete or broken work into the shared tree, let the check/CI gate catch it and record `bb ci break`.
 
 ### Interfaces and size caps
 
