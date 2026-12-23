@@ -39,10 +39,15 @@ second transition.
 CI-BREAK-1 reports are accepted public messages with a `ci.break.v1` body, so
 their general event kind remains `message.sent`. Studio also counts the
 validated subtype (`rebase_conflict`, `post_rebase_fail`, `main_broken`,
-`flaky_check` or `purge_blocked`) as recorded CI break evidence. A report is an
-explicit operator observation, not automatic detection of the underlying
-failure. It does not count a rejected guard or push unless someone separately
-records an applicable break report.
+`flaky_check`, `purge_blocked`, `boundary_escape`, or `promise_breach`) as
+recorded CI break and escape evidence. `boundary_escape` and `promise_breach`
+record defects that escaped local checks or broke a cross-surface promise so
+exposure-window and antifragility queries can read them directly from board
+history. Each new claim attempt also records its starting source `base_commit`
+on the pinned holding when `HEAD` belongs to the registered source history,
+making attempt drift directly measurable without reconstructing it from
+timestamps. A break report remains an explicit observation, not automatic
+detection of the underlying failure.
 
 ## Derivable source events
 

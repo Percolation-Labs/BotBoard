@@ -217,7 +217,9 @@ let mutation store = function
   | Configure_map_purge r -> project_map ~purge:true store r
   | Agent a -> plain (Action.Agent a)
   | Create c -> plain (Action.Create c)
-  | Claim a -> plain (Action.Claim a)
+  | Claim a ->
+      let base = try Some (bound_commit store a.project "HEAD") with Fault.E _ -> None in
+      plain (Action.Claim (a, base))
   | Renew h -> work h Action.Renew
   | Wait (h, reason) -> work h (Action.Wait reason)
   | Resume h -> work h Action.Resume

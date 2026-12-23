@@ -29,7 +29,7 @@ let () =
     (Action.Agent { project = "demo"; id = "ada"; name = "Ada"; model = Some "test" })
     "agent.registered";
   check (Action.Create card) "card.created";
-  check (Action.Claim actor) "card.claimed";
+  check (Action.Claim (actor, None)) "card.claimed";
   check (Action.Work { holder; change = Action.Wait "reason" }) "card.waited";
   check (Action.Work { holder; change = Action.Resume }) "card.resumed";
   check (Action.Work { holder; change = Action.Renew }) "lease.renewed";

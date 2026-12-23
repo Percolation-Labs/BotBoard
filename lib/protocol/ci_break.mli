@@ -1,4 +1,11 @@
-type kind = Rebase_conflict | Post_rebase_fail | Main_broken | Flaky_check | Purge_blocked
+type kind =
+  | Rebase_conflict
+  | Post_rebase_fail
+  | Main_broken
+  | Flaky_check
+  | Purge_blocked
+  | Boundary_escape
+  | Promise_breach
 type entry = { kind : kind; card : string; commit : string; detail : string }
 
 val valid_kinds : string list

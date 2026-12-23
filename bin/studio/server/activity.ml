@@ -64,6 +64,8 @@ let ci_break_kind args =
                  "main_broken";
                  "flaky_check";
                  "purge_blocked";
+                 "boundary_escape";
+                 "promise_breach";
                ] -> Some kind
       | _ -> None)
   | _ -> None

@@ -22,6 +22,8 @@ let project (p : project) =
 
 let model_fields model = Option.fold ~none:[] ~some:(fun v -> [ ("model", s v) ]) model
 
+let base_commit_fields base = Option.fold ~none:[] ~some:(fun v -> [ ("base_commit", s v) ]) base
+
 let holding (h : holding) =
   o
     ([
@@ -31,6 +33,7 @@ let holding (h : holding) =
        ("policy", s (policy_name h.policy));
      ]
     @ model_fields h.model
+    @ base_commit_fields h.base_commit
     @
     match h.lease with
     | None -> []
@@ -131,6 +134,7 @@ let read_holding j =
     bundle = get "bundle" j;
     policy = policy (get "policy" j);
     lease = read_lease j;
+    base_commit = Option.map Json.string (Json.optional "base_commit" j);
   }
 
 let read_card j =

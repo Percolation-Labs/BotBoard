@@ -73,20 +73,23 @@ let create (s : Domain.t) p c title acceptance modules =
       reason = "";
     }
 
-let reclaim operation now (s : Domain.t) p c a =
+let reclaim operation now ~base_commit (s : Domain.t) p c a =
   let card = find_card s p c and proj = project s p in
   let previous = Option.fold ~none:"" ~some:(fun (h : holding) -> h.attempt) card.holding in
-  let holding = Lease.reclaim ~now ~operation ~agent:a ~model:(registered s p a).model proj card in
+  let holding =
+    Lease.reclaim ~now ~operation ~agent:a ~model:(registered s p a).model ~base_commit proj card
+  in
   save (remove_resources s p c)
     { card with status = Doing; holding = Some holding; reason = "took over " ^ previous }
 
-let claim operation now (s : Domain.t) p c a =
+let claim operation now ~base_commit (s : Domain.t) p c a =
   agent s p a;
+  Option.iter oid base_commit;
   let card = find_card s p c and proj = project s p in
   if card.status = Done then Fault.conflict "Done cards cannot be claimed";
   match Commit_guard.live card with
   | Some h when h.agent = a && not (Lease.expired ~now h) -> output s (Codec.card card)
-  | _ when card.status <> Open -> reclaim operation now s p c a
+  | _ when card.status <> Open -> reclaim operation now ~base_commit s p c a
   | _ ->
       let lease = Some (Lease.grant ~now proj) in
       let holding =
@@ -98,6 +101,7 @@ let claim operation now (s : Domain.t) p c a =
             bundle = proj.bundle;
             policy = proj.policy;
             lease;
+            base_commit;
           }
       in
       save s { card with status = Doing; holding; reason = "" }
@@ -260,7 +264,7 @@ let apply ~operation ~now action (s : Domain.t) =
       project_action ~purged s p
   | Agent a -> register_agent s a
   | Create c -> create s c.project c.card c.title c.acceptance c.modules
-  | Claim a -> claim operation now s a.project a.card a.agent
+  | Claim (a, base_commit) -> claim operation now ~base_commit s a.project a.card a.agent
   | Reopen (actor, commit, reason) ->
       let state, result = Repair.reopen s actor ~commit ~reason in
       output state result
