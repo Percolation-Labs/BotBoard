@@ -1,9 +1,9 @@
 open Experiment_types
 
 let contains text part =
+  let plen = String.length part and tlen = String.length text in
   let rec scan at =
-    at + String.length part <= String.length text
-    && (String.sub text at (String.length part) = part || scan (at + 1))
+    at + plen <= tlen && (String.sub text at plen = part || scan (at + 1))
   in
   scan 0
 
@@ -33,28 +33,49 @@ let file_path path =
          ".h";
        ]
 
+let strip_leading_nl s =
+  let len = String.length s in
+  let rec first i = if i < len && (s.[i] = '\n' || s.[i] = '\r') then first (i + 1) else i in
+  let i = first 0 in
+  if i = 0 then s else String.sub s i (len - i)
+
+let is_sha s =
+  let n = String.length s in
+  (n = 40 || n = 64)
+  && String.for_all (function '0' .. '9' | 'a' .. 'f' -> true | _ -> false) s
+
+let parse_stat token =
+  let s = strip_leading_nl token in
+  match String.split_on_char '\t' s with
+  | [ add_s; del_s; path ] when path <> "" && file_path path ->
+      let added = Option.value ~default:0 (int_of_string_opt add_s) in
+      let deleted = Option.value ~default:0 (int_of_string_opt del_s) in
+      Some { path; added; deleted }
+  | _ -> None
+
 let parse raw =
   let fields = String.split_on_char '\000' raw in
+  let rec take_stats acc = function
+    | [] -> (List.rev acc, [])
+    | "" :: rest -> (List.rev acc, rest)
+    | token :: rest ->
+        let clean = strip_leading_nl token in
+        if is_sha clean && not (String.contains clean '\t') then
+          (List.rev acc, token :: rest)
+        else
+          let acc = match parse_stat token with Some st -> st :: acc | None -> acc in
+          take_stats acc rest
+  in
   let rec loop rows = function
-    | sha :: date :: subject :: paths :: rest
-      when String.length sha = 40 || String.length sha = 64 ->
-        let first =
-          if String.starts_with ~prefix:"\n" paths then
-            String.sub paths 1 (String.length paths - 1)
-          else paths
-        in
-        let rec take acc = function
-          | "" :: more -> (List.rev acc, more)
-          | path :: more -> take (path :: acc) more
-          | [] -> (List.rev acc, [])
-        in
-        let files, rest = take [ first ] rest in
-        let files =
-          List.filter (fun path -> path <> "" && file_path path) files
-        in
-        loop ({ sha; date; subject; files } :: rows) rest
-    | _ :: rest -> loop rows rest
-    | [] -> List.rev rows
+    | raw_sha :: ts_s :: date :: subject :: rest ->
+        let sha = strip_leading_nl raw_sha in
+        if is_sha sha then
+          let timestamp = Option.value ~default:0 (int_of_string_opt ts_s) in
+          let stats, next = take_stats [] rest in
+          let files = List.map (fun st -> st.path) stats in
+          loop ({ sha; timestamp; date; subject; files; stats } :: rows) next
+        else loop rows (ts_s :: date :: subject :: rest)
+    | _ -> List.rev rows
   in
   loop [] fields
 

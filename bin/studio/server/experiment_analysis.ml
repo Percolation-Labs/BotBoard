@@ -1,81 +1,6 @@
 open Experiment_types
-open Yojson.Safe.Util
 
-let package_manifests root paths =
-  let manifests =
-    List.filter (fun p -> Filename.basename p = "Cargo.toml") paths
-  in
-  List.filter_map
-    (fun path ->
-      try
-        let text =
-          In_channel.with_open_text
-            (Filename.concat root path)
-            In_channel.input_all
-        in
-        let section = ref "" and name = ref None and deps = ref [] in
-        String.split_on_char '\n' text
-        |> List.iter (fun line ->
-            let line = String.trim line in
-            if String.starts_with ~prefix:"[" line then section := line
-            else if
-              !section = "[package]" && String.starts_with ~prefix:"name" line
-            then
-              match String.split_on_char '=' line with
-              | _ :: value :: _ ->
-                  name :=
-                    Some
-                      (String.trim value |> String.split_on_char ' ' |> List.hd)
-              | _ -> ()
-            else if
-              List.mem !section
-                [
-                  "[dependencies]"; "[dev-dependencies]"; "[build-dependencies]";
-                ]
-            then
-              match String.split_on_char '=' line with
-              | key :: _ -> deps := String.trim key :: !deps
-              | _ -> ());
-        let clean_name value =
-          let value = String.trim value in
-          if String.length value > 1 && value.[0] = '"' then
-            String.sub value 1 (String.length value - 2)
-          else value
-        in
-        Option.map
-          (fun package ->
-            ( clean_name package,
-              Filename.dirname path,
-              List.sort_uniq String.compare !deps ))
-          !name
-      with Sys_error _ -> None)
-    manifests
-
-let project_modules root paths =
-  let config = Filename.concat root ".botboard/project.json" in
-  if not (Sys.file_exists config) then []
-  else
-    try
-      let json = Yojson.Safe.from_file config in
-      member "modules" json |> to_assoc
-      |> List.filter_map (fun (name, files) ->
-          let source_files =
-            (match files with `List rows -> rows | _ -> [])
-            |> List.filter_map (function `String path -> Some path | _ -> None)
-            |> List.filter (fun path -> List.mem path paths)
-          in
-          if source_files = [] then None
-          else Some (name, "\000" ^ String.concat "\000" source_files ^ "\000", []))
-    with _ -> []
-
-let package_for packages path =
-  packages
-  |> List.find_map (fun (name, root, _) ->
-      if String.starts_with ~prefix:"\000" root then
-        (if List.mem path (String.split_on_char '\000' root) then Some name else None)
-      else if root = "." || String.starts_with ~prefix:(root ^ "/") path then
-        Some name
-      else None)
+let package_for packages = Experiment_boundaries.make_classifier packages
 
 let package_link packages left right =
   let deps name =
@@ -84,8 +9,8 @@ let package_link packages left right =
   in
   left = right || List.mem right (deps left) || List.mem left (deps right)
 
-let package_match packages (a, b) =
-  match (package_for packages a, package_for packages b) with
+let package_match packages classify (a, b) =
+  match (classify a, classify b) with
   | Some left, Some right -> package_link packages left right
   | _ -> false
 
@@ -114,7 +39,7 @@ let file_frequency commits =
     commits;
   Hashtbl.fold (fun path count rows -> (path, count) :: rows) counts []
 
-let package_candidates packages paths =
+let package_candidates packages classify paths =
   let counts = Hashtbl.create 128 in
   List.iter
     (fun path ->
@@ -122,7 +47,7 @@ let package_candidates packages paths =
         (fun name ->
           Hashtbl.replace counts name
             (1 + Option.value ~default:0 (Hashtbl.find_opt counts name)))
-        (package_for packages path))
+        (classify path))
     paths;
   let rows =
     Hashtbl.fold (fun name count acc -> (name, count) :: acc) counts []
@@ -149,11 +74,10 @@ let prediction predicted future predicate =
     ]
 
 let touches commits paths =
-  let paths = List.sort_uniq String.compare paths in
+  let set = Hashtbl.create (max 16 (List.length paths)) in
+  List.iter (fun p -> Hashtbl.replace set p ()) paths;
   let hit =
-    List.filter
-      (fun c -> List.exists (fun file -> List.mem file paths) c.files)
-      commits
+    List.filter (fun c -> List.exists (Hashtbl.mem set) c.files) commits
     |> List.length
   in
   `Assoc
@@ -163,17 +87,16 @@ let touches commits paths =
       ("fraction", `Float (float hit /. float (max 1 (List.length commits))));
     ]
 
-let model_predictions packages paths train future =
+let model_predictions packages classify paths train future =
   let train_pairs = pair_counts train in
+  let train_tbl = Hashtbl.create (max 64 (List.length train_pairs)) in
+  List.iter (fun (pair, n) -> Hashtbl.replace train_tbl pair n) train_pairs;
   let future_pairs = pair_counts future |> List.map fst in
   let strong = List.filter (fun (_, n) -> n >= 3) train_pairs in
   let boundary_pair (a, b) =
-    if packages = [] then
-      Some (Experiment_history.dir a <> Experiment_history.dir b)
-    else
-      match (package_for packages a, package_for packages b) with
-      | Some left, Some right -> Some (left <> right)
-      | _ -> None
+    match (classify a, classify b) with
+    | Some left, Some right -> Some (left <> right)
+    | _ -> None
   in
   let cross = List.filter (fun (pair, _) -> boundary_pair pair = Some true) strong in
   let classified =
@@ -208,20 +131,22 @@ let model_predictions packages paths train future =
     |> List.sort (fun (_, a) (_, b) -> compare b a)
     |> List.take busy_count |> List.map fst
   in
+  let busiest_set = Hashtbl.create (max 16 busy_count) in
+  List.iter (fun p -> Hashtbl.replace busiest_set p ()) busiest;
   let map =
     prediction (List.length strong) future_pairs (fun pair ->
-        Option.value ~default:0 (List.assoc_opt pair train_pairs) >= 3)
+        Option.value ~default:0 (Hashtbl.find_opt train_tbl pair) >= 3)
   in
   let busy =
     prediction
       (busy_count * (busy_count - 1) / 2)
       future_pairs
-      (fun (a, b) -> List.mem a busiest && List.mem b busiest)
+      (fun (a, b) -> Hashtbl.mem busiest_set a && Hashtbl.mem busiest_set b)
   in
   let cargo =
     prediction
-      (package_candidates packages paths)
-      future_pairs (package_match packages)
+      (package_candidates packages classify paths)
+      future_pairs (package_match packages classify)
   in
   let linked_files = List.concat_map (fun ((a, b), _) -> [ a; b ]) cross in
   let fix_commits =
