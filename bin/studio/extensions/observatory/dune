@@ -1,0 +1,3 @@
+(library
+ (name studio_observatory)
+ (libraries lwt lwt.unix unix yojson))

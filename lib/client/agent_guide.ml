@@ -78,6 +78,45 @@ let model_declaration (state : t) project agent =
       command [ "bb"; "agent"; "register"; project; agent; a.name; "--model"; "<model/version>" ] );
   ]
 
+let active_peers (state : t) project agent =
+  let held_files card attempt =
+    List.filter_map
+      (fun (r : resource) ->
+        if r.project = project && r.kind = File && r.card = card && r.attempt = attempt then
+          Some r.name
+        else None)
+      state.resources
+  in
+  state.cards
+  |> List.filter_map (fun (c : card) ->
+      if c.project <> project then None
+      else
+        match Commit_guard.live c with
+        | Some h when h.agent <> agent ->
+            Some
+              (Json.obj
+                 [
+                   ("card", Json.str c.id);
+                   ("agent", Json.str h.agent);
+                   ("attempt", Json.str h.attempt);
+                   ("status", Json.str (state_name c.status));
+                   ("modules", strings c.modules);
+                   ("base_commit", Option.fold ~none:`Null ~some:Json.str h.base_commit);
+                   ("files", strings (held_files c.id h.attempt));
+                 ])
+        | _ -> None)
+
+let recent_ci_breaks (state : t) project =
+  state.messages
+  |> List.filter_map (fun (m : message) ->
+      if m.project <> project || not (Ci_break.is_ci_break m.text) then None
+      else
+        try Some (Ci_break.json ~operation:m.id ~actor:m.actor (Ci_break.parse m.text))
+        with Fault.E _ -> None)
+  |> List.rev
+  |> List.filteri (fun i _ -> i < 10)
+  |> List.rev
+
 let describe ~authority ~board_commit ~now (state : t) ~project ~agent =
   let selected =
     match List.find_opt (fun (p : project) -> p.id = project) state.projects with
@@ -102,6 +141,8 @@ let describe ~authority ~board_commit ~now (state : t) ~project ~agent =
        ("agent", Json.str agent);
        ("project_instructions", rules selected.bundle);
        ("work", Json.arr (List.map (fun (c, h) -> work now selected c h) assignments));
+       ("active_peers", Json.arr (active_peers state project agent));
+       ("recent_ci_breaks", Json.arr (recent_ci_breaks state project));
        ("messages", Json.arr (List.map Codec.message recent));
        ("message_count", `Int (List.length messages));
        ("message_history", command [ "bb"; "message"; "list"; project ]);

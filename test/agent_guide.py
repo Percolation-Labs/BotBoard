@@ -130,6 +130,26 @@ class Guide(unittest.TestCase):
         self.assertIn(b"20 of 23", pretty)
         self.assertIn(result["messages"][-1]["id"].encode(), pretty)
 
+    def test_active_peers_and_recent_ci_breaks(self):
+        self.call("card", "create", "demo", "peer-work", "Peer work", "Done", "project")
+        peer_attempt = self.call("card", "claim", "demo", "peer-work", "other")["operation_id"]
+        self.call("resource", "acquire", "demo", "peer-work", "other", peer_attempt, "file", "AGENTS.md")
+        head = self.git("rev-parse", "HEAD").decode().strip()
+        self.call("ci", "break", "demo", "promise_breach", "peer-work", "other", head,
+                  "burst window refill exceeded capacity")
+        guide = self.guide()
+        self.assertEqual(1, len(guide["active_peers"]))
+        peer = guide["active_peers"][0]
+        self.assertEqual("other", peer["agent"])
+        self.assertEqual("peer-work", peer["card"])
+        self.assertEqual(head, peer["base_commit"])
+        self.assertEqual(["AGENTS.md"], peer["files"])
+        self.assertEqual(1, len(guide["recent_ci_breaks"]))
+        brk = guide["recent_ci_breaks"][0]
+        self.assertEqual("promise_breach", brk["kind"])
+        self.assertEqual("peer-work", brk["card"])
+        self.assertEqual(head, brk["commit"])
+
 
 if __name__ == "__main__":
     unittest.main()

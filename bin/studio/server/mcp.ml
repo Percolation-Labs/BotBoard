@@ -40,6 +40,15 @@ let request_id () =
 let catalog_path = ref "dist/mcp-tools.json"
 let configure ~assets = catalog_path := Filename.concat assets "mcp-tools.json"
 
+let parse_modules args =
+  match member "modules" args with
+  | `Assoc pairs when pairs <> [] ->
+      List.map
+        (fun (name, files) ->
+          (name, to_list files |> List.map to_string))
+        pairs
+  | _ -> raise (Studio_observatory.Invalid "Expected non-empty modules object mapping surface names to file lists.")
+
 let invoke s name args =
   match name with
   | "get_view" ->
@@ -50,6 +59,15 @@ let invoke s name args =
       let hits = Catalog.search s.items (String.trim (arg "query" args)) in
       Lwt.return (Compact.lookup s "items" (List.map Catalog.json hits))
   | "history" -> Lwt.return (history s args)
+  | "analyze_surfaces" ->
+      let rev = match String.trim (arg "revision" args) with "" -> "HEAD" | r -> r in
+      let+ report = Studio_observatory.analyze_local ~revision:rev "." in
+      encoded report
+  | "simulate_surface_map" ->
+      let rev = match String.trim (arg "revision" args) with "" -> "HEAD" | r -> r in
+      let modules = parse_modules args in
+      let+ report = Studio_observatory.simulate_map ~revision:rev ~modules "." in
+      encoded report
   | _ ->
       let action = match name with
         | "switch_context" -> "context"
@@ -66,7 +84,7 @@ let run s name args =
     (fun exn ->
       let message = match exn with
         | Session.Reject (409,why) -> "Conflict. " ^ why
-        | Session.Reject (_,why) | Repository.Invalid why -> why
+        | Session.Reject (_,why) | Repository.Invalid why | Studio_observatory.Invalid why -> why
         | Type_error _ -> "Invalid tool arguments."
         | _ -> "Studio unavailable. Check the view and any effects before retrying."
       in Lwt.return (Tool.error_text (Compact.clip 3900 message)))

@@ -129,6 +129,24 @@ export function createBridge(studio: Studio) {
     description: "Return commits and total without moving focus. Combine agent, path and date filters. Use show with an exact returned ID.",
     inputSchema: historyFilters, annotations: { readOnlyHint: true },
   }, (filters) => reply(() => history(studio, filters)));
+  server.registerTool("analyze_surfaces", {
+    description: "Studio Observatory extension (read-only): return objective Git co-change, latent surface clustering, unimported seams, Touch Gini, concurrency replay, hunk rework, and test taxonomy facts so an agent can combine code reading with factual checks.",
+    inputSchema: z.strictObject({
+      revision: z.string().min(1).max(128).optional().describe("Git revision or SHA to analyze. Defaults to HEAD."),
+    }), annotations: { readOnlyHint: true },
+  }, () => reply(() => {
+    throw new StudioError("Observatory extension checks require the Studio HTTP service.");
+  }));
+  server.registerTool("simulate_surface_map", {
+    description: "Studio Observatory extension (read-only): counterfactually replay Git history under a candidate .botboard/project.json modules map without editing repository files, returning locality, declared vs latent modularity, unimported seams, and W=2/W=5 collision facts.",
+    inputSchema: z.strictObject({
+      modules: z.record(z.string().min(1).max(64), z.array(z.string().min(1)).min(1))
+        .describe("Candidate surface map matching .botboard/project.json modules: { surface_name: [relative_paths...] }."),
+      revision: z.string().min(1).max(128).optional().describe("Git revision or SHA to replay. Defaults to HEAD."),
+    }), annotations: { readOnlyHint: true },
+  }, () => reply(() => {
+    throw new StudioError("Observatory extension checks require the Studio HTTP service.");
+  }));
   commands(server, studio);
   return server;
 }

@@ -153,10 +153,18 @@ Read the registered project map, pinned policy and [editable language policy](..
   Otherwise use `bb board status` and `bb message list <project>`.
 - Read the manifest at the reported pinned bundle and follow its entrypoints
   for the surface you are changing.
-- Use the briefing's card acceptance, file scope and exact attempt IDs; refresh
-  after coordination changes.
+- Use the briefing's card acceptance, file scope, active peers, recent
+  `ci_breaks`, and exact attempt IDs; refresh after coordination changes.
 - Its recent messages are history, not an approval queue.
 - Project-specific choices stay in these editable policies, not in the client.
+- **Opening an existing project:** combine your own code reading with Studio's
+  read-only Observatory extension checks (`analyze_surfaces` and
+  `simulate_surface_map`) to inspect latent co-change clusters, unimported
+  seams, and hotspots. Use your own judgment to define module boundaries,
+  validate a candidate `.botboard/project.json` with `simulate_surface_map`,
+  and apply it with `bb project configure`. When an edit changes a public
+  contract, declare it explicitly via `bb resource acquire ... contract` and
+  `interface-workflow.md` rather than relying on automated heuristics.
 
 ## Claims and edits
 
