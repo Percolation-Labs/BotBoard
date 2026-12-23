@@ -68,7 +68,7 @@ let process ?(timeout = 30.) ?cwd args =
           invalid
             "Git could not read this repository. Check the URL and try again.")
 
-let analysis ?(revision = "HEAD") root =
+let analysis ?(revision = "HEAD") ?map_file root =
   let* raw =
     process ~timeout:120. ~cwd:root
       [
@@ -90,7 +90,7 @@ let analysis ?(revision = "HEAD") root =
     String.split_on_char '\000' tree |> List.filter Experiment_history.file_path
   in
   let packages, boundary_basis, dependency_basis =
-    Experiment_boundaries.detect root paths
+    Experiment_boundaries.detect ?map_file root paths
   in
   let classify = Experiment_boundaries.make_classifier packages in
   let usable, no_source, large, labelled =
@@ -127,11 +127,11 @@ let with_boards root report =
         :: List.remove_assoc "board_observability" fields)
   | _ -> report
 
-let analyze_local ?(revision = "HEAD") root =
-  let* report = analysis ~revision root in
+let analyze_local ?(revision = "HEAD") ?map_file root =
+  let* report = analysis ~revision ?map_file root in
   with_boards root report
 
-let clone_locked ~refresh url =
+let clone_locked ~refresh ?map_file url =
   let owner, repo = url_parts url in
   let canonical = "https://github.com/" ^ owner ^ "/" ^ repo ^ ".git" in
   let path =
@@ -199,7 +199,7 @@ let clone_locked ~refresh url =
         in
         Lwt.return refname
   in
-  let* report = analysis ~revision path in
+  let* report = analysis ~revision ?map_file path in
   let+ boards = Experiment_board.read path in
   match report with
   | `Assoc fields ->
@@ -211,5 +211,5 @@ let clone_locked ~refresh url =
   | _ -> report
 
 let clone_lock = Lwt_mutex.create ()
-let clone ?(refresh = false) url =
-  Lwt_mutex.with_lock clone_lock (fun () -> clone_locked ~refresh url)
+let clone ?(refresh = false) ?map_file url =
+  Lwt_mutex.with_lock clone_lock (fun () -> clone_locked ~refresh ?map_file url)

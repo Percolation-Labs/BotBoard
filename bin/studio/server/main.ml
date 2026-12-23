@@ -52,11 +52,15 @@ let () =
   | "--analyze" :: target :: rest ->
       let revision = option "--revision" "HEAD" rest in
       let refresh = List.mem "--refresh" rest in
+      let map_file =
+        let m = option "--map" "" rest in
+        if m = "" then None else Some m
+      in
       let report =
         Lwt_main.run
           (if String.starts_with ~prefix:"https://" target then
-             Experiment.clone ~refresh target
-           else Experiment.analyze_local ~revision target)
+             Experiment.clone ~refresh ?map_file target
+           else Experiment.analyze_local ~revision ?map_file target)
       in
       print_endline (Yojson.Safe.pretty_to_string report);
       exit 0

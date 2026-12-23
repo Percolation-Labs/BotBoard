@@ -13,8 +13,7 @@ let is_interface_file path =
   || base = "types.ts" || base = "index.d.ts" || base = "__init__.py"
   || (String.starts_with ~prefix:"protocol/" path && Filename.check_suffix base ".md")
 
-let project_modules root paths =
-  let config = Filename.concat root ".botboard/project.json" in
+let project_modules_from config paths =
   if not (Sys.file_exists config) then []
   else
     try
@@ -31,6 +30,9 @@ let project_modules root paths =
              if source_files = [] then None
              else Some (name, "\000" ^ String.concat "\000" source_files ^ "\000", []))
     with _ -> []
+
+let project_modules root paths =
+  project_modules_from (Filename.concat root ".botboard/project.json") paths
 
 let clean_quotes value =
   let value = String.trim value in
@@ -133,38 +135,72 @@ let python_packages paths =
       Hashtbl.fold (fun dir () acc -> (dir, dir, []) :: acc) groups []
       |> List.sort (fun (_, a, _) (_, b, _) -> compare (String.length b) (String.length a))
 
-let detect root paths =
-  let mapped = project_modules root paths in
-  if mapped <> [] then
-    ( mapped,
-      "BotBoard declared module map",
-      "Module ownership only; static imports are extracted separately" )
+let dir_packages ~ext paths =
+  let matching = List.filter (fun p -> List.exists (Filename.check_suffix p) ext) paths in
+  if List.length matching < 3 then []
   else
-    let cargo = cargo_manifests root paths in
-    if List.length cargo >= 2 then
-      ( cargo,
-        "Cargo package and direct dependency boundaries",
-        "Cargo dependency keys; target-specific dependency tables are not resolved" )
+    let groups = Hashtbl.create 32 in
+    List.iter
+      (fun path ->
+        let parts = String.split_on_char '/' path in
+        let root_dir =
+          match parts with
+          | ("src" | "packages") :: pkg :: sub :: _ :: _ -> List.hd parts ^ "/" ^ pkg ^ "/" ^ sub
+          | ("src" | "packages") :: pkg :: _ :: _ -> List.hd parts ^ "/" ^ pkg
+          | pkg :: sub :: _ :: _ when pkg <> "tests" && pkg <> "test" -> pkg ^ "/" ^ sub
+          | pkg :: _ :: _ -> pkg
+          | _ -> "."
+        in
+        Hashtbl.replace groups root_dir ())
+      matching;
+    if Hashtbl.length groups < 2 then []
     else
-      let dune = dune_packages root paths in
-      if List.length dune >= 2 then
-        ( dune,
-          "OCaml Dune library and executable boundaries",
-          "Dune library declarations and static module imports" )
-      else if cargo <> [] then
-        ( cargo,
-          "Cargo package and direct dependency boundaries",
-          "Cargo dependency keys" )
+      Hashtbl.fold (fun dir () acc -> (dir, dir, []) :: acc) groups []
+      |> List.sort (fun (_, a, _) (_, b, _) -> compare (String.length b) (String.length a))
+
+let detect ?map_file root paths =
+  match map_file with
+  | Some custom ->
+      let mapped = project_modules_from custom paths in
+      if mapped = [] then
+        raise (Experiment_types.Invalid ("Counterfactual map matched zero repository source files: " ^ custom));
+      ( mapped,
+        "Counterfactual BotBoard module map (" ^ Filename.basename custom ^ ")",
+        "Counterfactual module ownership; static imports extracted separately" )
+  | None ->
+      let mapped = project_modules root paths in
+      if mapped <> [] then
+        ( mapped,
+          "BotBoard declared module map",
+          "Module ownership only; static imports are extracted separately" )
       else
-        let py = python_packages paths in
-        if py <> [] then
-          ( py,
-            "Python package directory boundaries",
-            "Static Python import edges" )
+        let cargo = cargo_manifests root paths in
+        if List.length cargo >= 2 then
+          ( cargo,
+            "Cargo package and direct dependency boundaries",
+            "Cargo dependency keys; target-specific dependency tables are not resolved" )
         else
-          ( [],
-            "top-level directories",
-            "Static source import edges where supported" )
+          let dune = dune_packages root paths in
+          if List.length dune >= 2 then
+            ( dune,
+              "OCaml Dune library and executable boundaries",
+              "Dune library declarations and static module imports" )
+          else if cargo <> [] then
+            ( cargo, "Cargo package and direct dependency boundaries", "Cargo dependency keys" )
+          else
+            let go = dir_packages ~ext:[ ".go" ] paths in
+            if go <> [] then
+              ( go, "Go package directory boundaries", "Static Go import edges" )
+            else
+              let ts = dir_packages ~ext:[ ".ts"; ".tsx" ] paths in
+              if ts <> [] then
+                ( ts, "TypeScript package directory boundaries", "Static TypeScript import edges" )
+              else
+                let py = python_packages paths in
+                if py <> [] then
+                  ( py, "Python package directory boundaries", "Static Python import edges" )
+                else
+                  ( [], "top-level directories", "Static source import edges where supported" )
 
 let make_classifier packages =
   let exact = Hashtbl.create 256 in
