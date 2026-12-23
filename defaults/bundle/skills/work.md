@@ -190,7 +190,8 @@ Read the registered project map, pinned policy and [editable language policy](..
   against that exact rebased commit. Failed or unknown checks stay local until
   resolved. Never force-push `main`.
 - **`CI-BREAK-1`:** If rebase-CI breaks (`rebase_conflict`, `post_rebase_fail`,
-  `main_broken`, `flaky_check`, or `purge_blocked`), emit
+  `main_broken`, `flaky_check`, `purge_blocked`, `boundary_escape`, or
+  `promise_breach`), emit
   `bb ci break PROJECT KIND CARD AGENT COMMIT DETAIL` immediately so the break
   is recorded durably on the board and visible in `bb ci breaks` and
   `bb board audit`.

@@ -112,6 +112,12 @@ class CommitGuard(unittest.TestCase):
         mixed = self.call("guard", "demo", "you")["checked"]
         self.assertEqual({"you", "other"}, {row["holder"] for row in mixed})
         self.assertEqual("b.txt", self.call("guard", "demo", "other")["checked"][1]["path"])
+        pretty = subprocess.run([BB, "--pretty", "--color", "never", "guard", "demo", "you"],
+                                cwd=self.repo, capture_output=True, text=True, check=True).stdout
+        self.assertIn("a.txt", pretty)
+        self.assertIn("@you", pretty)
+        self.assertIn("b.txt", pretty)
+        self.assertIn("@other", pretty)
 
     def test_unmapped_new_file_is_refused(self):
         self.hold("a.txt")

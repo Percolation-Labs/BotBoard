@@ -49,3 +49,24 @@ let audit ~color j =
   ^ "\n  " ^ p "2" "reviewers  " ^ p "0" reviewers ^ "\n  " ^ p "2" "events  "
   ^ p "0" (string_of_int (List.length (rows (get "events" j))))
   ^ breaks_line ^ retracted_line ^ "\n"
+
+let guard ~color j =
+  let p = Terminal.paint color in
+  let item row =
+    "  "
+    ^ p "32" (value "status" row)
+    ^ "  "
+    ^ p "0" (value "path" row)
+    ^ "  "
+    ^ p "2" (value "module" row ^ " · " ^ value "card" row ^ " · @" ^ value "holder" row)
+  in
+  let checked = List.map item (rows (get "checked" j)) in
+  let body =
+    if checked = [] then "  " ^ p "2" "No staged changes" else String.concat "\n" checked
+  in
+  p "32" ("✓ Guard passed · " ^ value "project" j ^ " / " ^ value "agent" j)
+  ^ "\n  "
+  ^ p "2" (value "authority" j ^ " · " ^ Terminal.short (value "board_commit" j))
+  ^ "\n\n" ^ body ^ "\n\n  "
+  ^ p "2" (value "notice" j)
+  ^ "\n"

@@ -1,3 +1,7 @@
+val ensure_local_excludes : unit -> unit
+(** Idempotently add local Studio runtime files (`/.studio-log`, `/.studio-token`) to the active
+    repository's `.git/info/exclude` without modifying tracked `.gitignore`. *)
+
 val run : operation:string option -> string list -> Json.t option
 (** CLI scaffold adapter. Defaults create a project, editable instructions and a mapped offline
     replay script that the client never executes; --bare retains board-only initialization. Existing

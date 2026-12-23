@@ -40,7 +40,8 @@ ownership conflicts, secrets and destructive changes stay local until resolved.
 Never force-push `main`; rebasing applies to your unmerged branch before
 integration. Whenever aggressive rebase-CI breaks, record a durable `ci.break.v1`
 event with `bb ci break PROJECT KIND CARD AGENT COMMIT DETAIL` (`rebase_conflict`,
-`post_rebase_fail`, `main_broken`, `flaky_check`, or `purge_blocked`) so the
+`post_rebase_fail`, `main_broken`, `flaky_check`, `purge_blocked`,
+`boundary_escape`, or `promise_breach`) so the
 failure mode stays queryable in `bb ci breaks` and `bb board audit`.
 
 **One way to do a thing (`PURGE-1`).** Purging is mandatory. When a replacement
