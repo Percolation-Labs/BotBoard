@@ -76,8 +76,8 @@ let analysis ?(revision = "HEAD") root =
         "--first-parent";
         "--no-renames";
         "-z";
-        "--pretty=format:%H%x00%aI%x00%s%x00";
-        "--name-only";
+        "--pretty=format:%H%x00%at%x00%aI%x00%s%x00";
+        "--numstat";
         revision;
       ]
   in
@@ -89,25 +89,10 @@ let analysis ?(revision = "HEAD") root =
   let paths =
     String.split_on_char '\000' tree |> List.filter Experiment_history.file_path
   in
-  let mapped = Experiment_analysis.project_modules root paths in
   let packages, boundary_basis, dependency_basis =
-    if mapped <> [] then
-      ( mapped,
-        "BotBoard declared module map",
-        "Module ownership only; no dependency edges are declared in the project map" )
-    else
-      let packages =
-        Experiment_analysis.package_manifests root paths
-        |> List.sort (fun (_, a, _) (_, b, _) ->
-            compare (String.length b) (String.length a))
-      in
-      ( packages,
-        (if packages = [] then "top-level directories"
-         else "Cargo package and direct dependency boundaries"),
-        (if packages = [] then "unavailable"
-         else
-           "Cargo dependency keys; target-specific dependency tables are not resolved") )
+    Experiment_boundaries.detect root paths
   in
+  let classify = Experiment_boundaries.make_classifier packages in
   let usable, no_source, large, labelled =
     Experiment_analysis.split_commits commits
   in
@@ -118,10 +103,33 @@ let analysis ?(revision = "HEAD") root =
   let train, future =
     List.partition (fun commit -> commit.Experiment_types.date < cutoff) usable
   in
+  let all_pairs = Experiment_analysis.pair_counts usable in
+  let strong_all = List.filter (fun (_, n) -> n >= 3) all_pairs in
+  let structure_info =
+    Experiment_structure.analyze ~root ~paths ~packages ~classify ~usable ~strong_pairs:strong_all
+  in
+  let latent_surfaces = Experiment_surfaces.report ~classify ~all_pairs in
+  let* hunk_rework =
+    Experiment_rework.analyze ~root ~revision ~classify
+      ~file_sizes:structure_info.Experiment_structure.file_sizes
+  in
   Lwt.return
     (Experiment_summary.report ~root ~commits ~usable ~no_source ~large
-       ~labelled ~paths ~packages ~boundary_basis ~dependency_basis ~cutoff ~train
-       ~future)
+       ~labelled ~paths ~packages ~classify ~boundary_basis ~dependency_basis
+       ~cutoff ~train ~future ~structure_info ~latent_surfaces ~hunk_rework)
+
+let with_boards root report =
+  let+ boards = Experiment_board.read root in
+  match report with
+  | `Assoc fields ->
+      `Assoc
+        (("board_observability", boards)
+        :: List.remove_assoc "board_observability" fields)
+  | _ -> report
+
+let analyze_local ?(revision = "HEAD") root =
+  let* report = analysis ~revision root in
+  with_boards root report
 
 let clone_locked ~refresh url =
   let owner, repo = url_parts url in
@@ -198,7 +206,8 @@ let clone_locked ~refresh url =
       `Assoc
         (("repository", `String (owner ^ "/" ^ repo))
         :: ("board_observability", boards)
-        :: List.remove_assoc "repository" fields)
+        :: List.remove_assoc "repository"
+             (List.remove_assoc "board_observability" fields))
   | _ -> report
 
 let clone_lock = Lwt_mutex.create ()

@@ -3,9 +3,10 @@ open Yojson.Safe.Util
 let strings rows = `List (List.map (fun value -> `String value) rows)
 
 let report ~root ~commits ~usable ~no_source ~large ~labelled ~paths ~packages
-    ~boundary_basis ~dependency_basis ~cutoff ~train ~future =
+    ~classify ~boundary_basis ~dependency_basis ~cutoff ~train ~future
+    ~structure_info ~latent_surfaces ~hunk_rework =
   let measures =
-    Experiment_analysis.model_predictions packages paths train future
+    Experiment_analysis.model_predictions packages classify paths train future
     |> to_assoc
   in
   let strong = List.assoc "strong" measures
@@ -19,6 +20,7 @@ let report ~root ~commits ~usable ~no_source ~large ~labelled ~paths ~packages
     | commit :: _ -> commit.Experiment_types.sha
     | [] -> ""
   in
+  let file_sizes = structure_info.Experiment_structure.file_sizes in
   `Assoc
     [
       ("repository", `String (Filename.basename root));
@@ -46,7 +48,16 @@ let report ~root ~commits ~usable ~no_source ~large ~labelled ~paths ~packages
       ("future_pair_count", List.assoc "future_pairs" measures);
       ("prediction", List.assoc "predictions" measures);
       ("fix_proxy", List.assoc "fix_proxy" measures);
-      ("change_locality", Experiment_locality.report ~packages ~train ~future);
+      ("change_locality", Experiment_locality.report ~classify ~train ~future);
+      ("structure", structure_info.Experiment_structure.structure_json);
+      ("promise_seams", structure_info.Experiment_structure.promise_seams_json);
+      ("latent_surfaces", latent_surfaces);
+      ("aging", Experiment_dynamics.aging_report ~classify ~file_sizes ~usable);
+      ("interfaces", Experiment_dynamics.interface_report ~classify ~paths ~usable);
+      ("concurrency", Experiment_concurrency.report ~classify ~usable);
+      ("antifragility", Experiment_dynamics.antifragility_report ~classify ~usable);
+      ("hunk_rework", hunk_rework);
+      ("board_observability", `List []);
       ( "noise_rules",
         strings
           [

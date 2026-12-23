@@ -48,6 +48,19 @@ let rec watch s =
 
 let () =
   let args = Array.to_list Sys.argv |> List.tl in
+  (match args with
+  | "--analyze" :: target :: rest ->
+      let revision = option "--revision" "HEAD" rest in
+      let refresh = List.mem "--refresh" rest in
+      let report =
+        Lwt_main.run
+          (if String.starts_with ~prefix:"https://" target then
+             Experiment.clone ~refresh target
+           else Experiment.analyze_local ~revision target)
+      in
+      print_endline (Yojson.Safe.pretty_to_string report);
+      exit 0
+  | _ -> ());
   let root = option "--root" (Sys.getcwd ()) args in
   let port = try option "--port" "7340" args |> int_of_string with _ -> failwith "Invalid port" in
   let assets = option "--assets" "dist" args in

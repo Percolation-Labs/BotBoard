@@ -1,5 +1,6 @@
 import {useEffect, useState, type FormEvent} from 'react'
 import {z} from 'zod'
+import {ObservatoryPanels, observatoryFields} from './experiment_observatory'
 import './experiment.css'
 
 const event=z.object({kind:z.string(),count:z.int().nonnegative()})
@@ -21,6 +22,7 @@ const reportSchema=z.object({repository:z.string(),head:z.string(),commits:z.int
   prediction:z.object({cochange_map:recall,busy_files:recall,cargo_dependencies:recall}),
   fix_proxy:z.object({candidate_fix_or_revert_commits:z.int(),touching_cross_boundary_linked_files:touch,touching_busy_files:touch}),
   change_locality:z.object({basis:z.string(),training:localityWindow,holdout:localityWindow}).optional(),
+  ...observatoryFields,
   board_observability:z.array(boardSchema),
   noise_rules:z.array(z.string()),sample_window:z.string(),packages:z.array(z.string())})
 type Audit=z.infer<typeof auditSchema>
@@ -32,6 +34,15 @@ async function getAudit():Promise<Audit>{
   const response=await fetch('/v1/experiment/self',{cache:'no-store'})
   if(!response.ok) throw new Error('Could not read the BotBoard event history.')
   return auditSchema.parse(await response.json())
+}
+async function analyzeLocal():Promise<Report>{
+  const response=await fetch('/v1/experiment/local',{cache:'no-store',signal:AbortSignal.timeout(240000)})
+  const body:unknown=await response.json()
+  if(!response.ok){
+    if(typeof body==='object'&&body&&'error'in body&&typeof body.error==='string') throw new Error(body.error)
+    throw new Error('Could not analyze the local repository.')
+  }
+  return reportSchema.parse(body)
 }
 async function clone(url:string,refresh=false):Promise<Report>{
   const response=await fetch('/v1/experiment/clone',{method:'POST',headers:{'X-Studio':'1','Content-Type':'application/json'},
@@ -122,6 +133,7 @@ function Analysis({data}:{data:Report}){
     <h3>Change locality · H3 proxy</h3>
     {!data.change_locality?<p className="experiment-intro">This saved report predates the H3 measure. Refresh the snapshot to calculate it.</p>:<><p className="experiment-intro">Source commits are used as a proxy for finished cards. A commit is local when every selected source file maps to one declared group; commits with unmapped files are excluded from the fraction.</p>
     <div className="experiment-columns">{([['Training',data.change_locality.training],['Six-month holdout',data.change_locality.holdout]] as const).map(([label,value])=><div key={label}><h3>{label}</h3><p>{value.classified===0?'No classified source commits':`${Math.round(value.local_fraction*100)}% local · ${value.local} of ${value.classified} classified commits`}</p><p>{value.cross_boundary} crossed groups · {value.unmapped} had unmapped files · {value.commits} total commits.</p></div>)}</div></>}
+    <ObservatoryPanels data={data}/>
     <SurfaceCoverage data={data}/>
     <div className="experiment-columns"><div><h3>Sample</h3><p>{data.commits_used.toLocaleString()} commits kept · {data.excluded_commits.toLocaleString()} excluded · {data.boundary_groups} declared boundary groups.</p>
       <p>{data.excluded_by_rule.no_source_files.toLocaleString()} had no selected source paths · {data.excluded_by_rule.more_than_40_source_paths.toLocaleString()} were large changes · {data.excluded_by_rule.noise_subject.toLocaleString()} matched noise labels.</p></div>
@@ -173,6 +185,13 @@ export function Experiment(){
     }catch(e){setError(e instanceof Error?e.message:'Experiment failed.')}
     finally{setBusy(false)}
   }
+  async function analyzeCurrent(){
+    setBusy(true);setError('')
+    try{const result=await analyzeLocal();const key=result.repository+'@'+result.head
+      setSaved(current=>[{url:'local://'+result.repository,analyzedAt:new Date().toISOString(),report:result},...current.filter(item=>item.report.repository+'@'+item.report.head!==key)].slice(0,12));setActive(key)
+    }catch(e){setError(e instanceof Error?e.message:'Local analysis failed.')}
+    finally{setBusy(false)}
+  }
   function run(event:FormEvent){event.preventDefault();void analyze(url.trim())}
   return <div className="experiment-page"><div className="experiment-title"><p className="eyebrow">A TESTABLE SURFACE HYPOTHESIS</p>
     <h1>Measure how projects change</h1>
@@ -180,12 +199,13 @@ export function Experiment(){
     {audit&&<Audit data={audit}/>}
     <section className="experiment-section">
       <p className="eyebrow">OPEN A REPOSITORY</p><h2>Clone a project with its full history</h2>
-      <p className="experiment-intro">Studio reads Git history and Cargo manifests. It does not build or run the cloned project. Only HTTPS GitHub repository URLs are accepted.</p>
+      <p className="experiment-intro">Studio reads Git history, static imports and declared manifests without building or executing the repository. Analyze the current local workspace or any HTTPS GitHub URL.</p>
       <form className="experiment-form" onSubmit={run}><label htmlFor="experiment-url">Repository URL</label>
         <div><input id="experiment-url" type="url" required value={url} onChange={e=>setUrl(e.target.value)} disabled={busy}/>
-          <button type="submit" disabled={busy}>{busy?'Cloning and analyzing…':'Clone and analyze'}</button></div>
+          <button type="submit" disabled={busy}>{busy?'Analyzing…':'Clone and analyze'}</button>
+          <button type="button" className="secondary-btn" disabled={busy} onClick={()=>void analyzeCurrent()}>Analyze local repo</button></div>
       </form>
-      {selected&&<div className="experiment-refresh"><span>Selected snapshot · {selected.report.head.slice(0,12)}</span><button type="button" disabled={busy} onClick={()=>void analyze(selected.url,true)}>Fetch latest and compare</button></div>}
+      {selected&&!selected.url.startsWith('local://')&&<div className="experiment-refresh"><span>Selected snapshot · {selected.report.head.slice(0,12)}</span><button type="button" disabled={busy} onClick={()=>void analyze(selected.url,true)}>Fetch latest and compare</button></div>}
       {error&&<p className="experiment-error" role="alert">{error}</p>}
     </section>
     <Comparison saved={saved} active={active} onOpen={setActive} onRemove={key=>{setSaved(current=>current.filter(item=>item.report.repository+'@'+item.report.head!==key));if(active===key)setActive('')}}/>

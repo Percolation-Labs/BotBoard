@@ -7,14 +7,10 @@ type window = {
 
 let empty = { observed = 0; local = 0; crossing = 0; unmapped = 0 }
 
-let group packages path =
-  if packages = [] then Some (Experiment_history.dir path)
-  else Experiment_analysis.package_for packages path
-
-let measure packages commits =
+let measure classify commits =
   List.fold_left
     (fun total commit ->
-      let assigned = List.filter_map (group packages) commit.Experiment_types.files in
+      let assigned = List.filter_map classify commit.Experiment_types.files in
       let unassigned = List.length commit.files - List.length assigned in
       let groups = List.sort_uniq String.compare assigned in
       let row =
@@ -45,10 +41,10 @@ let json value =
       ("classified", `Int classified);
     ]
 
-let report ~packages ~train ~future =
+let report ~classify ~train ~future =
   `Assoc
     [
       ("basis", `String "source commit containment proxy for H3");
-      ("training", json (measure packages train));
-      ("holdout", json (measure packages future));
+      ("training", json (measure classify train));
+      ("holdout", json (measure classify future));
     ]

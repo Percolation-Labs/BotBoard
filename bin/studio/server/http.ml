@@ -210,11 +210,16 @@ let router (s : Session.t) mcp =
             error 400
               "Expected {\"url\":\"https://github.com/owner/repository\"}")
   in
+  let local_analysis _ =
+    let* report = Experiment.analyze_local "." in
+    Dream.json (Yojson.Safe.to_string report)
+  in
   Dream.router
     [
       Dream.any "/mcp" mcp;
       Dream.get "/v1/coordinator" coordinator;
       Dream.get "/v1/experiment/self" event_audit;
+      Dream.get "/v1/experiment/local" local_analysis;
       Dream.post "/v1/experiment/clone" clone;
       Dream.get base get;
       Dream.get (base ^ "/") get;
