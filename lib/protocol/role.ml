@@ -70,7 +70,9 @@ let rec take n = function h :: rest when n > 0 -> h :: take (n - 1) rest | _ -> 
 let clipped text =
   if String.length text <= 1500 then text
   else
-    let rec boundary i = if Char.code text.[i] land 192 = 128 then boundary (i - 1) else i in
+    let rec boundary i =
+      if i > 0 && Char.code text.[i] land 192 = 128 then boundary (i - 1) else i
+    in
     String.sub text 0 (boundary 1500) ^ "…"
 
 let pending state r =

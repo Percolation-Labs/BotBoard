@@ -11,7 +11,10 @@ let dirty_paths () =
     | "" :: rest -> parse acc rest
     | entry :: rest when String.length entry >= 4 ->
         let path = String.sub entry 3 (String.length entry - 3) in
-        let rest = if entry.[0] = 'R' || entry.[0] = 'C' then List.tl rest else rest in
+        let rest =
+          if entry.[0] = 'R' || entry.[0] = 'C' then match rest with _ :: tail -> tail | [] -> []
+          else rest
+        in
         parse (path :: acc) rest
     | _ :: rest -> parse acc rest
   in

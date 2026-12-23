@@ -5,14 +5,29 @@ exception Invalid = Experiment_types.Invalid
 let invalid message = raise (Invalid message)
 
 let cache_root =
-  Filename.concat (Filename.get_temp_dir_name ()) "botboard-studio-experiments"
+  Filename.concat (Filename.get_temp_dir_name ())
+    (Printf.sprintf "botboard-studio-experiments-%d" (Unix.getuid ()))
 
 let ensure_dir path =
-  try
-    let stat = Unix.lstat path in
+  let check_owner stat =
     if stat.Unix.st_kind <> Unix.S_DIR then
-      invalid "Experiment cache path is not a directory"
-  with Unix.Unix_error (Unix.ENOENT, _, _) -> Unix.mkdir path 0o700
+      invalid "Experiment cache path is not a directory";
+    if stat.Unix.st_uid <> Unix.getuid () || stat.Unix.st_perm land 0o077 <> 0 then
+      invalid "Experiment cache directory must be owned by you with 0700 permissions"
+  in
+  try check_owner (Unix.lstat path)
+  with Unix.Unix_error (Unix.ENOENT, _, _) ->
+    Unix.mkdir path 0o700;
+    check_owner (Unix.lstat path)
+
+let rec remove_tree path =
+  try
+    match (Unix.lstat path).Unix.st_kind with
+    | Unix.S_DIR ->
+        Array.iter (fun name -> remove_tree (Filename.concat path name)) (Sys.readdir path);
+        Unix.rmdir path
+    | _ -> Unix.unlink path
+  with _ -> ()
 
 let url_parts url =
   let prefix = "https://github.com/" in
@@ -68,7 +83,23 @@ let process ?(timeout = 30.) ?cwd args =
           invalid
             "Git could not read this repository. Check the URL and try again.")
 
+let resolve_revision ~root revision =
+  let rev = String.trim revision in
+  if
+    rev = "" || String.length rev > 256 || rev.[0] = '-'
+    || String.exists (fun c -> Char.code c < 32 || Char.code c = 127) rev
+  then invalid "Invalid Git revision";
+  let* oid =
+    process ~timeout:15. ~cwd:root
+      [ "rev-parse"; "--verify"; "--end-of-options"; rev ^ "^{commit}" ]
+  in
+  let hex = function '0' .. '9' | 'a' .. 'f' -> true | _ -> false in
+  if not (List.mem (String.length oid) [ 40; 64 ] && String.for_all hex oid) then
+    invalid "Invalid Git revision";
+  Lwt.return oid
+
 let analysis ?(revision = "HEAD") ?map_file root =
+  let* revision = resolve_revision ~root revision in
   let* raw =
     process ~timeout:120. ~cwd:root
       [
@@ -78,13 +109,14 @@ let analysis ?(revision = "HEAD") ?map_file root =
         "-z";
         "--pretty=format:%H%x00%at%x00%aI%x00%s%x00";
         "--numstat";
+        "--end-of-options";
         revision;
       ]
   in
   let commits = Experiment_history.parse raw |> List.rev in
   let* tree =
     process ~timeout:120. ~cwd:root
-      [ "ls-tree"; "-r"; "--name-only"; "-z"; revision ]
+      [ "ls-tree"; "-r"; "--name-only"; "-z"; "--end-of-options"; revision ]
   in
   let paths =
     String.split_on_char '\000' tree |> List.filter Experiment_history.file_path
@@ -147,33 +179,38 @@ let clone_locked ~refresh ?map_file url =
     with Unix.Unix_error (Unix.ENOENT, _, _) -> false
   in
   let* is_repo =
-    Lwt.catch
-      (fun () ->
-        let+ _ = process ~cwd:path [ "rev-parse"; "--git-dir" ] in
-        true)
-      (fun _ -> Lwt.return false)
+    if not exists then Lwt.return false
+    else
+      Lwt.catch
+        (fun () ->
+          let+ git_dir = process ~cwd:path [ "rev-parse"; "--git-dir" ] in
+          git_dir = ".git")
+        (fun _ -> Lwt.return false)
   in
   let* () =
     if is_repo then Lwt.return_unit
     else if exists then
       invalid "Experiment cache entry exists but is not a Git repository"
     else
+      let suffix =
+        Printf.sprintf ".clone-%d-%d" (Unix.getpid ())
+          (int_of_float (Unix.gettimeofday () *. 1000.))
+      in
+      let staging = path ^ suffix in
       Lwt.catch
         (fun () ->
-          let suffix =
-            Printf.sprintf ".clone-%d-%d" (Unix.getpid ())
-              (int_of_float (Unix.gettimeofday () *. 1000.))
-          in
-          let staging = path ^ suffix in
           let+ _ =
             process ~timeout:180. ~cwd:cache_root
-              [ "clone"; "--no-tags"; canonical; staging ]
+              [ "clone"; "--no-tags"; "--"; canonical; staging ]
           in
           Unix.rename staging path)
-        (function
-          | Invalid reason -> Lwt.fail (Invalid reason)
-          | error -> Lwt.fail error)
+        (fun error ->
+          remove_tree staging;
+          Lwt.fail error)
   in
+  let* remote = process ~cwd:path [ "remote"; "get-url"; "--"; "origin" ] in
+  if remote <> canonical then
+    invalid "Experiment cache remote does not match this repository URL";
   let* shallow = process ~cwd:path [ "rev-parse"; "--is-shallow-repository" ] in
   if shallow = "true" then
     invalid
@@ -182,22 +219,19 @@ let clone_locked ~refresh ?map_file url =
   let* revision =
     if not refresh then Lwt.return "HEAD"
     else
-      let* remote = process ~cwd:path [ "remote"; "get-url"; "origin" ] in
-      if remote <> canonical then
-        invalid "Experiment cache remote does not match this repository URL"
-      else
-        let* _ = process ~timeout:180. ~cwd:path [ "fetch"; "--prune"; "origin" ] in
-        let* refname =
-          Lwt.catch
-            (fun () ->
-              process ~cwd:path
-                [ "symbolic-ref"; "--quiet"; "refs/remotes/origin/HEAD" ])
-            (fun _ ->
-              let* _ = process ~cwd:path [ "remote"; "set-head"; "origin"; "--auto" ] in
-              process ~cwd:path
-                [ "symbolic-ref"; "--quiet"; "refs/remotes/origin/HEAD" ])
-        in
-        Lwt.return refname
+      let* _ = process ~timeout:180. ~cwd:path [ "fetch"; "--prune"; "origin" ] in
+      let* refname =
+        Lwt.catch
+          (fun () ->
+            process ~cwd:path
+              [ "symbolic-ref"; "--quiet"; "refs/remotes/origin/HEAD" ])
+          (fun _ ->
+            let* _ = process ~cwd:path [ "remote"; "set-head"; "origin"; "--auto" ] in
+            process ~cwd:path
+              [ "symbolic-ref"; "--quiet"; "refs/remotes/origin/HEAD" ])
+      in
+      let* _ = process ~timeout:60. ~cwd:path [ "checkout"; "--quiet"; "--detach"; refname ] in
+      Lwt.return refname
   in
   let* report = analysis ~revision ?map_file path in
   let+ boards = Experiment_board.read path in

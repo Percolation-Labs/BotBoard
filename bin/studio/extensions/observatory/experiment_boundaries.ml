@@ -13,23 +13,38 @@ let is_interface_file path =
   || base = "types.ts" || base = "index.d.ts" || base = "__init__.py"
   || (String.starts_with ~prefix:"protocol/" path && Filename.check_suffix base ".md")
 
+let read_regular_capped ?(limit = 524_288) path =
+  try
+    let st = Unix.lstat path in
+    if st.Unix.st_kind <> Unix.S_REG || st.Unix.st_size > limit then None
+    else
+      let ic = open_in_bin path in
+      Fun.protect
+        ~finally:(fun () -> close_in_noerr ic)
+        (fun () ->
+          let buf = Bytes.create (min st.Unix.st_size limit) in
+          let n = input ic buf 0 (Bytes.length buf) in
+          Some (Bytes.sub_string buf 0 n))
+  with _ -> None
+
 let project_modules_from config paths =
-  if not (Sys.file_exists config) then []
-  else
-    try
-      let path_set = Hashtbl.create (max 64 (List.length paths)) in
-      List.iter (fun p -> Hashtbl.replace path_set p ()) paths;
-      let json = Yojson.Safe.from_file config in
-      member "modules" json |> to_assoc
-      |> List.filter_map (fun (name, files) ->
-             let source_files =
-               (match files with `List rows -> rows | _ -> [])
-               |> List.filter_map (function `String p -> Some p | _ -> None)
-               |> List.filter (Hashtbl.mem path_set)
-             in
-             if source_files = [] then None
-             else Some (name, "\000" ^ String.concat "\000" source_files ^ "\000", []))
-    with _ -> []
+  match read_regular_capped config with
+  | None -> []
+  | Some raw ->
+      try
+        let path_set = Hashtbl.create (max 64 (List.length paths)) in
+        List.iter (fun p -> Hashtbl.replace path_set p ()) paths;
+        let json = Yojson.Safe.from_string raw in
+        member "modules" json |> to_assoc
+        |> List.filter_map (fun (name, files) ->
+               let source_files =
+                 (match files with `List rows -> rows | _ -> [])
+                 |> List.filter_map (function `String p -> Some p | _ -> None)
+                 |> List.filter (Hashtbl.mem path_set)
+               in
+               if source_files = [] then None
+               else Some (name, "\000" ^ String.concat "\000" source_files ^ "\000", []))
+      with _ -> []
 
 let project_modules root paths =
   project_modules_from (Filename.concat root ".botboard/project.json") paths
@@ -44,27 +59,27 @@ let cargo_manifests root paths =
   let manifests = List.filter (fun p -> Filename.basename p = "Cargo.toml") paths in
   List.filter_map
     (fun path ->
-      try
-        let text = In_channel.with_open_text (Filename.concat root path) In_channel.input_all in
-        let section = ref "" and name = ref None and deps = ref [] in
-        String.split_on_char '\n' text
-        |> List.iter (fun line ->
-               let line = String.trim line in
-               if String.starts_with ~prefix:"[" line then section := line
-               else if !section = "[package]" && String.starts_with ~prefix:"name" line then
-                 match String.split_on_char '=' line with
-                 | _ :: value :: _ ->
-                     name := Some (String.trim value |> String.split_on_char ' ' |> List.hd)
-                 | _ -> ()
-               else if List.mem !section [ "[dependencies]"; "[dev-dependencies]"; "[build-dependencies]" ] then
-                 match String.split_on_char '=' line with
-                 | key :: _ when String.trim key <> "" && (String.trim key).[0] <> '#' ->
-                     deps := String.trim key :: !deps
-                 | _ -> ());
-        Option.map
-          (fun pkg -> (clean_quotes pkg, Filename.dirname path, List.sort_uniq String.compare !deps))
-          !name
-      with Sys_error _ -> None)
+      match read_regular_capped (Filename.concat root path) with
+      | None -> None
+      | Some text ->
+          let section = ref "" and name = ref None and deps = ref [] in
+          String.split_on_char '\n' text
+          |> List.iter (fun line ->
+                 let line = String.trim line in
+                 if String.starts_with ~prefix:"[" line then section := line
+                 else if !section = "[package]" && String.starts_with ~prefix:"name" line then
+                   match String.split_on_char '=' line with
+                   | _ :: value :: _ ->
+                       name := Some (String.trim value |> String.split_on_char ' ' |> List.hd)
+                   | _ -> ()
+                 else if List.mem !section [ "[dependencies]"; "[dev-dependencies]"; "[build-dependencies]" ] then
+                   match String.split_on_char '=' line with
+                   | key :: _ when String.trim key <> "" && (String.trim key).[0] <> '#' ->
+                       deps := String.trim key :: !deps
+                   | _ -> ());
+          Option.map
+            (fun pkg -> (clean_quotes pkg, Filename.dirname path, List.sort_uniq String.compare !deps))
+            !name)
     manifests
   |> List.sort (fun (_, a, _) (_, b, _) -> compare (String.length b) (String.length a))
 
@@ -101,14 +116,12 @@ let dune_packages root paths =
   List.filter_map
     (fun dir ->
       let dune_file = Filename.concat (Filename.concat root dir) "dune" in
-      if not (Sys.file_exists dune_file) then None
-      else
-        try
-          let text = In_channel.with_open_text dune_file In_channel.input_all in
+      match read_regular_capped dune_file with
+      | None -> None
+      | Some text ->
           let name, deps = parse_dune_stanza text in
           let label = Option.value ~default:(if dir = "." then "root" else dir) name in
-          Some (label, dir, deps)
-        with Sys_error _ -> None)
+          Some (label, dir, deps))
     dirs
   |> List.sort (fun (_, a, _) (_, b, _) -> compare (String.length b) (String.length a))
 

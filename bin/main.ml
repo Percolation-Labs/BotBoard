@@ -38,6 +38,10 @@ let studio_port args =
 
 let studio_running root =
   let path = Filename.concat root ".studio-log" in
+  (try
+     if (Unix.lstat path).Unix.st_kind <> Unix.S_REG then
+       Botboard.Fault.invalid ".studio-log must be a regular file"
+   with Unix.Unix_error (Unix.ENOENT, _, _) -> ());
   let fd = Unix.openfile path [ Unix.O_CREAT; Unix.O_RDWR ] 0o600 in
   Fun.protect
     ~finally:(fun () -> Unix.close fd)
@@ -72,13 +76,30 @@ let spawn_detached program argv =
   let devnull = Unix.openfile "/dev/null" [ Unix.O_RDWR ] 0 in
   Fun.protect
     ~finally:(fun () -> Unix.close devnull)
-    (fun () -> ignore (Unix.create_process program argv devnull devnull devnull))
+    (fun () -> Unix.create_process program argv devnull devnull devnull)
+
+let await_studio root pid =
+  let rec poll remaining =
+    match Unix.waitpid [ Unix.WNOHANG ] pid with
+    | 0, _ ->
+        if remaining <= 0 || studio_running root <> None then ()
+        else (
+          Unix.sleepf 0.025;
+          poll (remaining - 1))
+    | _, Unix.WEXITED code ->
+        Botboard.Fault.io
+          (Printf.sprintf "Studio failed to start (exit %d); ensure HEAD has a commit and retry"
+             code)
+    | _, (Unix.WSIGNALED _ | Unix.WSTOPPED _) ->
+        Botboard.Fault.io "Studio terminated unexpectedly during startup"
+  in
+  poll 40
 
 let open_browser url =
   let program =
     if Sys.os_type = "Unix" && Sys.file_exists "/usr/bin/open" then "/usr/bin/open" else "xdg-open"
   in
-  try spawn_detached program [| program; url |] with _ -> ()
+  try ignore (spawn_detached program [| program; url |]) with _ -> ()
 
 let existing_studio args port running =
   let url = studio_url running in
@@ -111,8 +132,11 @@ let launch_studio args =
     | None ->
         check_studio_port port;
         Unix.putenv "BB_BIN" executable;
-        spawn_detached server
-          [| server; "--root"; root; "--port"; string_of_int port; "--assets"; assets |];
+        let pid =
+          spawn_detached server
+            [| server; "--root"; root; "--port"; string_of_int port; "--assets"; assets |]
+        in
+        await_studio root pid;
         if not no_open then open_browser url;
         print_endline ("Starting BotBoard Studio at " ^ url);
         flush stdout;

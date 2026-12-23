@@ -219,10 +219,60 @@ class ObservatoryTest(unittest.TestCase):
                     req_id=4,
                 )
                 self.assertTrue(bad["result"].get("isError", False), bad)
+
+                # OBSERVATORY-REV-1: leading-dash --output=<file> option injection must NEVER overwrite files!
+                victim = root / "must_not_be_overwritten.txt"
+                victim.write_text("INTACT\n")
+                for tool_name, extra in [
+                    ("analyze_surfaces", {}),
+                    ("simulate_surface_map", {"modules": {"surf-a": ["a/one.py"]}}),
+                ]:
+                    inj = mcp_call(
+                        port, token, "tools/call",
+                        {"name": tool_name, "arguments": {**extra, "revision": f"--output={victim}"}},
+                        req_id=5,
+                    )
+                    self.assertTrue(inj["result"].get("isError", False), inj)
+                    self.assertEqual("INTACT\n", victim.read_text(),
+                                     f"{tool_name} overwrote file via --output option injection!")
             finally:
                 if proc.poll() is None:
                     proc.terminate()
                     proc.wait(timeout=10)
+
+    def test_symlink_manifest_ignored_and_deleted_file_hunks_not_misattributed(self):
+        with tempfile.TemporaryDirectory(prefix="bb-obs-sec-") as tmp:
+            root = Path(tmp)
+            git(root, "init")
+            t = 0
+            write_commit(root, {
+                "a/keep.py": "def k():\n    return 1\n",
+                "b/delete_me.py": "def d():\n    return 1\n    # line 3\n",
+            }, "seed two files", t)
+            t += 3600
+            (root / "a/keep.py").write_text("def k():\n    return 2\n")
+            (root / "b/delete_me.py").unlink()
+            git(root, "add", "-A")
+            env = {**os.environ, "GIT_AUTHOR_DATE": f"{1_700_000_000 + t} +0000",
+                   "GIT_COMMITTER_DATE": f"{1_700_000_000 + t} +0000"}
+            subprocess.run(["git", "commit", "-qm", "edit a and delete b"], cwd=root, env=env, check=True)
+            t += 3600
+            write_commit(root, {"a/keep.py": "def k():\n    return 3\n"}, "edit a again", t)
+            # Symlink .botboard/project.json pointing outside repo must be ignored (not followed!)
+            secret_map = Path(tmp).parent / f"outside-map-{os.getpid()}.json"
+            secret_map.write_text(json.dumps({"modules": {"leaked": ["a/keep.py"]}}))
+            try:
+                (root / ".botboard").mkdir()
+                (root / ".botboard/project.json").symlink_to(secret_map)
+                res = subprocess.run([str(STUDIO_BIN), "--analyze", str(root)],
+                                     capture_output=True, text=True, check=True)
+                report = json.loads(res.stdout)
+                self.assertNotIn("leaked", report.get("packages", []))
+                # Commit 2 had 1 hunk in a/keep.py (delete_me.py deletion must NOT add a 2nd hunk to a/keep.py!)
+                # Total hunks evaluated across commits 1..2 (excluding last commit): commit 1 (2 hunks) + commit 2 (1 hunk) = 3
+                self.assertLessEqual(report["hunk_rework"]["hunks_evaluated"], 3)
+            finally:
+                secret_map.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

@@ -56,6 +56,7 @@ class Coordination(unittest.TestCase):
     def test_claim(self):
         self.call("agent", "next", "demo", "alice", "unknown", code=2)
         self.call("agent", "next", "demo", "missing", "project", code=2)
+        self.call("coordinator", "enable", "demo", "/nonexistent/botboard-handler", code=2)
         self.call("agent", "register", "demo", "bob", "Bob")
         workers = [self.start("agent", "next", "demo", name, "project")
                    for name in ("alice", "bob")]

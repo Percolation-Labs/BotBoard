@@ -77,23 +77,27 @@ let process ?(timeout = 30.) root args =
 
 let batch root input =
   let command = ("git", [| "git"; "cat-file"; "--batch" |]) in
-  Lwt_process.with_process_full ~timeout:60. ~cwd:root command
+  Lwt_process.with_process ~timeout:60. ~cwd:root ~stderr:`Dev_null command
     (fun process ->
       let output = Buffer.create 65536 in
       let rec read () =
         let* chunk = Lwt_io.read ~count:8192 process#stdout in
         if chunk = "" then Lwt.return_unit
-        else if Buffer.length output + String.length chunk > 67_108_864 then
+        else if Buffer.length output + String.length chunk > 67_108_864 then (
+          process#terminate;
           Lwt.fail
             (Experiment_types.Invalid
-               "BotBoard event history exceeds the analysis limit")
+               "BotBoard event history exceeds the analysis limit"))
         else (Buffer.add_string output chunk; read ())
       in
       let write =
-        let* () = Lwt_io.write process#stdin input in
-        Lwt_io.close process#stdin
+        Lwt.catch
+          (fun () ->
+            let* () = Lwt_io.write process#stdin input in
+            Lwt_io.close process#stdin)
+          (fun _ -> Lwt.return_unit)
       in
-      let* (), () = Lwt.both (read ()) write in
+      let* () = Lwt.join [ read (); write ] in
       let+ status = process#status in
       match status with
       | Unix.WEXITED 0 -> Buffer.contents output
@@ -186,6 +190,9 @@ let event_counts root refname project =
                       breaks )
               with _ -> (counts, breaks)
             in
+            parse (eol + size + 2) counts breaks rest
+        | [ _; ("tree" | "commit" | "tag"); bytes ] ->
+            let size = int_of_string bytes in
             parse (eol + size + 2) counts breaks rest
         | _ -> parse (eol + 1) counts breaks rest)
   in
