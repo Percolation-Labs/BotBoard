@@ -2,12 +2,35 @@
 import json
 import os
 from pathlib import Path
+import socket
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.request
 import unittest
 
 STUDIO_BIN = Path(sys.argv.pop(1)).resolve()
+STUDIO_DIST = STUDIO_BIN.parents[3] / "dist"
+BB_BIN = STUDIO_BIN.parents[5] / "_build/default/bin/main.exe"
+
+
+def free_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def mcp_call(port, token, method, params=None, req_id=1):
+    body = json.dumps({"jsonrpc": "2.0", "id": req_id, "method": method, "params": params or {}}).encode()
+    req = urllib.request.Request(
+        f"http://127.0.0.1:{port}/mcp",
+        data=body,
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        return json.loads(resp.read().decode())
 
 
 def git(cwd, *args, timestamp=None):
@@ -122,6 +145,84 @@ class ObservatoryTest(unittest.TestCase):
             self.assertGreater(report["interfaces"]["interface_fanout_multiplier"], 1.0)
             self.assertGreater(report["hunk_rework"]["oversized_file_rework_rate"], 0.0)
             self.assertGreaterEqual(report["antifragility"]["repair_commits_observed"], 1)
+            self.assertNotIn("recommendations", report)
+
+    def test_mcp_extension_analyze_and_simulate_map(self):
+        with tempfile.TemporaryDirectory(prefix="bb-obs-mcp-") as tmp:
+            root = Path(tmp)
+            git(root, "init")
+            t = 0
+            write_commit(root, {
+                "a/one.py": "def one():\n    return 1\n",
+                "b/two.py": "def two():\n    return 2\n",
+            }, "init two dirs", t)
+            for i in range(2, 6):
+                t += 3600
+                write_commit(root, {"a/one.py": f"def one():\n    return {i}\n"}, f"edit a {i}", t)
+                t += 3600
+                write_commit(root, {"b/two.py": f"def two():\n    return {i + 10}\n"}, f"edit b {i}", t)
+            subprocess.run([str(BB_BIN), "init", "demo"], cwd=root, check=True, stdout=subprocess.DEVNULL)
+            before_map = (root / ".botboard/project.json").read_text()
+
+            port = free_port()
+            proc = subprocess.Popen(
+                [str(STUDIO_BIN), "--root", str(root), "--port", str(port), "--assets", str(STUDIO_DIST)],
+                cwd=root,
+                env={**os.environ, "BB_BIN": str(BB_BIN)},
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            try:
+                token_path = root / ".studio-token"
+                for _ in range(100):
+                    if proc.poll() is not None:
+                        self.fail("Studio exited before ready")
+                    if token_path.exists():
+                        try:
+                            urllib.request.urlopen(f"http://127.0.0.1:{port}/v1/views/local", timeout=1).read()
+                            break
+                        except OSError:
+                            pass
+                    time.sleep(0.1)
+                else:
+                    self.fail("Studio did not become ready")
+                token = token_path.read_text().strip()
+
+                tools = mcp_call(port, token, "tools/list")["result"]["tools"]
+                names = {t["name"] for t in tools}
+                self.assertIn("analyze_surfaces", names)
+                self.assertIn("simulate_surface_map", names)
+
+                an = mcp_call(port, token, "tools/call", {"name": "analyze_surfaces", "arguments": {}}, req_id=2)
+                self.assertFalse(an["result"].get("isError", False), an)
+                an_json = json.loads(an["result"]["content"][0]["text"])
+                self.assertEqual(an_json["source_files"], 2)
+                self.assertNotIn("recommendations", an_json)
+
+                sim = mcp_call(
+                    port, token, "tools/call",
+                    {
+                        "name": "simulate_surface_map",
+                        "arguments": {"modules": {"surf-a": ["a/one.py"], "surf-b": ["b/two.py"]}},
+                    },
+                    req_id=3,
+                )
+                self.assertFalse(sim["result"].get("isError", False), sim)
+                sim_json = json.loads(sim["result"]["content"][0]["text"])
+                self.assertIn("Counterfactual", sim_json["boundary_basis"])
+                self.assertEqual(sorted(sim_json["packages"]), ["surf-a", "surf-b"])
+                self.assertEqual(before_map, (root / ".botboard/project.json").read_text())
+
+                bad = mcp_call(
+                    port, token, "tools/call",
+                    {"name": "simulate_surface_map", "arguments": {"modules": {"empty": ["no/such.py"]}}},
+                    req_id=4,
+                )
+                self.assertTrue(bad["result"].get("isError", False), bad)
+            finally:
+                if proc.poll() is None:
+                    proc.terminate()
+                    proc.wait(timeout=10)
 
 
 if __name__ == "__main__":

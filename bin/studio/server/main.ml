@@ -59,8 +59,8 @@ let () =
       let report =
         Lwt_main.run
           (if String.starts_with ~prefix:"https://" target then
-             Experiment.clone ~refresh ?map_file target
-           else Experiment.analyze_local ~revision ?map_file target)
+             Studio_observatory.clone ~refresh ?map_file target
+           else Studio_observatory.analyze_local ~revision ?map_file target)
       in
       print_endline (Yojson.Safe.pretty_to_string report);
       exit 0

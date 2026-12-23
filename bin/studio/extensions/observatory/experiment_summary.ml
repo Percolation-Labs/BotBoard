@@ -28,10 +28,6 @@ let report ~root ~commits ~usable ~no_source ~large ~labelled ~paths ~packages
   let concurrency = Experiment_concurrency.report ~classify ~usable in
   let antifragility = Experiment_dynamics.antifragility_report ~classify ~usable in
   let test_taxonomy = Experiment_tests.report ~root ~paths ~usable in
-  let recommendations =
-    Experiment_advisor.advise ~structure ~promise_seams ~latent_surfaces
-      ~concurrency ~interfaces ~test_taxonomy
-  in
   `Assoc
     [
       ("repository", `String (Filename.basename root));
@@ -69,7 +65,6 @@ let report ~root ~commits ~usable ~no_source ~large ~labelled ~paths ~packages
       ("antifragility", antifragility);
       ("hunk_rework", hunk_rework);
       ("test_taxonomy", test_taxonomy);
-      ("recommendations", recommendations);
       ("board_observability", `List []);
       ( "noise_rules",
         strings

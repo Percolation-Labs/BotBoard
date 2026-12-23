@@ -35,7 +35,7 @@ let protect token handler req =
       (function
         | Lwt_unix.Timeout -> error 408 "Request body timed out"
         | Repository.Invalid why -> error 400 why
-        | Experiment.Invalid why -> error 400 why
+        | Studio_observatory.Invalid why -> error 400 why
         | Session.Reject (code, why) -> error code why
         | Yojson.Json_error _ | Yojson.Safe.Util.Type_error _ ->
             error 400 "Invalid JSON body"
@@ -198,10 +198,10 @@ let router (s : Session.t) mcp =
           when List.for_all (fun (key, _) -> List.mem key [ "url"; "refresh" ]) fields -> (
             match (List.assoc_opt "url" fields, List.assoc_opt "refresh" fields) with
             | Some (`String url), None | Some (`String url), Some (`Bool false) ->
-                let* report = Experiment.clone url in
+                let* report = Studio_observatory.clone url in
                 Dream.json (Yojson.Safe.to_string report)
             | Some (`String url), Some (`Bool true) ->
-                let* report = Experiment.clone ~refresh:true url in
+                let* report = Studio_observatory.clone ~refresh:true url in
                 Dream.json (Yojson.Safe.to_string report)
             | _ ->
                 error 400
@@ -211,7 +211,7 @@ let router (s : Session.t) mcp =
               "Expected {\"url\":\"https://github.com/owner/repository\"}")
   in
   let local_analysis _ =
-    let* report = Experiment.analyze_local "." in
+    let* report = Studio_observatory.analyze_local "." in
     Dream.json (Yojson.Safe.to_string report)
   in
   Dream.router

@@ -1,5 +1,42 @@
 open Lwt.Syntax
 
+let event_kind = function
+  | "project" :: "register" :: _ -> "project.registered"
+  | "project" :: "configure" :: _ -> "project.configured"
+  | "agent" :: "register" :: _ -> "agent.registered"
+  | "card" :: "create" :: _ -> "card.created"
+  | "claim" :: _ -> "card.claimed"
+  | "wait" :: _ -> "card.waited"
+  | "resume" :: _ -> "card.resumed"
+  | "renew" :: _ -> "lease.renewed"
+  | "hand-back" :: _ -> "checkpoint.created"
+  | "finish" :: _ -> "card.finished"
+  | "acquire" :: _ -> "resource.acquired"
+  | "evidence" :: _ -> "check.recorded"
+  | "reopen" :: _ -> "card.reopened"
+  | "correct-evidence" :: _ -> "evidence.corrected"
+  | "coordinator" :: _ -> "coordinator.changed"
+  | "say" :: _ -> "message.sent"
+  | _ -> ""
+
+let ci_break_kind = function
+  | "say" :: _ :: _ :: _ :: body :: _ -> (
+      match String.split_on_char ' ' body |> List.filter (( <> ) "") with
+      | "ci.break.v1" :: kind :: _
+        when List.mem kind
+               [
+                 "rebase_conflict";
+                 "post_rebase_fail";
+                 "main_broken";
+                 "flaky_check";
+                 "purge_blocked";
+                 "boundary_escape";
+                 "promise_breach";
+               ] ->
+          Some kind
+      | _ -> None)
+  | _ -> None
+
 let invalid message = raise (Experiment_types.Invalid message)
 
 let string name json =
@@ -132,7 +169,7 @@ let event_counts root refname project =
                 if request_project args <> project then (counts, breaks)
                 else
                   let breaks =
-                    match Activity.ci_break_kind args with
+                    match ci_break_kind args with
                     | None -> breaks
                     | Some kind ->
                         (kind, 1 + Option.value ~default:0 (List.assoc_opt kind breaks))
@@ -140,7 +177,7 @@ let event_counts root refname project =
                   in
                   let kind = string "event_kind" event in
                   let kind =
-                    if kind = "" then Activity.event_kind args else kind
+                    if kind = "" then event_kind args else kind
                   in
                   if kind = "" then (counts, breaks)
                   else

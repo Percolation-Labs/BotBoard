@@ -53,8 +53,6 @@ export const observatoryFields={
     missing_guard_coverage:z.object({error_path_cases:z.int(),error_path_fraction:z.number(),
       relation_property_cases:z.int(),relation_property_fraction:z.number(),
       concurrency_lifecycle_cases:z.int(),concurrency_lifecycle_fraction:z.number()})}).optional(),
-  recommendations:z.array(z.object({kind:z.string(),priority:z.string(),target:z.string(),
-    evidence:z.string(),recommendation:z.string()})).optional(),
 }
 
 const obsSchema=z.object(observatoryFields)
@@ -123,13 +121,6 @@ export function ObservatoryPanels({data}:{data:Obs}){
         <div><b>{pct(data.test_taxonomy.missing_guard_coverage.error_path_fraction)}</b><span>error-path coverage ({data.test_taxonomy.missing_guard_coverage.error_path_cases} cases)</span></div>
         <div><b>{pct(data.test_taxonomy.missing_guard_coverage.relation_property_fraction)} / {pct(data.test_taxonomy.missing_guard_coverage.concurrency_lifecycle_fraction)}</b><span>relation/property vs concurrency/lifecycle cases</span></div>
       </div>
-    </>}
-    {data.recommendations&&data.recommendations.length>0&&<>
-      <h3>Surface engineering action plan (deterministic)</h3>
-      <div className="hotspot-list">{data.recommendations.map((rec,idx)=><div key={rec.kind+idx}>
-        <div><code>{rec.target}</code><span aria-hidden="true">→</span><code>{rec.kind}</code></div>
-        <b>{rec.priority}</b><small>{rec.evidence} · {rec.recommendation}</small>
-      </div>)}</div>
     </>}
   </>
 }
