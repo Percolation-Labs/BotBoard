@@ -38,10 +38,11 @@ let validate s body =
 
 let submit project key (id, title, acceptance, modules) =
   let op = "studio-" ^ Digest.to_hex (Digest.string key) in
-  let args = ["bb"; "--json"; "--operation"; op; "card"; "create"; project;
+  let bb = Option.value ~default:"bb" (Sys.getenv_opt "BB_BIN") in
+  let args = [bb; "--json"; "--operation"; op; "card"; "create"; project;
               id; title; acceptance] @ modules in
   Lwt_process.with_process_in ~timeout:12. ~stdin:`Dev_null ~stderr:`Dev_null
-    ("bb", Array.of_list args) (fun p ->
+    (bb, Array.of_list args) (fun p ->
       let* raw = Lwt_io.read p#stdout in
       let+ status = p#status in
       if status <> Unix.WEXITED 0 then false

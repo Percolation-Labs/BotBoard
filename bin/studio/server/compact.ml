@@ -6,10 +6,13 @@ let limit = 4000
 
 (* Cut only at a UTF-8 boundary. The outer JSON encoding is measured separately. *)
 let prefix size s =
-  if String.length s <= size then s else
-  let rec boundary i =
-    if Char.code s.[i] land 0xc0 = 0x80 then boundary (i-1) else i in
-  String.sub s 0 (boundary size)
+  if size <= 0 then ""
+  else if String.length s <= size then s
+  else
+    let rec boundary i =
+      if i > 0 && Char.code s.[i] land 0xc0 = 0x80 then boundary (i - 1) else i
+    in
+    String.sub s 0 (boundary size)
 
 let clip n s = if String.length s <= n then s else prefix n s ^ "…"
 
@@ -33,13 +36,19 @@ let page cursor =
       let i = Option.value ~default:(-1) (int_of_string_opt offset) in
       if i < 0 || i >= String.length raw || Char.code raw.[i] land 0xc0 = 0x80 then invalid ();
       let rec fit n =
-        let block = String.sub raw i (min (String.length raw-i) (n+4)) in
+        let block = String.sub raw i (min (String.length raw - i) (max 4 (n + 4))) in
         let part = prefix n block in
+        let part =
+          if part <> "" || n >= String.length block then part
+          else
+            let u = String.get_utf_8_uchar block 0 in
+            String.sub block 0 (min (String.length block) (Uchar.utf_decode_length u))
+        in
         let next = i + String.length part in
         let tail = if next = String.length raw then [] else
           ["cursor",`String (key ^ "." ^ string_of_int next)] in
         let text = encode (`Assoc (("chunk",`String part)::tail)) in
-        if String.length text > limit then fit (n*4/5) else text
+        if String.length text > limit && n > 4 then fit (n*4/5) else text
       in fit 3900
   | _ -> invalid ()
 

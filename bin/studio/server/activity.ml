@@ -22,7 +22,7 @@ let event project date raw =
   match args with
   | "evidence" :: p :: card :: agent :: _ :: sha :: check :: outcome :: _
     when p = project ->
-      make card agent (check ^ " " ^ outcome ^ " @ " ^ String.sub sha 0 8)
+      make card agent (check ^ " " ^ outcome ^ " @ " ^ String.sub sha 0 (min 8 (String.length sha)))
   | "acquire" :: p :: card :: agent :: _ :: "file" :: path :: _ when p = project
     ->
       make card agent ("claimed " ^ path)
@@ -74,34 +74,43 @@ let read project head =
   let* log =
     Lwt_process.pread
       ( "git",
-        [| "git"; "log"; "--first-parent"; "-200"; "--format=%H %cI"; head |] )
+        [| "git"; "log"; "--first-parent"; "-200"; "--format=%H %cI"; "--end-of-options"; head |] )
   in
-  let rows = String.trim log |> String.split_on_char '\n' in
-  let input =
-    rows
-    |> List.map (fun row -> String.sub row 0 40 ^ ":event.json\n")
-    |> String.concat ""
+  let rows =
+    String.trim log |> String.split_on_char '\n'
+    |> List.filter_map (fun row ->
+        match String.index_opt row ' ' with
+        | Some sp when sp > 0 ->
+            Some (String.sub row 0 sp, String.sub row (sp + 1) (String.length row - sp - 1))
+        | _ -> None)
   in
-  let+ batch =
-    Lwt_process.pmap ~timeout:5.
-      ("git", [| "git"; "cat-file"; "--batch" |])
-      input
-  in
-  let rec parse offset = function
-    | [] -> []
-    | row :: rest -> (
-        let eol = String.index_from batch offset '\n' in
-        let header = String.sub batch offset (eol - offset) in
-        match String.split_on_char ' ' header with
-        | [ _; "blob"; bytes ] ->
-            let size = int_of_string bytes in
-            let raw = String.sub batch (eol + 1) size in
-            let date = String.sub row 41 (String.length row - 41) in
-            let found = try event project date raw with _ -> None in
-            Option.to_list found @ parse (eol + size + 2) rest
-        | _ -> parse (eol + 1) rest)
-  in
-  parse 0 rows
+  if rows = [] then Lwt.return []
+  else
+    let input =
+      rows |> List.map (fun (oid, _) -> oid ^ ":event.json\n") |> String.concat ""
+    in
+    let+ batch =
+      Lwt_process.pmap ~timeout:5.
+        ("git", [| "git"; "cat-file"; "--batch" |])
+        input
+    in
+    let rec parse offset = function
+      | [] -> []
+      | (_, date) :: rest -> (
+          let eol = String.index_from batch offset '\n' in
+          let header = String.sub batch offset (eol - offset) in
+          match String.split_on_char ' ' header with
+          | [ _; "blob"; bytes ] ->
+              let size = int_of_string bytes in
+              let raw = String.sub batch (eol + 1) size in
+              let found = try event project date raw with _ -> None in
+              Option.to_list found @ parse (eol + size + 2) rest
+          | [ _; ("tree" | "commit" | "tag"); bytes ] ->
+              let size = int_of_string bytes in
+              parse (eol + size + 2) rest
+          | _ -> parse (eol + 1) rest)
+    in
+    parse 0 rows
 
 let cache = ref (("", ""), [])
 
@@ -155,67 +164,69 @@ let inventory project head =
   let* log =
     Lwt_process.pread
       ( "git",
-        [| "git"; "log"; "--first-parent"; "-10000"; "--format=%H"; head |] )
-  in
-  let input =
-    String.split_on_char '\n' (String.trim log)
-    |> List.filter (( <> ) "")
-    |> List.map (fun revision -> revision ^ ":event.json\n")
-    |> String.concat ""
-  in
-  let+ batch =
-    Lwt_process.pmap ~timeout:15.
-      ("git", [| "git"; "cat-file"; "--batch" |])
-      input
-  in
-  let request_project args =
-    let index =
-      match args with ("agent" | "project" | "card") :: _ -> 2 | _ -> 1
-    in
-    Option.value (List.nth_opt args index) ~default:""
-  in
-  let rec parse offset counts breaks = function
-    | [] -> (counts, breaks)
-    | _revision :: rest -> (
-        let eol = String.index_from batch offset '\n' in
-        let header = String.sub batch offset (eol - offset) in
-        match String.split_on_char ' ' header with
-        | [ _; "blob"; bytes ] ->
-            let size = int_of_string bytes in
-            let raw = String.sub batch (eol + 1) size in
-            let counts, breaks =
-              try
-                let event = Yojson.Safe.from_string raw in
-                let request = member "request" event in
-                let args = strings "args" request in
-                if request_project args <> project then (counts, breaks)
-                else
-                  let breaks =
-                    match ci_break_kind args with
-                    | None -> breaks
-                    | Some kind ->
-                        let count =
-                          Option.value ~default:0 (List.assoc_opt kind breaks)
-                        in
-                        (kind, count + 1) :: List.remove_assoc kind breaks
-                  in
-                  let kind =
-                    try member "event_kind" event |> to_string with _ -> ""
-                  in
-                  let kind = if kind = "" then event_kind args else kind in
-                  if kind = "" then (counts, breaks)
-                  else
-                    let count =
-                      Option.value ~default:0 (List.assoc_opt kind counts)
-                    in
-                    ((kind, count + 1) :: List.remove_assoc kind counts, breaks)
-              with _ -> (counts, breaks)
-            in
-            parse (eol + size + 2) counts breaks rest
-        | _ -> parse (eol + 1) counts breaks rest)
+        [| "git"; "log"; "--first-parent"; "-10000"; "--format=%H"; "--end-of-options"; head |] )
   in
   let revisions =
     String.split_on_char '\n' (String.trim log) |> List.filter (( <> ) "")
   in
-  let counts, breaks = parse 0 [] [] revisions in
-  (counts, breaks, List.length revisions, List.length revisions = 10000)
+  if revisions = [] then Lwt.return ([], [], 0, false)
+  else
+    let input =
+      revisions |> List.map (fun revision -> revision ^ ":event.json\n") |> String.concat ""
+    in
+    let+ batch =
+      Lwt_process.pmap ~timeout:15.
+        ("git", [| "git"; "cat-file"; "--batch" |])
+        input
+    in
+    let request_project args =
+      let index =
+        match args with ("agent" | "project" | "card" | "ci") :: _ -> 2 | _ -> 1
+      in
+      Option.value (List.nth_opt args index) ~default:""
+    in
+    let rec parse offset counts breaks = function
+      | [] -> (counts, breaks)
+      | _revision :: rest -> (
+          let eol = String.index_from batch offset '\n' in
+          let header = String.sub batch offset (eol - offset) in
+          match String.split_on_char ' ' header with
+          | [ _; "blob"; bytes ] ->
+              let size = int_of_string bytes in
+              let raw = String.sub batch (eol + 1) size in
+              let counts, breaks =
+                try
+                  let event = Yojson.Safe.from_string raw in
+                  let request = member "request" event in
+                  let args = strings "args" request in
+                  if request_project args <> project then (counts, breaks)
+                  else
+                    let breaks =
+                      match ci_break_kind args with
+                      | None -> breaks
+                      | Some kind ->
+                          let count =
+                            Option.value ~default:0 (List.assoc_opt kind breaks)
+                          in
+                          (kind, count + 1) :: List.remove_assoc kind breaks
+                    in
+                    let kind =
+                      try member "event_kind" event |> to_string with _ -> ""
+                    in
+                    let kind = if kind = "" then event_kind args else kind in
+                    if kind = "" then (counts, breaks)
+                    else
+                      let count =
+                        Option.value ~default:0 (List.assoc_opt kind counts)
+                      in
+                      ((kind, count + 1) :: List.remove_assoc kind counts, breaks)
+                with _ -> (counts, breaks)
+              in
+              parse (eol + size + 2) counts breaks rest
+          | [ _; ("tree" | "commit" | "tag"); bytes ] ->
+              let size = int_of_string bytes in
+              parse (eol + size + 2) counts breaks rest
+          | _ -> parse (eol + 1) counts breaks rest)
+    in
+    let counts, breaks = parse 0 [] [] revisions in
+    (counts, breaks, List.length revisions, List.length revisions = 10000)

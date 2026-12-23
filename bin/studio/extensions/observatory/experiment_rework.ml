@@ -37,6 +37,7 @@ let parse_diff raw =
   let lines = String.split_on_char '\n' raw in
   let commits = ref [] in
   let cur_sha = ref "" and cur_ts = ref 0 and cur_file = ref "" and cur_hunks = ref [] in
+  let in_header = ref false in
   let flush () =
     if !cur_sha <> "" then
       commits := { sha = !cur_sha; timestamp = !cur_ts; hunks = List.rev !cur_hunks } :: !commits
@@ -45,6 +46,7 @@ let parse_diff raw =
     (fun line ->
       if String.starts_with ~prefix:"@@@COMMIT " line then (
         flush ();
+        in_header := false;
         let rest = String.sub line 10 (String.length line - 10) in
         match String.split_on_char ' ' rest with
         | sha :: ts_s :: _ ->
@@ -53,11 +55,18 @@ let parse_diff raw =
             cur_file := "";
             cur_hunks := []
         | _ -> cur_sha := "")
-      else if String.starts_with ~prefix:"+++ b/" line then
+      else if String.starts_with ~prefix:"diff --git " line then (
+        cur_file := "";
+        in_header := true)
+      else if !in_header && String.starts_with ~prefix:"+++ /dev/null" line then
+        cur_file := ""
+      else if !in_header && String.starts_with ~prefix:"+++ b/" line then
         let path = String.sub line 6 (String.length line - 6) in
         cur_file := if Experiment_history.file_path path then path else ""
-      else if String.starts_with ~prefix:"@@ " line && !cur_file <> "" then
-        Option.iter (fun h -> cur_hunks := h :: !cur_hunks) (parse_hunk_header !cur_file line))
+      else if String.starts_with ~prefix:"@@ " line then (
+        in_header := false;
+        if !cur_file <> "" then
+          Option.iter (fun h -> cur_hunks := h :: !cur_hunks) (parse_hunk_header !cur_file line)))
     lines;
   flush ();
   !commits
@@ -161,22 +170,31 @@ let compute ~classify ~file_sizes commits =
 
 let analyze ~root ~revision ~classify ~file_sizes =
   let args =
-    [ "git"; "log"; "--first-parent"; "--no-renames"; "-n"; "400"; "--format=@@@COMMIT %H %at"; "-U0"; revision ]
+    [
+      "git"; "-c"; "core.quotepath=false"; "log"; "--first-parent"; "--no-renames";
+      "--no-textconv"; "--no-ext-diff"; "--no-color"; "-n"; "400";
+      "--format=@@@COMMIT %H %at"; "-U0"; "--end-of-options"; revision;
+    ]
   in
   Lwt.catch
     (fun () ->
       Lwt_process.with_process_in ~timeout:60. ~cwd:root ~stdin:`Dev_null ~stderr:`Dev_null
         ("git", Array.of_list args) (fun proc ->
           let buf = Buffer.create 65536 in
+          let truncated = ref false in
           let rec read () =
             let* chunk = Lwt_io.read ~count:16384 proc#stdout in
             if chunk = "" then Lwt.return_unit
-            else if Buffer.length buf + String.length chunk > 67_108_864 then Lwt.return_unit
+            else if Buffer.length buf + String.length chunk > 67_108_864 then (
+              truncated := true;
+              proc#terminate;
+              Lwt.return_unit)
             else (Buffer.add_string buf chunk; read ())
           in
           let* () = read () in
           let+ status = proc#status in
           match status with
           | Unix.WEXITED 0 -> compute ~classify ~file_sizes (parse_diff (Buffer.contents buf))
+          | _ when !truncated -> compute ~classify ~file_sizes (parse_diff (Buffer.contents buf))
           | _ -> compute ~classify ~file_sizes []))
     (fun _ -> Lwt.return (compute ~classify ~file_sizes []))

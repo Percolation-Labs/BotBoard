@@ -64,8 +64,9 @@ let mapped head =
 
 let history commit =
   let* allowed = mapped commit in
-  let+ raw = git ["log"; "--first-parent"; "--name-only"; "--no-renames";
-    "--format=%x00%H%x00%P%x00%aI%x00%an%x00%s%x00%b%x00"; commit] in
+  let+ raw = git ["-c"; "core.quotepath=false"; "log"; "--first-parent"; "-n"; "500";
+    "--name-only"; "--no-renames";
+    "--format=%x00%H%x00%P%x00%aI%x00%an%x00%s%x00%b%x00"; "--end-of-options"; commit] in
   let rec parse = function
     | sha :: parents :: date :: author :: subject :: body :: paths :: rest ->
         let summary = String.concat " · "
@@ -82,12 +83,15 @@ let history commit =
   in parse (List.tl (String.split_on_char '\000' raw))
 
 let tree allowed sha =
-  let+ raw = git ["ls-tree"; "-rz"; sha] in
+  let+ raw = git ["ls-tree"; "-rz"; "--end-of-options"; sha] in
   String.split_on_char '\000' raw |> List.filter_map (fun row ->
-    match String.split_on_char '\t' row with
-    | [meta; path] when String.starts_with ~prefix:"100" meta && List.mem path allowed ->
-        Some path
-    | _ -> None)
+    match String.index_opt row '\t' with
+    | Some tab ->
+        let meta = String.sub row 0 tab in
+        let path = String.sub row (tab + 1) (String.length row - tab - 1) in
+        if String.starts_with ~prefix:"100" meta && List.mem path allowed then Some path
+        else None
+    | None -> None)
 
 let content sha path =
   let+ raw = git ~limit:262144 ["cat-file"; "blob"; sha ^ ":" ^ path] in

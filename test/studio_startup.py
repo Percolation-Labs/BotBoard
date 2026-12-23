@@ -144,6 +144,31 @@ class Startup(unittest.TestCase):
         self.assertNotIn(".studio-log", status)
         self.assertNotIn(".studio-token", status)
 
+    def test_bb_studio_refuses_dangling_lock_symlink_and_unborn_head(self):
+        """STUDIO-LOCK-1: bb studio never follows .studio-log symlinks and reports immediate startup crashes."""
+        temporary = tempfile.TemporaryDirectory(prefix="bb-studio-symlink-")
+        self.addCleanup(temporary.cleanup)
+        repo = Path(temporary.name) / "demo"
+        repo.mkdir()
+        subprocess.run([BB, "init"], cwd=repo, check=True, stdout=subprocess.DEVNULL)
+        victim = Path(temporary.name) / "victim.txt"
+        (repo / ".studio-log").symlink_to(victim)
+        bad = subprocess.run(
+            [BB, "studio", "--port", str(free_port()), "--no-open"],
+            cwd=repo, text=True, capture_output=True, timeout=10)
+        self.assertNotEqual(0, bad.returncode)
+        self.assertFalse(victim.exists(), "bb studio followed dangling .studio-log symlink!")
+
+        unborn = Path(temporary.name) / "unborn"
+        unborn.mkdir()
+        subprocess.run([BB, "init", "--bare"], cwd=unborn, check=True, stdout=subprocess.DEVNULL)
+        crashed = subprocess.run(
+            [BB, "studio", "--port", str(free_port()), "--no-open"],
+            cwd=unborn, text=True, capture_output=True, timeout=10)
+        self.assertNotEqual(0, crashed.returncode,
+                            f"bb studio silently exited 0 on unborn HEAD! stdout={crashed.stdout!r}")
+        self.assertNotIn("Starting BotBoard Studio", crashed.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

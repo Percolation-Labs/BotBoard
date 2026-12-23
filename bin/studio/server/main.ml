@@ -106,12 +106,12 @@ let () =
     let open Yojson.Safe.Util in
     Printf.printf "%d MCP tools\n" (List.length (response |> member "result" |> member "tools" |> to_list));
     exit 0);
+  ensure_git_excludes ();
   (try
      if (Unix.lstat ".studio-log").Unix.st_kind <> Unix.S_REG then
        failwith ".studio-log must be a regular file"
    with Unix.Unix_error (Unix.ENOENT, _, _) -> ());
   let lock =
-    ensure_git_excludes ();
     Unix.openfile ".studio-log" [ Unix.O_CREAT; Unix.O_WRONLY ] 0o600
   in
   (try Unix.lockf lock Unix.F_TLOCK 0

@@ -129,15 +129,15 @@ let run s check =
           (fun () -> Runner.run ~project:s.project ~commit ~check)
           (fun _ -> Lwt.return ("unrecorded", "Runner interrupted."))
       in
-      let* () = Lwt.catch (fun () -> refresh s) (fun _ -> Lwt.return_unit) in
-      s.running <- None;
-      if commit = s.commit then (
-        let status, detail = result in
-        let detail = if status = "unrecorded" then detail else
-          "Recorded by BotBoard for " ^ String.sub commit 0 8 in
-        update s check (status,detail);
-        publish s (if s.mode = "run_here" then snd result else s.message));
-      Lwt.return_unit)
+      Lwt_mutex.with_lock s.lock (fun () ->
+          s.running <- None;
+          if commit = s.commit then (
+            let status, detail = result in
+            let detail = if status = "unrecorded" then detail
+              else "Recorded by BotBoard for " ^ String.sub commit 0 8 in
+            update s check (status, detail);
+            publish s (if s.mode = "run_here" then snd result else s.message));
+          Lwt.catch (fun () -> refresh_locked s) (fun _ -> Lwt.return_unit)))
 
 let detail s action (i : item) query =
   match action with

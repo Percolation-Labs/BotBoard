@@ -78,9 +78,18 @@ let custom base =
     Fault.conflict "Release the AI coordinator first"
 
 let bind dir project args =
+  let valid_exec program =
+    (not (Filename.is_relative program))
+    &&
+      try
+        (Unix.stat program).st_kind = S_REG
+        &&
+        (Unix.access program [ X_OK ];
+         true)
+      with Unix.Unix_error _ -> false
+  in
   match args with
-  | program :: _ when (not (Filename.is_relative program)) && (Unix.stat program).st_kind = S_REG ->
-      Unix.access program [ X_OK ];
+  | program :: _ when valid_exec program ->
       let base = prefix dir project in
       locked (base ^ ".gate") (fun () ->
           custom base;
