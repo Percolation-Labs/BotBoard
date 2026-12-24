@@ -139,16 +139,29 @@
           <li><strong>Studio Observatory:</strong> An isolated read-only extension (<code>analyze_surfaces</code>, <code>simulate_surface_map</code>) that inspects Git co-change, latent module clusters, Touch Gini, and counterfactual module maps on any new or existing repository.</li>
         </ul>
 
-        <details class="concept-box">
+        <details class="concept-box" open>
           <summary>
             <span class="concept-summary-left">
-              <span class="concept-pill">Concept</span>
-              <span>Why one shared branch ("Society of Mind") instead of worktrees per agent?</span>
+              <span class="concept-pill">Research Thesis</span>
+              <span>No worktrees &mdash; deliberately counter to conventional wisdom</span>
             </span>
             <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </summary>
           <div class="concept-body">
-            <p>Worktrees defer integration pain until merge time. BotBoard coordinates multiple agents on <strong>one shared tree</strong> by making ownership explicit: each agent claims a card, acquires exclusive file holds for the paths it owns, keeps incomplete experiments in scratch space, and checks staged commits with <code>bb guard</code> (<code>SHARED-TREE-1</code>) before committing to trunk.</p>
+            <p>Giving every agent its own Git worktree is the conventional advice &mdash; and <strong>BotBoard deliberately rejects it</strong>. The point of this research is to discover what changes when you <em>require</em> parallel agents to coordinate around <strong>one shared state</strong> instead of isolating them in separate branches. When agents cannot hide behind worktrees, hidden coupling surfaces immediately: you are forced to draw clean module boundaries, write explicit interface contracts, keep unfinished drafts in scratch space, and check staged edits with <code>bb guard</code> (<code>SHARED-TREE-1</code>). The downstream payoff is continuous trunk integration, zero late merge storms, and a codebase that stays legible to every new agent that joins.</p>
+          </div>
+        </details>
+
+        <details class="concept-box" open>
+          <summary>
+            <span class="concept-summary-left">
+              <span class="concept-pill">Voice + MCP</span>
+              <span>The most fun way to use Studio: talk through your project live</span>
+            </span>
+            <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="concept-body">
+            <p>BotBoard Studio is designed to be used <strong>interactively with voice</strong>. Connect Claude Desktop (or any voice-capable MCP client) to Studio's loopback <code>/mcp</code> server, talk naturally through your architecture, and watch the interactive schematic pan, highlight nodes, draft new edges, open diffs, and show cards being claimed and finished by parallel agents in real time. See <a href="studio.html#voice-interactive">Using Studio with Voice &amp; Claude Desktop &rarr;</a>.</p>
           </div>
         </details>
       </section>
@@ -175,9 +188,9 @@
             <span class="card-arrow">Coordinate Agents &rarr;</span>
           </a>
           <a class="card card-link" href="studio.html">
-            <span class="card-tag">Live UI &amp; MCP</span>
+            <span class="card-tag">Voice, Live UI &amp; MCP</span>
             <h4>BotBoard Studio</h4>
-            <p>Author nested <code>.botboard/studio.json</code> schematics, inspect diffs and cards, and connect coding agents over loopback <code>/mcp</code>.</p>
+            <p>Talk through your projects with Claude Desktop over loopback <code>/mcp</code> and watch interactive schematics, diffs, and agent cards update live.</p>
             <span class="card-arrow">Explore Studio &rarr;</span>
           </a>
           <a class="card card-link" href="observatory.html">

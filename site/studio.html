@@ -105,7 +105,7 @@
       <header class="page-head">
         <p class="page-breadcrumb">BotBoard Studio</p>
         <h1>BotBoard Studio: Live UI, Schematics &amp; MCP</h1>
-        <p class="page-lead">Bundled with the <code>bb</code> package, Studio is a local, project-aware schematic explorer, card workspace, source/diff reader, and authenticated loopback MCP server shared live between humans and coding agents.</p>
+        <p class="page-lead">Bundled with the <code>bb</code> package, Studio is a local, project-aware schematic explorer, card workspace, source/diff reader, and authenticated loopback MCP server &mdash; designed to be driven <strong>interactively by voice</strong> (such as Claude Desktop over MCP) while you watch schematics shift and agents take cards live.</p>
       </header>
 
       <section id="launch" class="doc-section">
@@ -207,11 +207,28 @@ curl -sS -X POST http://127.0.0.1:7340/mcp \
         </div>
       </section>
 
-      <section id="voice-reviews" class="doc-section">
-        <h2>4. Async &amp; Voice Follow-Up Reviews (UF Integration)</h2>
+      <section id="voice-interactive" class="doc-section">
+        <h2>4. Interactive Voice &amp; Claude Desktop (The Most Fun Way to Use Studio)</h2>
         <p>
-          For long-running <a href="https://percolation-labs.github.io/uf/workflows.html">Universal Functions Durable / Workflow</a> calls (<code>STUDIO-VOICE-1</code>), a voice or chat agent returns a fast spoken acknowledgement immediately and stages a pending review in Studio via <code>review_followup</code> keyed by the UF <code>run_id</code>. When UF finishes, the agent updates the exact same review row to <code>ready</code> or <code>failed</code> with the typed outcome &mdash; keeping Studio's <strong>Reviews</strong> stack clean and idempotent.
+          BotBoard Studio was designed from day one to work <strong>interactively with voice</strong>. Because the browser UI and Studio's loopback <code>/mcp</code> server share the exact same live canvas state, talking to an assistant connected to Studio turns software architecture and project steering into a live conversation:
         </p>
+        <ul>
+          <li><strong>Talk through your architecture:</strong> Ask <em>&ldquo;Show me the storage layer and open the diff from the last commit&rdquo;</em> &mdash; Studio immediately pans the schematic (<code>show</code>), highlights the surface, and opens the exact diff (<code>diff</code>) in front of you.</li>
+          <li><strong>Draft surfaces together live:</strong> Say <em>&ldquo;Draft a new billing node connected to payments and write its acceptance note&rdquo;</em> and watch the proposed nodes and dashed edges appear on the canvas (<code>draft_node</code>, <code>draft_edge</code>, <code>draft_note</code>) before any code is touched.</li>
+          <li><strong>Watch agents take cards in real time:</strong> Create open cards by voice (<code>create_card</code>), watch parallel workers claim holds, run checks, and finish deliveries on the shared tree while you steer priorities without touching the keyboard.</li>
+          <li><strong>Fast voice replies + async UF Reviews (<code>STUDIO-VOICE-1</code> / <code>STUDIO-VOICE-2</code>):</strong> When a voice command kicks off a long-running <a href="https://percolation-labs.github.io/uf/workflows.html">Universal Functions Durable / Workflow</a> run, your assistant replies immediately with a concise spoken acknowledgement and stages a pending entry in Studio's <strong>Reviews</strong> stack via <code>review_followup</code> (keyed by the UF <code>run_id</code>). When UF completes, the same review row updates cleanly to <code>ready</code> or <code>failed</code> with the typed outcome.</li>
+        </ul>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-label"><span>Connect a voice-enabled MCP client (e.g. Claude Desktop) to running Studio</span><span class="code-lang">sh</span></span></div>
+<pre><code><span class="tok-cm"># 1. Start Studio in your project root (binds loopback 127.0.0.1:7340)</span>
+bb studio
+
+<span class="tok-cm"># 2. Read your project's private bearer token for your MCP client config</span>
+cat .studio-token
+<span class="tok-cm"># MCP URL:    http://127.0.0.1:7340/mcp</span>
+<span class="tok-cm"># Auth header: Authorization: Bearer &lt;token from .studio-token&gt;</span></code></pre>
+        </div>
       </section>
 
       <details class="prompt-box">
@@ -272,7 +289,7 @@ curl -sS -X POST http://127.0.0.1:7340/mcp \
         <li><a class="toc-link" href="#launch">1. Launch &amp; Workspace</a></li>
         <li><a class="toc-link" href="#schematics">2. Nested Schematics</a></li>
         <li><a class="toc-link" href="#mcp">3. Loopback MCP Tools</a></li>
-        <li><a class="toc-link" href="#voice-reviews">4. UF Follow-Up Reviews</a></li>
+        <li><a class="toc-link" href="#voice-interactive">4. Interactive Voice &amp; MCP</a></li>
       </ul>
     </aside>
   </div>

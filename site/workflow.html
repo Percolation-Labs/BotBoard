@@ -158,16 +158,16 @@ bb resource acquire my-project c1 ada "$ATTEMPT" --module store
 bb guard my-project ada</code></pre>
         </div>
 
-        <details class="concept-box">
+        <details class="concept-box" open>
           <summary>
             <span class="concept-summary-left">
               <span class="concept-pill">SHARED-TREE-1</span>
-              <span>Collective staged commits in a Society of Mind</span>
+              <span>Why no worktrees? Collective staged commits around a shared state</span>
             </span>
             <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </summary>
           <div class="concept-body">
-            <p>Because parallel agents share one branch, every agent keeps unfinished drafts in scratch space and only saves complete, compilable edits into tracked working files. <code>bb guard</code> verifies that every staged path is held by an active live attempt on the board (refusing unheld or unmapped paths and invalid staged schematics), so collective staged commits never break trunk.</p>
+            <p>We know avoiding worktrees runs counter to conventional multi-agent wisdom &mdash; that is the point of this experiment. Requiring parallel agents to always work against <strong>one shared tree</strong> forces crisp module boundaries and explicit interface contracts up front, unlocking downstream benefits: instant trunk visibility, zero divergent branch drift, and no painful late merge reconciliations. Every agent keeps unfinished drafts in scratch space and only writes complete, compilable edits into tracked files; <code>bb guard</code> verifies that every staged path belongs to an active live hold (refusing unheld or unmapped paths and invalid staged schematics), so collective staged commits stay safe.</p>
           </div>
         </details>
       </section>
