@@ -13,6 +13,7 @@ export const readerSchema = z.strictObject({
   files: z.array(text), changed: z.array(text), items: z.array(itemSchema),
 });
 export type Reader = z.infer<typeof readerSchema>;
+export const arrangementSchema = z.enum(["grid","tiers","verticals","aspects","weight"]);
 export const snapshotSchema = z.strictObject({
   revision: z.int().nonnegative(), commit: text, items: z.array(itemSchema),
   project: text.default("p001"), scope: text.default(""),
@@ -20,6 +21,7 @@ export const snapshotSchema = z.strictObject({
   reader: readerSchema.optional(),
   selected: text, mode: text, query: text, results: z.array(text),
   message: text, pending: text, layout: z.enum(["map","list","detail"]),
+  arrangement: arrangementSchema.default("grid"),
 });
 export const cardSchema = z.strictObject({
   id: text.trim().regex(/^[a-z][a-z0-9-]{0,31}$/),
@@ -42,7 +44,7 @@ export const commandSchema = z.strictObject({
 });
 export const actionSchema = z.enum([
   "show","context","expand","explain","run_here","suggestions","suggest","search","back",
-  "create_card",
+  "arrange","create_card",
   "files","source","diff","historical","close_reader",
   "draft_node","draft_edge","draft_note","discard_draft","review_followup",
 ]);

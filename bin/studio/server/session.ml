@@ -12,6 +12,7 @@ type t = {
   mutable items : item list;
   mutable view : Focus.view;
   mutable mode : string;
+  mutable arrangement : string;
   mutable scope : string;
   mutable scope_history : string list;
   mutable modules : string list;
@@ -42,6 +43,7 @@ let create ?(project = "p001") () =
     items = [];
     view = Focus.initial;
     mode = "context";
+    arrangement = "grid";
     scope = "";
     scope_history = [];
     modules = [];
@@ -56,7 +58,7 @@ let create ?(project = "p001") () =
 
 let snapshot s = Catalog.snapshot ~reader:s.reader ~revision:s.revision ~commit:s.commit
     ~project:s.project ~scope:s.scope ~modules:s.modules ~map_warning:s.map_warning
-    ~items:s.items ~view:s.view ~mode:s.mode ~message:s.message
+    ~items:s.items ~view:s.view ~mode:s.mode ~message:s.message ~arrangement:s.arrangement
 
 let publish s message =
   s.revision <- s.revision + 1;
@@ -275,6 +277,12 @@ let command s action body =
   | "close_reader" | "back" when s.reader <> None ->
       s.reader <- None;
       publish s "Returned to selection.";
+      Lwt.return_unit
+  | "arrange" ->
+      if not (List.mem target [ "grid"; "tiers"; "verticals"; "aspects"; "weight" ]) then
+        reject 400 "Arrangement must be grid, tiers, verticals, aspects, or weight.";
+      s.arrangement <- target;
+      publish s ("Arranged map by " ^ target ^ ".");
       Lwt.return_unit
   | _ ->
       if s.reader <> None && (action = "run_here" || action = "discard_draft"

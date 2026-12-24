@@ -154,7 +154,7 @@ let request_key action body =
     | _ -> Error "A request ID is required"
 
 let snapshot ~reader ~revision ~commit ~project ~scope ~modules ~map_warning
-    ~items ~view ~mode ~message =
+    ~items ~view ~mode ~message ~arrangement =
   let v = view in
   Yojson.Safe.to_string
     (`Assoc (Option.to_list (Option.map (fun value -> ("reader",value)) reader) @
@@ -165,7 +165,7 @@ let snapshot ~reader ~revision ~commit ~project ~scope ~modules ~map_warning
          ("selected", `String v.Focus.selected); ("mode", `String mode);
          ("query", `String v.query); ("results", texts v.results);
          ("message", `String message); ("pending", `String v.pending);
-         ("layout", `String v.layout) ]))
+         ("layout", `String v.layout); ("arrangement", `String arrangement) ]))
 
 let sections = [("commit","@history"); ("agent","@agents"); ("card","@cards"); ("review","@reviews"); ("spec","@specs"); ("decision","@decisions")]
 let section id =

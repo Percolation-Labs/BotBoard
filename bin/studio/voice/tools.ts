@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { cardSchema, commandSchema, type Action } from "../schema.ts";
+import { arrangementSchema, cardSchema, commandSchema, type Action } from "../schema.ts";
 import { Studio, StudioError } from "./client.ts";
 
 const revision = commandSchema.shape.revision.describe("Revision observed in get_view.");
@@ -90,6 +90,9 @@ function commands(server: McpServer, studio: Studio) {
     ...write, target: commandSchema.shape.target.unwrap(),
   });
   add("back", "back", "Restore the previous view.", write);
+  add("arrange", "arrange", "Arrange the schematic map perspective: grid (default), tiers, verticals, aspects, or weight.", {
+    ...write, target: arrangementSchema.describe("Arrangement perspective: grid, tiers, verticals, aspects, or weight."),
+  });
   add("expand", "expand", "Expand the current selection from get_view.", here);
   add("explain", "explain", "Explain the current selection from get_view.", here);
   add("run_here", "run_here", "Only on explicit user request. Run approved checks on the exact selection from get_view and record evidence.", here);

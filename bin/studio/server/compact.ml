@@ -103,7 +103,7 @@ let file_result name reader =
 
 let command before name args raw =
   let view = Yojson.Safe.from_string raw in
-  let fields = pick ["revision";"selected";"message";"query";"layout";"pending"] view in
+  let fields = pick ["revision";"selected";"message";"query";"layout";"arrangement";"pending"] view in
   let fields = match member "reader" view with
     | `Null -> fields
     | r -> ("reader",file_result name r)::fields in

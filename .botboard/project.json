@@ -126,6 +126,7 @@
       "test/test_pruning_workbench.py"
     ],
     "studio-web": [
+      "bin/studio/web/arrangements.ts",
       "bin/studio/web/brand.svg",
       "bin/studio/web/cards.tsx",
       "bin/studio/web/client.ts",
