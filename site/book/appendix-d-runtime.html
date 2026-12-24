@@ -1,0 +1,383 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>D. The runtime - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="appendix-d-the-runtime"><a class="header" href="#appendix-d-the-runtime"><span class="chapter-number">Appendix D</span> The runtime</a></h1>
+<p>Suppose a program that renders a report takes a third of a second, and a profiler says most of that time is spent in a function called <code>do_some_marking</code>, which appears nowhere in the source. The function belongs to the OCaml runtime, the part of every OCaml program that allocates memory, collects garbage, raises exceptions and runs domains. A program’s speed and memory use often depend more on how it uses the runtime than on the arithmetic it does, so it helps to know roughly what the runtime does and how to watch it.</p>
+<p>This appendix describes how values are laid out in memory, how the garbage collector works in OCaml 5, what the memory model promises when domains share data, how native code differs from bytecode, and which tools on macOS show where the time goes. Every measurement comes from OCaml 5.4.1 on an Apple M4 laptop, and timings are the median of three runs.</p>
+<h2 id="how-values-are-laid-out"><a class="header" href="#how-values-are-laid-out">How values are laid out</a></h2>
+<p>Every OCaml value fits in one machine word, 64 bits on this laptop. A word holds either an integer directly or a pointer to a <em>block</em> elsewhere in memory. The runtime tells them apart by the lowest bit, which is 1 for an integer and 0 for a pointer. That bit is why an <code>int</code> has 63 bits, as Appendix C shows. The number 42 is stored as 85, which is 42 shifted left by one with the low bit set.</p>
+<div class="definition">
+<p class="definition-label">Definition: uniform representation</p>
+
+<p>A language has a <em>uniform representation</em> when every value has the same size, one word, so that one compiled copy of a polymorphic function such as <code>List.length</code> works for lists of any element type. Values that do not fit in a word, such as tuples and strings, are <em>boxed</em>, meaning the word holds a pointer to them. OCaml uses a uniform representation with tagged integers, and makes exceptions for a few types, such as arrays of floats, which it stores unboxed for speed.</p>
+</div>
+
+<p>The <code>Obj</code> module lets a program look at this layout. It exists for the runtime’s own use and for debugging, and ordinary code should never rely on it, but it is a good way to see what the compiler produces.</p>
+<pre><code class="language-ocaml"># Obj.is_int (Obj.repr 42);;
+- : bool = true
+# Obj.is_int (Obj.repr None);;
+- : bool = true
+# Obj.is_int (Obj.repr true);;
+- : bool = true
+# Obj.is_int (Obj.repr (Some 1));;
+- : bool = false
+# Obj.tag (Obj.repr (Some 1));;
+- : int = 0
+# Obj.size (Obj.repr (1, 2, 3));;
+- : int = 3
+# type card = { id : string; done_ : bool };;
+type card = { id : string; done_ : bool; }
+# Obj.size (Obj.repr { id = "c1"; done_ = false });;
+- : int = 2
+# Obj.tag (Obj.repr "abc") = Obj.string_tag;;
+- : bool = true
+# Obj.tag (Obj.repr [| 1.0; 2.0 |]) = Obj.double_array_tag;;
+- : bool = true
+</code></pre>
+<p>Constructors without arguments, such as <code>None</code>, <code>true</code> and <code>[]</code>, are small integers and cost no allocation. A constructor with arguments, a tuple or a record is a block whose header records its size and a <em>tag</em>, which says which constructor built it. A record with two fields is a block of two words after the header, and the <code>bool</code> field sits in its word as an integer. A float array is a single block of raw doubles, without a pointer for each element.</p>
+<figure>
+<img src="images/fig-appendix-d-values.svg" alt="Three rows. An int is stored in the word itself as 42 shifted left plus one, giving 85. Some 1 and a triple are pointers to blocks, drawn as a header box followed by field boxes, with the pointer aimed at the first field. The list [1; 2] is two blocks, each with a header, a value and a next field, the last next field holding [] as the integer 0.">
+<figcaption>Integers live in the word. Everything else is a block, reached by a pointer to its first field.</figcaption>
+</figure>
+<h2 id="allocation-and-the-garbage-collector"><a class="header" href="#allocation-and-the-garbage-collector">Allocation and the garbage collector</a></h2>
+<p>Allocating a block is cheap. The runtime keeps a small area of memory for each domain, called the <em>minor heap</em>, and allocating there moves a pointer by the block’s size. When the minor heap fills, a <em>minor collection</em> copies the blocks that are still reachable into the <em>major heap</em> and starts the minor heap again from empty. Blocks larger than 256 words go straight to the major heap. The major heap is collected by marking every reachable block and sweeping away the rest, a slice at a time, interleaved with the running program.</p>
+<div class="definition">
+<p class="definition-label">Definition: the generational hypothesis</p>
+
+<p>Most values die young. A program creates many short-lived values, such as the intermediate lists in a pipeline, and few of them survive long. A collector that splits memory by age can collect the young area often and cheaply, because little in it is still alive. David Ungar described this design in “Generation Scavenging: A Non-disruptive High Performance Storage Reclamation Algorithm” in 1984, and OCaml’s minor and major heaps follow it.</p>
+</div>
+
+<figure>
+<img src="images/fig-appendix-d-heaps.svg" alt="Three domains, each with its own minor heap for new values allocated by bumping a pointer. Arrows labelled survivors promoted lead from each minor heap down to one major heap shared by every domain, which is marked and swept a slice at a time alongside the program, and which receives values larger than 256 words directly.">
+<figcaption>Each domain allocates in its own minor heap. Survivors move to the major heap, which all domains share.</figcaption>
+</figure>
+<p><code>Gc.get</code> shows the settings, and <code>Gc.quick_stat</code> reports counters, such as how many words have been allocated and how many collections have run. On this switch the minor heap is 262,144 words, which is 2 MB, and the major collector aims to keep wasted space at about 120 per cent of live data.</p>
+<pre><code class="language-ocaml"># let c = Gc.get () in (c.minor_heap_size, c.space_overhead);;
+- : int * int = (262144, 120)
+</code></pre>
+<p>The counters are the best way to see what a piece of code costs. The program below builds the same 20,000-line text twice, once by joining with <code>^</code> and once with a <code>Buffer</code>, and reports what each did, measured from before to after with <code>Gc.quick_stat</code>.</p>
+<pre><code class="language-ocaml">let lines = List.init 20_000 (fun i -&gt; Printf.sprintf "card c%d open" i)
+
+let with_concat () = List.fold_left (fun acc l -&gt; acc ^ l ^ "\n") "" lines
+
+let with_buffer () =
+  let b = Buffer.create 4096 in
+  List.iter (fun l -&gt; Buffer.add_string b l; Buffer.add_char b '\n') lines;
+  Buffer.contents b
+</code></pre>
+<pre><code class="language-console">$ ./gcdemo
+concat    328890 bytes    3229.4 MB allocated  2196 minor  2196 major   352.0 ms
+buffer    328890 bytes       1.0 MB allocated    1 minor   1 major     0.4 ms
+</code></pre>
+<p>Both produce the same 328,890 bytes. Joining with <code>^</code> copies the growing text on every step, so it allocated about 3.2 GB in total, and because each copy is larger than 256 words it went straight to the major heap and kept the major collector busy. The buffer copied each line about once. A bigger minor heap, set through the <code>OCAMLRUNPARAM</code> environment variable, made the slow version faster without fixing it.</p>
+<pre><code class="language-console">$ OCAMLRUNPARAM='s=4M' ./gcdemo concat
+concat    328890 bytes    3225.7 MB allocated  946 minor  946 major   231.5 ms
+</code></pre>
+<p>The time fell from 352 ms to 232 ms, and the buffer was still about 500 times faster. Changing the collector’s settings is worth trying after the allocation itself has been looked at, and rarely before. <code>OCAMLRUNPARAM='v=0x400'</code> prints the collector’s totals when a program exits, which is a quick check that needs no code changes.</p>
+<pre><code class="language-console">$ OCAMLRUNPARAM='v=0x400' ./gcdemo buffer
+buffer    328890 bytes       1.0 MB allocated    1 minor   1 major     0.4 ms
+allocated_words: 1122678
+minor_words: 950956
+promoted_words: 130663
+major_words: 302385
+minor_collections: 12
+major_collections: 7
+forced_major_collections: 1
+heap_words: 314912
+top_heap_words: 314912
+</code></pre>
+<p>The totals include building the list of lines and the program’s start-up, which is why they are larger than the buffer’s own line. Reusing mutable buffers is the usual way to cut allocation, and it brings the aliasing questions from Chapter 17, so it is worth doing only where a measurement shows the allocation matters.</p>
+<h2 id="domains-and-the-memory-model"><a class="header" href="#domains-and-the-memory-model">Domains and the memory model</a></h2>
+<p>OCaml 5 runs domains in parallel, as Chapter 26 showed. Each domain has its own minor heap, and all domains share the major heap. A minor collection stops every domain briefly so that pointers between heaps stay correct, which is one reason a program that allocates heavily on many domains may not scale as well as the same work done with little allocation.</p>
+<p>When two domains use the same mutable value, the <em>memory model</em> says what each may observe. OCaml’s model makes two promises.</p>
+<div class="definition">
+<p class="definition-label">Definition: data-race-free programs and bounded data races</p>
+
+<p>A program is <em>data-race-free</em> when every pair of conflicting accesses from different domains is ordered, for example by a mutex or by using <code>Atomic</code>. OCaml promises that a data-race-free program behaves as if the domains’ steps were interleaved one at a time, a guarantee known as <em>sequential consistency for data-race-free programs</em>. For programs that do have data races, OCaml still promises that a racy read returns some value that was written to that location, never a torn or invented one, and that the damage stays local to the racing accesses. Stephen Dolan, KC Sivaramakrishnan and Anil Madhavapeddy described this model in “Bounding Data Races in Space and Time”, PLDI 2018.</p>
+</div>
+
+<p>The second promise is unusual. In C and C++ a data race makes the whole program’s behaviour undefined, while in OCaml it can only produce a wrong value, such as the lost updates in Chapter 26, and it cannot corrupt memory or crash the runtime. That makes races easier to debug, and they are still bugs. Use <code>Atomic</code> for single shared cells, a <code>Mutex</code> when several values must change together, and message passing when the sharing can be avoided altogether.</p>
+<h2 id="owning-memory-outside-the-ocaml-heap"><a class="header" href="#owning-memory-outside-the-ocaml-heap">Owning memory outside the OCaml heap</a></h2>
+<p>A native library may allocate data which the OCaml collector cannot traverse. A binding can keep that data reachable through a custom block with a native finalizer, provided its implementation preserves the library’s ownership rules. <a href="appendix-j-native-libraries.html">Appendix J</a> builds this arrangement with Rust Polars and Arrow, including a view which remains valid after its original DataFrame has been collected.</p>
+<h2 id="native-code-and-bytecode"><a class="header" href="#native-code-and-bytecode">Native code and bytecode</a></h2>
+<p>OCaml has two compilers. <code>ocamlopt</code> produces machine code for one kind of processor, and <code>ocamlc</code> produces <em>bytecode</em>, a portable instruction format run by an interpreter called <code>ocamlrun</code>. Dune builds native executables by default, and the toplevel uses bytecode. The difference matters for CPU-heavy code, as a naive Fibonacci function shows.</p>
+<pre><code class="language-ocaml">let rec fib n = if n &lt; 2 then n else fib (n - 1) + fib (n - 2)
+</code></pre>
+<pre><code class="language-console">$ ./fib.native
+fib 35 = 9227465 in 22 ms
+$ ./fib.byte
+fib 35 = 9227465 in 286 ms
+$ file fib.byte fib.native
+fib.byte:   a /Users/sirsh/.opam/default/bin/ocamlrun script executable (binary data)
+fib.native: Mach-O 64-bit executable arm64
+</code></pre>
+<p>The native program was about 13 times faster. The bytecode file was 288,722 bytes against 1,497,928 for the native one, and it needs <code>ocamlrun</code> installed to run, which its first line names. Bytecode is useful for the toplevel, for debugging with <code>ocamldebug</code>, and for platforms that have no native back end. Programs are shipped native.</p>
+<p><code>ocamlopt -config</code> reports how the compiler was built. On this switch it reports <code>flambda: false</code>, so the extra optimisations of the Flambda back end are not available, and <code>with_frame_pointers: false</code>, which affects how well some profilers can walk the stack. A switch with Flambda is created with the <code>ocaml-option-flambda</code> package, and Chapter 36 shows that <code>-O3</code> changes nothing without it.</p>
+<h2 id="finding-where-the-time-goes"><a class="header" href="#finding-where-the-time-goes">Finding where the time goes</a></h2>
+<p>The first tool is a measurement of the whole program, with the GC counters above. When that shows a problem, a sampling profiler shows where. macOS ships one called <code>sample</code>, which records the stack of a running process every millisecond. The program below renders the report from the earlier section fifteen times with <code>^</code>, so it runs long enough to sample.</p>
+<pre><code class="language-ocaml">let lines = List.init 20_000 (fun i -&gt; Printf.sprintf "card c%d open" i)
+let render () = List.fold_left (fun acc l -&gt; acc ^ l ^ "\n") "" lines
+let () = for _ = 1 to 15 do ignore (Sys.opaque_identity (render ())) done
+</code></pre>
+<pre><code class="language-console">$ ocamlfind ocamlopt -g hot.ml -o hot
+$ ./hot &amp; sleep 0.5; sample $! 2 -mayDie -file sample.txt
+$ sed -n '/Sort by top of stack/,/^$/p' sample.txt
+Sort by top of stack, same collapsed (when &gt;= 5):
+        do_some_marking  (in hot)        1061
+        _platform_memmove  (in libsystem_platform.dylib)        288
+        pool_sweep  (in hot)        261
+        mach_vm_reclaim_update_kernel_accounting_trap  (in libsystem_kernel.dylib)        37
+        mach_absolute_time  (in libsystem_kernel.dylib)        13
+        caml_darken  (in hot)        11
+        caml_scan_global_roots  (in hot)        6
+</code></pre>
+<p>Of 1,707 samples taken over two seconds in one run, 1,061 were in <code>do_some_marking</code> and 261 in <code>pool_sweep</code>, which are the major collector’s marking and sweeping, and 288 were in <code>memmove</code>, the copying done by <code>^</code>. The program’s own code barely appears. The profile points at the allocation, and the fix is the buffer, which is the situation this appendix opened with.</p>
+<p>Instruments, which comes with Xcode and can be driven from the command line with <code>xctrace</code>, gives the same samples with a timeline and a call tree. On Linux, <code>perf</code> does the same job. Record the OCaml version, the switch’s configuration and the machine alongside any profile, because the runtime changes between releases.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<p>As checked with <code>opam show</code>, <code>which</code> and <code>xctrace version</code> in December 2026:</p>
+<ul>
+<li><strong><code>sample</code></strong> and <strong>Instruments</strong> (<code>xctrace</code> 26.0 here) are macOS’s built-in sampling profilers. On Linux, <strong>perf</strong> is the usual choice.</li>
+<li><strong>runtime_events_tools 0.5.5</strong> provides <code>olly</code>, which reads OCaml 5’s runtime events to report GC pauses and other runtime activity without recompiling. We did not run it for this appendix.</li>
+<li><strong>memtrace 0.2.3</strong> samples allocations and records where they were made, for finding which code allocates the most.</li>
+<li><strong>landmarks 1.7</strong> instruments chosen functions and reports time and allocation per function.</li>
+<li><code>Gc.quick_stat</code> and <code>OCAMLRUNPARAM='v=0x400'</code> need no extra packages and answer most first questions.</li>
+</ul>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="appendix-c-data-formats.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="appendix-e-elsewhere.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="appendix-c-data-formats.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="appendix-e-elsewhere.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

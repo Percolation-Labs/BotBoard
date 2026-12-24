@@ -1,0 +1,616 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Keeping durable state in Postgres - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-31-keeping-durable-state-in-postgres"><a class="header" href="#chapter-31-keeping-durable-state-in-postgres"><span class="chapter-number">Chapter 31</span> Keeping durable state in Postgres</a></h1>
+<p class="companion-path">Companion programs: <code>ch31/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>At the end of Chapter 30 each caller’s rate limit lived in the memory of one process. That worked while there was one copy of the service. As soon as we ran two copies behind a load balancer, each copy kept its own count, and a caller whose requests were spread across both could make twice as many requests as the limit allowed. A count kept in memory also disappears whenever the process restarts, so a restart gave every caller a fresh allowance.</p>
+<p>Suppose we want state that every copy of the service sees, and that is still there after any of them, or the database itself, stops without warning. Chapter 21 already moved the board into Postgres, and this chapter looks more closely at what we get from that. We will see what it means for a change to be <em>durable</em>, how a program can change its database schema safely while data is already stored in it, how to notice that a row changed under us without holding a lock, how to keep a history of every change that can be replayed through <code>step</code>, and how the shared rate limit from Chapter 30 becomes a single statement.</p>
+<p>The program for this chapter is in <code>ch31/</code>. It starts from Chapter 22’s program and runs against its own Postgres container. This time we start the container without <code>--rm</code>, because we are going to kill it and start it again.</p>
+<pre><code>$ docker run -d --name lo-ch31 -e POSTGRES_PASSWORD=board -e POSTGRES_USER=board \
+    -e POSTGRES_DB=board -p 55431:5432 postgres:16
+</code></pre>
+<p>Before the first run we created the tables with <code>bb migrate migrations</code>, which the section on migrations below explains. As in Chapter 22, the runs fix the clock with <code>BB_NOW</code>, which is 1000 unless a command says otherwise.</p>
+<h2 id="what-it-means-for-a-change-to-be-durable"><a class="header" href="#what-it-means-for-a-change-to-be-durable">What it means for a change to be durable</a></h2>
+<div class="definition">
+<p class="definition-label">Definition: durability</p>
+
+<p>A change is durable when, once the system has told its caller that the change is done, the change survives any later crash of the program, the operating system or the machine. Durability is the D in ACID, the four properties of a database transaction (atomicity, consistency, isolation and durability) that Theo Härder and Andreas Reuter named in their 1983 paper “Principles of Transaction-Oriented Database Recovery”, building on earlier work by Jim Gray.</p>
+</div>
+
+<p>The definition hangs on the words “told its caller”. A program can lose data in several places between deciding to save something and the data reaching a disk, and each place fails in a different way. To see them, the small program <code>ch31/without/save.ml</code> saves one line, <code>order 42 confirmed</code>, in one of four ways. It then prints <code>saved</code> and keeps running, so that we can kill it with <code>kill -9</code> while it still believes its work is safe.</p>
+<p class="source-path">Source excerpt: <code>ch31/without/save.ml</code></p>
+
+<pre><code class="language-ocaml">let save mode path =
+  match mode with
+  | "memory" -&gt;
+      (* The order lives only in this process. *)
+      let kept = ref [ order ] in
+      ignore !kept
+  | "buffered" -&gt;
+      (* Written to an OCaml channel, which keeps it in a buffer. *)
+      let oc = open_out_gen [ Open_append; Open_creat ] 0o644 path in
+      output_string oc order
+  | "flushed" -&gt;
+      (* The buffer is handed to the operating system. *)
+      let oc = open_out_gen [ Open_append; Open_creat ] 0o644 path in
+      output_string oc order;
+      flush oc
+  | "synced" -&gt;
+      (* The operating system is asked to put it on the disk. *)
+      let oc = open_out_gen [ Open_append; Open_creat ] 0o644 path in
+      output_string oc order;
+      flush oc;
+      Unix.fsync (Unix.descr_of_out_channel oc)
+  | m -&gt; failwith ("unknown mode " ^ m)
+</code></pre>
+<p>Each run starts with no file, saves, and is killed half a second later. Then we count the lines in the file.</p>
+<pre><code>memory: 0 line(s) in orders.txt
+buffered: 0 line(s) in orders.txt
+flushed: 1 line(s) in orders.txt
+synced: 1 line(s) in orders.txt
+</code></pre>
+<p>All four printed <code>saved</code>. The first two lost the order anyway. Keeping a value in memory loses it whenever the process stops, which is what happened to Chapter 30’s rate-limit counts on every restart. The buffered write is the more surprising loss. <code>output_string</code> puts the text into a buffer inside the OCaml channel, and the buffer is only handed to the operating system when it fills, when the channel is flushed, or when the program exits normally. A process killed with <code>kill -9</code> never gets to do any of those things.</p>
+<p>After <code>flush</code>, the text belongs to the operating system, and killing the process no longer loses it. It still sits in the operating system’s memory, though, and it reaches the disk some time later. If the machine loses power in between, the line is gone. <code>Unix.fsync</code> asks the operating system to write the file’s data to the storage device before it returns. Killing a process cannot tell the third and fourth ways apart, and only a power failure could. What we can measure is what the extra step costs. The program <code>ch31/without/cost.ml</code> appends a thousand lines, flushing after each, once without and once with an <code>fsync</code> after each line. The medians of three runs on an Apple M4 laptop were 1.6 milliseconds without and 15.4 milliseconds with.</p>
+<pre><code>1000 writes, flush only:  1.6 ms (1.6 us each)
+1000 writes, with fsync:  15.4 ms (15.4 us each)
+</code></pre>
+<p>On macOS that number flatters <code>fsync</code>. The macOS manual page for <code>fsync</code> says that it moves the data from the computer to the drive, but that the drive may hold it in its own cache for some time, and it points to a separate <code>F_FULLFSYNC</code> request that asks the drive to empty that cache. On Linux, <code>fsync</code> also asks the drive to flush its cache, and each call waits for the device, which is why databases go to some trouble to make one <code>fsync</code> cover many transactions.</p>
+<figure>
+<img src="images/fig-ch31-durability.svg" alt="Four boxes in a row: program memory, channel buffer, operating system page cache, disk. Arrows between them are labelled output_string, flush and fsync. A bracket under the first two boxes is labelled lost if the process is killed. A longer bracket under the first three is labelled lost if the power fails.">
+<figcaption>Where a write lives on its way to the disk, and which crash loses it.</figcaption>
+</figure>
+<p>A database adds two things to this picture. It decides for us where the line is, so a caller gets one clear moment after which the change is safe, and it makes that moment cover a whole transaction of several changes at once. In Postgres the line is drawn at <code>commit</code>. Before a transaction commits, its changes are invisible to everyone else and are thrown away if anything goes wrong. When it commits, Postgres writes a record of the change to its <em>write-ahead log</em> and waits for the operating system to confirm that the log has reached the disk before it tells the client that the commit succeeded. The tables themselves are brought up to date later, and after a crash Postgres replays the log to finish that work.</p>
+<p>The setting that controls the wait is <code>synchronous_commit</code>, and its default is <code>on</code>.</p>
+<pre><code>$ docker exec lo-ch31 psql -U board -d board -tc "show synchronous_commit"
+ on
+</code></pre>
+<p>We can test the promise directly. The commands below claim a card, then kill the database with <code>docker kill</code>, which stops it at once without letting it shut down cleanly. When the container starts again, the claim is still there.</p>
+<pre><code>$ bb claim c1 ana 60
+claimed c1
+$ docker kill lo-ch31
+lo-ch31
+$ docker start lo-ch31
+lo-ch31
+$ bb show
+c1         split-core  doing (ana, 60s left)
+c2         docs        open
+c3         jobs-table  open
+</code></pre>
+<p>The server’s log, with the timestamps removed, shows what happened while it started up.</p>
+<pre><code>LOG:  database system was interrupted; last known up at 2026-12-19 21:22:07 UTC
+LOG:  database system was not properly shut down; automatic recovery in progress
+LOG:  redo starts at 0/1943068
+LOG:  redo done at 0/1986FF8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+LOG:  database system is ready to accept connections
+</code></pre>
+<p>The other half of the promise is that a transaction which never committed leaves no trace. In the next run a <code>psql</code> session renames card <code>c2</code> inside a transaction and then waits for thirty seconds before committing. While it waits, other connections still see the old title. We kill the database during the wait.</p>
+<pre><code>$ docker exec lo-ch31 psql -U board -d board \
+    -c "begin; update cards set title = 'renamed' where id = 'c2'; select pg_sleep(30); commit;" &amp;
+$ docker exec lo-ch31 psql -U board -d board -tc "select title from cards where id='c2'"
+ docs
+$ docker kill lo-ch31 &amp;&amp; docker start lo-ch31
+lo-ch31
+lo-ch31
+$ bb show
+c1         split-core  doing (ana, 60s left)
+c2         docs        open
+c3         jobs-table  open
+</code></pre>
+<p>Killing a container is a fair test of a process crash, but it is a weaker test than pulling the power cable. On a laptop, Docker runs Postgres inside a virtual machine, and whether a confirmed write has really reached the physical disk depends on every layer below Postgres honouring the request to flush. A database is only as durable as the storage it runs on, and for that reason production systems also copy the log to a second machine, a subject that comes back in Part VII.</p>
+<h2 id="changing-the-schema-with-migrations"><a class="header" href="#changing-the-schema-with-migrations">Changing the schema with migrations</a></h2>
+<p>A program’s idea of its data changes over time, and the database has to change with it. The difficulty is that the database already holds data, so we cannot drop the tables and create them again. The usual answer is a <em>migration</em>, a small script that changes the schema from one version to the next, together with a record in the database of which migrations have already run.</p>
+<p>Our migrations are SQL files in <code>ch31/migrations/</code>, and their names start with a number so that sorting them by name puts them in order. The first creates the cards table as Chapter 21 had it, and the second adds a <code>version</code> column, which we will use in the next section.</p>
+<p class="source-path">Source: <code>ch31/migrations/002_card_version.sql</code></p>
+
+<pre><code class="language-sql">alter table cards add column version integer not null default 0;
+</code></pre>
+<p>The runner in <code>store/migrate.ml</code> keeps the names of the applied files in a table called <code>schema_migrations</code>. The decision about which files still need to run is a pure function of two lists.</p>
+<p class="source-path">Source excerpt: <code>ch31/store/migrate.ml</code></p>
+
+<pre><code class="language-ocaml">(* The files we have not applied yet, oldest first. This part is pure. *)
+let pending ~applied files =
+  List.filter (fun name -&gt; not (List.mem name applied)) (List.sort compare files)
+
+(* Postgres runs one statement per prepared request, so a file is split
+   at its semicolons. Our migration files contain no functions or strings
+   with semicolons in them, which makes this safe for them. *)
+let statements text =
+  String.split_on_char ';' text |&gt; List.map String.trim |&gt; List.filter (( &lt;&gt; ) "")
+</code></pre>
+<p>Each file runs inside its own transaction, together with the row that records it. The splitting into statements is there because Postgres runs one statement per prepared request, and our files are simple enough to split at their semicolons. A migration tool for general use would need a real SQL tokeniser for this, because a semicolon can also appear inside a string or a function body. That limitation is one reason our runner is temporary. We would rather use a migration library, and the obvious candidate for an OCaml program on Caqti is migra. As of December 2026, though, migra 2.2.0 requires a Caqti older than version 3, so it cannot be installed beside Caqti 3.1 and Dream 1.0 without downgrading them, and its development version does not yet build against Caqti 3. When a migration library works with our versions, this runner should go.</p>
+<p>Running the migrations twice shows that the second run has nothing to do.</p>
+<pre><code>$ bb migrate migrations
+applied 001_cards.sql
+applied 002_card_version.sql
+applied 003_events.sql
+applied 004_rate_counts.sql
+$ bb migrate migrations
+nothing to apply
+</code></pre>
+<p>Postgres can roll back changes to the schema in the same way as changes to data, and that makes a failed migration much less frightening. Suppose a fifth migration, in a copy of the directory called <code>mig</code>, adds a <code>priority</code> column and then creates an index on a misspelt column name.</p>
+<pre><code class="language-sql">alter table cards add column priority integer not null default 0;
+create index cards_by_priority on cards (priorty);
+</code></pre>
+<pre><code>$ bb migrate mig
+bb: Request to &lt;postgresql://board:_@localhost:55431/board&gt; failed: ERROR:  column "priorty" does not exist
+ Query: "create index cards_by_priority on cards (priorty)".
+$ docker exec lo-ch31 psql -U board -d board -c '\d cards' | grep -c priority
+0
+</code></pre>
+<p>The <code>alter table</code> ran, and then the whole transaction was rolled back, so the table has no <code>priority</code> column and <code>schema_migrations</code> still lists four files. Not every database behaves like this. MySQL, for example, commits each schema change as soon as it runs, so a migration that fails halfway leaves the schema half changed.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>migra</strong> (2.2.0 as of December 2026) is a migration tool and library for PostgreSQL, MariaDB and SQLite, built on Caqti 2 and Lwt. It is the one to try first once it supports Caqti 3.</li>
+<li><strong>omigrate</strong> (0.3.2) installs beside our libraries without trouble, but uses its own Postgres client, pgx, rather than Caqti, and was last updated in 2022.</li>
+<li><strong>dbmate</strong> is a migration tool for any language that applies plain SQL files and records them in the database. It is available from Homebrew (2.39.0).</li>
+<li><strong>Sqitch</strong> tracks changes by name and dependency rather than by number, and pairs each change with a revert and a verify script.</li>
+<li><strong>Flyway</strong> is a widely used migration tool from the Java world that also runs plain SQL files.</li>
+</ul>
+</div>
+
+<h2 id="noticing-a-changed-row-with-a-version-column"><a class="header" href="#noticing-a-changed-row-with-a-version-column">Noticing a changed row with a version column</a></h2>
+<p>Chapter 21 stopped two writers from losing each other’s claims by locking the row with <code>select … for update</code>. The second writer waited until the first had committed. That approach is called <em>pessimistic</em>, because it assumes a conflict is likely and pays for a lock every time.</p>
+<div class="definition">
+<p class="definition-label">Definition: optimistic concurrency control</p>
+
+<p>A writer reads without taking any lock, decides what to do, and then makes its write conditional on the data being unchanged since the read. If another writer got there first, the write is refused and the writer starts again from a fresh read. H. T. Kung and John T. Robinson described the approach in “On Optimistic Methods for Concurrency Control”, published in ACM Transactions on Database Systems in 1981, as an alternative to locking that “hopes” conflicts will be rare. Nobody waits for a lock, and the price is the work thrown away by each refused writer.</p>
+</div>
+
+<p>The alternative is <em>optimistic</em> concurrency. We read the row without locking it, decide what to do, and then write the new row only if nobody has changed it in the meantime. The <code>version</code> column makes that check cheap. Every write adds one to it, and the update names the version it expects to replace.</p>
+<p class="source-path">Source excerpt: <code>ch31/store/store.ml</code></p>
+
+<pre><code class="language-ocaml">let update_if_unchanged =
+  (Caqti_type.(t2 row int) -&gt;? Caqti_type.int)
+    "update cards set title = $2, status = $3, agent = $4, lease_seconds = $5, \
+     expires_at = $6, reason = $7, version = version + 1 \
+     where id = $1 and version = $8 returning version"
+</code></pre>
+<p>If another writer got there first, the version no longer matches, the <code>where</code> clause selects no row, and <code>returning</code> gives back nothing. This is the same compare-and-swap that Chapter 19 performed on a Git ref with <code>git update-ref</code>, written in SQL.</p>
+<p class="source-path">Source excerpt: <code>ch31/store/store.ml</code></p>
+
+<pre><code class="language-ocaml">(* Read the card and its version, decide with the pure step, and write
+   the result only if the version has not moved. The change is recorded
+   as an event in the same transaction. *)
+let apply (module C : Caqti_blocking.CONNECTION) ~now ~pause ~id command =
+  C.with_transaction (fun () -&gt;
+      let* found = C.find_opt one id in
+      let* row, version = Option.to_result ~none:(`No_such_card id) found in
+      let* card = Row.to_card row in
+      pause ();
+      let* board = widen (Board.step ~now [ card ] command) in
+      let* written = C.find_opt update_if_unchanged (Row.of_card (List.hd board), version) in
+      let* _ = Option.to_result ~none:(`Changed id) written in
+      C.exec record (id, now, Event.to_string (Applied command)))
+</code></pre>
+<p>When the version has moved, the right response is to read the card again and run <code>step</code> on what we find. In our program the executable does that up to three times. A retry like this is always safe, because nothing was written by the attempt that failed.</p>
+<p class="source-path">Source excerpt: <code>ch31/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">(* A version conflict means another writer got there first. Reading the
+   card again and deciding afresh is always safe, so we try three times. *)
+let rec apply conn ~now ~pause ~tries id cmd =
+  match Store.apply conn ~now ~pause ~id cmd with
+  | Error (`Changed _) when tries &gt; 1 -&gt;
+      prerr_endline ("bb: " ^ id ^ " changed while we decided, reading it again");
+      apply conn ~now ~pause:ignore ~tries:(tries - 1) id cmd
+  | result -&gt; result
+</code></pre>
+<p>To watch it work, we start <code>ana</code>’s claim with a two-second pause between reading the card and writing it, and let <code>bo</code> claim the same card in the middle of that pause.</p>
+<pre><code>$ BB_PAUSE=2 bb claim c2 ana 60 &amp;
+$ bb claim c2 bo 60
+claimed c2
+bb: c2 changed while we decided, reading it again
+bb: bo holds this card until 1060
+</code></pre>
+<p><code>bo</code>’s claim went through at once. When <code>ana</code>’s program came to write, the version had moved from 0 to 1, so it read the card again, and this time <code>step</code> refused the claim because <code>bo</code> holds the card. Nobody waited on a lock, and nobody’s claim was lost. Optimistic concurrency suits our board well, because two agents rarely want the same card at the same moment. When conflicts are frequent, the retries become wasted work, and a lock that makes writers queue is often the better choice.</p>
+<h2 id="keeping-every-accepted-change-in-an-events-table"><a class="header" href="#keeping-every-accepted-change-in-an-events-table">Keeping every accepted change in an events table</a></h2>
+<p>The cards table holds the current state of the board, and every update overwrites what was there before. Once a claim has been released, nothing records who held the card or for how long. Many systems also keep an <em>events table</em>, which records every accepted change and is only ever added to. Rows in it are never updated or deleted.</p>
+<p>Our events table stores each change as a line of text, the time at which it was accepted, and the card it belongs to. The program writes the event in the same transaction as the change to the card, which you can see at the end of <code>apply</code> above. Either both are committed or neither is, so the history can never disagree with the board because of a crash between the two writes.</p>
+<pre><code>$ BB_NOW=1030 bb finish c1 ana
+finished c1
+$ bb history c1
+0  create c1 split-core
+1000  claim c1 ana 60
+1030  finish c1 ana
+</code></pre>
+<p>Because every command is recorded with the time it was accepted, the history can be replayed through the same pure <code>step</code> function that made the decisions in the first place. The module <code>core/event.ml</code> turns each line back into a command and folds over the history, in the same way as <code>replay</code> in Chapter 10.</p>
+<p class="source-path">Source excerpt: <code>ch31/core/event.ml</code></p>
+
+<pre><code class="language-ocaml">(* Rebuild a board from its history, oldest event first. Each event comes
+   with the time at which it was accepted, so replaying it gives the same
+   decision that was made at the time. *)
+let rebuild events =
+  let apply board (at, event) =
+    match event with
+    | Created { id; title } -&gt; Ok (board @ [ { id; title; status = Open } ])
+    | Applied command -&gt; step ~now:at board command
+  in
+  List.fold_left (fun acc event -&gt; Result.bind acc (fun board -&gt; apply board event)) (Ok []) events
+</code></pre>
+<p>The command <code>bb check</code> replays the whole history and compares the result with the cards table. When we change a card behind the program’s back with <code>psql</code>, the check notices.</p>
+<pre><code>$ bb check
+the history replays to the current board
+$ docker exec lo-ch31 psql -U board -d board \
+    -c "update cards set status='open', agent=null, lease_seconds=null, expires_at=null where id='c1'"
+UPDATE 1
+$ bb check
+bb: the history and the board disagree
+</code></pre>
+<p>The third migration had to deal with cards that existed before the events table did. It gives each of them a creation event, dated at time 0, which is enough for our board because every card was still open at that point. A real system adding history to old data has to decide what the history should say about everything that happened before it was kept.</p>
+<p>The events table also showed something about identity columns. Its sequence numbers jumped from 4 to 34 after the crash earlier in the chapter.</p>
+<pre><code> seq | card |  at  |        change
+-----+------+------+----------------------
+   3 | c3   |    0 | create c3 jobs-table
+   4 | c1   | 1000 | claim c1 ana 60
+  34 | c2   | 1000 | claim c2 bo 60
+</code></pre>
+<p>Postgres hands out sequence values in batches and logs only the end of each batch, so a crash skips the rest of the batch. A rolled-back transaction also uses up the values it took. Sequence numbers give a reliable order, but a program should never treat a gap as a missing event.</p>
+<h2 id="sharing-a-rate-limit-between-replicas"><a class="header" href="#sharing-a-rate-limit-between-replicas">Sharing a rate limit between replicas</a></h2>
+<p>With the state in Postgres, the rate limit from Chapter 30 can be shared by every copy of the service. We use the simplest kind of limit, a <em>fixed window</em>, which allows each caller a number of requests per minute. The pure part works out which window a request falls in.</p>
+<p class="source-path">Source: <code>ch31/core/limit.ml</code></p>
+
+<pre><code class="language-ocaml">(* A fixed-window rate limit. Every request in the same window of
+   [window] seconds counts against the same total. *)
+let window_start ~window ~now = now - (now mod window)
+
+let allowed ~limit ~count = count &lt;= limit
+</code></pre>
+<p>The database part counts the request and returns the new total in one statement. If no row exists for this caller and window, <code>insert</code> creates it with a count of 1. If one exists, the <code>on conflict</code> clause adds one to it instead.</p>
+<p class="source-path">Source: <code>ch31/store/limits.ml</code></p>
+
+<pre><code class="language-ocaml">open Caqti_request.Infix
+
+(* Count one request in the caller's current window and return the new
+   total. Postgres does the read and the write as one statement, so two
+   replicas counting at once cannot both see the old total. *)
+let hit =
+  (Caqti_type.(t2 string int) -&gt;! Caqti_type.int)
+    "insert into rate_counts (caller, window_start, count) values (?, ?, 1) \
+     on conflict (caller, window_start) \
+     do update set count = rate_counts.count + 1 returning count"
+
+let allow (module C : Caqti_blocking.CONNECTION) ~caller ~limit ~window ~now =
+  let start = Board_core.Limit.window_start ~window ~now in
+  Result.map (fun count -&gt; Board_core.Limit.allowed ~limit ~count) (C.find hit (caller, start))
+</code></pre>
+<p>A version that first selected the count and then updated it would have the lost-update problem all over again, since two replicas could both read 9 and both write 10. A single statement lets Postgres serialise the two increments on the row. In the run below, <code>bb hit</code> stands in for one request reaching one replica, and two replicas each send eight requests for <code>ana</code> at the same time, with a limit of ten per minute.</p>
+<pre><code>$ for i in $(seq 1 8); do bb hit ana; done &gt; r1.txt &amp;
+$ for i in $(seq 1 8); do bb hit ana; done &gt; r2.txt &amp;
+$ wait
+$ grep -c allowed r1.txt r2.txt
+r1.txt:5
+r2.txt:5
+$ bb hit bo
+allowed
+</code></pre>
+<p>Between them, the two replicas allowed exactly ten requests, and <code>bo</code> was not affected by <code>ana</code>’s traffic. A fixed window is cruder than the token bucket from Chapter 30, because a caller can send a full allowance at the end of one minute and another at the start of the next. We accept that for our board in return for a limit that is one atomic statement. The table also grows by a row per caller per minute, so a real service deletes old windows on a schedule.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The executable gathers its observations, runs one command and prints the reply. Every command now returns its reply as a string instead of printing it, which will matter in Chapter 32.</p>
+<p class="source-path">Source excerpt: <code>ch31/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">let run conn ~now ~rng = function
+  | [ "migrate"; dir ] -&gt;
+      Board_store.Migrate.run conn ~now ~dir
+      |&gt; Result.map (function [] -&gt; "nothing to apply" | names -&gt; lines (List.map (( ^ ) "applied ") names))
+  | [ "show" ] -&gt; Result.map (fun cards -&gt; lines (List.map (show ~now) cards)) (Store.load conn)
+  | [ "create"; title ] -&gt;
+      let id = Ids.make rng in
+      Store.create conn ~now ~id ~title |&gt; Result.map (fun () -&gt; "created " ^ id)
+  | [ "history"; id ] -&gt;
+      Store.history conn id
+      |&gt; Result.map (fun rows -&gt; lines (List.map (fun (at, change) -&gt; Printf.sprintf "%d  %s" at change) rows))
+  | [ "check" ] -&gt;
+      let ( let* ) = Result.bind in
+      let* cards = Store.load conn in
+      let* rebuilt = Store.rebuild conn in
+      let sort = List.sort (fun (a : Board.card) b -&gt; compare a.id b.id) in
+      if sort rebuilt = sort cards then Ok "the history replays to the current board"
+      else Error `Disagrees
+  | [ "hit"; caller ] -&gt;
+      let limit = int_of_float (seconds "BB_LIMIT" 10.) in
+      Board_store.Limits.allow conn ~caller ~limit ~window:60 ~now
+      |&gt; Result.map (fun ok -&gt; if ok then "allowed" else "refused")
+  | args -&gt; (
+      match command args with
+      | Some (id, verb, cmd) -&gt; apply conn ~now ~pause ~tries:3 id cmd |&gt; Result.map (fun () -&gt; verb ^ " " ^ id)
+      | None -&gt; usage ())
+</code></pre>
+<p>The tests in <code>ch31/test/decisions.ml</code> cover the pure parts, which are writing events as text and reading them back, replaying a history, and choosing rate-limit windows.</p>
+<pre><code>$ dune test
+ok    every event survives being written as text and read back
+ok    a title with spaces survives too
+ok    replaying the history gives a finished card
+ok    a history that breaks a rule does not replay
+ok    requests in the same minute share a window
+ok    the next minute starts a new window
+</code></pre>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Durability is a promise about the database. The caller learns about the outcome through a reply, and replies can be lost. Suppose <code>bo</code>’s claim commits and then the reply takes three seconds to arrive, while the caller gives up after one second and tries again. The variable <code>BB_REPLY_PAUSE</code> holds the reply back after the work has committed, so we can arrange exactly this.</p>
+<pre><code>$ export BB_NOW=1100
+$ BB_REPLY_PAUSE=3 bb claim c3 bo 60 &amp; sleep 1; kill $!
+$ bb claim c3 bo 60
+bb: bo holds this card until 1160
+</code></pre>
+<p>The first claim succeeded, but <code>bo</code> never heard about it, and the retry is told that the card is held by <code>bo</code>. A program that reads this as a failure will give up on work that is in fact assigned to it. The same thing happens with <code>create</code>, and there the result is worse, because each attempt chooses a new id.</p>
+<pre><code>$ BB_REPLY_PAUSE=3 bb create review &amp; sleep 1; kill $!
+$ bb create review
+created c-grh833ww
+$ bb show
+c-br5jqc0q review      open
+c-grh833ww review      open
+</code></pre>
+<p>There are now two cards called <code>review</code>. From the caller’s side, a request that timed out may or may not have happened, and nothing in our program lets it find out which. Chapter 32 gives each request an identity so that a retry can be recognised and answered with the original result.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>Every copy of the service now depends on one database. That makes coordination simple, because the database decides who wins, but it also puts the database on the path of every request. A service usually keeps a small pool of open connections instead of connecting for each request, as <code>bb</code> does, and it has to decide how long to wait for the database before giving up.</p>
+<p>Durability also gets harder to define once there are several machines. A commit that has reached one server’s disk is lost if that disk fails, so production setups copy the log to a standby server, and they choose whether a commit waits for the standby to confirm. Waiting makes every commit slower and survives the loss of a machine. Not waiting is faster and can lose the last few transactions. The choice belongs to the operators as much as to the programmers, and it comes back in Part VII.</p>
+<p>Finally, migrations become a coordination problem. While a new version of the service is rolling out, old and new copies run against the same database. A migration that renames a column breaks the old copies at once. The safe pattern is to change the schema in steps that both versions can live with, such as adding a new column, writing to both, moving readers over, and only then removing the old one. Chapter 38 looks at this kind of change in general.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>A change is durable when it has been committed to storage that survives a crash, and not before. Change a schema with ordered migrations that run in transactions and are recorded in the database. Detect concurrent changes with a version check when conflicts are rare, keep an append-only history written in the same transaction as the change, and make shared counters a single atomic statement.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>BotBoard has no database, so it has no migrations. Its board state carries a format number instead, and <code>lib/protocol/codec.ml</code> refuses any other with <code>Fault.invalid "Unsupported board format"</code>.</li>
+<li>Every accepted change is a Git commit, and <code>Store.commit</code> in <code>lib/git/store.ml</code> puts an <code>event.json</code> file in each one. <code>lib/client/client.ml</code> fills it with the operation id, the board commit the change was based on (<code>expected_board</code>), the time it observed (<code>observed_at</code>) and the request itself. The commit history is the append-only log.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>examples/platform/platform.sql</code> keeps an append-only <code>uf.events</code> table next to <code>uf.runs</code>, with an identity column <code>event_id</code>, the time it was recorded, the state, the step and the attempt. Later in the same file, <code>alter table uf.events add column node text</code> extends it in place.</li>
+<li><code>api.uf_finish</code> accepts a result only when the caller’s lease ticket still matches, raising <code>sqlstate 'PT409'</code> when <code>r.lease is distinct from ticket</code>. That is a compare-and-swap on the lease, in the same spirit as our version column.</li>
+<li>UF does not migrate an existing database. <code>docs/execution.md</code> says “Building applies no migrations” and that the schema “is for fresh installations”.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add a migration that gives each card a <code>priority</code> with a default of 0, and an index on it. Run it, run <code>bb migrate</code> again, and check that <code>schema_migrations</code> lists five files.</li>
+<li>Change <code>apply</code> to use <code>select … for update</code> as in Chapter 21 instead of the version check, and repeat the race between <code>ana</code> and <code>bo</code>. Compare what each program prints and how long each run takes.</li>
+<li>Write <code>bb history-all</code>, which prints every event in order, and <code>bb replay-until N</code>, which rebuilds the board as it was after event <code>N</code>.</li>
+<li>Add a <code>published</code> column to the events table and a command <code>bb publish</code> that prints every unpublished event and marks it as published in the same transaction. This is the <em>outbox</em> pattern, which lets another system learn about changes only after they have committed. What happens if <code>bb publish</code> crashes after printing and before committing?</li>
+<li>Make the rate limit allow ten requests per minute and also at most three in any one second, by keeping two windows per caller in <code>rate_counts</code>.</li>
+<li>Write a small script that claims a card and then calls <code>bb finish</code> with <code>BB_REPLY_PAUSE=3</code>, giving up after one second and retrying until it succeeds. Count how many times it reports failure for a card it has in fact finished. Chapter 32 makes those retries safe.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch30-rate-limits.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch32-idempotency-retries.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch30-rate-limits.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch32-idempotency-retries.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

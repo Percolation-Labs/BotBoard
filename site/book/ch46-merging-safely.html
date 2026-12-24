@@ -1,0 +1,508 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Merging to the main branch often and safely - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-46-merging-to-the-main-branch-often-and-safely"><a class="header" href="#chapter-46-merging-to-the-main-branch-often-and-safely"><span class="chapter-number">Chapter 46</span> Merging to the main branch often and safely</a></h1>
+<p class="companion-path">Companion programs: <code>ch46/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Chapter 45 ended with two branches that both passed CI and a main branch that failed as soon as both were merged. Neither author did anything wrong. Each branch was checked against the main branch as it stood when the branch was made, and nobody checked the combination of the two, which is the code that actually ended up on main.</p>
+<p>Suppose a team of agents lands twenty changes a day on one repository. Each change is small and each passes its checks on its own branch. This chapter asks how those changes should reach the main branch so that main keeps building and passing its tests all day. We will look at how long branches should live, reproduce a conflict that Git cannot see, and write a <em>merge queue</em>, a small program that tests the exact result of a merge before it lets main move. We will finish with two ways to recover when something bad lands anyway, which are hiding unfinished work behind a flag and reverting.</p>
+<h2 id="long-lived-branches-and-trunk-based-development"><a class="header" href="#long-lived-branches-and-trunk-based-development">Long-lived branches and trunk-based development</a></h2>
+<p>A branch starts as a copy of main at one moment. From then on, main keeps moving while the branch moves in its own direction, and the two drift further apart every day. When the branch finally comes back, its author has to reconcile all of that drift at once, often in code they have not looked at for weeks. The longer a branch lives, the larger and riskier that final merge becomes.</p>
+<p><em>Trunk-based development</em> is the name for the opposite habit. Everyone works on short-lived branches, or directly on the main branch (the <em>trunk</em>), and merges back at least once a day. Each merge is small, so each one is easy to review and easy to undo, and a conflict is found while the code is still fresh in its author’s mind. The cost is that work in progress reaches main before it is finished, so the team needs a way to keep unfinished work switched off. We will come to that later in the chapter.</p>
+<p>Small batches help for a second reason. When a check fails after a merge, somebody has to find the change that caused it. If one change landed, the answer is immediate. If forty changes landed together after a month apart, the search can take longer than writing the fix.</p>
+<h2 id="merging-and-rebasing"><a class="header" href="#merging-and-rebasing">Merging and rebasing</a></h2>
+<p>Git offers two ways to bring a branch’s commits onto main. A <em>merge</em> makes a new commit with two parents, one from main and one from the branch, and leaves both histories as they were. A <em>rebase</em> replays the branch’s commits one by one on top of the current main, which produces new commits with new hashes and a straight line of history. When main has not moved since the branch started, Git can <em>fast-forward</em> instead, moving main’s ref to the branch’s last commit without making anything new.</p>
+<p>Either way the result is a new tree of files that nobody has checked yet. Git compares the text of the two sides and fits them together when they changed different lines. It has no idea whether the combined program still compiles. Teams argue about merge commits versus rebasing mostly for the sake of a readable history, and either choice is fine for the problem in this chapter. In both cases the combined tree has to be checked before anyone calls it main.</p>
+<h2 id="rebase-private-work-as-main-moves"><a class="header" href="#rebase-private-work-as-main-moves">Rebase private work as main moves</a></h2>
+<p>An agent in a separate clone can learn about integration problems before its card is ready for review. At the start of a work session, fetch the remote and rebase the agent’s private commits onto <code>origin/main</code>. Repeat after main advances, before a substantial check, and before publishing the branch. The exact cadence depends on how quickly the project merges, but waiting until the end lets unrelated changes accumulate and makes failures slower to diagnose.</p>
+<p>The basic sequence is short. First fetch so the local remote-tracking ref is current, then replay only the agent’s private commits.</p>
+<pre><code class="language-sh">git fetch origin
+git rebase origin/main
+</code></pre>
+<p>After a rebase, inspect the diff and rerun checks for the changed modules and their consumers. A conflict-free replay can still combine two individually valid assumptions that no longer fit together. If a conflict reveals a changed contract, tell affected agents and update the design before continuing dependent work.</p>
+<p>Rebase only work whose history the agent owns. Never rewrite a branch another agent has pulled from, or commits already published as shared history. Preserve uncommitted edits before rebasing, and if a push is rejected because main moved, fetch, inspect the new commits, rebase the private branch, and check it again. Rebase is a way to see recent integration sooner; the merge queue still has to test the exact tree that will become main.</p>
+<p>Fast merges can land before the project’s mature nightly build has validated them. A team can have agents rebase optimistically onto every new main commit, or wait for stronger nightly evidence before adopting it. Those choices trade faster feedback against the chance of working from an integration that the later build rejects. This chapter leaves the choice open; a project should record it in its integration policy.</p>
+<h2 id="semantic-conflicts-that-git-cannot-see"><a class="header" href="#semantic-conflicts-that-git-cannot-see">Semantic conflicts that Git cannot see</a></h2>
+<div class="definition">
+<p class="definition-label">Definition: semantic conflict</p>
+
+<p>A <em>textual conflict</em> is one that a version-control tool can see, because two changes edit the same lines. A <em>semantic conflict</em> is one it cannot see. The two changes edit different lines, so the merge succeeds, but the program they make together is wrong, either because it no longer builds or because it builds and behaves differently from what either author intended. Martin Fowler describes the term in “Semantic Conflict” on his website (2011), as part of an argument for merging often. The only general defence is to build and test the merged result, since no comparison of text can find a disagreement about meaning.</p>
+</div>
+
+<p>We can make a semantic conflict in a few minutes. The repository below, in the chapter’s scratch directory, is a small dune project with two modules. <code>prices.ml</code> defines <code>total</code>, and <code>main.ml</code> prints the total of three prices.</p>
+<p>Starting from that main branch, we make two branches. The first, <code>rename-total</code>, renames <code>total</code> to <code>sum_cents</code> and updates the one caller in <code>main.ml</code>. The second, <code>add-report</code>, adds a new file <code>report.ml</code> that calls <code>Prices.total</code>. A third branch, <code>add-readme</code>, adds a readme and touches no code. Each branch passes <code>dune build @check</code>, which type-checks every module in the project.</p>
+<pre><code class="language-text">$ for b in rename-total add-report add-readme; do
+    git checkout -q $b &amp;&amp; dune build @check &amp;&amp; echo "$b: dune build @check passes"
+  done
+rename-total: dune build @check passes
+add-report: dune build @check passes
+add-readme: dune build @check passes
+</code></pre>
+<p>We then merge the first two into a copy of main, as a busy maintainer might do with two green pull requests.</p>
+<pre><code class="language-text">$ git merge --no-edit rename-total
+Updating 1996b33..cc8c33a
+Fast-forward
+ main.ml   | 2 +-
+ prices.ml | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+$ git merge --no-edit add-report
+Merge made by the 'ort' strategy.
+ report.ml | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 report.ml
+$ dune build @check
+File "report.ml", line 1, characters 74-86:
+1 | let line items = Printf.sprintf "%d items, %d cents" (List.length items) (Prices.total items)
+                                                                              ^^^^^^^^^^^^
+Error: Unbound value Prices.total
+</code></pre>
+<p>Both merges were clean as far as Git could tell, and the result does not compile. In OCaml the type checker catches this particular conflict, because a missing name is a type error. A semantic conflict in behaviour, such as one branch changing what a function returns while another branch starts depending on the old answer, would only show up in the tests, and only if a test covers it.</p>
+<p>One detail of this run surprised us the first time. A plain <code>dune build</code> succeeded on the merged tree, because nothing links <code>report.ml</code> into the executable yet and dune only builds what the default targets need. The check that guards main has to cover every module, which is why we use <code>@check</code> here.</p>
+<h2 id="testing-the-result-before-it-lands"><a class="header" href="#testing-the-result-before-it-lands">Testing the result before it lands</a></h2>
+<p>The fix follows from what went wrong. Before main moves, we build the exact tree that main will become, which is main with the new change merged in, and run the checks on that tree. If it passes, main moves to that very commit. If it fails, main stays where it was and the change goes back to its author.</p>
+<figure>
+<img src="images/fig-ch46-queue.svg" alt="Two diagrams. On the left, two branches, rename-total and add-report, each have a green check mark from their own build. Both merge cleanly into main, and the main commit after the second merge is red with the error Unbound value Prices.total. On the right, the same two branches enter a merge queue. The queue builds main plus rename-total, which passes, and main moves to that tested commit. It then builds main plus rename-total plus add-report, which fails, so add-report goes back to its author and main stays green.">
+<figcaption>Each branch was tested against an old main, and nobody tested the combination. A merge queue tests the exact tree that main is about to become.</figcaption>
+</figure>
+<p>Doing this one change at a time gives us a queue. Changes wait in order, and each is tested on top of main plus every change ahead of it that has already landed. This is a <em>merge queue</em>. GitHub’s merge queue and GitLab’s merge trains work this way, and some projects run their own bot that does the same job. In each case the main branch only ever moves to a commit that has been tested as it is.</p>
+<p>Writing our own queue in the next section is justified because it is small enough to read in one sitting, and reading it is how the idea becomes clear. A team that hosts its code on a forge should normally use the queue the forge provides, or a maintained bot, instead of running a hand-written one.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>GitHub merge queue</strong> tests each pull request on top of main and the requests ahead of it, and can group several into one test run.</li>
+<li><strong>GitLab merge trains</strong> do the same for merge requests, testing each one against the merged result of those ahead of it.</li>
+<li><strong>Mergify</strong> and <strong>Aviator</strong> are hosted services that add a merge queue and merge rules on top of GitHub.</li>
+<li><strong>Zuul</strong>, used by OpenStack, gates changes across several repositories at once and tests later changes on the assumption that earlier ones will pass.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch46/</code>. Its core decision, which changes land and which are sent back, is a pure function in the library <code>merge_queue</code>. It knows nothing about Git. A candidate can be anything, and the caller passes in a <code>test</code> function that is given a list of candidates and says whether that combination passes.</p>
+<p class="source-path">Source: <code>ch46/queue/merge_queue.mli</code></p>
+
+<pre><code class="language-ocaml">(** A merge queue lands candidates on the main branch only after the
+    exact combination that will become main has passed its checks. *)
+
+type ('c, 'r) outcome = {
+  landed : 'c list;  (** candidates that landed, in order *)
+  ejected : 'c list;  (** candidates sent back to their authors *)
+  main : 'r option;  (** what the last passing test produced *)
+  runs : int;  (** how many times [test] was called *)
+}
+
+val run :
+  batch:int -&gt; test:('c list -&gt; 'r option) -&gt; 'c list -&gt; ('c, 'r) outcome
+(** [run ~batch ~test queue] takes up to [batch] candidates at a time
+    from the front of [queue] and calls [test] with every candidate
+    landed so far followed by that batch. [Some r] means the combination
+    passed, so the batch lands and [r] becomes the new main. [None]
+    means it failed. A failing batch of one is ejected, and a larger
+    failing batch is split in half and each half is tried again in
+    order. Raises [Invalid_argument] if [batch &lt; 1]. *)
+</code></pre>
+<p>The implementation carries a small record through the queue. <code>try_group</code> tests one group on top of everything landed so far, and when a group of several fails, it splits the group in half and tries each half in turn, so a single bad change is found without testing every candidate alone.</p>
+<p class="source-path">Source excerpt: <code>ch46/queue/merge_queue.ml</code></p>
+
+<pre><code class="language-ocaml">let rec take n = function
+  | x :: rest when n &gt; 0 -&gt;
+      let front, back = take (n - 1) rest in
+      (x :: front, back)
+  | rest -&gt; ([], rest)
+
+let halves group = take (List.length group / 2) group
+
+let rec try_group ~test st group =
+  let st = { st with runs = st.runs + 1 } in
+  match test (st.landed @ group) with
+  | Some r -&gt; { st with landed = st.landed @ group; main = Some r }
+  | None -&gt; (
+      match group with
+      | [ c ] -&gt; { st with ejected = st.ejected @ [ c ] }
+      | _ -&gt;
+          let first, second = halves group in
+          try_group ~test (try_group ~test st first) second)
+
+let run ~batch ~test queue =
+  if batch &lt; 1 then invalid_arg "Merge_queue.run: batch &lt; 1";
+  let rec loop st = function
+    | [] -&gt; st
+    | queue -&gt;
+        let group, rest = take batch queue in
+        loop (try_group ~test st group) rest
+  in
+  loop { landed = []; ejected = []; main = None; runs = 0 } queue
+</code></pre>
+<p>The tests in <code>ch46/test/queue_test.ml</code> use numbers for candidates. Candidate 7 is broken by itself, and candidates 2 and 5 pass alone but fail together, which is our semantic conflict in miniature. With a queue of 2, 4, 5 and 6, the queue lands 2, 4 and 6 and ejects 5, because 5 is the one that arrives second. Each case also checks the property that matters most, which is that whatever landed passes the test.</p>
+<p>The program <code>mq</code> connects the queue to a real repository. Its <code>test</code> function checks out main in a detached state, merges each candidate branch, and runs the check command. When the check passes, it returns the hash of the commit it tested.</p>
+<p class="source-path">Source excerpt: <code>ch46/bin/mq.ml</code></p>
+
+<pre><code class="language-ocaml">(* Build main + branches in a detached checkout and run the check. *)
+let test ~check ~base branches =
+  let label = String.concat " + " ("main" :: branches) in
+  ignore (git_ok [ "checkout"; "-q"; "--detach"; base ]);
+  let merged = List.for_all (fun b -&gt; git_ok [ "merge"; "--no-edit"; b ]) branches in
+  let passed =
+    if not merged then (ignore (git_ok [ "merge"; "--abort" ]); false)
+    else Sys.command (Printf.sprintf "cd %s &amp;&amp; %s" (Filename.quote !repo) check) = 0
+  in
+  Printf.printf "mq: test %s ... %s\n%!" label (if passed then "pass" else "FAIL");
+  if passed then Some (git_out [ "rev-parse"; "HEAD" ]) else None
+</code></pre>
+<p>After the queue has run, <code>mq</code> moves main with <code>git update-ref refs/heads/main NEW OLD</code>, the compare-and-swap from Chapter 34. Main therefore lands on the commit that was tested, and only if nobody else moved main in the meantime. We can run it on the three branches from the previous section.</p>
+<pre><code class="language-text">$ mq . 'dune build @check 2&gt;/dev/null' rename-total add-report add-readme
+mq: test main + rename-total ... pass
+mq: test main + rename-total + add-report ... FAIL
+mq: test main + rename-total + add-readme ... pass
+mq: ejected add-report
+mq: main 1996b33 -&gt; 4b5bca8 (rename-total, add-readme)
+mq: 3 test runs
+$ git log --oneline --graph main
+*   4b5bca8 Merge branch 'add-readme' into HEAD
+|\
+| * a235531 Add a readme
+* | cc8c33a Rename total to sum_cents
+|/
+* 1996b33 Start tally
+$ dune build @check &amp;&amp; echo "main passes"
+main passes
+</code></pre>
+<p>The rename landed first. <code>add-report</code> was tested on top of the rename, failed for the reason we saw earlier, and went back to its author, who now has a precise message to work from. The readme landed on top of the rename, and main still builds.</p>
+<h2 id="testing-several-changes-together"><a class="header" href="#testing-several-changes-together">Testing several changes together</a></h2>
+<p>Running the whole check for every change gets expensive when the check takes ten minutes and the team lands fifty changes a day. A queue can <em>batch</em> candidates instead, testing several together and landing them all with one run when they pass. The cost comes when a batch fails, because the queue then has to find the culprit by testing smaller groups. With <code>MQ_BATCH=3</code>, the same three branches need five runs instead of three.</p>
+<pre><code class="language-text">$ MQ_BATCH=3 mq . 'dune build @check 2&gt;/dev/null' rename-total add-report add-readme
+mq: test main + rename-total + add-report + add-readme ... FAIL
+mq: test main + rename-total ... pass
+mq: test main + rename-total + add-report + add-readme ... FAIL
+mq: test main + rename-total + add-report ... FAIL
+mq: test main + rename-total + add-readme ... pass
+mq: ejected add-report
+mq: main 1996b33 -&gt; a32a345 (rename-total, add-readme)
+mq: 5 test runs
+</code></pre>
+<p>Whether batching pays depends on how often changes are bad. The program <code>ch46/bin/sim.ml</code> runs the same <code>Merge_queue.run</code> on a queue of 100 changes, where each change is broken with some probability, and counts the test runs. Each cell is the median over 101 random queues.</p>
+<pre><code class="language-text">bad share  batch 1  batch 2  batch 4  batch 8  batch 16
+       0%      100       50       25       13        7
+       2%      100       54       33       25       23
+       5%      100       60       45       39       41
+      10%      100       68       61       63       67
+      25%      100       94      105      115      121
+</code></pre>
+<p>When almost every change is good, batches of eight cut the runs to a quarter. When one change in ten is bad, the savings mostly vanish beyond a batch of four. When a quarter of the changes are bad, large batches cost more than testing changes one at a time, because nearly every batch fails and has to be split. A team that keeps its changes small and runs the fast checks before queueing them, as Chapter 45 arranged, keeps the bad share low, and batching then works in its favour.</p>
+<h2 id="landing-unfinished-work-behind-a-flag"><a class="header" href="#landing-unfinished-work-behind-a-flag">Landing unfinished work behind a flag</a></h2>
+<p>Trunk-based development asks people to merge work that is not finished yet. That is safe when the unfinished code is switched off. A <em>feature flag</em> is a setting, read once at the edge like any other configuration from Chapter 37, that decides whether the new path runs. The flag below chooses between the old one-number total and a new, more detailed report.</p>
+<pre><code class="language-ocaml"># type flags = { detailed_report : bool };;
+type flags = { detailed_report : bool; }
+# let report flags items =
+    let total = List.fold_left ( + ) 0 items in
+    if flags.detailed_report then
+      Printf.sprintf "%d items, %d cents" (List.length items) total
+    else string_of_int total;;
+val report : flags -&gt; int list -&gt; string = &lt;fun&gt;
+# report { detailed_report = false } [ 250; 199; 1000 ];;
+- : string = "1449"
+# report { detailed_report = true } [ 250; 199; 1000 ];;
+- : string = "3 items, 1449 cents"
+</code></pre>
+<p>The new code is compiled and type-checked on every merge, so it cannot rot on a branch, and it runs only where the flag is on. Chapter 40 used the same kind of flag to turn a feature on for a few users first. A flag is a debt, though. Once the feature is fully on, remove the flag and the old path, or the code fills up with branches that nobody tests anymore.</p>
+<h2 id="reverting-a-change-that-broke-main"><a class="header" href="#reverting-a-change-that-broke-main">Reverting a change that broke main</a></h2>
+<p>Sometimes a bad change lands despite all of this, perhaps because a test was missing. The fastest repair is usually to undo the change with a new commit and fix it properly afterwards. <code>git revert</code> makes a commit that applies the opposite of an earlier one. For a merge commit, <code>-m 1</code> says that the first parent, the old main, is the side to keep.</p>
+<pre><code class="language-text">$ git revert --no-edit -m 1 HEAD
+[direct c4e3846] Revert "Merge branch 'add-report' into direct"
+ Date: Sun Dec 20 09:36:25 2026 +0000
+ 1 file changed, 1 deletion(-)
+ delete mode 100644 report.ml
+$ dune build @check &amp;&amp; echo "after revert: passes"
+after revert: passes
+</code></pre>
+<p>A revert adds history and removes none, so other people’s clones stay valid. Rewriting main to drop the bad commit would break every clone that already fetched it. Reverting is easiest when changes are small, which is one more reason to keep them that way.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>A merge queue is only as good as the check it runs. In our first attempt at the run above, the check was <code>dune build @check 2&gt;&amp;1 | head -4</code>, so that the log would stay short. A shell pipeline returns the exit status of its last command, which was <code>head</code>, and <code>head</code> succeeded every time.</p>
+<pre><code class="language-text">mq: test main + rename-total ... pass
+File "report.ml", line 1, characters 74-86:
+...
+Error: Unbound value Prices.total
+mq: test main + rename-total + add-report ... pass
+...
+mq: main 1996b33 -&gt; e3cfd85 (rename-total, add-report, add-readme)
+</code></pre>
+<p>The compiler printed its error, the queue reported a pass, and main moved to a broken commit. A check needs a test of its own. The simplest one is to put a known-bad change through the queue now and then and make sure the queue rejects it.</p>
+<p>The queue also has to cope with main moving underneath it. Suppose somebody pushes straight to main while the queue is testing. The tested commit is then based on an old main, and landing it would throw the other push away. <code>mq</code> refuses in that case, because its <code>update-ref</code> names the old value. We forced this by moving main from inside the check command.</p>
+<pre><code class="language-text">$ mq . 'git -C . update-ref refs/heads/main a235531 &amp;&amp; dune build @check 2&gt;/dev/null' add-readme
+mq: test main + add-readme ... pass
+mq: main moved while testing; run again
+$ echo $?
+1
+</code></pre>
+<p>The safest rule is that the queue is the only writer of main, so this refusal should be rare.</p>
+<p>Finally, a queue serialises landing. If one run takes ten minutes, one-at-a-time landing allows at most six changes an hour. Batching helps when changes are mostly good, as the table showed. Hosted queues also test several candidates <em>speculatively</em> at once, each on top of the ones ahead of it, and discard the later runs when an earlier candidate fails.</p>
+<h2 id="what-changes-when-the-other-agent-is-far-away"><a class="header" href="#what-changes-when-the-other-agent-is-far-away">What changes when the other agent is far away</a></h2>
+<p>Our <code>mq</code> ran in one repository on one machine. When agents work on different machines, the queue has to live somewhere they all reach, which is usually the shared remote and the host’s queue or a bot that owns main. The principle is the same as in Chapter 34. Main is a ref, and the queue updates it with a compare-and-swap against the value it tested on. An agent never pushes to main directly. It pushes its branch and puts the branch in the queue, so the queue is the single place where changes are combined and checked.</p>
+<p>Agents also need to hear what happened to their change. An ejected change should come back with the failing output and the commit it was tested against, so that the next session, perhaps a different agent, can pick it up from the handoff described in Chapter 43. A board card for each queued change is a natural place for that result.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Integrate small changes often, so each merge is easy to understand and easy to undo. Two changes that each pass can still fail together, so check the exact tree that the main branch will become before the branch moves, and move it only to the commit that passed. Keep unfinished work behind flags instead of on long-lived branches, repair a broken main with a revert first, and make sure the check itself can fail.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>The history is linear. All 62 commits on <code>main</code> at the time of writing are single-parent commits, with no merge commits, so changes arrive rebased or fast-forwarded.</li>
+<li><code>.github/workflows/build.yml</code> runs on <code>push</code> to <code>main</code> (and by hand), so its checks run after a change has landed. There is no merge queue.</li>
+<li><code>.botboard/working-protocol/MANIFESTO.md</code> lists “fast trunk integration builds” under fast feedback, and <code>delivery-policy.md</code> says to “Preserve spec commits when integrating; do not squash away clauses” and leaves merge and CI timing to project policy.</li>
+<li><code>interface-workflow.md</code> asks consumers to “confirm against the integrated source with <code>surface.confirm</code> before closing”, which is a check of the combined result for one interface.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>The repository has no CI workflow and no merge queue at the time of writing. Its 26 commits on <code>main</code> are all single-parent commits.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add a fourth branch to the scratch repository that changes <code>Prices.sum_cents</code> to return a float, and a fifth that compares its result with an integer. Put both through <code>mq</code> and explain which one is ejected and why.</li>
+<li>Change <code>Merge_queue.run</code> so that a failing batch is retried one candidate at a time instead of in halves. Use <code>sim.exe</code> to compare the two strategies at 5% and 25% bad changes.</li>
+<li>Give <code>mq</code> a <code>--canary</code> option that first puts a branch known to break the build through the queue and exits with an error if the queue lands it.</li>
+<li>Write a speculative version of the queue that tests <code>main + a</code>, <code>main + a + b</code> and <code>main + a + b + c</code> at the same time, on three domains (Chapter 26), and keeps the longest prefix that passed. Measure it against <code>MQ_BATCH=1</code> with a check that sleeps for one second.</li>
+<li>Turn <code>report.ml</code> into a function that other programs call over HTTP, written in Python, with its arguments described by the OCaml types. Rename one of the labelled arguments on a branch and put that branch through the queue. The OCaml check passes, and the Python caller breaks the moment the change is deployed, because nothing in our check knows about callers in other languages. Part IX describes each function once and generates what every kind of caller needs from that description.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch45-ci.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch47-one-function-many-callers.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch45-ci.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch47-one-function-many-callers.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

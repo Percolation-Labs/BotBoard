@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-size="14" fill="#2a2520">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a2520"/></marker><marker id="arrow-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a4a1f"/></marker></defs>
+<rect x="20" y="60" width="150" height="58" rx="8" fill="#fbf6ec" stroke="#2a2520" stroke-width="1.4"/>
+<text x="95" y="85" font-size="14" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Read</text>
+<text x="95" y="105" font-size="11.5" text-anchor="middle" fill="#5a5247" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">value and its version</text>
+<rect x="200" y="60" width="150" height="58" rx="8" fill="#fbf6ec" stroke="#2a2520" stroke-width="1.4"/>
+<text x="275" y="85" font-size="14" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Decide</text>
+<text x="275" y="105" font-size="11.5" text-anchor="middle" fill="#5a5247" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">pure, on what was read</text>
+<rect x="380" y="60" width="150" height="58" rx="8" fill="#fbf6ec" stroke="#2a2520" stroke-width="1.4"/>
+<text x="455" y="85" font-size="14" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Compare-and-swap</text>
+<text x="455" y="105" font-size="11.5" text-anchor="middle" fill="#5a5247" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">write only if unchanged</text>
+<line x1="172" y1="89" x2="198" y2="89" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="352" y1="89" x2="378" y2="89" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="590" y="40" width="150" height="40" rx="8" fill="#d5ebe4" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="665" y="65" font-size="13" text-anchor="middle" fill="#2f6b5e" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">accepted, done</text>
+<line x1="532" y1="80" x2="588" y2="62" stroke="#2f6b5e" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="560" y="52" font-size="11" text-anchor="middle" fill="#2f6b5e" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">same</text>
+<rect x="200" y="160" width="150" height="40" rx="8" fill="#efe4d2" stroke="#2a2520" stroke-width="1.4"/>
+<text x="275" y="185" font-size="12.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">refused by the rules</text>
+<line x1="275" y1="120" x2="275" y2="158" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="282" y="143" font-size="11" text-anchor="start" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">an answer: stop</text>
+<rect x="590" y="100" width="150" height="40" rx="8" fill="#f7ead2" stroke="#c4862b" stroke-width="1.4"/>
+<text x="665" y="125" font-size="12.5" text-anchor="middle" fill="#c4862b" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">moved: wait a little</text>
+<line x1="532" y1="100" x2="588" y2="118" stroke="#c4862b" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="560" y="134" font-size="11" text-anchor="middle" fill="#c4862b" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">changed</text>
+<path d="M665,142 C665,250 95,250 95,122" fill="none" stroke="#c4862b" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="380" y="238" font-size="12" text-anchor="middle" fill="#c4862b" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">read again and decide again on the newer value</text>
+</svg>

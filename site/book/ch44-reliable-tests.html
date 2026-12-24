@@ -1,0 +1,628 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Writing tests that agents can rely on - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-44-writing-tests-that-agents-can-rely-on"><a class="header" href="#chapter-44-writing-tests-that-agents-can-rely-on"><span class="chapter-number">Chapter 44</span> Writing tests that agents can rely on</a></h1>
+<p class="companion-path">Companion programs: <code>ch44/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Chapter 43 ended with a handoff that said the tests passed. The next session believed it, carried on from there, and later found that the rules for leases had been broken all along. The tests had passed, and they would have passed whatever the rules said.</p>
+<p>Suppose the handoff pointed at this file, which an earlier session wrote while it was adding the claim command. It has three checks, and all three pass.</p>
+<p class="source-path">Source: <code>ch44/test/first.ml</code></p>
+
+<pre><code class="language-ocaml">(* The tests a previous session left behind. Every one of them passes. *)
+open Board_core.Board
+
+let board = [ { id = "c1"; title = "Write the parser"; status = Open } ]
+
+let () =
+  assert (
+    Result.is_ok
+      (step ~now:0 board (Claim { card = "c1"; agent = "ana"; seconds = 60 })));
+  assert (
+    Result.is_error
+      (step ~now:0 board (Claim { card = "c9"; agent = "ana"; seconds = 60 })));
+  let held =
+    Result.get_ok
+      (step ~now:0 board (Claim { card = "c1"; agent = "ana"; seconds = 60 }))
+  in
+  assert (Result.is_ok (step ~now:10 held (Finish { card = "c1"; agent = "ana" })));
+  print_endline "first: 3 checks passed"
+</code></pre>
+<p>Each check asks whether a command succeeded or failed, and none of them asks what the board looks like afterwards. A version of <code>step</code> that gave the wrong agent the card, or a lease that ended at the wrong time, or that rewrote every card on the board, would pass all three. Later in the chapter we break the rules on purpose in eight different ways and run this file against each broken version. It notices none of them.</p>
+<p>This chapter is about writing tests that another person, or another agent, can take as evidence. A test like the one above costs as much to read and run as a good one, and it gives a reader the feeling that something has been checked when nothing has. We will look at what makes a test worth trusting, write example tests and property tests for the board’s rules, and then test the tests by breaking the code and seeing whether they notice.</p>
+<h2 id="what-a-passing-test-tells-the-next-reader"><a class="header" href="#what-a-passing-test-tells-the-next-reader">What a passing test tells the next reader</a></h2>
+<p>A test is written after the behaviour it checks, so it passes on the day it is written. That first pass tells us almost nothing. A test earns its keep later, when somebody changes the code and the test fails because the change broke something the code had promised. A test is useful to the degree that it would fail if the code were wrong.</p>
+<p>That gives three questions to ask of any test.</p>
+<ol>
+<li><strong>Which requirement does it check?</strong> A test that does not name a requirement is a guess about what might break. The requirement should be written where the next editor will see it, which in OCaml usually means the documentation comment in the <code>.mli</code> file.</li>
+<li><strong>Does it check the answer, or only that there was an answer?</strong> <code>Result.is_ok</code> says that a function returned <code>Ok</code>. Comparing against the exact expected value says that it returned the right thing.</li>
+<li><strong>Would it fail if the code were wrong?</strong> The only way to know is to make the code wrong and run the test. We do that later in the chapter, and it turns out to be cheap.</li>
+</ol>
+<p>For the board we start with the first question. The rules live in <code>core/board.mli</code>, beside the function they describe, and each one has a number that tests can refer to.</p>
+<p class="source-path">Source excerpt: <code>ch44/core/board.mli</code></p>
+
+<pre><code class="language-ocaml">val step : now:int -&gt; card list -&gt; command -&gt; (card list, error) result
+(** [step ~now board command] applies one command at time [now].
+
+    - R1. Claiming an [Open] card gives the agent a lease that ends at [now + seconds].
+    - R2. A card whose lease has not ended cannot be claimed by anyone. A lease has
+      ended when [now &gt;= expires_at].
+    - R3. A card whose lease has ended can be claimed by any agent.
+    - R4. Only the agent holding a card may renew, release or finish it.
+    - R5. Renewing sets the end of the lease to [now + seconds], using the lease's own
+      length.
+    - R6. A command changes only the card it names.
+    - R7. [Done] and [Blocked] cards cannot be claimed. *)
+</code></pre>
+<p>The rules restate what earlier chapters decided. Rule R2 is the one that makes the boundary precise, because it says that a lease ending at second 160 has ended at second 160 itself, and that choice is ours. Another board could reasonably decide the other way, and a test that cares about the boundary has to say which one it expects.</p>
+<h2 id="example-tests-that-check-exact-answers"><a class="header" href="#example-tests-that-check-exact-answers">Example tests that check exact answers</a></h2>
+<p>An <em>example test</em> runs the code on one input chosen by hand and compares the output with the answer written in the test. Examples are the easiest tests to read, because the reader sees the input and the answer side by side, and they are the right tool for boundaries, where we know exactly which inputs matter.</p>
+<p>OCaml has several libraries for example tests, such as Alcotest and the expect tests of <code>ppx_expect</code>, and earlier chapters used dune’s cram tests, which compare a command’s whole output with the output recorded in the file. A plain executable that compares values and exits with a non-zero status is enough to show the ideas, and dune runs it as a test when it appears in a <code>tests</code> stanza.</p>
+<p class="source-path">Source excerpt: <code>ch44/test/rules.ml</code></p>
+
+<pre><code class="language-ocaml">(* One example test for each rule in board.mli, with the exact answer
+   expected and the boundary cases next to each other. *)
+open Board_core.Board
+
+let failures = ref 0
+
+let check rule expected actual =
+  if expected &lt;&gt; actual then begin
+    incr failures;
+    Printf.printf "FAIL %s\n" rule
+  end
+
+let card ?(id = "c1") status = { id; title = "a card"; status }
+let doing agent expires_at = Doing { agent; lease = { seconds = 60; expires_at } }
+let claim agent = Claim { card = "c1"; agent; seconds = 60 }
+let other = card ~id:"c2" Open
+
+let () =
+  check "R1 claim an open card"
+    (Ok [ card (doing "ana" 160) ])
+    (step ~now:100 [ card Open ] (claim "ana"));
+  check "R2 lease one second from its end"
+    (Error (`Held_by ("ana", 160)))
+    (step ~now:159 [ card (doing "ana" 160) ] (claim "bo"));
+  check "R2 the holder cannot claim again"
+    (Error (`Held_by ("ana", 160)))
+    (step ~now:100 [ card (doing "ana" 160) ] (claim "ana"));
+  check "R3 lease at its end"
+    (Ok [ card (doing "bo" 220) ])
+    (step ~now:160 [ card (doing "ana" 160) ] (claim "bo"));
+</code></pre>
+<p>Each check names its rule and compares the whole result, so a failure says which promise was broken. The examples stand in pairs around the boundary of R2 and R3. At second 159 the card is still held, and at second 160 another agent may take it. A test that only tried second 100 and second 300 would pass with either rule for the boundary.</p>
+<p>Example tests have a limit, which is that they check the cases somebody thought of. The rules for one card already combine four commands, four statuses, a holder who may or may not be the agent asking, and a time that may fall before, at or after the end of the lease. Writing an example for every combination is possible for a board this small and tedious for anything larger.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Alcotest</strong> (1.10.2 as of December 2026) groups example tests into named suites and prints which case failed and why.</li>
+<li><strong>ppx_expect</strong> (v0.17.3) writes tests inline in the source and records their printed output, which dune can promote into the file when it changes on purpose.</li>
+<li><strong>ppx_inline_test</strong> (v0.17.1) keeps small <code>let%test</code> checks beside the code they test.</li>
+<li><strong>Cram tests</strong> run shell commands and compare their whole output, which suits testing a command-line program from outside, as earlier chapters did.</li>
+</ul>
+</div>
+
+<h2 id="property-tests-generate-the-inputs"><a class="header" href="#property-tests-generate-the-inputs">Property tests generate the inputs</a></h2>
+<p>A <em>property test</em> states something that should hold for every input of some kind and then checks it on many inputs chosen by a generator. When the property fails, the library tries smaller and simpler versions of the failing input, a step called <em>shrinking</em>, and reports the smallest one it finds that still fails.</p>
+<div class="definition">
+<p class="definition-label">Definition: property-based testing</p>
+
+<p>A <em>property</em> is a statement that should hold for every input of some type, written as a function that returns <code>true</code> or <code>false</code>. A <em>property-based test</em> checks the property on many inputs made by a <em>generator</em>, and when it finds a failure it <em>shrinks</em> the input to a small counterexample. The approach was introduced by Koen Claessen and John Hughes with QuickCheck, a Haskell library described in “QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs” at ICFP 2000. Libraries in the same style now exist for most languages, including QCheck for OCaml.</p>
+</div>
+
+<p>The usual OCaml library is QCheck, and its second interface, <code>QCheck2</code>, shrinks automatically. Installing <code>qcheck-core</code> with opam gives the library and a small runner. In the toplevel we can state a property about lists that is true and one that is false.</p>
+<pre><code class="language-ocaml"># #require "qcheck-core";;
+# let rev_twice =
+    QCheck2.Test.make ~name:"reversing twice gives the list back" ~count:1000
+      ~print:QCheck2.Print.(list int)
+      QCheck2.Gen.(list nat_small)
+      (fun l -&gt; List.rev (List.rev l) = l);;
+val rev_twice : QCheck2.Test.t = QCheck2.Test.Test &lt;abstr&gt;
+# QCheck2.Test.check_exn rev_twice;;
+- : unit = ()
+# let rev_same =
+    QCheck2.Test.make ~name:"reversing changes nothing" ~count:1000
+      ~print:QCheck2.Print.(list int)
+      QCheck2.Gen.(list nat_small)
+      (fun l -&gt; List.rev l = l);;
+val rev_same : QCheck2.Test.t = QCheck2.Test.Test &lt;abstr&gt;
+# QCheck2.Test.check_exn rev_same;;
+Exception:
+test `reversing changes nothing` failed on ≥ 1 cases:
+[0; 1] (after 3 shrink steps)
+</code></pre>
+<p>The first property held for a thousand lists. The second failed, and QCheck did not stop at whatever long random list first broke it. It shrank the list in three steps to <code>[0; 1]</code>, which is the smallest list that shows the problem.</p>
+<p>Good properties are usually <em>relations</em> rather than single answers. Reversing twice gives back the input, encoding and then decoding gives back the value, a fast function agrees with a slow one whose correctness is easy to see, and running an operation twice has the same effect as running it once. A relation can hold across thousands of inputs that nobody wrote down, and it often survives a rewrite of the code that would break a list of hand-picked answers.</p>
+<h2 id="generators-shape-what-gets-tested"><a class="header" href="#generators-shape-what-gets-tested">Generators shape what gets tested</a></h2>
+<p>A generator is a value of type <code>'a QCheck2.Gen.t</code>, and generators combine with <code>let*</code>, <code>let+</code> and <code>and*</code> in the same way as the results and promises of earlier chapters. The quality of a property test depends heavily on its generator, because a property is only checked on what the generator produces.</p>
+<p>For the board we generate ids from a small fixed set and agents from a list of three, so that a generated command usually names a card that exists and sometimes names the agent that holds it.</p>
+<p class="source-path">Source excerpt: <code>ch44/test/gen.ml</code></p>
+
+<pre><code class="language-ocaml">let ids = [ "c1"; "c2"; "c3"; "c4" ]
+let agents = [ "ana"; "bo"; "cy" ]
+let agent = oneof_list agents
+
+let status =
+  oneof_weighted
+    [
+      (2, return Open);
+      ( 4,
+        let* agent = agent
+        and* seconds = int_range 1 60
+        and* expires_at = int_range 0 200 in
+        return (Doing { agent; lease = { seconds; expires_at } }) );
+      (1, return Done);
+      (1, return (Blocked { reason = "waiting" }));
+    ]
+
+let card id =
+  let+ status = status in
+  { id; title = "card " ^ id; status }
+
+(* Each id appears at most once, so a board never holds two cards with the
+   same id. *)
+let board =
+  let+ cards = flatten_list (List.map (fun id -&gt; option ~ratio:0.9 (card id)) ids) in
+  List.filter_map Fun.id cards
+</code></pre>
+<p>If ids were random strings, nearly every command would name a card that does not exist, and the tests would spend almost all their time checking the error for a missing card. The weights in <code>oneof_weighted</code> choose how often each status appears, and <code>option ~ratio:0.9</code> leaves a card out of the board now and then, so that missing cards are still tried.</p>
+<h2 id="testing-against-a-model"><a class="header" href="#testing-against-a-model">Testing against a model</a></h2>
+<p>The strongest property for a function like <code>step</code> is that it agrees with a <em>model</em>, a second description of the same behaviour that is simpler or is written from a different starting point. For one card, the rules R1 to R5 and R7 fit in a single <code>match</code> over the command and the card’s status, written from the numbered rules in the interface instead of from the code.</p>
+<p class="source-path">Source excerpt: <code>ch44/test/props.ml</code></p>
+
+<pre><code class="language-ocaml">(* A model of one card, written from the rules rather than from the code.
+   It answers with the card's new status, or the error the rules require. *)
+let model ~now (card : card) command : (status, error) result =
+  let lease_ends seconds = { seconds; expires_at = now + seconds } in
+  let holder = match card.status with Doing { agent; _ } -&gt; Some agent | _ -&gt; None in
+  match (command, card.status) with
+  | Claim { agent; seconds; _ }, Open -&gt;
+      Ok (Doing { agent; lease = lease_ends seconds }) (* R1 *)
+  | Claim { agent; seconds; _ }, Doing { lease; _ } when now &gt;= lease.expires_at -&gt;
+      Ok (Doing { agent; lease = lease_ends seconds }) (* R3 *)
+  | Claim _, Doing { agent; lease } -&gt;
+      Error (`Held_by (agent, lease.expires_at)) (* R2 *)
+  | Claim _, (Done | Blocked _) -&gt; Error (`Not_open card.id) (* R7 *)
+  | (Renew { agent; _ } | Release { agent; _ } | Finish { agent; _ }), _
+    when holder &lt;&gt; Some agent -&gt;
+      Error (`Not_holder card.id) (* R4 *)
+  | Renew { agent; _ }, Doing { lease; _ } -&gt;
+      Ok (Doing { agent; lease = lease_ends lease.seconds }) (* R5 *)
+  | Release _, _ -&gt; Ok Open
+  | Finish _, _ -&gt; Ok Done
+  | Renew _, _ -&gt; Error (`Not_holder card.id)
+
+let agrees_with_model (now, board, command) =
+  let id = named command in
+  match
+    (List.find_opt (fun (c : card) -&gt; c.id = id) board, step ~now board command)
+  with
+  | None, result -&gt; result = Error (`No_such_card id)
+  | Some before, Ok after -&gt; (
+      match model ~now before command with
+      | Ok status -&gt; List.exists (fun (c : card) -&gt; c = { before with status }) after
+      | Error _ -&gt; false)
+  | Some before, Error e -&gt; model ~now before command = Error e
+</code></pre>
+<p>The model only describes one card, so the property finds the named card on the board before the step and checks that the step left exactly the card the model predicts, or refused with exactly the error it predicts. Rule R6 gets a property of its own, which checks every card other than the named one.</p>
+<p class="source-path">Source excerpt: <code>ch44/test/props.ml</code></p>
+
+<pre><code class="language-ocaml">(* R6: whatever happens to the named card, every other card stays as it was. *)
+let changes_only_named_card (now, board, command) =
+  match step ~now board command with
+  | Error _ -&gt; true
+  | Ok after -&gt;
+      List.length after = List.length board
+      &amp;&amp; List.for_all2
+           (fun (b : card) (a : card) -&gt; b.id = a.id &amp;&amp; (b.id = named command || a = b))
+           board after
+
+let test name prop =
+  QCheck2.Test.make ~name ~count:2000 ~print:Gen.show_case Gen.case prop
+
+let () =
+  QCheck_base_runner.run_tests_main
+    [
+      test "step agrees with the model of one card (R1-R5, R7)" agrees_with_model;
+      test "step changes only the named card (R6)" changes_only_named_card;
+    ]
+</code></pre>
+<p>A model written by copying the code would agree with the code whatever the code did, so the model is only worth having if it is written separately. Here the shape is different, because the model asks first whether the agent holds the card and the code asks first which command it is running. Our model is also the place where a reader can see all the rules in one screen, which is useful in its own right.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The chapter’s project, <code>ch44/</code>, keeps the board’s rules from earlier chapters with the numbered requirements added to <code>core/board.mli</code>. Its <code>test/</code> folder holds three suites. <code>first.ml</code> is the weak suite from the start of the chapter, kept so that we can measure it. <code>rules.ml</code> holds an exact example for each rule, and <code>props.ml</code> holds the two properties, run on 2,000 generated cases each.</p>
+<pre><code>$ dune test
+first: 3 checks passed
+rules: 10 checks passed
+random seed: 194752729
+================================================================================
+success (ran 2 tests)
+</code></pre>
+<p>All three suites pass on the correct code, which, as the first section argued, tells us very little. To learn what the suites are worth, we make the code wrong on purpose. Each line of <code>mutants/mutants.txt</code> names a small change to <code>core/board.ml</code>, written as a <code>sed</code> command, and the rule the change breaks.</p>
+<p class="source-path">Source: <code>ch44/mutants/mutants.txt</code></p>
+
+<pre><code>boundary|R2,R3|s/now &gt;= lease.expires_at/now &gt; lease.expires_at/
+expiry too late|R3|s/when now &gt;= lease.expires_at/when now &gt;= lease.expires_at + lease.seconds/
+anyone may act|R4|s/when holder = agent/when true/
+renew from old end|R5|s/expires_at = now + lease.seconds/expires_at = lease.expires_at + lease.seconds/
+every card replaced|R6|s/if c.id = card.id then card/if true then card/
+lease ignores now|R1|s/expires_at = now + seconds }/expires_at = seconds }/
+done can be claimed|R7|s/| Done | Blocked _ -&gt; Error/| Blocked _ -&gt; Error/;s/| Open -&gt; Ok/| Open | Done -&gt; Ok/
+release by anyone|R4|/Release { card; agent }/,/status = Open/s/let\* _ = held_by agent c in/let _ = agent in/
+blocked can be claimed|R7|s/| Done | Blocked _ -&gt; Error/| Done -&gt; Error/;s/| Open -&gt; Ok/| Open | Blocked _ -&gt; Ok/
+</code></pre>
+<p>The script <code>mutants/run.sh</code> copies the project into a temporary folder for each change, applies it, checks that the edit really changed the file, builds the copy, and runs each suite against it. A suite <em>kills</em> a mutant when it fails, and a mutant <em>lives</em> when every check still passes. On the Apple M4 laptop it took 5.8 seconds for all nine mutants, the median of three runs.</p>
+<p class="source-path">Source: <code>ch44/mutants/last-run.txt</code></p>
+
+<pre><code>mutant                   rule   first  rules  props 
+boundary                 R2,R3  lives  killed killed
+expiry too late          R3     lives  killed killed
+anyone may act           R4     the compiler rejects it
+renew from old end       R5     lives  killed killed
+every card replaced      R6     lives  killed killed
+lease ignores now        R1     lives  killed killed
+done can be claimed      R7     lives  killed killed
+release by anyone        R4     lives  killed killed
+blocked can be claimed   R7     lives  lives  killed
+</code></pre>
+<p>The weak suite from the handoff killed none of them. The example tests killed seven of the eight that compiled, and missed the one that lets a blocked card be claimed, because R7’s only example uses a <code>Done</code> card. The properties killed all eight. One mutant never reached the tests at all. Replacing the holder check with <code>when true</code> left the variable <code>agent</code> unused, and in dune’s development profile that warning is an error, so the compiler refused the broken code. The compiler is the cheapest test we have, and it is worth noticing when it does the work.</p>
+<figure>
+<img src="images/fig-ch44-mutants.svg" alt="A grid with nine rows, one per mutant, and three columns, one per test suite: the first suite from the handoff, the example tests and the property tests. One row, anyone may act, is grey across all three columns because the compiler rejected it. In the other eight rows the first suite&#39;s cells are all empty, meaning the mutant lived. The example tests&#39; cells are filled for seven rows and empty for blocked can be claimed. The property tests&#39; cells are filled for all eight. Totals at the bottom read 0 of 8, 7 of 8 and 8 of 8.">
+<figcaption>Which suite noticed each deliberate bug. A filled cell means the suite failed on the broken code, which is what a useful suite should do.</figcaption>
+</figure>
+<div class="definition">
+<p class="definition-label">Definition: mutation testing</p>
+
+<p>A <em>mutant</em> is a copy of a program with one small deliberate fault, such as <code>&gt;</code> in place of <code>&gt;=</code>. A test suite <em>kills</em> a mutant when at least one of its tests fails on it. <em>Mutation testing</em> measures a suite by the share of mutants it kills, on the reasoning that a suite which cannot tell the program from a slightly wrong version of it is not checking much. The idea is usually traced to Richard DeMillo, Richard Lipton and Frederick Sayward, “Hints on Test Data Selection: Help for the Practicing Programmer”, <em>IEEE Computer</em>, April 1978.</p>
+</div>
+
+<p>This is <em>mutation testing</em> done by hand. Tools such as <code>mutaml</code> generate and run mutants automatically, but a list of ten lines aimed at the rules that matter already answers the question we started with, which was whether the tests would fail if the code were wrong. Doing it by hand is justified here because seeing each mutant is the lesson. A project that wants a mutation score on every change should let a tool generate the mutants, so that nobody has to choose which faults to try.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>mutaml</strong> (0.4) is a ppx-based mutation tester for OCaml that generates mutants, runs the test suite against each and reports the ones that live.</li>
+<li><strong>crowbar</strong> (0.2.2) writes property tests whose inputs come from a coverage-guided fuzzer such as AFL, which finds inputs that random generators rarely reach.</li>
+<li><strong>monolith</strong> (20250922) tests a library against a reference implementation by generating random sequences of calls, a ready-made version of testing against a model.</li>
+<li><strong>qcheck-stm</strong> (0.10) builds on QCheck to test a stateful interface against a model, running sequences of commands one after another or in parallel on several domains.</li>
+</ul>
+</div>
+
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The first version of <code>props.ml</code> picked the time uniformly between 0 and 200, using the generator <code>uniform_case</code>. Against the mutant called <code>boundary</code>, which changes <code>now &gt;= lease.expires_at</code> to <code>now &gt; lease.expires_at</code>, that suite only sometimes failed. The mutant is wrong at exactly one second in each lease, and a time chosen at random from 201 values lands on that second rarely. We ran the property suite against the mutant with twenty different seeds.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Generator for the time</th><th>Seeds that killed the boundary mutant</th></tr>
+</thead>
+<tbody>
+<tr><td>uniform between 0 and 200</td><td>14 of 20</td></tr>
+<tr><td>half of the time within one second of a lease’s end</td><td>20 of 20</td></tr>
+</tbody>
+</table>
+</div>
+<p>A test that catches a bug on 14 runs out of 20 is a flaky test of a particular kind. It fails or passes depending on luck, and when it passes, the agent reading the result has no way to tell that it might not have. The fix is to aim the generator at the places where the rules change their answer. <code>near_case</code> picks, half of the time, a moment within one second of the end of some lease on the board.</p>
+<p class="source-path">Source excerpt: <code>ch44/test/gen.ml</code></p>
+
+<pre><code class="language-ocaml">(* The first generator picks the time uniformly. *)
+let uniform_case = triple (int_range 0 200) board command
+
+(* The second picks, half of the time, a moment within one second of the end
+   of some lease on the board, where the rules change their answer. *)
+let ends board =
+  List.filter_map
+    (fun c -&gt;
+      match c.status with Doing { lease; _ } -&gt; Some lease.expires_at | _ -&gt; None)
+    board
+
+let near_case =
+  let* board = board in
+  let* now =
+    match ends board with
+    | [] -&gt; int_range 0 200
+    | ends -&gt;
+        oneof_weighted
+          [ (1, int_range 0 200); (1, map2 ( + ) (oneof_list ends) (int_range (-1) 1)) ]
+  in
+  let+ command = command in
+  (now, board, command)
+
+let case = if Sys.getenv_opt "BB_GEN" = Some "uniform" then uniform_case else near_case
+</code></pre>
+<p>When the property does fail, QCheck prints the seed it used, and running the suite again with <code>--seed</code> reproduces the same inputs. Against the boundary mutant with seed 1, it shrank the failing case to a board with one card whose lease of one second ended at second 0, claimed at second 0.</p>
+<pre><code>random seed: 1
+
+--- Failure --------------------------------------------------------------------
+
+Test step agrees with the model of one card (R1-R5, R7) failed (7 shrink steps):
+
+now=0 board=[c3:Doing(ana,1,0)] Claim c3 ana 1
+================================================================================
+failure (1 tests failed, 0 tests errored, ran 2 tests)
+</code></pre>
+<p>A test that reads the real clock is flaky for a related reason. The program in <code>ch44/flaky/flaky.ml</code> claims a card with a one-second lease, does five milliseconds of other work, and checks that another agent is still refused, reading the clock as whole seconds each time, as a careless test might.</p>
+<p class="source-path">Source excerpt: <code>ch44/flaky/flaky.ml</code></p>
+
+<pre><code class="language-ocaml">let clock () = int_of_float (Unix.gettimeofday ())
+
+let once () =
+  let board = [ { id = "c1"; title = "a card"; status = Open } ] in
+  let claim agent = Claim { card = "c1"; agent; seconds = 1 } in
+  let board = Result.get_ok (step ~now:(clock ()) board (claim "ana")) in
+  Unix.sleepf 0.005;
+  (* "Right after claiming, nobody else can take the card." *)
+  Result.is_error (step ~now:(clock ()) board (claim "bo"))
+</code></pre>
+<p>Run a thousand times on the same laptop, it failed 6 times in each of three runs. Each failure was a run where a second boundary fell between the two clock reads. Passing the time in, as Chapter 22 did and as <code>rules.ml</code> does, removes the problem completely, because the test then decides what time it is.</p>
+<h2 id="what-changes-when-the-other-agent-is-far-away"><a class="header" href="#what-changes-when-the-other-agent-is-far-away">What changes when the other agent is far away</a></h2>
+<p>When the agent who wrote the tests and the agent who reads the result are in different sessions, the result has to travel as evidence, and a bare “the tests pass” is not enough evidence. A useful report says which command was run, on which revision of the code, with which seed for any property test, and what the output was. With that, the next session can run the same command and get the same answer, or see at once that the code has moved on.</p>
+<p>It also helps to leave the requirements and the measurement of the tests behind, as well as the tests. A reader who finds the numbered rules in the <code>.mli</code>, the tests that name them, and the mutation table can judge the suite in a few minutes. A reader who finds only a green result has to take it on trust, which is what went wrong at the start of this chapter.</p>
+<p>Some behaviour can only be tested at the real boundary. The compare-and-swap on a Git ref from Chapter 34 or a lease checked by Postgres in Chapter 21 can be imitated with a fake store, but a fake only behaves the way its author believed the real thing behaves. Tests of the pure rules should be many and fast, and a smaller number of tests should run the real Git or the real database, with the failures that matter, such as a write that loses a race or a process killed halfway.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Write each requirement where the next editor will see it, and name it in the test that checks it. Compare exact answers, and prefer relations that hold for every input, checked on generated inputs that are aimed at the boundaries. Before trusting a suite, break the code on purpose and confirm the suite notices, and keep time, randomness and seeds under the test’s control so that a failure can be reproduced.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>The project’s test policy, <code>.botboard/working-protocol/test-policy.md</code>, asks that each requirement be written on the owning interface (TEST-1) and that a permanent test fail under a small mutation of the code it guards (TEST-3). It adds that “a passing test, especially one written by an agent, proves little until the third condition is shown”.</li>
+<li>The same policy prefers relations over examples (TEST-4), lists QCheck for OCaml relations and <code>mutaml</code> for mutation “where it fits”, and asks for time, timeouts and crash points to arrive as data (TEST-5).</li>
+<li><code>test/stability-plan.md</code> names eight invariants as the oracles for its tests and checks the card rules as a full cross product of 84 cells of state, actor and operation, run through the real command-line client and real Git.</li>
+<li>The OCaml library itself has no QCheck tests at present. Its stability suites are Python scripts in <code>test/</code> that drive the installed <code>bb</code> binary.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>docs/contracts.md</code> asks for each behaviour to be tested once. Shared examples live in a <code>checks.json</code> file, each with an operation, an input and either an <code>expected</code> result or a declared <code>error</code>.</li>
+<li><code>uf check</code>, implemented in <code>cli/verify.ml</code>, runs every example through the local command line, over HTTP and over MCP where the function is offered there, and fails if any of the answers differs from the expected one. One example therefore checks three ways of calling the function against a single answer.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add an example to <code>rules.ml</code> that kills the mutant <code>blocked can be claimed</code>, and run <code>mutants/run.sh</code> again to confirm it.</li>
+<li>Write a mutant of your own for each of R4 and R5 that the property suite does not kill. If you cannot find one, explain which part of the model prevents it.</li>
+<li>Write a property for <code>replay</code>: replaying a list of events gives the same board as applying <code>step</code> to each event in turn and stopping at the first error. Generate events whose times never go backwards.</li>
+<li>Change <code>flaky.ml</code> so that it takes the clock as an argument, and write a version of the test that cannot fail. How many times do you need to run it to be confident?</li>
+<li>Make a change to <code>core/board.ml</code> that breaks R6, commit it in a scratch clone of the repository without running <code>dune test</code>, and push it to a scratch bare repository that another clone pulls from. The other clone now has code that fails its own tests, and nothing stopped it from arriving there. Chapter 45 runs the checks on a machine that sees every push.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch43-session-handoff.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch45-ci.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch43-session-handoff.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch45-ci.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

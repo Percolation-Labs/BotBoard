@@ -1,0 +1,578 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Typed configuration - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-37-typed-configuration"><a class="header" href="#chapter-37-typed-configuration"><span class="chapter-number">Chapter 37</span> Typed configuration</a></h1>
+<p class="companion-path">Companion programs: <code>ch37/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Chapter 36 ended with a board program that reads three settings from the environment, each in the function that uses it. When someone set <code>BB_LEASE_SECOND=60</code> instead of <code>BB_LEASE_SECONDS=60</code>, the program used its default lease of ten minutes and said nothing. When <code>BB_NOW</code> held a word instead of a number, the program fell back to the real clock, and again said nothing.</p>
+<p>Suppose the program grows into a service with a board file, a lease length, a log level, a port to listen on and a secret for signing tokens, as the server in Chapter 29 needed. Each setting can come from a default, from a file, from an environment variable or from a command-line flag. When the service misbehaves, the first question is often which value it actually used for each setting and where that value came from, and code that reads settings in thirty places cannot answer it.</p>
+<p>This chapter applies the idea from Chapter 20 to settings. Outside data is checked once, at the edge of the program, and turned into typed values, so that the rest of the program never sees the raw text. For settings, that means one record type, one function that builds it from every source, and an error report that lists every problem at once.</p>
+<h2 id="collecting-the-settings-into-one-record"><a class="header" href="#collecting-the-settings-into-one-record">Collecting the settings into one record</a></h2>
+<p>The first step is to write down every setting the program has, as the fields of one record.</p>
+<p class="source-path">Source excerpt: <code>ch37/config/config.mli</code></p>
+
+<pre><code class="language-ocaml">type level = Quiet | Info | Debug
+
+type t = {
+  board : string;  (** the board file *)
+  lease : Duration.t;  (** the lease a claim gets when it names none *)
+  now : int option;  (** a fixed clock for tests *)
+  log_level : level;
+  port : Port.t;  (** where a server listens *)
+  token_secret : Secret.t option;  (** signs access tokens; at least 32 bytes *)
+}
+</code></pre>
+<p>The type of each field says what a valid value looks like. The board file is a string, and the fixed clock for tests is an <code>int option</code>, because most of the time there is none. The other fields use types that we will define in a moment, such as <code>Duration.t</code> for a length of time and <code>Secret.t</code> for the signing key.</p>
+<p>Once the program has a <code>Config.t</code>, the code that runs commands takes it as an argument, and nothing else in the program reads the environment. This has the same benefits as passing the clock in, which Chapter 22 described. A test can build a <code>Config.t</code> directly, and a reader can see from a function’s arguments which settings it depends on.</p>
+<h2 id="types-that-can-only-hold-valid-values"><a class="header" href="#types-that-can-only-hold-valid-values">Types that can only hold valid values</a></h2>
+<p>A port number is an integer, but not every integer is a port. If the record used <code>int</code>, every function that received a port would have to wonder whether someone had already checked it. A module with a <em>private</em> type answers that question once. The type is an <code>int</code> underneath, and code outside the module can read it as one, but only the module can create a value of the type.</p>
+<pre><code class="language-ocaml"># module Port : sig
+    type t = private int
+    val of_string : string -&gt; (t, string) result
+  end = struct
+    type t = int
+    let of_string text =
+      match int_of_string_opt text with
+      | Some n when n &gt;= 1 &amp;&amp; n &lt;= 65535 -&gt; Ok n
+      | Some _ -&gt; Error "must be between 1 and 65535"
+      | None -&gt; Error "must be a whole number"
+  end;;
+# Port.of_string "8080";;
+- : (Port.t, string) result = Ok 8080
+# Port.of_string "80800";;
+- : (Port.t, string) result = Error "must be between 1 and 65535"
+</code></pre>
+<p>The toplevel still prints the number, because a private type shows its representation. A value of type <code>Port.t</code> can be turned into an <code>int</code> with a coercion, written <code>:&gt;</code>, and used in arithmetic.</p>
+<pre><code class="language-ocaml"># let p = Result.get_ok (Port.of_string "8080");;
+val p : Port.t = 8080
+# (p :&gt; int) + 1;;
+- : int = 8081
+</code></pre>
+<p>Going the other way is refused, so nobody can make a port without passing through <code>of_string</code>.</p>
+<pre><code class="language-ocaml"># let q : Port.t = 8080;;
+Error: The constant 8080 has type int but an expression was expected of type
+         Port.t
+</code></pre>
+<p>Durations work the same way, except that the type is fully abstract. Our <code>Duration.of_string</code> accepts a whole number followed by <code>s</code>, <code>m</code> or <code>h</code>, and refuses a number with no unit. That last rule is our own choice. A bare <code>600</code> could mean seconds or milliseconds, and settings that mix the two are a common source of mistakes, so we ask the person writing the setting to say which they mean.</p>
+<h2 id="keeping-secrets-out-of-logs-and-printouts"><a class="header" href="#keeping-secrets-out-of-logs-and-printouts">Keeping secrets out of logs and printouts</a></h2>
+<p>A signing key is a setting like any other, but it must never be printed. Configuration often ends up in logs, because printing the settings at startup is one of the most useful things a service can do. The safe arrangement is a type whose only printer hides the value.</p>
+<pre><code class="language-ocaml"># module Secret : sig
+    type t
+    val of_string : string -&gt; t
+    val reveal : t -&gt; string
+    val pp : Format.formatter -&gt; t -&gt; unit
+  end = struct
+    type t = string
+    let of_string text = text
+    let reveal secret = secret
+    let pp ppf secret = Format.fprintf ppf "&lt;secret, %d bytes&gt;" (String.length secret)
+  end;;
+# let key = Secret.of_string "correct horse battery staple, 32b";;
+val key : Secret.t = &lt;abstr&gt;
+# Format.printf "signing with %a@." Secret.pp key;;
+signing with &lt;secret, 33 bytes&gt;
+- : unit = ()
+</code></pre>
+<p>Because <code>Secret.t</code> is abstract, the toplevel prints <code>&lt;abstr&gt;</code> instead of the text, and <code>Secret.pp</code> prints only the length. The code that signs tokens calls <code>Secret.reveal</code>, and since that is the only way to get the text back, a search for <code>reveal</code> finds every place the secret is used.</p>
+<p>An abstract type makes leaking the secret a visible decision. It does not make leaking impossible. OCaml’s polymorphic functions, such as <code>compare</code>, <code>Hashtbl.hash</code> and <code>Marshal</code>, look at the representation directly, so they still see the text. Comparing secrets also needs the constant-time comparison from Chapter 29, not <code>=</code>.</p>
+<h2 id="where-settings-come-from-and-which-one-wins"><a class="header" href="#where-settings-come-from-and-which-one-wins">Where settings come from, and which one wins</a></h2>
+<p>Most programs accept settings from several places, and they need a rule for which one wins when two disagree. A common order, from weakest to strongest, is a default in the code, then a configuration file, then an environment variable, then a flag on the command line. The idea behind it is that the more specific the source, the more it should count. A file describes a machine, a variable describes one environment or container, and a flag describes one run.</p>
+<p>To let the program report where each value came from, every source turns its settings into the same shape, a list of <em>entries</em>. An entry is the setting’s name, its text before checking, and its origin.</p>
+<p class="source-path">Source excerpt: <code>ch37/config/config.mli</code></p>
+
+<pre><code class="language-ocaml">type origin = Default | File of { path : string; line : int } | Env of string | Flag of string
+
+type entry = { key : string; text : string; origin : origin }
+(** One setting as text, before it is checked. Each source produces a list of entries. *)
+
+type error = { origin : origin; key : string; problem : string }
+</code></pre>
+<p>The <code>Source</code> module has one function for each kind of source. <code>Source.file</code> reads lines of the form <code>key = value</code> and records the file name and line number of each. <code>Source.env</code> takes the environment as a list of pairs, passed in like the clock, and turns <code>BB_LEASE</code> into the key <code>lease</code>. <code>Source.flags</code> keeps the flags that were given.</p>
+<p class="source-path">Source excerpt: <code>ch37/config/source.mli</code></p>
+
+<pre><code class="language-ocaml">val file : path:string -&gt; string -&gt; (Config.entry list, Config.error list) result
+(** [file ~path text] reads lines of the form [key = value]. Blank lines and lines starting
+    with [#] are skipped. *)
+
+val env : (string * string) list -&gt; Config.entry list
+(** [env vars] takes every variable whose name starts with [BB_], except [BB_CONFIG], and
+    turns [BB_LEASE] into the key [lease]. *)
+
+val flags : (string * string option) list -&gt; Config.entry list
+(** [flags given] keeps the flags that were given on the command line. *)
+</code></pre>
+<p><code>Config.load</code> receives the sources as a list, weakest first, and for each setting it takes the last entry that names it.</p>
+<p>We wrote the file reader ourselves, and that is justified only while the format stays this small. A few lines of code handle <code>key = value</code>, and they let every entry keep its line number for the error messages. Once a file needs sections, lists or quoted strings, a program should read TOML, JSON or YAML with a library and keep the checking that follows unchanged.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>otoml</strong> (2.0.0 as of December 2026) parses and prints TOML 1.1, a common format for settings files with sections and typed values.</li>
+<li><strong>toml</strong> (7.1.0) is an older TOML library with a parser, a printer and typed accessors.</li>
+<li><strong>yaml</strong> (3.2.0) reads YAML, the usual choice when the settings live beside Kubernetes manifests.</li>
+<li><strong>yojson</strong> with <strong>ppx_deriving_yojson</strong> or <strong>ppx_yojson_conv</strong> turns a JSON file into a record by deriving the decoder from the type, as Chapter 28 showed.</li>
+<li><strong>sexplib</strong> with <strong>ppx_sexp_conv</strong> does the same for S-expressions, which Jane Street’s libraries use for their own configuration.</li>
+</ul>
+</div>
+
+<h2 id="reporting-every-problem-at-once"><a class="header" href="#reporting-every-problem-at-once">Reporting every problem at once</a></h2>
+<p>A program that stops at the first bad setting makes the person fixing it run it again for each mistake. It is kinder to check everything and report every problem in one go, each with the place it came from. <code>Config.load</code> does this with a helper called <code>get</code>, which looks up one setting, checks it, and records a problem instead of stopping when the check fails.</p>
+<p class="source-path">Source excerpt: <code>ch37/config/config.ml</code></p>
+
+<pre><code class="language-ocaml">let load sources =
+  let entries = List.concat sources in
+  let unknowns = List.filter (fun (e : entry) -&gt; not (List.mem e.key keys)) entries in
+  let errors = ref [] in
+  let origins = ref [] in
+  (* The last entry for a key wins. A bad value is recorded and the default stands in,
+     so that checking carries on and finds every problem. *)
+  let get key check default =
+    match List.rev (List.filter (fun (e : entry) -&gt; e.key = key) entries) with
+    | [] -&gt;
+        origins := (key, Default) :: !origins;
+        default
+    | e :: _ -&gt; (
+        origins := (key, e.origin) :: !origins;
+        match check e.text with
+        | Ok v -&gt; v
+        | Error problem -&gt;
+            errors := { origin = e.origin; key; problem } :: !errors;
+            default)
+  in
+  let some check s = Result.map Option.some (check s) in
+  let ok v = Result.get_ok v in
+  (* OCaml does not promise an order for evaluating the fields of a record, so the settings
+     are read one at a time, to report problems in the order of [keys]. *)
+  let board = get "board" text "board.json" in
+  let lease = get "lease" Duration.of_string (ok (Duration.of_string "10m")) in
+  let now = get "now" (some time) None in
+  let log_level = get "log_level" level Info in
+  let port = get "port" Port.of_string (ok (Port.of_string "8080")) in
+  let token_secret = get "token_secret" (some secret) None in
+  let config = { board; lease; now; log_level; port; token_secret } in
+  match List.map unknown unknowns @ List.rev !errors with
+  | [] -&gt; Ok (config, List.rev !origins)
+  | errors -&gt; Error errors
+</code></pre>
+<p>When a value is bad, <code>get</code> records the problem and returns the default, so that checking can carry on to the next setting. That default is never used, because <code>load</code> returns <code>Error</code> whenever the list of problems is not empty. The two references, <code>errors</code> and <code>origins</code>, are local to one call of <code>load</code>, and nothing outside can see them, so the function behaves as a pure function from sources to a result.</p>
+<p>The comment above the <code>let</code> bindings records something we learned while writing this function. The first version built the record directly, with a call to <code>get</code> inside each field, and the problems came out in reverse order. OCaml does not specify the order in which the fields of a record are evaluated, and in practice OCaml evaluates them from last to first, as a small experiment in the toplevel shows.</p>
+<pre><code class="language-ocaml"># type point = { x : int; y : int };;
+# { x = (print_endline "x"; 1); y = (print_endline "y"; 2) };;
+y
+x
+- : point = {x = 1; y = 2}
+</code></pre>
+<p>The same is true of function arguments and the parts of a tuple. Whenever the order of side effects matters, use <code>let</code> bindings, which run in the order they are written.</p>
+<h2 id="rejecting-settings-the-program-does-not-know"><a class="header" href="#rejecting-settings-the-program-does-not-know">Rejecting settings the program does not know</a></h2>
+<p>The mistake from Chapter 36 was a variable whose name the program did not recognise. To catch it, the program has to treat every name in its namespace as a claim to be checked. Our program claims every environment variable that starts with <code>BB_</code>, and every key in its configuration file. Any name that is not in <code>Config.keys</code> becomes an error, and when the name is close to a real one, the error suggests it, spelt the way its source spells names.</p>
+<pre><code>$ BB_LEASE_SECOND=60 bb claim c2 ed
+bb: environment BB_LEASE_SECOND: lease_second is not a setting; did you mean BB_LEASE?
+</code></pre>
+<p>Claiming a whole prefix has a cost. Another tool that also uses <code>BB_</code> names, or an old variable left in someone’s shell profile, now stops the program. That is usually the right trade, because a setting that is silently ignored can do much more damage than one that refuses to start, but it is a choice and it has consequences that we meet again at the end of this chapter.</p>
+<h2 id="describing-the-settings-with-cmdliner"><a class="header" href="#describing-the-settings-with-cmdliner">Describing the settings with cmdliner</a></h2>
+<p>Until now our programs have looked at <code>Sys.argv</code> themselves. Most OCaml programs with more than a couple of options use cmdliner, a library by Daniel Bünzli that parses the command line, checks each argument’s type and writes the help text. A cmdliner program describes each argument as a <em>term</em>, and combines the terms with the function that does the work. The following small program greets someone a number of times.</p>
+<pre><code class="language-ocaml">open Cmdliner
+
+let greet name times = for _ = 1 to times do print_endline ("hello, " ^ name) done
+
+let name =
+  let env = Cmd.Env.info "GREET_NAME" in
+  Arg.(value &amp; opt string "world" &amp; info [ "name" ] ~env ~docv:"NAME" ~doc:"Who to greet.")
+
+let times = Arg.(value &amp; opt int 1 &amp; info [ "times" ] ~docv:"N" ~doc:"How many times.")
+
+let () =
+  let cmd = Cmd.v (Cmd.info "greet") Term.(const greet $ name $ times) in
+  exit (Cmd.eval cmd)
+</code></pre>
+<p><code>Arg.opt string "world"</code> describes an option that takes a string and defaults to <code>"world"</code>, and <code>Term.(const greet $ name $ times)</code> applies <code>greet</code> to the two parsed values. The <code>~env</code> argument names a variable that cmdliner reads when the flag is missing. Running it shows each case.</p>
+<pre><code>$ greet
+hello, world
+$ greet --name ana --times 2
+hello, ana
+hello, ana
+$ GREET_NAME=ed greet
+hello, ed
+$ greet --times two
+greet: option --times: invalid value two, expected an integer
+</code></pre>
+<p>cmdliner checked that <code>--times</code> was an integer, which is the kind of checking this chapter is about. For the board program we use cmdliner differently. If it read the variables itself, the program would no longer know whether a value came from a flag or a variable, and it could not notice variables it does not know. So our flags all take strings, our own <code>Source</code> and <code>Config</code> modules check them, and we use <code>Cmd.Env.info</code> only to document the variables, by passing the list to <code>Cmd.info</code> with <code>~envs</code>.</p>
+<p class="source-path">Source excerpt: <code>ch37/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">(* One optional flag for each setting except the secret, which a flag would show to anyone
+   who can list the machine's processes. *)
+let flags =
+  let flag (key, doc) =
+    let name = String.map (function '_' -&gt; '-' | c -&gt; c) key in
+    Term.(const (fun v -&gt; (key, v)) $ Arg.(value &amp; opt (some string) None &amp; info [ name ] ~doc))
+  in
+  let add setting rest = Term.(const List.cons $ flag setting $ rest) in
+  List.fold_right add (List.remove_assoc "token_secret" Config.settings) (Term.const [])
+
+let envs =
+  let env (key, doc) = Cmd.Env.info ("BB_" ^ String.uppercase_ascii key) ~doc in
+  List.map env Config.settings @ [ Cmd.Env.info "BB_CONFIG" ~doc:"A file of settings." ]
+</code></pre>
+<p>Both the flags and the variables are generated from <code>Config.settings</code>, which lists each setting with a sentence about it, so a new setting needs one line there. <code>List.fold_right</code> turns the list of settings into one term that produces a list of pairs, starting from <code>Term.const []</code> and adding one flag at a time with <code>List.cons</code>. The secret has no flag, because the arguments of a running program can be listed by anyone with an account on the machine. It can come from the file or from the environment. The help text shows the result.</p>
+<pre><code>$ bb --help=plain
+...
+ENVIRONMENT
+       These environment variables affect the execution of bb:
+
+       BB_BOARD
+           The board file.
+
+       BB_CONFIG
+           A file of settings.
+
+       BB_LEASE
+           The lease a claim gets when it names none, such as 90s, 10m or 1h.
+...
+</code></pre>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Arg</strong> in the standard library parses flags with no dependency, and suits small tools that need no help pages or environment variables.</li>
+<li><strong>climate</strong> (0.9.0 as of December 2026) is a newer declarative parser with subcommands and generated shell completion.</li>
+<li><strong>Core’s <code>Command</code></strong> module is Jane Street’s parser, a natural fit in programs already built on Core.</li>
+<li><strong>minicli</strong> (5.0.2) is a minimal parser for scripts that only need a few named options.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch37/</code>. The <code>settings</code> library holds <code>Config</code>, <code>Source</code>, <code>Duration</code>, <code>Port</code> and <code>Secret</code>. <code>bin/bb.ml</code> builds the sources in order of precedence, calls <code>Config.load</code> once, and passes the record to the code that runs commands. A new command, <code>bb config show</code>, prints the settings the program would use, with the origin of each. The test in <code>ch37/test/config.t</code> runs every case in this chapter, and this is the part that layers a file, a variable and a flag.</p>
+<p class="source-path">Source excerpt: <code>ch37/test/config.t/run.t</code></p>
+
+<pre><code>A file, a variable and a flag each override what came before.
+
+  $ cat &gt; bb.conf &lt;&lt;'END'
+  &gt; # settings for the laptop
+  &gt; board = board.json
+  &gt; lease = 15m
+  &gt; log_level = info
+  &gt; END
+  $ BB_LEASE=20m bb --config bb.conf --port 9000 config show
+  board        = board.json             # bb.conf line 2
+  lease        = 20m                    # environment BB_LEASE
+  now          = (the real clock)       # default
+  log_level    = info                   # bb.conf line 4
+  port         = 9000                   # flag --port
+  token_secret = (none)                 # default
+</code></pre>
+<p>The lease came from the variable, which beat the file. The port came from the flag, and the log level from the file, because nothing stronger set it. A file with several mistakes gets them all reported in one run, and the program exits with status 2 without touching the board.</p>
+<p class="source-path">Source excerpt: <code>ch37/test/config.t/run.t</code></p>
+
+<pre><code>  $ cat &gt; bad.conf &lt;&lt;'END'
+  &gt; board = board.json
+  &gt; lease = 15 minutes
+  &gt; port = 80800
+  &gt; token_secret = short
+  &gt; loglevel = info
+  &gt; END
+  $ BB_NOW=noon bb --config bad.conf show
+  bb: bad.conf line 5: loglevel is not a setting; did you mean log_level?
+  bb: bad.conf line 2: lease must be a whole number followed by s, m or h, such as 90s or 10m
+  bb: environment BB_NOW: now must be a whole number of seconds
+  bb: bad.conf line 3: port must be between 1 and 65535
+  bb: bad.conf line 4: token_secret must be at least 32 bytes
+  [2]
+</code></pre>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Refusing unknown settings has a cost that shows up as soon as there are two versions of the program. Suppose the next release adds a setting called <code>agent</code>, which supplies a default agent name, and someone updates their configuration file before every copy of the program has been upgraded. The older program reads the newer file and refuses to start.</p>
+<p class="source-path">Source excerpt: <code>ch37/test/config.t/run.t</code></p>
+
+<pre><code>A file written for a newer version, with a setting this version does not know, is refused.
+
+  $ cat &gt; newer.conf &lt;&lt;'END'
+  &gt; board = board.json
+  &gt; agent = ana
+  &gt; END
+  $ bb --config newer.conf claim c2
+  bb: newer.conf line 2: agent is not a setting
+  [2]
+</code></pre>
+<p>The opposite change breaks things too. If the new release made <code>agent</code> a required setting, every existing configuration file would stop working on the day of the upgrade. Strict checking is the right default for a single program, but a program and its configuration are changed separately, and they will not always be at the same version. Chapter 38 looks at how to change a contract like this one, or a library’s interface or a stored record, without breaking whoever is still using the old version.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>A service running in a container or on a cluster, which Chapter 39 describes, usually gets its settings from environment variables set by whoever starts it, and its secrets from files placed on its disk by the platform. Our design fits that arrangement, because the environment is one source among several and the file can be named with <code>BB_CONFIG</code>.</p>
+<p>When several copies of a service run at once, they may not all have the same settings, for example during an upgrade, or because one machine’s file was edited by hand. A service that logs its effective settings at startup, with secrets hidden, makes such differences easy to find. Our program does this at the debug level, using the same printer as <code>bb config show</code>.</p>
+<p class="source-path">Source excerpt: <code>ch37/test/config.t/run.t</code></p>
+
+<pre><code>  $ export BB_TOKEN_SECRET=0123456789abcdef0123456789abcdef BB_NOW=1000
+  $ BB_LOG_LEVEL=debug bb claim c1 ana
+  board        = board.json             # default
+  lease        = 10m                    # default
+  now          = 1000                   # environment BB_NOW
+  log_level    = debug                  # environment BB_LOG_LEVEL
+  port         = 8080                   # default
+  token_secret = &lt;secret, 32 bytes&gt;     # environment BB_TOKEN_SECRET
+  bb: claim c1 ana: done
+</code></pre>
+<p>Settings checked at startup only change when the program restarts. Some services reload their configuration while running, which means running the same checks again and deciding what to do with work already in progress. Restarting is simpler, and with the graceful shutdown from Chapter 39 it costs very little.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Check configuration once, where the program starts, and turn it into one typed record that the rest of the program receives as an argument. Give each value a type that only holds valid values, give secrets a type that cannot be printed, and keep the origin of every value. Report every problem in one go, refuse names you do not know, and remember that a strict reader makes changes between versions harder.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>BotBoard reads environment variables where they are used. <code>lib/client/clock.ml</code> reads <code>BOTBOARD_TEST_NOW</code>, a fixed clock for tests, and refuses a value that is not decimal Unix seconds with “BOTBOARD_TEST_NOW must be decimal Unix seconds”. <code>bin/terminal.ml</code> reads <code>NO_COLOR</code>, <code>TERM</code> and <code>COLUMNS</code>.</li>
+<li>A project’s working rules include <code>bundle/settings.json</code>, which starts with a <code>settings_format</code> field set to <code>"0.1-draft"</code>. In v0, <code>lib/workspace/capture.ml</code> accepts only the settings <code>{workspace: shared-tree}</code> and refuses anything else with “V0 bundle settings must be {workspace: shared-tree}”.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>cli/config.ml</code> checks the project file <code>uf.json</code>. Its <code>identity</code> function refuses any key outside <code>auth</code>, <code>postgrest</code>, <code>durable</code> and <code>mount</code> with “Unknown uf.json setting”, and checks the keys inside <code>auth</code> the same way. It requires the issuer to be an HTTPS URL without a trailing slash, or a loopback address for development.</li>
+<li>The signing key lives in a <code>.env</code> file as <code>UF_SECRET</code>, which <code>Config.key</code> creates with 64 random hexadecimal digits when the file does not exist, with permissions <code>0o600</code>.</li>
+<li>Other settings are read where they are used, such as <code>UF_MODEL</code> in <code>runtime/agent.ml</code>, which defaults to <code>local</code>, and <code>UF_OTLP_URL</code> in <code>runtime/trace.ml</code>.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add a setting <code>max_cards</code>, an integer between 1 and 10,000 with a default of 1,000, and make the board commands refuse to write a board with more cards. How many places did you change?</li>
+<li>Write a test that builds a <code>Config.t</code> directly, without any source, and runs a claim with it. What would you need to change in <code>bin/bb.ml</code> to make that possible?</li>
+<li>Change <code>Source.file</code> so that a key that appears twice in one file is an error. Should a key set in both the file and the environment also be an error? Explain why not.</li>
+<li>Let <code>token_secret</code> be read from a file whose path is given by <code>BB_TOKEN_SECRET_FILE</code>, as container platforms often provide secrets. Make it an error to set both variables.</li>
+<li>Rename the setting <code>lease</code> to <code>default_lease</code>, which is clearer, and update <code>Config.settings</code>. Run the test in <code>ch37/test/config.t</code> and count the cases that break. Then imagine a hundred machines whose configuration files still say <code>lease = 15m</code>, and an upgrade that reaches them one at a time over a week. Write down what each machine does on the day it is upgraded. Chapter 38 shows how to make a change like this in steps that never break a working setup.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch36-building-and-packaging.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch38-interface-evolution.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch36-building-and-packaging.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch38-interface-evolution.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

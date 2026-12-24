@@ -1,0 +1,581 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Agreeing interfaces before splitting the work - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-42-agreeing-interfaces-before-splitting-the-work"><a class="header" href="#chapter-42-agreeing-interfaces-before-splitting-the-work"><span class="chapter-number">Chapter 42</span> Agreeing interfaces before splitting the work</a></h1>
+<p class="companion-path">Companion programs: <code>ch42/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Chapter 41 ended with two agents who each changed one side of a shared interface. One changed what a function returns and the other wrote new code that calls it, and each of them ran the build and saw it pass. The two changes only met when both were merged, and then the build failed. Neither agent did anything careless. They worked from two different ideas of the same boundary, and nothing made them compare those ideas before they started.</p>
+<p>This chapter is about settling a boundary first and dividing the work second. The idea is old, and it is sometimes called <em>contract-first</em> design. Before anyone writes the code on either side of a boundary, the people involved agree on its interface, meaning the types, the functions, the errors and the behaviour that callers may rely on. Once that is written down and agreed, the provider and the consumer can work at the same time without waiting for each other, and the compiler and a shared set of examples can tell each of them when they have drifted.</p>
+<p>OCaml is a good language for working this way, because an interface file is a separate, checkable thing. We will see that a caller can be compiled against an <code>.mli</code> file before any implementation exists, that dune can swap between a stand-in implementation and the real one at link time, and that a set of shared examples catches the mistakes that types cannot.</p>
+<h2 id="splitting-the-work-without-agreeing-first"><a class="header" href="#splitting-the-work-without-agreeing-first">Splitting the work without agreeing first</a></h2>
+<p>It is worth seeing the alternative before looking at the remedy. Suppose two people are building a small shop. One will write the module that keeps track of stock, and the other will write the checkout code that uses it. They agree, in conversation, that there will be a module called <code>Inventory</code> with a function <code>reserve</code> that takes some units of an item out of stock, and each goes off to work.</p>
+<p>The provider writes a module around a mutable table. <code>reserve</code> takes the item and the quantity as plain arguments and returns <code>true</code> when it succeeds. Their own test passes.</p>
+<p class="source-path">Source excerpt: <code>ch42/without/provider/inventory.ml</code></p>
+
+<pre><code class="language-ocaml">type t = (string, int) Hashtbl.t
+
+let create () : t = Hashtbl.create 16
+let add (stock : t) item qty = Hashtbl.replace stock item qty
+
+(* Returns false when there is not enough stock. Raises Not_found for
+   an item that was never added. *)
+let reserve (stock : t) item qty =
+  let n = Hashtbl.find stock item in
+  if n &lt;= qty then false
+  else (
+    Hashtbl.replace stock item (n - qty);
+    true)
+</code></pre>
+<p>The consumer cannot run checkout code against a module that does not exist yet, so they write a small stand-in of their own, from their own idea of what <code>reserve</code> will look like. In their version it takes labelled arguments and returns a <code>result</code> with a variant of errors. Their checkout code builds and runs against the stand-in.</p>
+<pre><code>$ cd provider &amp;&amp; ./t
+provider: inventory tests pass
+$ cd consumer &amp;&amp; ./m
+reserved 2 tea
+consumer: checkout runs against its stand-in
+</code></pre>
+<p>Both sides are finished and both are green. The script <code>ch42/without/run.sh</code> then does what integration does, which is to compile the consumer’s code against the provider’s module.</p>
+<pre><code>File "checkout.ml", line 2, characters 33-37:
+Error: The function applied to this argument has type string -&gt; int -&gt; bool
+This argument cannot be applied with label ~item
+</code></pre>
+<p>Removing the labels only moves the error to the next line, because the checkout code matches on <code>Ok</code> and <code>Error</code> and the provider returns a <code>bool</code>.</p>
+<pre><code>File "checkout.ml", line 3, characters 4-6:
+Error: This variant pattern is expected to have type bool
+       There is no constructor Ok within type bool
+</code></pre>
+<p>The type errors are the cheap part, because the compiler lists them. The expensive part is what the two people assumed differently and the types do not show. Running the provider’s module on two cases that the consumer’s stand-in handled shows both.</p>
+<pre><code>reserve all 5 tea: false
+cake: exception Not_found
+</code></pre>
+<p>The provider decided that reserving the last units of an item fails, and that an item nobody has added raises an exception. The consumer’s stand-in decided the opposite on both points, and the checkout messages were written around those answers. Neither decision is wrong, but the two people made them separately, and they only find out at the end, when both have built code on top of them. The cost of the disagreement grows with everything built on it, so it is largest at the last possible moment, which is when it is found.</p>
+<figure>
+<img src="images/fig-ch42-contract.svg" alt="Two diagrams side by side. On the left, without a contract, the provider and the consumer work in two lanes from a spoken agreement; each lane ends green on its own, and the lanes meet only at integration, where a red box lists a type mismatch and two different rules. On the right, with a contract, both lanes start from one inventory.mli file in the middle; the consumer compiles against it from the first day and both sides run the same shared examples, so the lanes meet at integration with a green box.">
+<figcaption>Without an agreed interface the two sides meet only at integration. With one, both compile against the same signature and run the same examples from the start.</figcaption>
+</figure>
+<div class="definition">
+<p class="definition-label">Definition: design by contract</p>
+
+<p>A <em>contract</em> for a piece of code states what a caller must provide (the preconditions), what the code promises in return (the postconditions), and what stays true throughout (the invariants). Writing the contract down before the code, and treating it as the thing both sides answer to, is called <em>design by contract</em>. Bertrand Meyer developed the idea for the Eiffel language and described it in “Applying ‘Design by Contract’”, <em>IEEE Computer</em>, October 1992. His version checks contracts as assertions at run time. In OCaml, much of a contract can be stated in a signature and checked by the compiler, and the rest is stated in comments and checked by shared examples.</p>
+</div>
+
+<p>The rest of the chapter gives the shop’s two authors an interface file to agree on before either starts, and shows what that buys at each stage.</p>
+<h2 id="writing-the-contract-down-as-a-signature"><a class="header" href="#writing-the-contract-down-as-a-signature">Writing the contract down as a signature</a></h2>
+<p>A contract has to say more than a function’s type. This time the shop’s two authors write the interface down and agree on it before either of them starts.</p>
+<p class="source-path">Source: <code>ch42/shop/inventory/inventory.mli</code></p>
+
+<pre><code class="language-ocaml">(** Stock held for a small shop. *)
+
+type t
+(** A count of how many of each item are in stock. *)
+
+type error =
+  | Unknown_item of string
+  | Insufficient of { item : string; available : int }
+
+val empty : t
+val add : t -&gt; item:string -&gt; qty:int -&gt; t
+
+val reserve : t -&gt; item:string -&gt; qty:int -&gt; (t, error) result
+(** [reserve stock ~item ~qty] takes [qty] units of [item] out of stock.
+    It fails with [Unknown_item] if the item was never added, and with
+    [Insufficient] if fewer than [qty] units are left. Reserving exactly
+    the units that remain succeeds and leaves zero. *)
+</code></pre>
+<p>Each part of the file does a different job. The abstract type <code>t</code> keeps the representation private, so the checkout code cannot come to depend on whether stock is held in a list, a map or a database. The variant <code>error</code> lists every way <code>reserve</code> can fail, so the caller knows exactly which cases it has to handle. The comment states the behaviour in words, including the edge case of reserving exactly what is left, which is the kind of detail two people are most likely to assume differently.</p>
+<p>A good contract file is small. It names the values the other side needs and nothing else, because everything it names becomes something that both sides must agree on and keep stable.</p>
+<h2 id="compiling-a-caller-against-a-signature-alone"><a class="header" href="#compiling-a-caller-against-a-signature-alone">Compiling a caller against a signature alone</a></h2>
+<p>The compiler can check the consumer’s code as soon as the <code>.mli</code> file exists. Compiling an interface produces a <code>.cmi</code> file, which is the compiled form of the signature, and that is all the compiler needs in order to type-check code that uses the module.</p>
+<p>The checkout author writes a function that turns the result of <code>reserve</code> into a message.</p>
+<p class="source-path">Source: <code>ch42/shop/main/checkout.ml</code></p>
+
+<pre><code class="language-ocaml">let message stock ~item ~qty =
+  match Inventory.reserve stock ~item ~qty with
+  | Ok _ -&gt; Printf.sprintf "reserved %d %s" qty item
+  | Error (Inventory.Unknown_item i) -&gt; Printf.sprintf "we do not sell %s" i
+  | Error (Inventory.Insufficient { item; available }) -&gt;
+      Printf.sprintf "only %d %s left" available item
+</code></pre>
+<p>We compile the interface, then the checkout code, using the bytecode compiler directly so that we can see each step.</p>
+<pre><code>$ ocamlc -c inventory.mli
+$ ocamlc -c checkout.ml
+$ ls
+checkout.cmi  checkout.cmo  checkout.ml  inventory.cmi  inventory.mli
+</code></pre>
+<p>Both steps succeed, even though there is no <code>inventory.ml</code> anywhere. The checkout code has been type-checked against the agreed contract. Only linking needs the implementation, and if we try to link now the linker says what is missing.</p>
+<pre><code>$ ocamlc -o shop checkout.cmo
+File "_none_", line 1:
+Error: No implementation provided for the following modules:
+         Inventory referenced from Checkout (checkout.cmo)
+</code></pre>
+<p>The checks that matter most to the consumer already work at this stage. Suppose the checkout author forgets the <code>Insufficient</code> case, or calls a function that the contract does not offer.</p>
+<pre><code>$ ocamlc -c bad.ml
+File "bad.ml", lines 2-4, characters 2-61:
+Warning 8 [partial-match]: this pattern-matching is not exhaustive.
+  Here is an example of a case that is not matched: Error (Insufficient _)
+$ ocamlc -c bad2.ml
+File "bad2.ml", line 1, characters 17-32:
+Error: Unbound value Inventory.count
+</code></pre>
+<p>The compiler found both mistakes using the signature alone, before the provider had written a line.</p>
+<h2 id="swapping-implementations-with-dunes-virtual-libraries"><a class="header" href="#swapping-implementations-with-dunes-virtual-libraries">Swapping implementations with dune’s virtual libraries</a></h2>
+<p>A program has to run before it can be tried, so the consumer usually wants some implementation to link against while the real one is being written. The quickest option is a <em>stub</em>, an implementation with the right types whose functions raise <code>Failure "not written yet"</code>. A more useful option is a <em>fake</em>, a small implementation that behaves sensibly for simple cases, so that the consumer can run the program and see real output.</p>
+<p>Dune supports this directly with <em>virtual libraries</em>. A virtual library declares modules that have an interface but no implementation, and other libraries declare that they implement it. An executable then chooses one implementation when it is linked. The dune files for the shop look like this.</p>
+<pre><code>; shop/inventory/dune: the agreed contract, with no implementation
+(library (name inventory) (virtual_modules inventory))
+
+; shop/fake/dune: the consumer's stand-in
+(library (name inventory_fake) (implements inventory))
+
+; shop/main/dune: the program, which picks an implementation at link time
+(executable (name main) (libraries inventory inventory_fake))
+</code></pre>
+<p>The shop is in <code>ch42/shop/</code>. Its directory <code>inventory/</code> holds only <code>inventory.mli</code>, and <code>fake/</code> holds an <code>inventory.ml</code> with the same module name. The checkout code depends on <code>inventory</code> and never names the fake, so when the real implementation arrives, the only line that changes is the executable’s list of libraries. Dune refuses an executable that links no implementation, and it refuses one that links two, with messages we will see later in the chapter.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>A functor</strong> over the signature, as in Chapter 13, lets the program be applied to the fake or the real module in code, which also allows both in one executable.</li>
+<li><strong>A first-class module</strong>, as in Chapter 14, chooses the implementation while the program runs, from a flag or a setting.</li>
+<li><strong>A stub module with the same name</strong> in a separate directory, swapped by editing the dune file by hand, works without virtual libraries but is easy to forget to swap back.</li>
+</ul>
+</div>
+
+<h2 id="checking-behaviour-with-shared-examples"><a class="header" href="#checking-behaviour-with-shared-examples">Checking behaviour with shared examples</a></h2>
+<p>Types prove that the two sides fit together. They do not prove that the two sides agree about what happens. A fake that always fails with <code>Insufficient</code>, or one that allows reserving more than is in stock, has exactly the right type.</p>
+<p>The usual answer is a set of examples written down as part of the contract, each one an input together with the answer the contract promises. Any implementation, whether fake or real, must reproduce them. Because the examples depend only on the interface, they can be written once and run against every implementation. In OCaml there are two common ways to arrange that. One is to write the examples as a functor over the module’s signature, as Chapter 13 did for stores, and apply it to each implementation in turn. The other, which suits virtual libraries, is to put the examples in a library that depends on the virtual library, and to build one small test executable per implementation.</p>
+<p>These examples are the part of the contract that people argue about, and they should be. When the shop’s two authors disagree about reserving the last unit, the disagreement belongs in a review of the examples, before either of them has built anything on their own answer.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Alcotest</strong> (1.10.2 as of December 2026) can run one list of test cases against several implementations, with readable output for each.</li>
+<li><strong>Pact</strong> checks contracts between services over HTTP. The consumer records the requests it makes and the answers it expects, and the provider replays them.</li>
+<li><strong>Schemathesis</strong> generates requests from an OpenAPI description and checks that a running service answers within its own contract.</li>
+</ul>
+</div>
+
+<h2 id="when-the-contract-itself-has-to-change"><a class="header" href="#when-the-contract-itself-has-to-change">When the contract itself has to change</a></h2>
+<p>Sooner or later one side finds that the agreed interface is wrong or incomplete. The checkout author may need to know how much stock remains after a reservation, which <code>reserve</code> does not say. The tempting move is to edit the <code>.mli</code> and carry on, and that is how two people end up with two contracts again.</p>
+<p>A change to an agreed contract goes back through the same agreement. One person proposes the new interface and its new examples, everyone who depends on it looks at the proposal, and the change is adopted as a new version that both sides can name. The compatibility techniques from Chapter 38 help here, because adding a new function or an optional argument lets existing callers carry on unchanged while the new version is adopted, whereas changing the type of <code>reserve</code> forces every caller to move at once.</p>
+<p>It also helps when one person or agent holds each contract at a time. Several people or agents can propose changes, but someone has to decide between two proposals that conflict, and a contract without a holder tends to be settled by whoever merges last.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>Our board needs a rule that tells an agent which card to work on next. We split that work between two people. One writes the rule, and the other writes the <code>bb next</code> command that prints its answer. Before either started, they agreed on <code>pick.mli</code>, which is the contract for this chapter.</p>
+<p class="source-path">Source: <code>ch42/pick/pick.mli</code></p>
+
+<pre><code class="language-ocaml">(** Chooses the card an agent should work on next.
+
+    This file is the contract agreed before the work was split. The consumer
+    (the [bb next] command) and the provider (the real rule) were written
+    against it at the same time, by different people. *)
+
+val next : now:int -&gt; agent:string -&gt; Board_core.Board.card list -&gt; string option
+(** [next ~now ~agent cards] returns the id of the card [agent] should claim,
+    or [None] when there is nothing to take.
+
+    - If [agent] already holds a card whose lease is still live at [now],
+      the answer is that card, so an agent finishes what it started.
+    - Otherwise the answer is the first [Open] card in board order.
+    - Only when no card is open does it return the first [Doing] card whose
+      lease expired at or before [now], held by any agent.
+    - [Done] and [Blocked] cards are never returned. *)
+</code></pre>
+<p>The order in the comment is our own choice for our board. An agent first returns to a card it still holds, then prefers open cards, and only takes over another agent’s card when its lease has run out and nothing else is waiting. The library <code>pick</code> is virtual, with this file as its only module.</p>
+<p>The consumer wrote <code>bb next</code> against the contract and, on the first day, a fake to link it with.</p>
+<p class="source-path">Source: <code>ch42/pick_fake/pick.ml</code></p>
+
+<pre><code class="language-ocaml">(* A stand-in written by the consumer on the first day, so that [bb next]
+   could be built and tried before the real rule existed. *)
+open Board_core.Board
+
+let next ~now:_ ~agent:_ cards =
+  List.find_map (fun c -&gt; if c.status = Open then Some c.id else None) cards
+</code></pre>
+<p>Meanwhile the provider wrote the real rule in its own library, <code>pick_real</code>, which also declares <code>(implements pick)</code>.</p>
+<p class="source-path">Source: <code>ch42/pick_real/pick.ml</code></p>
+
+<pre><code class="language-ocaml">(* The provider's implementation of the agreed rule. *)
+open Board_core.Board
+
+let live_for agent now c =
+  match c.status with
+  | Doing { agent = holder; lease } -&gt; holder = agent &amp;&amp; now &lt; lease.expires_at
+  | _ -&gt; false
+
+let expired now c =
+  match c.status with Doing { lease; _ } -&gt; now &gt;= lease.expires_at | _ -&gt; false
+
+let first pred cards = List.find_map (fun c -&gt; if pred c then Some c.id else None) cards
+
+let next ~now ~agent cards =
+  match first (live_for agent now) cards with
+  | Some id -&gt; Some id
+  | None -&gt; (
+      match first (fun c -&gt; c.status = Open) cards with
+      | Some id -&gt; Some id
+      | None -&gt; first (expired now) cards)
+</code></pre>
+<p>The shared examples live in a library called <code>contract</code>, which depends on <code>pick</code> and on the board’s types but on neither implementation.</p>
+<p class="source-path">Source excerpt: <code>ch42/contract/contract.ml</code></p>
+
+<pre><code class="language-ocaml">let cases =
+  [
+    ( "first open card",
+      100,
+      "ana",
+      [ card "c1" Done; card "c2" Open; card "c3" Open ],
+      Some "c2" );
+    ( "nothing to take",
+      100,
+      "ana",
+      [ card "c1" Done; card "c2" (Blocked { reason = "x" }) ],
+      None );
+    ( "own live card first",
+      100,
+      "ana",
+      [ card "c1" Open; card "c2" (doing "ana" 160) ],
+      Some "c2" );
+    ( "someone else's live card is left alone",
+      100,
+      "ana",
+      [ card "c1" (doing "bo" 160) ],
+      None );
+    ( "expired card when nothing is open",
+      100,
+      "ana",
+      [ card "c1" Done; card "c2" (doing "bo" 90) ],
+      Some "c2" );
+  ]
+</code></pre>
+<p>The test directory builds the same one-line program, <code>let () = Contract.run ()</code>, twice. One copy links <code>pick_fake</code> and the other links <code>pick_real</code>, and dune’s <code>runtest</code> alias runs the real one. The command itself is short, and it never mentions which implementation it gets.</p>
+<p class="source-path">Source excerpt: <code>ch42/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">let () =
+  match Array.to_list Sys.argv with
+  | [ _; "next"; agent ] -&gt; (
+      let cards = Board_store.File_store.read "board.json" in
+      match Pick.next ~now:(now ()) ~agent cards with
+      | Some id -&gt; Printf.printf "%s should take %s\n" agent id
+      | None -&gt;
+          Printf.printf "nothing for %s to take\n" agent;
+          exit 3)
+  | _ -&gt;
+      prerr_endline "usage: bb next AGENT";
+      exit 2
+</code></pre>
+<p>The executable’s dune file lists <code>pick pick_real</code> as libraries. If we leave the implementation out, or list both, dune stops before linking.</p>
+<pre><code>Error: No implementation found for virtual library "pick" in
+_build/default/pick.
+-&gt; required by executable bb in bin/dune:2
+
+Error: Conflicting implementations for virtual library "pick" in
+_build/default/pick:
+- "pick_fake" in _build/default/pick_fake
+- "pick_real" in _build/default/pick_real
+This cannot work.
+</code></pre>
+<p>The cram test in <code>ch42/test/next.t</code> runs <code>bb next</code> on a small board where <code>bo</code> holds card <code>c2</code> until time 1000 and <code>c3</code> is open.</p>
+<pre><code>  $ BB_NOW=500 ../bin/bb.exe next ana
+  ana should take c3
+  $ BB_NOW=500 ../bin/bb.exe next bo
+  bo should take c2
+</code></pre>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The first draft of the contract was shorter than the one above. Its comment said only that <code>next</code> returns “a card the agent may claim”, and <code>contract.ml</code> had two examples, the first open card and an empty board. The fake and the real rule both passed those two examples, and both authors considered their side finished.</p>
+<p>The consumer had recorded the cram test’s expected output while the fake was linked. When the real rule replaced the fake, <code>dune test</code> printed this difference.</p>
+<pre><code>   $ BB_NOW=500 ../bin/bb.exe next bo
+-  bo should take c3
++  bo should take c2
+ 
+...
+   $ BB_NOW=1000 ../bin/bb.exe next ana
+-  nothing for ana to take
+-  [3]
++  ana should take c2
+</code></pre>
+<p>Both implementations satisfied the contract as written. The fake told <code>bo</code> to walk away from the card it held and never let anyone take over an expired card, and the consumer’s test had recorded those answers as correct because nobody had said otherwise. The provider had made the choices we wanted, but those choices lived only in the provider’s code.</p>
+<p>The repair started with the contract. We added the three cases that had been left unstated to the comment and to <code>contract.ml</code>, and ran the examples against both implementations again.</p>
+<pre><code>$ ./_build/default/test/contract_fake.exe
+FAIL own live card first: expected c2, got c1
+FAIL expired card when nothing is open: expected c2, got none
+3 of 5 cases agree with the contract
+$ ./_build/default/test/contract_real.exe
+5 of 5 cases agree with the contract
+</code></pre>
+<p>Now the disagreement shows up as a failing example, with a name that says which promise was broken, instead of as a surprise in a consumer’s test. The general lesson is that a fake is only as good as the examples it is checked against. Matching types tell us the two sides fit, and only shared examples tell us they mean the same thing.</p>
+<h2 id="what-changes-when-the-other-agent-is-far-away"><a class="header" href="#what-changes-when-the-other-agent-is-far-away">What changes when the other agent is far away</a></h2>
+<p>When the provider and the consumer sit together, an unclear line in a contract costs a short conversation. When they are separate agents, perhaps in different sessions that never overlap, the contract has to be complete enough to answer questions without its author.</p>
+<p>Both sides also have to be sure they are reading the same contract. A file in a shared repository can change after one side has read it, so each side should pin the exact version it worked against. Git gives every file’s content an id, and that id is a convenient way to name one version of an interface.</p>
+<pre><code>$ git hash-object pick/pick.mli
+b8f36fb68bb9136cea788bb9b8b3df6a19df90c5
+</code></pre>
+<p>A consumer that records this id alongside its work can later check whether the interface it built against is still the one in the repository. If the id has changed, its work needs to be checked against the new version before it is merged, even if everything still compiles.</p>
+<p>Finally, a far-away provider cannot be asked to hurry. A consumer that is blocked on a missing implementation wastes its whole session, whereas one with an agreed contract, a fake and the shared examples can finish its side and leave the switch to the real implementation for later.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Agree on an interface before dividing the work on either side of it. Write it as a small signature with typed errors and stated behaviour, and add examples that any implementation must reproduce. Let consumers build against the signature and a fake, check every implementation against the same examples, and pin the exact version each side worked from. Change an agreed contract only through a new agreement.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>The project’s skill <code>.botboard/working-protocol/skills/01-interfaces/SKILL.md</code> is titled “Contract first, independent work second”. It asks each module to declare its public interface, typed inputs, outputs and errors, and adds that “a small fake may let a consumer proceed against an agreed interface”, while warning “do not assume matching types prove matching semantics”.</li>
+<li><code>.botboard/working-protocol/interface-workflow.md</code> describes how a change to a shared interface is agreed. It separates three facts, a <em>request</em>, a <em>reviewed projection</em> (an agreement to implement exact candidate bytes) and a <em>publication</em> that names the real source commit. One contract holder reviews every request and decides between conflicting ones.</li>
+<li>Consumers pin what they agreed to. The review envelope records <code>base_interfaces</code> as Git blob ids, and the workflow says “a projection-only pass cannot be relabelled as a real-provider pass”.</li>
+<li>These are working-protocol conventions. The same file says the client “does not validate review envelopes” or “execute a checker”, and <code>examples/interface-flow/</code> runs the negotiation with three scripted actors.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>docs/contracts.md</code> calls the agreed boundary a <em>surface</em> and uses the orders example. Asking for 11 units of tea must return <code>Insufficient_stock "tea"</code>, and that one agreed example lets a function author, a client author and a test author work at once.</li>
+<li>Shared examples live in <code>examples/orders/checks.json</code> as an operation, an input and an expected answer, and <code>uf check</code> replays them against a running server.</li>
+<li><code>uf diff</code> compares the current function catalogue with a saved one and warns when a function is removed or an enum is narrowed, which are changes that break existing callers.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Write <code>inventory.ml</code> for the shop as a <code>Map</code> from item names to counts, link it with <code>shop/main/main.ml</code> in place of the fake, and write three shared examples that both implementations must pass.</li>
+<li>Fix <code>pick_fake</code> so that <code>contract_fake.exe</code> passes, and add a second rule to <code>test/dune</code> so that <code>dune test</code> checks both implementations.</li>
+<li>Rewrite <code>contract.ml</code> as a functor over a signature <code>module type PICK = sig val next : ... end</code>, and apply it to two implementations in one test program. What do you lose compared with the virtual library, and what do you gain?</li>
+<li>Propose a change to <code>pick.mli</code> that lets <code>next</code> explain its choice, for example by returning a variant <code>`Yours | `Open | `Expired</code> along with the id. Add it in a way that leaves <code>bb next</code> compiling unchanged, as in Chapter 38.</li>
+<li>Split the work on exercise 4 between two sessions. In the first session, write the new contract, its examples and half of the provider, then stop without committing or writing anything down. Start a fresh session that has only the repository and the board, and ask it to finish the work. Notice what it has to guess, such as whether the examples were agreed, which half was done and whether anything was checked. Chapter 43 gives the second session something better to start from.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch41-sharing-a-codebase.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch43-session-handoff.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch41-sharing-a-codebase.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch43-session-handoff.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

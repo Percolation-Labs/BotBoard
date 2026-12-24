@@ -1,0 +1,672 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Reading and writing Postgres from OCaml - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-21-reading-and-writing-postgres-from-ocaml"><a class="header" href="#chapter-21-reading-and-writing-postgres-from-ocaml"><span class="chapter-number">Chapter 21</span> Reading and writing Postgres from OCaml</a></h1>
+<p class="companion-path">Companion programs: <code>ch21/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Chapter 10 ended with two copies of our program losing a claim between them. Each copy read the whole board from <code>board.json</code>, changed one card, and wrote the whole board back, so the second write replaced the first. The rules in <code>step</code> were correct, but nothing stood between the two writers to decide which of them should win. Chapter 19 kept the board in a Git ref that refuses a write based on an old read, which stops the loss, although the losing writer then has to start again.</p>
+<p>Suppose the board lived in a database server instead of a file. Every copy of the program, on any machine, would send its reads and writes to the same server, and the server would be in a position to make writers take turns. Databases have been solving exactly this kind of problem for decades, and Postgres is a common and well-understood choice. In this chapter we move our board into a Postgres table and talk to it from OCaml with a library called Caqti. Along the way we will look at how to describe a query’s types, why queries take parameters instead of pasted strings, how a transaction groups several steps together, and how a row lock stops the lost update from Chapter 10.</p>
+<p>Keeping the board in a database is a design choice for this chapter’s program. The Git ref from Chapter 19, which Chapter 34 turns into a full protocol, is a different answer to the same problem that needs no server at all. Both answers rest on the same idea, which is that the place where the data is stored must refuse a write that was based on an old read.</p>
+<h2 id="running-postgres-for-the-examples"><a class="header" href="#running-postgres-for-the-examples">Running Postgres for the examples</a></h2>
+<p>The examples need a Postgres server. The simplest way to get a disposable one is Docker. The command below starts Postgres 16 in a container, creates a user and a database called <code>board</code>, and makes the server available on port 55432 so that it does not clash with any Postgres already running on your machine.</p>
+<pre><code>$ docker run --rm -d --name lo-ch21 -e POSTGRES_PASSWORD=board -e POSTGRES_USER=board \
+    -e POSTGRES_DB=board -p 55432:5432 postgres:16
+$ docker exec lo-ch21 pg_isready -U board
+/var/run/postgresql:5432 - accepting connections
+</code></pre>
+<p>A program finds the server through a <em>connection URI</em>, which names the kind of database, the user and password, the host and port, and the database. Ours is <code>postgresql://board:board@localhost:55432/board</code>, and the program reads it from the environment variable <code>BB_DATABASE</code> when that is set. When you are finished, <code>docker stop lo-ch21</code> removes the container and everything in it.</p>
+<h2 id="describing-the-table"><a class="header" href="#describing-the-table">Describing the table</a></h2>
+<p>A table in Postgres has a fixed set of columns, each with a type, and the database checks every row against that description. Our cards table has a column for each piece of a card. The columns for the agent, the lease and the reason are allowed to be empty, because only some statuses use them.</p>
+<p class="source-path">Source: <code>ch21/schema.sql</code></p>
+
+<pre><code class="language-sql">create table cards (
+  id            text primary key,
+  title         text not null,
+  status        text not null check (status in ('open', 'doing', 'done', 'blocked')),
+  agent         text,
+  lease_seconds integer,
+  expires_at    bigint,
+  reason        text,
+  check ((status = 'doing') = (agent is not null and lease_seconds is not null and expires_at is not null)),
+  check ((status = 'blocked') = (reason is not null))
+);
+
+insert into cards (id, title, status) values
+  ('c1', 'split-core', 'open'),
+  ('c2', 'docs', 'open'),
+  ('c3', 'jobs-table', 'open');
+</code></pre>
+<p>The two <code>check</code> lines at the end of the table say which combinations of columns make sense. A card is in the <code>doing</code> state exactly when it has an agent and a lease, and it is <code>blocked</code> exactly when it has a reason. These are the same rules that our variant type from Chapter 6 states in OCaml, written again in the language of the database. You load the file with <code>psql</code>, the command-line client for Postgres.</p>
+<pre><code>$ psql postgresql://board:board@localhost:55432/board -f schema.sql
+CREATE TABLE
+INSERT 0 3
+</code></pre>
+<p>Repeating the rules in the database pays off, because not every program that writes to the table will be ours. A script, a colleague at the <code>psql</code> prompt or an older version of our program could all try to store a row that our types would never allow. The database refuses such rows no matter who sends them.</p>
+<pre><code>$ psql ... -c "insert into cards (id, title, status) values ('c9', 'nobody', 'doing')"
+ERROR:  new row for relation "cards" violates check constraint "cards_check"
+DETAIL:  Failing row contains (c9, nobody, doing, null, null, null, null).
+$ psql ... -c "update cards set status = 'doign' where id = 'c1'"
+ERROR:  new row for relation "cards" violates check constraint "cards_status_check"
+DETAIL:  Failing row contains (c1, split-core, doign, null, null, null, null).
+</code></pre>
+<p>The typo from Chapter 5 has turned up once more, and this time the database stops it at the door.</p>
+<h2 id="describing-queries-with-caqti"><a class="header" href="#describing-queries-with-caqti">Describing queries with Caqti</a></h2>
+<p>Caqti is a library that gives OCaml programs one interface to several databases, including Postgres, SQLite and MariaDB. You describe each query as a <em>request</em>, which combines four things: the type of the parameters the query takes, the type of each row it returns, how many rows it may return, and the SQL text itself. Caqti 3 offers a newer interface as well, and the one we use here lives in the library <code>caqti.classic</code>, which keeps the module names that most examples and documentation use.</p>
+<p>The operators in <code>Caqti_request.Infix</code> build requests. The parameter type goes on the left of the arrow, the row type on the right, and the character after the arrow says how many rows to expect. With <code>-&gt;.</code> the query returns no rows, with <code>-&gt;!</code> exactly one, with <code>-&gt;?</code> zero or one, and with <code>-&gt;*</code> any number.</p>
+<pre><code class="language-ocaml"># open Caqti_request.Infix;;
+# let count = (Caqti_type.unit -&gt;! Caqti_type.int) "select count(*) from cards";;
+val count : (unit, int, [ `One ]) Caqti_request.t = &lt;abstr&gt;
+# let title = (Caqti_type.string -&gt;? Caqti_type.string) "select title from cards where id = ?";;
+val title : (string, string, [ `One | `Zero ]) Caqti_request.t = &lt;abstr&gt;
+# let rename = (Caqti_type.(t2 string string) -&gt;. Caqti_type.unit) "update cards set title = ? where id = ?";;
+val rename : (string * string, unit, [ `Zero ]) Caqti_request.t = &lt;abstr&gt;
+</code></pre>
+<p>(In the toplevel, <code>#use "topfind";;</code> and <code>#require "caqti.classic";;</code> load the library first.)</p>
+<p>The types record what we told Caqti. The request <code>title</code> takes a string and gives back at most one string, and the multiplicity appears in the type as a polymorphic variant, <code>[ `One | `Zero ]</code>. Later, when we run a request, Caqti uses that type to decide which functions accept it. A function that expects exactly one row will not accept <code>title</code>, because <code>title</code> might return none.</p>
+<p>The types describe what we promised, though, and Caqti has no way to read the SQL and check that the promise is true. A request that claims to return an integer from a text column compiles without complaint.</p>
+<pre><code class="language-ocaml"># let bad = (Caqti_type.string -&gt;? Caqti_type.int) "select title from cards where id = ?";;
+val bad : (string, int, [ `One | `Zero ]) Caqti_request.t = &lt;abstr&gt;
+</code></pre>
+<p>The mistake only shows up when the request runs and Caqti tries to turn the text <code>split-core</code> into a number.</p>
+<pre><code>Cannot decode int from &lt;postgresql://board:_@localhost:55432/board&gt;: Invalid value "split-core".
+</code></pre>
+<p>This is the general situation at any boundary between OCaml and another system. The types on our side are only as accurate as the description we wrote of the other side, so a test that runs each request against a real database once is worth having.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>postgresql</strong> (5.4.0 on opam) binds the C client library libpq directly, with no common interface over other databases.</li>
+<li><strong>pgx</strong> (2.2, with <code>pgx_lwt_unix</code> for Lwt) is a Postgres client written in OCaml, so it needs no C library.</li>
+<li><strong>ppx_rapper</strong> (3.1.0) writes Caqti requests from SQL with typed placeholders, which removes most of the request declarations in this section.</li>
+<li><strong>Petrol</strong> (1.2.0) builds SQL queries as typed OCaml values on top of Caqti.</li>
+<li><strong>Caqti</strong> (3.1, used here) gives one interface over Postgres, SQLite and MariaDB, with the driver chosen by the connection URI.</li>
+</ul>
+</div>
+
+<h2 id="turning-rows-into-cards-and-back"><a class="header" href="#turning-rows-into-cards-and-back">Turning rows into cards and back</a></h2>
+<p>A row of our table and a card in our program hold the same information in different shapes. The table is flat, with a text column for the status and empty columns where a status has nothing to say. The card uses a variant that carries exactly the data each status needs. It helps to describe the row as its own record, with one field per column, and to convert between the two shapes in one place.</p>
+<p class="source-path">Source: <code>ch21/store/row.ml</code></p>
+
+<pre><code class="language-ocaml">(* One row of the cards table, with a field for each column. *)
+type t = {
+  id : string;
+  title : string;
+  status : string;
+  agent : string option;
+  lease_seconds : int option;
+  expires_at : int option;
+  reason : string option;
+}
+
+open Board_core.Board
+
+let of_card (c : card) =
+  let row = { id = c.id; title = c.title; status = "open"; agent = None;
+              lease_seconds = None; expires_at = None; reason = None } in
+  match c.status with
+  | Open -&gt; row
+  | Done -&gt; { row with status = "done" }
+  | Blocked { reason } -&gt; { row with status = "blocked"; reason = Some reason }
+  | Doing { agent; lease } -&gt;
+      { row with status = "doing"; agent = Some agent;
+                 lease_seconds = Some lease.seconds; expires_at = Some lease.expires_at }
+
+let to_card (r : t) =
+  let card status = Ok { id = r.id; title = r.title; status } in
+  match (r.status, r.agent, r.lease_seconds, r.expires_at, r.reason) with
+  | "open", None, None, None, None -&gt; card Open
+  | "done", None, None, None, None -&gt; card Done
+  | "blocked", None, None, None, Some reason -&gt; card (Blocked { reason })
+  | "doing", Some agent, Some seconds, Some expires_at, None -&gt;
+      card (Doing { agent; lease = { seconds; expires_at } })
+  | _ -&gt; Error (`Bad_row r.id)
+</code></pre>
+<p><code>to_card</code> lists the combinations that describe a valid card and refuses everything else, which repeats the table’s <code>check</code> constraints in OCaml. A program that reads from a database should still check what it reads, because a row may have been written before a constraint existed, or the constraint may be slightly weaker than the type.</p>
+<p>The annotation <code>(r : t)</code> on <code>to_card</code> is there for the reason Chapter 4 described. The line <code>open Board_core.Board</code> brings the <code>card</code> record into scope, and <code>card</code> also has fields called <code>id</code> and <code>title</code>. Without the annotation, OCaml decided from <code>r.id</code> that <code>r</code> was a card, and then stopped at the first field that cards do not have.</p>
+<pre><code>Error: This expression has type card
+       There is no field agent within type card
+</code></pre>
+<p>Because <code>Row</code> is pure, its test needs no database. The test in <code>ch21/test/rows.ml</code> converts four cards to rows and back, and checks that a <code>doing</code> row without an agent is refused.</p>
+<pre><code>$ dune test
+ok    c1 survives a round trip
+ok    c2 survives a round trip
+ok    c3 survives a round trip
+ok    c4 survives a round trip
+ok    a doing row without an agent is refused (c2)
+</code></pre>
+<h2 id="passing-values-as-parameters"><a class="header" href="#passing-values-as-parameters">Passing values as parameters</a></h2>
+<p>The <code>?</code> marks in a query are <em>parameters</em>. When the request runs, the driver sends the SQL text and the values separately, and the database never treats a value as part of the SQL. It is tempting to build the query by pasting a value into the string, and that tempting version has a well-known flaw. Suppose a card id comes from a user, and the user types <code>x' or '1'='1</code>. We can try both versions against our table. The excerpt below comes from a small test program, and the lines after it are what that program printed.</p>
+<pre><code class="language-ocaml">let id = "x' or '1'='1" in
+let glued =
+  (Caqti_type.unit -&gt;* Caqti_type.string) ~oneshot:true
+    ("select title from cards where id = '" ^ id ^ "'")
+in
+...
+let param = (Caqti_type.string -&gt;* Caqti_type.string) "select title from cards where id = ?" in
+...
+</code></pre>
+<pre><code>glued: [docs; jobs-table; split-core]
+parameter: []
+</code></pre>
+<p>The glued version turned the user’s text into SQL, and the condition <code>'1'='1'</code> made every row match, so a lookup for one card returned all of them. The parameter version looked for a card whose id is literally <code>x' or '1'='1</code>, and there is none. This attack is called <em>SQL injection</em>, and the general rule that prevents it is to pass every value that comes from outside as a parameter. The few places where a query really does have to be assembled, such as choosing a column to sort by, should pick from a fixed list of known strings.</p>
+<h2 id="connecting-and-running-requests"><a class="header" href="#connecting-and-running-requests">Connecting and running requests</a></h2>
+<p><code>Caqti_blocking.with_connection</code> opens a connection, passes it to a function, and closes it again when the function returns. The connection arrives as a first-class module of type <code>Caqti_blocking.CONNECTION</code>, the kind of value Chapter 14 introduced, and we unpack it in the function’s parameter with <code>(module C : Caqti_blocking.CONNECTION)</code>. Inside, <code>C.collect_list</code>, <code>C.find_opt</code> and <code>C.exec</code> run requests and return results, so a failed query is an ordinary <code>Error</code> value.</p>
+<p>Our requests and the functions that use them live in the module <code>Store</code>, in a library of their own called <code>board_store</code>. The pure rules from Chapter 10 sit in the library <code>board_core</code>, which knows nothing about databases.</p>
+<p class="source-path">Source excerpt: <code>ch21/store/store.ml</code></p>
+
+<pre><code class="language-ocaml">open Caqti_request.Infix
+
+let row =
+  let open Caqti_type in
+  product (fun id title status agent lease_seconds expires_at reason -&gt;
+      { Row.id; title; status; agent; lease_seconds; expires_at; reason })
+  @@ proj string (fun (r : Row.t) -&gt; r.id)
+  @@ proj string (fun (r : Row.t) -&gt; r.title)
+  @@ proj string (fun (r : Row.t) -&gt; r.status)
+  @@ proj (option string) (fun (r : Row.t) -&gt; r.agent)
+  @@ proj (option int) (fun (r : Row.t) -&gt; r.lease_seconds)
+  @@ proj (option int) (fun (r : Row.t) -&gt; r.expires_at)
+  @@ proj (option string) (fun (r : Row.t) -&gt; r.reason)
+  @@ proj_end
+
+let columns = "id, title, status, agent, lease_seconds, expires_at, reason"
+
+let all = (Caqti_type.unit -&gt;* row) ("select " ^ columns ^ " from cards order by id")
+
+let one_for_update =
+  (Caqti_type.string -&gt;? row) ("select " ^ columns ^ " from cards where id = ? for update")
+
+let next_for_update =
+  (Caqti_type.unit -&gt;? row)
+    ("select " ^ columns ^ " from cards \
+      where status = 'open' or (status = 'doing' and expires_at &lt;= extract(epoch from now())) \
+      order by id limit 1 for update skip locked")
+
+let insert =
+  (row -&gt;. Caqti_type.unit) ("insert into cards (" ^ columns ^ ") values (?, ?, ?, ?, ?, ?, ?)")
+
+let update =
+  (row -&gt;. Caqti_type.unit)
+    "update cards set title = $2, status = $3, agent = $4, lease_seconds = $5, \
+     expires_at = $6, reason = $7 where id = $1"
+</code></pre>
+<p><code>row</code> tells Caqti how to build a <code>Row.t</code> from seven columns and how to take one apart again. <code>product</code> receives the columns in order, and each <code>proj</code> says how to get one column back out of a record. The update uses numbered parameters, <code>$1</code> to <code>$7</code>, so that the id can come first in the record while appearing last in the SQL.</p>
+<h2 id="doing-several-steps-in-one-transaction"><a class="header" href="#doing-several-steps-in-one-transaction">Doing several steps in one transaction</a></h2>
+<p>Changing a card takes three steps. The program reads the card, decides with <code>step</code> whether the change is allowed, and writes the new card back. A <em>transaction</em> makes those steps one unit, which either takes effect completely or not at all, and which other connections see as a single change. <code>C.with_transaction</code> starts a transaction, runs a function, and commits if the function returns <code>Ok</code>, or rolls everything back if it returns <code>Error</code>.</p>
+<p class="source-path">Source excerpt: <code>ch21/store/store.ml</code></p>
+
+<pre><code class="language-ocaml">let ( let* ) = Result.bind
+
+(* The pure core returns a closed set of errors. Widen it so that
+   database errors can join it. *)
+let widen r = Result.map_error (fun e -&gt; (e : Board_core.Board.error :&gt; [&gt; Board_core.Board.error ])) r
+
+let card_of = function
+  | Some row -&gt; Row.to_card row
+  | None -&gt; Error `Nothing_to_claim
+
+let load (module C : Caqti_blocking.CONNECTION) =
+  let* rows = C.collect_list all () in
+  List.fold_right
+    (fun row acc -&gt;
+      let* cards = acc in
+      let* card = Row.to_card row in
+      Ok (card :: cards))
+    rows (Ok [])
+
+let create (module C : Caqti_blocking.CONNECTION) ~id ~title =
+  C.exec insert (Row.of_card { id; title; status = Open })
+
+(* Lock the card's row, decide with the pure step, and write the result. *)
+let decide (module C : Caqti_blocking.CONNECTION) ~now ~pause card command =
+  pause ();
+  let* board = widen (Board_core.Board.step ~now [ card ] command) in
+  let* () = C.exec update (Row.of_card (List.hd board)) in
+  Ok card.id
+
+let apply ((module C : Caqti_blocking.CONNECTION) as conn) ~now ~pause ~id command =
+  C.with_transaction (fun () -&gt;
+      let* row = C.find_opt one_for_update id in
+      let* card = match row with Some r -&gt; Row.to_card r | None -&gt; Error (`No_such_card id) in
+      decide conn ~now ~pause card command)
+
+let claim_next ((module C : Caqti_blocking.CONNECTION) as conn) ~now ~pause ~agent ~seconds =
+  C.with_transaction (fun () -&gt;
+      let* row = C.find_opt next_for_update () in
+      let* card = card_of row in
+      decide conn ~now ~pause card (Claim { card = card.id; agent; seconds }))
+</code></pre>
+<p>The function <code>widen</code> exists because of a compile error that Chapter 9 prepared us for. Errors from Caqti are polymorphic variants, and so are ours, so one <code>let*</code> chain can carry both. But <code>step</code> returns the closed type <code>Board.error</code>, and a closed type cannot take on extra tags. The first version, without <code>widen</code>, failed to build.</p>
+<pre><code>Error: This expression has type
+         (string, [&gt; Caqti.Error.call_or_retrieve ]) result
+       but an expression was expected of type
+         (string, Board_core.Board.error) result
+       ...
+       The second variant type does not allow tag(s)
+       `Decode_rejected, `Encode_failed, `Encode_rejected, `Request_failed,
+       `Response_failed, `Response_rejected
+</code></pre>
+<p>The coercion <code>(e : Board_core.Board.error :&gt; [&gt; Board_core.Board.error ])</code> turns the closed error into an open one with the same tags, and after that the database’s errors can join it.</p>
+<h2 id="what-a-transaction-does-not-promise"><a class="header" href="#what-a-transaction-does-not-promise">What a transaction does not promise</a></h2>
+<p>Wrapping the read, the decision and the write in one transaction looks as though it should stop two writers from losing each other’s changes. Whether it does depends on the transaction’s <em>isolation level</em>.</p>
+<div class="definition">
+<p class="definition-label">Definition: isolation level</p>
+
+<p>The isolation level of a transaction says how much it can be affected by other transactions running at the same time. The SQL standard names four levels, read uncommitted, read committed, repeatable read and serializable, and defines each by the anomalies it rules out. Stronger levels rule out more, and usually cost more in waiting or in transactions that fail and must be retried. Postgres uses read committed unless you ask for something else, and in Postgres a statement inside a read committed transaction sees every change that was committed before the statement began.</p>
+</div>
+
+<p>We can watch what read committed allows with nothing more than <code>psql</code> and a table of seats at a concert, which has nothing to do with our board. Each of two sessions begins a transaction, reads seat <code>s1</code>, decides on the basis of what it read, and writes its own name into the seat. Session A pauses for one second between reading and writing, as a slow program would, and session B starts 0.3 seconds after A. The script <code>ch21/without/seats.sh</code> runs the two sessions against the chapter’s container, and takes the isolation level as its argument. We ran it against Postgres 17, three times for each setting, and every run printed the same holder at the end.</p>
+<pre><code>$ ch21/without/seats.sh "read committed"
+== read committed
+A read: free
+B read: free
+B took 0.07 s
+final holder: ana
+</code></pre>
+<p>Both sessions read the seat as free, both wrote, and both committed without an error. B’s booking, which B was told had succeeded, was overwritten by A’s write a moment later. This is Chapter 10’s lost update again, happening inside a database that runs every statement correctly. The transaction made each session’s steps one unit, but it did nothing to stop the two units from being built on the same stale read.</p>
+<p>Asking for a stronger isolation level changes the ending.</p>
+<pre><code>$ ch21/without/seats.sh "repeatable read"
+== repeatable read
+A read: free
+ERROR:  could not serialize access due to concurrent update
+B read: free
+B took 0.07 s
+final holder: bo
+</code></pre>
+<p>Under repeatable read, Postgres noticed that the row A wanted to update had been changed by a transaction that committed after A’s snapshot was taken, and it refused A’s write. Nothing was lost, but A now holds an error and has to start its transaction again from the beginning. That is a perfectly good design, and Chapter 31 builds a version of it on purpose. For a single row that we know we are about to change, though, there is a simpler tool.</p>
+<h2 id="locking-the-row-we-are-about-to-change"><a class="header" href="#locking-the-row-we-are-about-to-change">Locking the row we are about to change</a></h2>
+<div class="definition">
+<p class="definition-label">Definition: pessimistic locking</p>
+
+<p>A writer that expects conflicts can take a lock on the data before reading it, so that no other writer can change the data, or lock it, until the first writer’s transaction ends. This is called pessimistic concurrency control, because it pays for a lock on every change on the assumption that a conflict is likely. The cost is waiting. The benefit is that every decision is made on data that cannot change underneath it.</p>
+</div>
+
+<p>The seat experiment with <code>select … for update</code> in A’s and B’s reads shows the difference. The third argument replaces B’s write with a message, because a program that reads the seat as taken would not write. B’s read now waits until A commits, and when it returns it shows A’s booking.</p>
+<pre><code>$ ch21/without/seats.sh "read committed" "for update" \
+    "select 'B sees the seat is taken and stops';"
+== read committed for update
+A read: free
+B read: ana
+B sees the seat is taken and stops
+B took 0.77 s
+final holder: ana
+</code></pre>
+<figure>
+<img src="images/fig-ch21-locks.svg" alt="Three pairs of timelines over 1.2 seconds. Without a lock, A reads the seat as free, B reads it as free and writes bo, then A writes ana a second later, overwriting bo. Under repeatable read the same timing ends with A&#39;s write refused, so bo keeps the seat and A must retry. With select for update, B&#39;s read waits 0.77 seconds for A&#39;s lock and then reads ana.">
+<figcaption>The same two transactions with no lock, under repeatable read, and with select … for update.</figcaption>
+</figure>
+<p>The lock adds one thing that the bare transaction lacked. Every decision is made on the current value, because a second reader cannot get the row until the first writer is finished with it. What it does not solve is the cost of waiting. A lock held across a slow decision makes everyone else who wants that row wait as long, and a program that locks two rows in different orders in two transactions can deadlock, which Postgres detects and resolves by aborting one of them.</p>
+<p>Back in our program, the query <code>one_for_update</code> ends with <code>for update</code>, which asks Postgres to <em>lock</em> the rows it returns until the transaction finishes. Any other transaction that asks for the same row with <code>for update</code> waits until the lock is released.</p>
+<p>To see the difference, we can run two claims on the same card at the same time. The environment variable <code>BB_PAUSE</code>, as in Chapter 10, makes the first process wait for a second while it holds the row, so that the timing repeats on every run. First comes a copy of the program with <code>for update</code> removed from the query.</p>
+<pre><code>$ BB_PAUSE=1 bb claim c1 ana 60 &amp;
+$ bb claim c1 bo 60
+bo exit 0
+ana exit 0
+$ bb show
+c1  split-core  doing (ana, 59s left)
+c2  docs        open
+c3  jobs-table  open
+</code></pre>
+<p>Both processes reported success, and <code>bo</code> believes it holds the card. Its claim was overwritten by <code>ana</code>’s, which is the same lost update as in Chapter 10, now happening to a single row. With the lock back in place, the same experiment gives a different result.</p>
+<pre><code>$ BB_PAUSE=1 bb claim c1 ana 60 &amp;
+$ time bb claim c1 bo 60
+bb: ana holds this card until 1797712177
+bb claim c1 bo 60  0.01s user 0.01s system 2% cpu 0.830 total
+bo exit 3
+ana exit 0
+</code></pre>
+<p><code>bo</code>’s query waited about 0.8 seconds for <code>ana</code>’s transaction to commit. Then it read the card as <code>ana</code> had left it, and <code>step</code> refused the claim with an accurate message. Nothing in <code>step</code> changed. The database made the two writers take turns, and the pure decision ran on the up-to-date card.</p>
+<h2 id="claiming-any-free-card-with-skip-locked"><a class="header" href="#claiming-any-free-card-with-skip-locked">Claiming any free card with skip locked</a></h2>
+<p>Often an agent does not care which card it gets, as long as it gets one that nobody else holds. The command <code>bb next</code> asks for the first free card. Its query ends with <code>for update skip locked</code>, which tells Postgres to pass over rows that another transaction has locked instead of waiting for them.</p>
+<pre><code>$ BB_PAUSE=1 bb next ana 60 &amp;
+$ time bb next bo 60
+claimed c2
+bb next bo 60  0.02s user 0.01s system 55% cpu 0.046 total
+claimed c1
+</code></pre>
+<p><code>ana</code> locked <code>c1</code> first. <code>bo</code> skipped it and claimed <code>c2</code> in 46 milliseconds without waiting at all. When many workers take jobs from one table, this matters a great deal. The experiment in <code>lab/queue</code>, described in the notes on scale, ran 20,000 jobs at each number of workers. With <code>skip locked</code>, throughput rose from about 1,100 jobs per second with one worker to about 3,800 with 64. With a plain <code>for update</code>, every worker queued behind the same first row, and throughput peaked near 2,000 at four workers before falling to about 1,500.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The executable connects, runs one command, and turns any error into a message and exit code 3. Its <code>run</code> function chooses the store function for each command.</p>
+<p class="source-path">Source excerpt: <code>ch21/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">let run conn ~now = function
+  | [ "show" ] -&gt; Result.map (List.iter (show ~now)) (Board_store.Store.load conn)
+  | [ "create"; id; title ] -&gt; Board_store.Store.create conn ~id ~title
+  | [ "next"; agent; seconds ] -&gt;
+      Board_store.Store.claim_next conn ~now ~pause ~agent ~seconds:(int_of_string seconds)
+      |&gt; Result.map (fun id -&gt; print_endline ("claimed " ^ id))
+  | args -&gt;
+      let id, command =
+        match args with
+        | [ "claim"; card; agent; s ] -&gt; (card, Board.Claim { card; agent; seconds = int_of_string s })
+        | [ "renew"; card; agent ] -&gt; (card, Board.Renew { card; agent })
+        | [ "release"; card; agent ] -&gt; (card, Board.Release { card; agent })
+        | [ "finish"; card; agent ] -&gt; (card, Board.Finish { card; agent })
+        | _ -&gt; usage ()
+      in
+      Result.map ignore (Board_store.Store.apply conn ~now ~pause ~id command)
+
+let () =
+  let uri =
+    Option.value (Sys.getenv_opt "BB_DATABASE")
+      ~default:"postgresql://board:board@localhost:55432/board"
+  in
+  let now = int_of_float (Unix.time ()) in
+  let args = List.tl (Array.to_list Sys.argv) in
+  match Caqti_blocking.with_connection (Uri.of_string uri) (fun conn -&gt; run conn ~now args) with
+  | Ok () -&gt; ()
+  | Error e -&gt;
+      prerr_endline ("bb: " ^ explain e);
+      exit 3
+</code></pre>
+<p>A short session shows the commands at work against the table we loaded earlier.</p>
+<pre><code>$ bb claim c1 ana 60
+$ bb claim c1 bo 60
+bb: ana holds this card until 1797712164
+$ bb next bo 60
+claimed c2
+$ bb next cy 60
+claimed c3
+$ bb next dee 60
+bb: no card is free to claim
+$ bb create c4 release
+$ bb create c4 release
+bb: a card with that id already exists
+$ bb finish c1 bo
+bb: you do not hold card c1
+$ bb finish c1 ana
+$ bb show
+c1  split-core  done
+c2  docs        doing (bo, 60s left)
+c3  jobs-table  doing (cy, 60s left)
+c4  release     open
+</code></pre>
+<p>The second <code>create</code> was refused by the table’s primary key, which makes <code>id</code> unique. Our program never checks whether an id is taken before inserting. If it did, two processes could both check, both find the id free, and both insert. A unique constraint turns that race into an error from the database, and <code>explain</code> recognises it with <code>Caqti_error.cause</code>, which reports <code>`Unique_violation</code>.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The query behind <code>bb next</code> decides whether a lease has expired with <code>extract(epoch from now())</code>, which reads the database server’s clock. Meanwhile <code>step</code> decides the same question with the <code>now</code> that our program read from its own clock. Suppose <code>ana</code> takes <code>c1</code> with a two-second lease and holds the other cards for longer.</p>
+<pre><code>$ bb claim c1 ana 2
+$ bb claim c2 ana 60
+$ bb claim c3 ana 60
+$ bb next bo 60
+bb: no card is free to claim
+$ sleep 2
+$ bb next bo 60
+claimed c1
+</code></pre>
+<p>The program behaves correctly, but two things about it are uncomfortable. The first is that a test of lease expiry has to sleep for real seconds, because nothing outside the database can change what <code>now()</code> returns. A suite with many such tests becomes slow, and a test that sleeps for exactly as long as the lease can fail now and then when the machine is busy. The second is that two clocks now take part in one decision. If the program’s clock runs a second behind the server’s, the query can hand <code>step</code> a card whose lease the server thinks has expired, and <code>step</code> will refuse it as still held. Chapter 22 makes time an argument everywhere, including inside the SQL.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>A database server is itself a caller far away. The connection can fail before any query runs, and the program has to report that as clearly as any other error.</p>
+<pre><code>$ BB_DATABASE=postgresql://board:board@localhost:55499/board bb show
+bb: Failed to connect to &lt;postgresql://board:_@localhost:55499/board&gt;: Connection failure: connection to server at "localhost" (::1), port 55499 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+...
+</code></pre>
+<p>Every request is a round trip over the network, so a program that runs one query per card will be slow on a board with thousands of cards, and it is usually better to ask for all the rows in one query, as <code>load</code> does. Locks have a cost too. While <code>ana</code>’s transaction held <code>c1</code>, <code>bo</code> waited, and if a program opened a transaction and then waited for a slow agent or a network call before committing, everyone who needed that row would wait as well. The general rule is to keep transactions short, to do slow work before the transaction starts, and to set a limit such as Postgres’s <code>idle_in_transaction_session_timeout</code> so that a forgotten transaction cannot hold its locks forever.</p>
+<p>Finally, the database has become the one place every copy of the program depends on. That makes coordination easy, because the server decides who wins, but it also means the board is unavailable whenever the server is, and that someone has to run, back up and upgrade it.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Describe each query with its parameter type, row type and number of rows, pass outside values only as parameters, and convert between rows and your own types in one checked place. Group the steps of one change in a short transaction, lock the rows it depends on, and let constraints in the database refuse data and races that the program cannot rule out on its own.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>BotBoard does not use a database. Its <code>AGENTS.md</code> asks contributors to “Use Git for objects, hashing, trees, commits, refs and transport” and says “Do not build replacements, a coordinator server, database or required message broker.” The board lives in a Git ref, and Chapter 34 shows how writers take turns there.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>The durable runs in <code>examples/platform/platform.sql</code> live in a table <code>uf.runs</code> with <code>unique(principal,operation,request_key)</code>, so a repeated request with the same key cannot create a second run.</li>
+<li>The function <code>api.uf_claim</code> picks the next run with <code>order by due,id for update skip locked limit 1</code>, the same pattern as <code>bb next</code>.</li>
+<li>That query compares leases with <code>clock_timestamp()</code>, the database server’s clock, as in <code>lease_until&lt;=clock_timestamp()</code>, which puts the database in charge of time for durable runs.</li>
+<li>The planning function catches <code>check_violation or unique_violation</code> and marks the run as failed with <code>failure='invalid_plan'</code>, so a broken plan becomes a recorded outcome instead of an error the caller has to interpret.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add a <code>bb rename CARD TITLE</code> command with a request of type <code>(string * string, unit, [ `Zero ]) Caqti_request.t</code>. What happens when the card does not exist, and how could you tell? Look at <code>C.exec_with_affected_count</code>.</li>
+<li>Write a test that runs every request in <code>Store</code> once against a fresh database, so that a request whose row type does not match its SQL fails in the test and not in use.</li>
+<li>Remove the <code>check</code> constraints from the table, insert a <code>doing</code> row without an agent using <code>psql</code>, and run <code>bb show</code>. Which part of the program catches the problem now?</li>
+<li>Make <code>bb next</code> prefer cards whose lease has expired over open cards. Which part of the query changes, and does <code>step</code> need to change at all?</li>
+<li>Add a test for <code>bb next</code> that checks an expired lease can be taken over, using a lease of one second and <code>sleep 1</code>. Run the test twenty times in a row while the machine is busy and count how often it fails. Chapter 22 removes the sleep by passing the time into the query as a parameter.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch20-checking-outside-data.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch22-time-and-randomness.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch20-checking-outside-data.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch22-time-and-randomness.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

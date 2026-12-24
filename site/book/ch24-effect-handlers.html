@@ -1,0 +1,628 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Effect handlers - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-24-effect-handlers"><a class="header" href="#chapter-24-effect-handlers"><span class="chapter-number">Chapter 24</span> Effect handlers</a></h1>
+<p class="companion-path">Companion programs: <code>ch24/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>The worker in Chapter 23 called <code>Lwt_unix.sleep</code> and <code>Unix.time</code> directly. That made it easy to write, and hard to test. A test that wanted to check the lease renewals had to wait for real seconds, and the times in its log depended on how busy the machine was. Chapter 22 solved the same problem for a single decision by passing the time in as an argument. A worker that runs for a while is harder, because it does not need one time. It needs to ask for the time again and again, and to wait between questions.</p>
+<p>Suppose the worker’s code could say “I would like to know the time” or “I would like to sleep for two seconds” without deciding how either request is carried out. The program would answer with the real clock, and a test would answer with a simulated clock that jumps forward instantly. OCaml 5 has a language feature for this kind of request, called an <em>effect</em>. Code <em>performs</em> an effect, and a <em>handler</em> somewhere further out decides what it means. This chapter starts with the ways a program can do this without effects, because the feature is easiest to understand as the answer to their shortcomings. Then it introduces effects and handlers, and uses them to build a small scheduler that runs several simulated agents on a board, in real time or in no time at all.</p>
+<h2 id="asking-the-outside-world-without-effects"><a class="header" href="#asking-the-outside-world-without-effects">Asking the outside world without effects</a></h2>
+<p>Take a small piece of a shop. <code>checkout</code> reserves the stock for an order and then asks <code>price</code> for the total, and <code>price</code> gives a discount when the customer’s code is still valid, which <code>code_valid</code> decides by comparing the current time with the code’s expiry. Only the function at the bottom needs the time, and the two above it only pass the question along. We want the program to answer the question with the real clock and a test to answer it with a fixed moment.</p>
+<p>Chapter 22 answered this kind of question by passing the time in. That works well when a function needs one reading, and the type shows exactly what the function depends on. Here, every function between the top and the bottom has to take the time and pass it on.</p>
+<pre><code class="language-ocaml"># let code_valid ~now (expires : int) = now &lt; expires;;
+val code_valid : now:int -&gt; int -&gt; bool = &lt;fun&gt;
+# let price ~now total code_expires =
+    if code_valid ~now code_expires then total * 9 / 10 else total;;
+val price : now:int -&gt; int -&gt; int -&gt; int = &lt;fun&gt;
+# let checkout ~now total code_expires =
+    print_endline "reserved the stock";
+    price ~now total code_expires;;
+val checkout : now:int -&gt; int -&gt; int -&gt; int = &lt;fun&gt;
+</code></pre>
+<p>A long-running computation, such as the worker from Chapter 23, needs to read the clock many times and to sleep in between, so a single value is not enough. It has to pass a function, or a record of functions, through every layer instead.</p>
+<pre><code class="language-ocaml"># type clock = { now : unit -&gt; int };;
+type clock = { now : unit -&gt; int; }
+# let code_valid clock expires = clock.now () &lt; expires;;
+val code_valid : clock -&gt; int -&gt; bool = &lt;fun&gt;
+# let price clock total code_expires =
+    if code_valid clock code_expires then total * 9 / 10 else total;;
+val price : clock -&gt; int -&gt; int -&gt; int = &lt;fun&gt;
+# let checkout clock total code_expires =
+    print_endline "reserved the stock";
+    price clock total code_expires;;
+val checkout : clock -&gt; int -&gt; int -&gt; int = &lt;fun&gt;
+# checkout { now = (fun () -&gt; 1_800_000_000) } 200 1_800_000_060;;
+reserved the stock
+- : int = 180
+</code></pre>
+<p>This is honest and typed, and for a few layers it is often the best choice. Its cost grows with the program. <code>price</code> mentions the clock although it never reads it, and when the bottom function later needs randomness or a logger as well, every signature on the way up changes again. It is a milder form of the colouring from Chapter 23, carried by parameters instead of by promise types.</p>
+<p>Exceptions offer a way to reach a handler far up the stack without changing any signature in between. <code>code_valid</code> could raise an exception that means “I need the time”, and a handler near the top could catch it. The problem is what happens next.</p>
+<pre><code class="language-ocaml"># exception Need_time;;
+exception Need_time
+# let answer : int option ref = ref None;;
+val answer : int option ref = {contents = None}
+# let code_valid expires =
+    match !answer with Some now -&gt; now &lt; expires | None -&gt; raise Need_time;;
+val code_valid : int -&gt; bool = &lt;fun&gt;
+# let price total code_expires =
+    if code_valid code_expires then total * 9 / 10 else total;;
+val price : int -&gt; int -&gt; int = &lt;fun&gt;
+# let checkout total code_expires =
+    print_endline "reserved the stock";
+    price total code_expires;;
+val checkout : int -&gt; int -&gt; int = &lt;fun&gt;
+# let with_time moment f =
+    try f () with Need_time -&gt; answer := Some moment; f ();;
+val with_time : int -&gt; (unit -&gt; 'a) -&gt; 'a = &lt;fun&gt;
+# with_time 1_800_000_000 (fun () -&gt; checkout 200 1_800_000_060);;
+reserved the stock
+reserved the stock
+- : int = 180
+</code></pre>
+<p>The signatures stayed small, but the stock was reserved twice. When an exception reaches its handler, the frames between the <code>raise</code> and the <code>try</code> are thrown away, so the handler can supply an answer only by running the whole computation again from the top, along with every side effect that happened before the question was asked.</p>
+<figure>
+<img src="images/fig-ch24-raise.svg" alt="Two stacks. On the left, from the bottom: toplevel, with_time as the handler, checkout, price and code_valid; an arrow from code_valid labelled raise Need_time jumps down to the handler. On the right, the handler is running and the three frames above it are crossed out as discarded, so using an answer means calling checkout again from the top.">
+<figcaption>An exception unwinds the stack to its handler, and the frames it passes through are gone.</figcaption>
+</figure>
+<p>A third answer is the one from Chapter 23. If <code>code_valid</code> returned a promise, a scheduler could decide what the time is and when to resume, but every function above it would become coloured. So each of the three ways gives up something. Passing the answer in changes every signature, an exception cannot come back, and a promise colours every caller. What we want is an exception that can come back, and that is what an effect handler is.</p>
+<div class="definition">
+<p class="definition-label">Definition: effect and effect handler</p>
+
+<p>An <em>effect</em> is an operation that code performs without saying how it is carried out, such as “read the time” or “pause this task”. An <em>effect handler</em> is a piece of code around a computation that gives those operations their meaning. When the computation performs an effect, control passes to the nearest handler for it, as it would for an exception, and the handler also receives the rest of the computation, so it can resume it with an answer. Gordon Plotkin and Matija Pretnar introduced handlers in this form in “Handlers of Algebraic Effects” at the European Symposium on Programming in 2009, as a generalisation of exception handlers. OCaml added them in version 5.0, and the design is described in “Retrofitting Effect Handlers onto OCaml” by KC Sivaramakrishnan and others, presented at PLDI in 2021.</p>
+</div>
+
+<div class="definition">
+<p class="definition-label">Definition: continuation</p>
+
+<p>A <em>continuation</em> is the rest of a computation from some point onward, captured as a value that can be resumed later. The continuation an effect handler receives is <em>delimited</em>. It covers the frames from the point where the effect was performed up to the handler, and no further, so resuming it runs that part of the program to the handler and returns a value to the handler.</p>
+</div>
+
+<p>The examples use the modules <code>Effect</code> and <code>Effect.Deep</code> from the standard library, so they need no packages. In the toplevel, run <code>open Effect;;</code> and <code>open Effect.Deep;;</code> first.</p>
+<h2 id="declaring-and-performing-an-effect"><a class="header" href="#declaring-and-performing-an-effect">Declaring and performing an effect</a></h2>
+<p>An effect is declared as a new constructor of the type <code>Effect.t</code>. The type takes a parameter, which is the type of the answer the effect expects. An effect that asks for the time, as a whole number of seconds, expects an <code>int</code>.</p>
+<pre><code class="language-ocaml"># type _ Effect.t += Now : int Effect.t;;
+type _ Stdlib.Effect.t += Now : int Effect.t
+</code></pre>
+<p>The <code>+=</code> adds a constructor to a type that the standard library declared as extensible, in the same way that Chapter 18’s exception declarations added constructors to <code>exn</code>. Code performs the effect with <code>perform</code>, and receives the answer as the result.</p>
+<pre><code class="language-ocaml"># let age expires_at = expires_at - perform Now;;
+val age : int -&gt; int = &lt;fun&gt;
+# age 1_800_000_060;;
+Exception: Stdlib.Effect.Unhandled(Now)
+</code></pre>
+<p>Two things in this short session matter for everything that follows. First, the type of <code>age</code> is <code>int -&gt; int</code>. Nothing in it says that the function performs <code>Now</code>, because effects in OCaml 5.4 are not tracked by the type system. Second, performing an effect that no handler is waiting for raises the exception <code>Effect.Unhandled</code> at run time. The compiler accepted the call, and the program failed only when it ran.</p>
+<h2 id="handling-an-effect"><a class="header" href="#handling-an-effect">Handling an effect</a></h2>
+<p>A handler runs a function and watches for the effects it performs. <code>Effect.Deep.try_with</code> takes the function, its argument and a record with a field <code>effc</code>. For each effect the function performs, OCaml calls <code>effc</code> with the effect. If <code>effc</code> returns <code>None</code>, the effect passes outward to the next handler. If it returns <code>Some f</code>, the handler takes charge, and <code>f</code> receives a <em>continuation</em>, written <code>k</code> by convention, which stands for the rest of the computation that performed the effect. Calling <code>continue k v</code> resumes that computation, with <code>v</code> as the answer to the effect.</p>
+<p>The first attempt at a handler that answers <code>Now</code> with a fixed moment fails to type-check.</p>
+<pre><code class="language-ocaml"># let at moment f =
+    try_with f ()
+      { effc = (fun (type a) (eff : a Effect.t) -&gt;
+          match eff with
+          | Now -&gt; Some (fun (k : (a, _) continuation) -&gt; continue k moment)
+          | _ -&gt; None) };;
+Error: The value moment has type 'a but an expression was expected of type
+         int
+       This instance of int is ambiguous:
+       it would escape the scope of its equation
+</code></pre>
+<p>The <code>(type a)</code> is a locally abstract type, which we met in Chapter 14. Inside the <code>Now</code> case, OCaml learns that <code>a</code> is <code>int</code>, because <code>Now</code> is an <code>int Effect.t</code>, but that knowledge only holds inside the case. The parameter <code>moment</code> has no type yet, and OCaml refuses to give it one that depends on a fact from inside a single case. Saying that <code>moment</code> is an <code>int</code> from the start fixes this.</p>
+<pre><code class="language-ocaml"># let at (moment : int) f =
+    try_with f ()
+      { effc = (fun (type a) (eff : a Effect.t) -&gt;
+          match eff with
+          | Now -&gt; Some (fun (k : (a, _) continuation) -&gt; continue k moment)
+          | _ -&gt; None) };;
+val at : int -&gt; (unit -&gt; 'a) -&gt; 'a = &lt;fun&gt;
+# at 1_800_000_000 (fun () -&gt; age 1_800_000_060);;
+- : int = 60
+# at 1_800_000_050 (fun () -&gt; age 1_800_000_060);;
+- : int = 10
+</code></pre>
+<p>The same function <code>age</code> now gives two answers, depending on which handler surrounds it, and neither handler reads a real clock.</p>
+<h2 id="what-the-handler-adds"><a class="header" href="#what-the-handler-adds">What the handler adds</a></h2>
+<p>We can now return to the shop and write it a fourth time, with the effect <code>Now</code>. The three functions keep the plain types they had before the clock appeared, and <code>with_time</code> is the handler <code>at</code> from above under another name.</p>
+<pre><code class="language-ocaml"># let with_time = at;;
+val with_time : int -&gt; (unit -&gt; 'a) -&gt; 'a = &lt;fun&gt;
+# let code_valid expires = perform Now &lt; expires;;
+val code_valid : int -&gt; bool = &lt;fun&gt;
+# let price total code_expires =
+    if code_valid code_expires then total * 9 / 10 else total;;
+val price : int -&gt; int -&gt; int = &lt;fun&gt;
+# let checkout total code_expires =
+    print_endline "reserved the stock";
+    price total code_expires;;
+val checkout : int -&gt; int -&gt; int = &lt;fun&gt;
+# with_time 1_800_000_000 (fun () -&gt; checkout 200 1_800_000_060);;
+reserved the stock
+- : int = 180
+# with_time 1_800_000_100 (fun () -&gt; checkout 200 1_800_000_060);;
+reserved the stock
+- : int = 200
+</code></pre>
+<p>The stock is reserved once. When <code>code_valid</code> performs <code>Now</code>, the frames of <code>checkout</code>, <code>price</code> and <code>code_valid</code> are suspended and handed to the handler as the continuation <code>k</code>, instead of being thrown away. The handler resumes them with the time, and <code>code_valid</code> carries on from the very expression that asked.</p>
+<figure>
+<img src="images/fig-ch24-perform.svg" alt="Three stacks. First, code_valid performs Now, and an arrow runs from it down to the with_time handler frame. Second, the handler runs while the frames checkout, price and code_valid sit in a dashed box labelled k, suspended. Third, continue k 1_800_000_000 puts the three frames back above the handler, and an arrow carries the answer up to code_valid.">
+<figcaption>Performing an effect suspends the frames above the handler, and continuing puts them back.</figcaption>
+</figure>
+<p>Because the functions have plain types, the standard library works with them too. <code>List.map</code> needs no special version, unlike <code>Lwt_list</code> in Chapter 23.</p>
+<pre><code class="language-ocaml"># with_time 1_800_000_030 (fun () -&gt; List.map code_valid [ 1_800_000_000; 1_800_000_060 ]);;
+- : bool list = [false; true]
+</code></pre>
+<p>Compared with each of the earlier attempts, the handler keeps what was good and drops the cost. Like passing the clock in, it lets the program and a test give different answers, and unlike it, the functions in between do not mention the clock. Like an exception, it reaches a handler far up the stack, and unlike an exception, it can come back. Like a promise, it lets a scheduler decide when a computation resumes, as the rest of this chapter shows, and unlike a promise, it does not colour the callers.</p>
+<figure>
+<img src="images/fig-ch24-uncoloured.svg" alt="A call graph of checkout, price and code_valid, each with a plain type such as int -&gt; bool. Above it are two handler boxes, one for the program that answers Now from the real clock and one for a test that answers with a fixed moment. A dashed arrow from code_valid, labelled perform Now, goes up to whichever handler surrounds the call.">
+<figcaption>With effects, the functions in between keep their direct types, and the surrounding handler decides what the effect means.</figcaption>
+</figure>
+<p>Some of the cost has moved to a new place. A function’s type no longer tells us that it needs the time, so nothing checks that a handler is in place, and the next sections show what happens when it is missing. Effects also do nothing for computations that keep the processor busy, because a handler runs on the same thread as the code that performed the effect.</p>
+<h2 id="what-a-continuation-can-do"><a class="header" href="#what-a-continuation-can-do">What a continuation can do</a></h2>
+<p>A continuation in OCaml is <em>one-shot</em>, which means it can be resumed only once. Resuming it a second time is an error.</p>
+<pre><code class="language-ocaml"># let twice f =
+    try_with f ()
+      { effc = (fun (type a) (eff : a Effect.t) -&gt;
+          match eff with
+          | Now -&gt; Some (fun (k : (a, _) continuation) -&gt; ignore (continue k 1); continue k 2)
+          | _ -&gt; None) };;
+val twice : (unit -&gt; 'a) -&gt; 'a = &lt;fun&gt;
+# twice (fun () -&gt; perform Now);;
+Exception: Stdlib.Effect.Continuation_already_resumed.
+</code></pre>
+<p>The rule keeps effects cheap, because OCaml never has to copy the stack of the suspended computation. It also means a handler has a small set of choices. It can resume the computation straight away, store the continuation and resume it later, or never resume it at all.</p>
+<p><code>Effect.Deep.match_with</code> is the fuller form of <code>try_with</code>. Its record also has a field <code>retc</code>, which receives the function’s result when it returns normally, and <code>exnc</code>, which receives any exception. A handler that counts how often the clock was read shows all three.</p>
+<pre><code class="language-ocaml"># let counted f =
+    let reads = ref 0 in
+    match_with f ()
+      { retc = (fun result -&gt; (result, !reads));
+        exnc = raise;
+        effc = (fun (type a) (eff : a Effect.t) -&gt;
+          match eff with
+          | Now -&gt; Some (fun (k : (a, _) continuation) -&gt; incr reads; continue k 1_800_000_000)
+          | _ -&gt; None) };;
+val counted : (unit -&gt; 'a) -&gt; 'a * int = &lt;fun&gt;
+# counted (fun () -&gt; age 1_800_000_060 + age 1_800_000_090);;
+- : int * int = (150, 2)
+</code></pre>
+<p>The handlers in this chapter are <em>deep</em>, which means that after <code>continue k</code>, the same handler stays in place for every later effect the computation performs. The module <code>Effect.Shallow</code> offers handlers that apply to one effect only and must be installed again each time. Deep handlers are the usual choice, and the only kind this book uses.</p>
+<h2 id="a-scheduler-built-from-three-effects"><a class="header" href="#a-scheduler-built-from-three-effects">A scheduler built from three effects</a></h2>
+<p>Storing a continuation to resume later is enough to build a scheduler, a program that runs several tasks by switching between them. Our scheduler, in <code>ch24/sched/sched.ml</code>, understands three effects. <code>Now</code> asks for the time, <code>Sleep</code> pauses the current task for some seconds, and <code>Fork</code> starts another task.</p>
+<p class="source-path">Source excerpt: <code>ch24/sched/sched.ml</code></p>
+
+<pre><code class="language-ocaml">type _ Effect.t +=
+  | Now : int Effect.t
+  | Sleep : int -&gt; unit Effect.t
+  | Fork : (unit -&gt; unit) -&gt; unit Effect.t
+
+let now () = perform Now
+let sleep seconds = perform (Sleep seconds)
+let fork task = perform (Fork task)
+</code></pre>
+<p>How the scheduler tells the time and how it waits are passed in as a record of two functions, which we call a clock. The simulated clock keeps the time in a reference and moves it forward to the next wake-up time without waiting. The real clock reads the wall clock and sleeps.</p>
+<p class="source-path">Source excerpt: <code>ch24/sched/sched.ml</code></p>
+
+<pre><code class="language-ocaml">type clock = { read : unit -&gt; int; wait_until : int -&gt; unit }
+
+let simulated start =
+  let time = ref start in
+  { read = (fun () -&gt; !time); wait_until = (fun moment -&gt; time := max !time moment) }
+
+let real =
+  let read () = int_of_float (Unix.time ()) in
+  let wait_until moment =
+    let gap = float_of_int moment -. Unix.gettimeofday () in
+    if gap &gt; 0. then Unix.sleepf gap
+  in
+  { read; wait_until }
+</code></pre>
+<p><code>run</code> keeps a queue of tasks that are ready to continue and a list of sleeping tasks sorted by their wake-up time. Each task runs inside its own handler. When a task performs <code>Sleep</code>, the handler stores its continuation in the sleeping list and calls <code>next</code>, which resumes some other task. When a task performs <code>Fork</code>, the handler puts the current task in the ready queue and starts the new one. When a task returns, <code>retc</code> calls <code>next</code> as well.</p>
+<p class="source-path">Source excerpt: <code>ch24/sched/sched.ml</code></p>
+
+<pre><code class="language-ocaml">let run clock main =
+  let ready = Queue.create () in
+  let sleeping = ref [] in
+  let rec next () =
+    match Queue.take_opt ready with
+    | Some resume -&gt; resume ()
+    | None -&gt; (
+        match !sleeping with
+        | [] -&gt; ()
+        | (moment, resume) :: rest -&gt;
+            sleeping := rest;
+            clock.wait_until moment;
+            resume ())
+  and spawn task =
+    match_with task ()
+      {
+        retc = (fun () -&gt; next ());
+        exnc = raise;
+        effc =
+          (fun (type a) (eff : a Effect.t) -&gt;
+            match eff with
+            | Now -&gt; Some (fun (k : (a, unit) continuation) -&gt; continue k (clock.read ()))
+            | Sleep seconds -&gt;
+                Some
+                  (fun (k : (a, unit) continuation) -&gt;
+                    let wake = (clock.read () + seconds, fun () -&gt; continue k ()) in
+                    let by_time (x, _) (y, _) = Int.compare x y in
+                    sleeping := List.stable_sort by_time (!sleeping @ [ wake ]);
+                    next ())
+            | Fork task -&gt;
+                Some
+                  (fun (k : (a, unit) continuation) -&gt;
+                    Queue.push (fun () -&gt; continue k ()) ready;
+                    spawn task)
+            | _ -&gt; None);
+      }
+  in
+  spawn main
+</code></pre>
+<p>Notice that <code>run</code> resumes tasks from inside other tasks’ handlers, so in this small version the stack grows a little with every switch. That is fine for a test that runs a few hundred steps, and a real scheduler such as the one in Chapter 25 returns to a loop between tasks instead. The tests in <code>ch24/test/scheduled.ml</code> check the scheduler on its own, with the simulated clock.</p>
+<pre><code>$ dune test
+ok    sleeping moves the simulated clock
+ok    tasks wake in the order of their wake-up times
+ok    a lease nobody renews frees the card when it runs out
+</code></pre>
+<p>Building this scheduler ourselves is justified because it is the lesson. It shows what an effect-based library does underneath, and a program that needs a real scheduler should use one of the libraries below, which handle input and output, cancellation and many domains.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Eio</strong> (1.7 on opam), the subject of Chapter 25, is a complete effect-based scheduler with input and output, structured concurrency and capabilities.</li>
+<li><strong>Miou</strong> (0.10.3) is a smaller effect-based scheduler that can spread tasks over domains.</li>
+<li><strong>Moonpool</strong> (0.12) runs tasks on pools of threads backed by a pool of domains.</li>
+<li><strong>Picos</strong> (0.6.0) defines a common interface between effect-based schedulers and the libraries that run on them.</li>
+<li><strong>affect</strong> (0.0.0 on opam, an early release) explores a small concurrency model built on effects.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is a simulation, <code>sim</code>, in <code>ch24/bin/</code>. It runs three agents on an in-memory board with two open cards. In our scenario, <code>ana</code> and <code>cy</code> each claim a card with a four-second lease and work on it for ten seconds. <code>ana</code> renews its lease halfway through each lease, as the worker in Chapter 23 did, while <code>cy</code> never renews. A third agent, <code>bo</code>, arrives three seconds in, finds nothing free, and checks again every three seconds. The agents use the pure <code>step</code> from <code>board_core</code>, and they ask for the time and sleep only through <code>Sched</code>.</p>
+<p class="source-path">Source excerpt: <code>ch24/bin/agents.ml</code></p>
+
+<pre><code class="language-ocaml">(* Work on a card in slices, renewing the lease after each slice if [renew] is true. *)
+let rec work_on world ~agent ~renew ~slice ~left card =
+  if left &lt;= 0 then
+    match apply world (Board.Finish { card; agent }) with
+    | Ok () -&gt; log world "%s finished %s" agent card
+    | Error _ -&gt; log world "%s lost %s before finishing it" agent card
+  else (
+    Sched.sleep (min slice left);
+    if renew &amp;&amp; left &gt; slice then ignore (apply world (Board.Renew { card; agent }));
+    work_on world ~agent ~renew ~slice ~left:(left - slice) card)
+
+let rec worker world ~agent ~lease ~work ~renew =
+  match Board.next_free ~now:(Sched.now ()) world.board with
+  | None -&gt; log world "%s found nothing to claim" agent
+  | Some card -&gt;
+      ignore (apply world (Board.Claim { card; agent; seconds = lease }));
+      log world "%s claimed %s" agent card;
+      work_on world ~agent ~renew ~slice:(lease / 2) ~left:work card;
+      worker world ~agent ~lease ~work ~renew
+
+(* Waits a while, then keeps looking for a free card every few seconds until it finds one. *)
+let rec latecomer world ~agent ~every ~tries =
+  Sched.sleep every;
+  match Board.next_free ~now:(Sched.now ()) world.board with
+  | Some _ -&gt; worker world ~agent ~lease:4 ~work:4 ~renew:true
+  | None when tries &gt; 1 -&gt; latecomer world ~agent ~every ~tries:(tries - 1)
+  | None -&gt; log world "%s gave up waiting" agent
+
+let scenario world () =
+  Sched.fork (fun () -&gt; worker world ~agent:"ana" ~lease:4 ~work:10 ~renew:true);
+  Sched.fork (fun () -&gt; worker world ~agent:"cy" ~lease:4 ~work:10 ~renew:false);
+  latecomer world ~agent:"bo" ~every:3 ~tries:5
+</code></pre>
+<p>The tasks share the board through a mutable field. That is safe here because the scheduler runs one task at a time and switches only when a task performs an effect, so no task can see the board halfway through another task’s update. Run with the simulated clock, the scenario finishes as soon as it starts.</p>
+<pre><code>$ /usr/bin/time -p ./sim
+   0s  ana claimed c1
+   0s  cy claimed c2
+   6s  bo claimed c2
+  10s  bo finished c2
+  10s  bo found nothing to claim
+  10s  ana finished c1
+  10s  ana found nothing to claim
+  10s  cy lost c2 before finishing it
+  10s  cy found nothing to claim
+c1  split-core  done
+c2  split-cli   done
+real 0.00
+user 0.00
+sys 0.00
+</code></pre>
+<p><code>cy</code>’s lease ran out at four seconds, and <code>bo</code> found the card free on its check at six. At ten seconds, <code>cy</code> tried to finish a card it no longer held, and was refused. The same code with the real clock, <code>./sim --real</code>, prints the same lines and takes 9.48 seconds, a little under ten because the clock counts whole seconds and the run did not start at the beginning of one. The agents cannot tell the two runs apart, because the only way they can see time is through the handler.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Suppose a test calls an agent directly, and forgets to wrap it in <code>Sched.run</code>. We tried this in a copy of the program, with an executable that runs <code>ana</code>’s worker on its own.</p>
+<pre><code class="language-ocaml">let () =
+  let card = { Board.id = "c1"; title = "split-core"; status = Open } in
+  let world = { Agents.board = [ card ]; start = 0 } in
+  Agents.worker world ~agent:"ana" ~lease:4 ~work:10 ~renew:true
+</code></pre>
+<pre><code>$ dune build
+$ ./forgot
+Fatal error: exception Stdlib.Effect.Unhandled(Sched.Now)
+</code></pre>
+<p>The build succeeded without a warning, and the program failed on its first question about the time. The type of <code>Agents.worker</code> says nothing about the effects it performs, so the compiler cannot check that a handler is in place. This is the price of untyped effects in OCaml 5.4. Some languages, such as Koka, record the effects a function may perform in its type, which brings back a kind of colour, but one the compiler checks and can often infer. A library can reduce the risk by installing its handlers itself and giving the program only one way in, so that code cannot run outside them. Chapter 25 looks at Eio, a library that does this for its own scheduler, its clock and its access to files and the network.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>An effect is a conversation between a piece of code and a handler in the same program, on the same stack. It does not cross a process or a network, so it says nothing directly about distributed systems. It does help with testing them. The simulation in this chapter replaced the clock. A larger simulation could also replace the network, with a handler that delivers messages between simulated agents, delays them, reorders them or drops them, all driven by a random generator with a fixed seed from Chapter 22. Such a test can explore thousands of orderings of events in a second and replay any failure it finds exactly. That is a useful way to find bugs in coordination code before they appear on real machines, although it can only find the failures that the simulated network knows how to produce.</p>
+<h2 id="are-ocaml-effects-typed"><a class="header" href="#are-ocaml-effects-typed">Are OCaml effects typed?</a></h2>
+<p>Each effect constructor in this chapter has a type, but OCaml 5 does not track
+in a function’s type which effects it may perform or prove that a matching
+handler is installed. An unhandled effect therefore fails at runtime. This is
+one reason libraries often put effects behind a typed interface instead of
+making callers perform low-level effects directly. For example, Eio presents
+operations through environment capabilities, so the resources a function
+needs are visible in its arguments.</p>
+<p>Typed effect systems are an active research topic, but they are not a feature
+of OCaml’s built-in effect handlers. A <a href="https://discuss.ocaml.org/t/whats-the-status-of-typed-effects/18439">2026 discussion of their status on the
+OCaml forum</a>
+reports no active project known to its participants to retrofit such a system
+into OCaml. It also mentions OxCaml’s work on modes as related progress, while
+noting that it is a different approach. Treat this as a snapshot of the
+discussion, not a language roadmap.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>An effect lets code ask for something without deciding how it is provided, and a handler around the code decides. Use handlers to give the same code a real world in production and a simulated one in tests. Effects are not part of a function’s type, so install handlers where every caller is sure to pass through them.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>BotBoard does not use effect handlers. Its client reads the time through one function, <code>Clock.now</code> in <code>lib/client/clock.ml</code>, and passes the value into the pure transitions, which is the approach of Chapter 22. Its tests change the time through the environment variable <code>BOTBOARD_TEST_NOW</code> instead of a handler.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>Universal Functions does not use effect handlers either, and builds its concurrency on Lwt. The closest thing to a handler-provided value is in <code>runtime/limits.ml</code>, which stores the current pool reservation in an Lwt key, <code>let current : lease Lwt.key = Lwt.new_key ()</code>. Code further in reads it with <code>Lwt.get current</code> without receiving it as an argument, and <code>Lwt.with_value current (Some l) (fun () -&gt; ...)</code> sets it for everything that runs inside.</li>
+</ul>
+</div>
+
+<h2 id="further-reading"><a class="header" href="#further-reading">Further reading</a></h2>
+<p>For a longer, hands-on treatment of handlers, continuations, generators,
+streams and cooperative concurrency, see <a href="https://github.com/tanelso2/ocaml-effects-tutorial">Concurrent Programming with Effect
+Handlers</a>. The repository
+describes the material as originating in a 2017 tutorial, so check its compiler
+setup and syntax against the OCaml 5 examples in this chapter.</p>
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add an effect <code>Log : string -&gt; unit Effect.t</code> to <code>Sched</code>, and make <code>run</code> collect the log lines in a list instead of printing them. Write a test that checks the exact lines of the scenario.</li>
+<li>Add a <code>Yield</code> effect that lets the current task step aside for any task that is ready, without sleeping. How is it different from <code>Sched.sleep 0</code>?</li>
+<li>Add an effect <code>Random_int : int -&gt; int Effect.t</code> and give the simulated clock a generator with a fixed seed. Make <code>bo</code> check the board at random intervals, and run the scenario with three different seeds.</li>
+<li>Write a handler that counts how many times each agent read the clock, using <code>match_with</code> and the agent’s name.</li>
+<li>Change the scenario so that the main task fails with <code>failwith "cy crashed"</code> three seconds in, while <code>ana</code> is working on <code>c1</code>. The whole run stops with the exception, <code>ana</code> never resumes, and <code>c1</code> stays claimed with nobody left to finish or release it. Our scheduler has no idea which tasks belong together, or what should happen to the others when one of them fails. Chapter 25 introduces structured concurrency, where a group of tasks lives inside a switch, and a failure in one of them cancels the rest so that each can clean up.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch23-lwt.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch25-eio.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch23-lwt.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch25-eio.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

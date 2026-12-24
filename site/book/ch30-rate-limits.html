@@ -1,0 +1,542 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Rate limits and fair sharing between callers - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-30-rate-limits-and-fair-sharing-between-callers"><a class="header" href="#chapter-30-rate-limits-and-fair-sharing-between-callers"><span class="chapter-number">Chapter 30</span> Rate limits and fair sharing between callers</a></h1>
+<p class="companion-path">Companion programs: <code>ch30/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Chapter 29 made every caller prove who they are, and it let each caller do only what their scopes allowed. It said nothing about how much they may do. A caller with a perfectly good token can still send thousands of requests a second, and every one of them is allowed.</p>
+<p>Suppose <code>ana</code>’s agent has a bug that makes it ask for the board in a tight loop, from 64 connections at once. At the same time the <code>ci</code> dashboard asks for the board ten times a second to keep its chart fresh. Both callers are allowed to read the board, so the server tries to answer all of them. The dashboard’s requests wait in the same line as <code>ana</code>’s, and the person looking at the dashboard sees it freeze.</p>
+<p>This chapter looks at two different answers. The first limits how fast each caller may send requests, and turns the excess away with a clear message about when to try again. The second accepts everything but serves the callers in turn, so that a caller with a long queue of requests cannot push the others to the back. Both are built from small pure functions of the time and some state, in the style of Chapter 10 and Chapter 22, and the server wires them in at its edge.</p>
+<h2 id="measuring-the-problem-before-fixing-it"><a class="header" href="#measuring-the-problem-before-fixing-it">Measuring the problem before fixing it</a></h2>
+<p>Before changing anything, it helps to measure what the problem looks like, so that we can tell later whether a fix worked. The program for this chapter, in <code>ch30/</code>, is Chapter 29’s server with one addition. Every operation now stands for a piece of real work, such as checking a large board, which the server imitates with a 5 millisecond pause. Only four operations may run at once, so the server can finish at most about 800 operations a second. These numbers are our own choice for the experiment, and they make the effects easy to see on a laptop.</p>
+<p>A small load generator, <code>ch30/bin/load.ml</code>, sends requests from a chosen number of connections for a chosen number of seconds and reports how the server answered. In each run below, <code>ana</code> sends from 64 connections with no pause between requests, and <code>ci</code> sends from one connection with a pause of 100 milliseconds. Every run lasts five seconds, on an Apple M4 laptop. The second of three runs printed this, and the other two were within a few milliseconds of it.</p>
+<pre><code class="language-text">greedy ana: 2965 requests (200: 2965), ok in ms: p50 110.0, p95 117.2, max 124.5
+polite ci:  24 requests (200: 24), ok in ms: p50 112.1, p95 119.4, max 121.0
+</code></pre>
+<p>The server stayed busy and answered <code>ana</code> about 600 times a second. The dashboard is the problem. Each of its requests waited behind <code>ana</code>’s queue, so half of them took more than 110 milliseconds, and in five seconds it managed only 24 requests instead of the 45 or so it asked for. Nothing failed, and the server never reported an error, which is typical of this kind of unfairness. It only shows up when someone measures how long the quiet callers wait.</p>
+<div class="definition">
+<p class="definition-label">Definition: the noisy neighbour</p>
+
+<p>When several users share a resource, such as a server, a disk or a network link, one user’s heavy load can make the resource slow for all the others, even though each of them is within their rights. The others did nothing wrong and see only that the service got worse. The term is common in shared hosting and cloud computing, where one busy tenant on a machine can slow every other tenant on it.</p>
+</div>
+
+<p>The dashboard’s wait is not a mystery, and it can be predicted from two numbers. There are always 64 or 65 requests inside the server, 64 from <code>ana</code>’s connections and at times one from the dashboard, because each of <code>ana</code>’s connections sends its next request as soon as the last one is answered. The server finishes about 598 requests a second, which is the 2,989 answers of the run divided by five seconds.</p>
+<div class="definition">
+<p class="definition-label">Definition: Little's law</p>
+
+<p>In any stable system where work arrives, waits and leaves, the average number of items inside the system equals the rate at which they pass through multiplied by the average time each one spends inside, written <em>L</em> = λ<em>W</em>. John Little published the proof in “A Proof for the Queuing Formula: L = λW” (<em>Operations Research</em>, 1961). It holds whatever the order of service and whatever the distribution of arrivals, as long as the averages are taken over a long enough time.</p>
+</div>
+
+<p>Rearranged, the law says that each request spends <em>W</em> = <em>L</em> / λ, about 65 / 598 or 109 milliseconds, inside the server, which is very close to the 110 and 112 milliseconds we measured. The calculation also shows why nothing about the dashboard’s own behaviour could help. Its wait is set by how many requests are ahead of it, and <code>ana</code> decides that number.</p>
+<h2 id="counting-requests-in-fixed-windows"><a class="header" href="#counting-requests-in-fixed-windows">Counting requests in fixed windows</a></h2>
+<p>Before reaching for anything new, it is worth trying the simplest limit to write. Count each caller’s requests in the current second, refuse any request beyond the hundredth, and start counting again from zero when the next second begins.</p>
+<pre><code class="language-ocaml"># type window = { start : float; count : int };;
+type window = { start : float; count : int; }
+# let limit = 100;;
+val limit : int = 100
+# let admit ~now w =
+    let w = if now -. w.start &gt;= 1. then { start = Float.of_int (truncate now); count = 0 } else w in
+    if w.count &lt; limit then (true, { w with count = w.count + 1 }) else (false, w);;
+val admit : now:float -&gt; window -&gt; bool * window = &lt;fun&gt;
+</code></pre>
+<p>A caller who knows how the counter works, or who is unlucky, can send 100 requests in the last moments of one second and 100 more at the start of the next. The program <code>ch30/without/windows.ml</code> does that. Its helper <code>send</code> sends requests a tenth of a millisecond apart, 100 of them starting at 10.98 seconds and 100 more starting at 11.00, and counts how many are admitted.</p>
+<pre><code>$ ./windows.exe
+fixed window: 100 + 100 admitted
+token bucket: 20 + 2 admitted
+</code></pre>
+<p>Look at the first line for now. All 200 requests were admitted within about 30 milliseconds, twice the limit we meant to set, arriving at the server as one block. A fixed window limits the count inside each window and says nothing about how the requests are spread, so the edges between windows let a burst of twice the limit through. A sliding window fixes this by remembering the time of every recent request, which costs memory for each caller. The token bucket does it with two numbers.</p>
+<h2 id="limiting-the-rate-with-a-token-bucket"><a class="header" href="#limiting-the-rate-with-a-token-bucket">Limiting the rate with a token bucket</a></h2>
+<p>The most common way to limit a rate is the <em>token bucket</em>. Imagine a bucket that holds a few tokens. Each request takes one token out, and a request that finds the bucket empty is refused. Tokens drip back in at a steady rate, but the bucket never holds more than its size. Two numbers describe it, the <em>rate</em> at which tokens return and the <em>burst</em>, which is the bucket’s size.</p>
+<div class="definition">
+<p class="definition-label">Definition: token bucket</p>
+
+<p>A token bucket with rate <em>r</em> and size <em>b</em> admits a request if it holds at least one token, and removes a token when it does. Tokens are added at <em>r</em> per second, up to <em>b</em>. Over any interval of length <em>t</em>, it admits at most <em>b</em> + <em>rt</em> requests, so the long-run rate is limited to <em>r</em> while short bursts of up to <em>b</em> are allowed. The same mechanism is widely used in networking to shape and police traffic.</p>
+</div>
+
+<p>This shape matches how callers really behave. A caller that has been quiet for a while has a full bucket, so it can send a short burst of requests at once, which is what a page loading or an agent starting up tends to do. A caller that keeps sending faster than the rate empties its bucket and is then held to the rate.</p>
+<p>A token bucket needs no timer running in the background. When a request arrives, we work out how many tokens would have dripped in since the last request, add them, and then try to take one. That makes it a pure function of the bucket’s state and the current time.</p>
+<p class="source-path">Source: <code>ch30/limits/bucket.ml</code></p>
+
+<pre><code class="language-ocaml">type rule = { rate : float; burst : float }
+type t = { tokens : float; at : float }
+
+let full rule ~now = { tokens = rule.burst; at = now }
+
+let take rule ~now t =
+  let tokens = Float.min rule.burst (t.tokens +. ((now -. t.at) *. rule.rate)) in
+  if tokens &gt;= 1. then Ok { tokens = tokens -. 1.; at = now }
+  else Error ((1. -. tokens) /. rule.rate)
+</code></pre>
+<p>The time is a <code>float</code> of seconds here, because rates of many requests a second need fractions of a second. A short session in the toplevel shows a bucket with a rate of 2 tokens a second and a burst of 3. Three requests at the same moment empty it, and then the answer says how long to wait.</p>
+<pre><code class="language-ocaml"># let rule = { rate = 2.; burst = 3. };;
+val rule : rule = {rate = 2.; burst = 3.}
+# let b0 = full rule ~now:100.;;
+val b0 : t = {tokens = 3.; at = 100.}
+# let b1 = Result.get_ok (take rule ~now:100. b0);;
+val b1 : t = {tokens = 2.; at = 100.}
+# let b2 = Result.get_ok (take rule ~now:100. b1);;
+val b2 : t = {tokens = 1.; at = 100.}
+# let b3 = Result.get_ok (take rule ~now:100. b2);;
+val b3 : t = {tokens = 0.; at = 100.}
+# take rule ~now:100. b3;;
+- : (t, float) result = Error 0.5
+# take rule ~now:100.25 b3;;
+- : (t, float) result = Error 0.25
+# take rule ~now:100.5 b3;;
+- : (t, float) result = Ok {tokens = 0.; at = 100.5}
+</code></pre>
+<figure>
+<img src="images/fig-ch30-bucket.svg" alt="A line chart of tokens in a bucket over four seconds, with a dashed line at the burst of 3. The level starts at 3, drops by one with each of three quick requests, refills along a straight slope of 2 tokens a second, drops again with later requests, and returns to 3 before the next burst. Below the chart, tick marks show accepted requests and crosses show refused ones, which happen when the level is below one token.">
+<figcaption>A bucket with a rate of 2 and a burst of 3. Requests take a token each, a request that finds less than one token is refused, and the level climbs back at a steady rate up to the burst.</figcaption>
+</figure>
+<p>The second line of the output from <code>windows.exe</code> shows the same two bursts meeting a bucket with a rate of 100 a second and a burst of 20. The bucket admitted 22 of the 200 requests, its burst of 20 and the two tokens that dripped back in between the bursts. There is no window edge to exploit, because the bucket’s state carries over continuously from one moment to the next. What the bucket does not do is decide what happens to the 178 refused requests. They come back as errors, and whether that is right depends on the caller, which the rest of the chapter takes up.</p>
+<p>Because the time is an argument, the test in <code>ch30/test/limits_test.ml</code> can check that a bucket refills after one second, and that a long rest refills it only up to the burst, without waiting at all.</p>
+<p>Writing the bucket ourselves is justified in this case. It is a dozen lines of pure code, and as of December 2026 we found no maintained OCaml library for limiting request rates in a server. A program that runs behind a proxy can often hand the coarse limits to the proxy instead, as the end of the chapter describes.</p>
+<h2 id="one-bucket-for-each-caller"><a class="header" href="#one-bucket-for-each-caller">One bucket for each caller</a></h2>
+<p>A single bucket for the whole server would limit everyone together, which brings back the original problem, because <code>ana</code> would use up the tokens and the dashboard would find the bucket empty. The limit has to belong to each caller. Chapter 29 gave us a name for each caller, the principal’s subject, so we keep one bucket per subject in a map, using <code>Map.Make</code> from Chapter 13.</p>
+<p class="source-path">Source: <code>ch30/limits/limiter.ml</code></p>
+
+<pre><code class="language-ocaml">module Callers = Map.Make (String)
+
+type t = Bucket.t Callers.t
+
+let empty = Callers.empty
+
+let check rule ~now subject buckets =
+  let bucket =
+    match Callers.find_opt subject buckets with
+    | Some b -&gt; b
+    | None -&gt; Bucket.full rule ~now
+  in
+  match Bucket.take rule ~now bucket with
+  | Ok bucket -&gt; (Callers.add subject bucket buckets, Ok ())
+  | Error wait -&gt; (buckets, Error wait)
+</code></pre>
+<p>A caller’s bucket is created full the first time they appear. This is one place where the order of the checks from Chapter 29 matters. The limiter runs after authentication, because it needs to know who is calling, and before any real work, because the point is to avoid that work. A server that also needs to protect itself from callers without tokens would add a second, coarser limit keyed by network address before authentication.</p>
+<h2 id="telling-a-caller-to-slow-down"><a class="header" href="#telling-a-caller-to-slow-down">Telling a caller to slow down</a></h2>
+<p>When a caller’s bucket is empty, the HTTP convention is to answer with status 429, “Too Many Requests”, and a <code>Retry-After</code> header saying how many seconds to wait. The header carries whole seconds, so our server rounds the wait up. We fired 40 requests at once as <code>ana</code> at a server limited to 100 requests a second with a burst of 20. In one run 24 got through, which is the burst plus the few tokens that dripped in while the requests arrived, and 16 were refused. One of the refusals looked like this.</p>
+<pre><code class="language-text">HTTP/1.1 429 Too Many Requests
+Retry-After: 1
+Content-Type: application/json
+Content-Length: 29
+
+{"error":"too many requests"}
+</code></pre>
+<p>A 429 is a promise as well as a refusal. It tells a well-behaved client that the request was understood and allowed in principle, and that trying again after the given time is likely to work. That is different from a 403, which says that trying again will never help. Chapter 32 looks at how clients should retry, and why they should wait a little longer than they are told and add some randomness to the wait.</p>
+<h2 id="limiting-how-many-requests-run-at-once"><a class="header" href="#limiting-how-many-requests-run-at-once">Limiting how many requests run at once</a></h2>
+<p>A rate limit counts requests over time. A <em>concurrency limit</em> counts requests that are in progress at the same moment. The two protect different things. A rate limit protects the server from a caller who sends too often, while a concurrency limit protects it from work piling up inside, for example when each request holds a database connection or a large amount of memory.</p>
+<p>Our server already has a concurrency limit, which is its four slots. A request that finds all slots busy has two possible fates. It can wait in a queue until a slot is free, or it can be refused at once with a 503, “Service Unavailable”, so that the caller can try elsewhere or later. Waiting is kinder when the overload is short, and refusing at once is safer when it may last, because a queue that grows without limit uses memory and makes every request slower. Chapter 27 measured that effect for in-process queues. Our server waits, which is a choice we made for this chapter so that the next section has a queue to share out.</p>
+<h2 id="sharing-the-server-fairly-between-callers"><a class="header" href="#sharing-the-server-fairly-between-callers">Sharing the server fairly between callers</a></h2>
+<p>A rate limit turns <code>ana</code>’s excess requests away. Sometimes that is the wrong answer. The extra requests might be legitimate work, such as an agent catching up after a restart, and the server might have time to do them once the other callers are served. What we want then is <em>fair sharing</em>. Every caller with work waiting gets a turn before any caller gets a second turn.</p>
+<div class="definition">
+<p class="definition-label">Definition: fair queuing</p>
+
+<p>Fair queuing gives each source of work its own queue and serves the queues in turn, so that a source that sends more than its share fills only its own queue and delays itself. John Nagle proposed it for packet switches in RFC 970 (1985), later published as “On Packet Switches with Infinite Storage” (<em>IEEE Transactions on Communications</em>, 1987). Alan Demers, Srinivasan Keshav and Scott Shenker refined it in “Analysis and Simulation of a Fair Queueing Algorithm” (SIGCOMM 1989) to account for packets of different sizes, and that version became the basis of weighted fair queuing.</p>
+</div>
+
+<figure>
+<img src="images/fig-ch30-queues.svg" alt="Two diagrams. Above, a single first-come, first-served line feeds a server with four slots: nine requests from ana are ahead of one request from ci at the back. Below, three separate queues, a long one for ana and one request each for ci and ops, join at a turn point that feeds the four slots in the order ana, ci, ops, ana and so on.">
+<figcaption>In one shared line, a quiet caller waits behind everything a busy caller has queued. With one queue per caller served in turn, it waits for at most one request from each other caller.</figcaption>
+</figure>
+<p>The usual way to build this is to give each caller their own queue and to serve the queues in rotation, which is called <em>round-robin</em>. Our <code>Fair</code> module keeps a map from caller to queue, and a list of the callers who have work waiting, in the order they will be served. It uses a small queue made of two lists that never changes in place, so that <code>Fair</code> stays a pure value like the bucket.</p>
+<p class="source-path">Source: <code>ch30/limits/fair.ml</code></p>
+
+<pre><code class="language-ocaml">module Callers = Map.Make (String)
+
+(* A queue that never changes in place, kept as two lists. Jobs are pushed
+   onto [back] and popped from [front], and [back] is reversed when [front]
+   runs out. *)
+module Queue = struct
+  type 'a t = { front : 'a list; back : 'a list }
+
+  let empty = { front = []; back = [] }
+  let is_empty = function { front = []; back = [] } -&gt; true | _ -&gt; false
+  let push x q = { q with back = x :: q.back }
+
+  let pop q =
+    match q.front with
+    | x :: front -&gt; (x, { q with front })
+    | [] -&gt; (
+        match List.rev q.back with
+        | x :: front -&gt; (x, { front; back = [] })
+        | [] -&gt; invalid_arg "Fair.Queue.pop")
+end
+
+(* [turns] lists the callers with waiting jobs, in the order they will be
+   served. Each caller appears in it at most once. *)
+type 'a t = { queues : 'a Queue.t Callers.t; turns : string list; length : int }
+
+let empty = { queues = Callers.empty; turns = []; length = 0 }
+
+let push caller job t =
+  let waiting = Option.value ~default:Queue.empty (Callers.find_opt caller t.queues) in
+  let turns = if Queue.is_empty waiting then t.turns @ [ caller ] else t.turns in
+  { queues = Callers.add caller (Queue.push job waiting) t.queues; turns; length = t.length + 1 }
+
+let pop t =
+  match t.turns with
+  | [] -&gt; None
+  | caller :: rest -&gt;
+      let job, waiting = Queue.pop (Callers.find caller t.queues) in
+      let turns = if Queue.is_empty waiting then rest else rest @ [ caller ] in
+      Some (job, { queues = Callers.add caller waiting t.queues; turns; length = t.length - 1 })
+
+let length t = t.length
+</code></pre>
+<p>When <code>pop</code> serves a caller who still has work waiting, that caller goes to the back of the rotation. The test pushes three jobs for <code>ana</code>, then one for <code>ci</code>, another for <code>ana</code> and one for <code>ops</code>, and checks that they come out as <code>ana</code>, <code>ci</code>, <code>ops</code>, and then the rest of <code>ana</code>’s. A caller with a thousand waiting requests therefore delays everybody else by at most one request each round.</p>
+<p>Fairness by caller only goes as far as the identities do. If one person can get as many tokens as they like, under different names, round-robin gives them as many turns as they have names. Fair sharing depends on the authentication from Chapter 29, as the per-caller bucket does.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>A proxy in front of the service</strong>, such as NGINX with its <code>limit_req</code> module or Envoy’s rate limit filter, applies limits by address or header before a request reaches the program.</li>
+<li><strong>A shared store</strong> such as Redis or Valkey holds counters that every replica of a service can see. The generic cell rate algorithm (GCRA) is a common way to run a token bucket there with one value per caller. Chapter 31 keeps shared counters in Postgres for the same reason.</li>
+<li><strong>A hosted API gateway</strong> from a cloud provider offers limits and quotas per API key as configuration.</li>
+<li><strong>Fair queuing</strong> is usually built into the server or the proxy rather than added as a library, which is why we wrote the small rotation above.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The server reads a mode from its command line. In mode <code>none</code> it behaves as before. In mode <code>bucket</code> it gives each caller a bucket with a rate of 100 requests a second and a burst of 20, and answers 429 when the bucket is empty. In mode <code>fair</code> it refuses nothing and serves waiting requests in rotation. The module <code>ch30/bin/admit.ml</code> holds the small amount of state these modes need, in references that only the server’s single Lwt event loop touches, so no two pieces of code can change them at the same moment.</p>
+<p class="source-path">Source excerpt: <code>ch30/bin/admit.ml</code></p>
+
+<pre><code class="language-ocaml">(* Wait for one of the slots. [key] decides whose turn comes next. *)
+let acquire key =
+  if !free &gt; 0 then (
+    decr free;
+    Lwt.return_unit)
+  else
+    let promise, resolver = Lwt.wait () in
+    waiting := Fair.push key resolver !waiting;
+    promise
+
+let release () =
+  match Fair.pop !waiting with
+  | Some (resolver, rest) -&gt;
+      waiting := rest;
+      Lwt.wakeup_later resolver ()
+  | None -&gt; incr free
+
+let within key work =
+  Lwt.bind (acquire key) (fun () -&gt;
+      Lwt.finalize work (fun () -&gt;
+          release ();
+          Lwt.return_unit))
+
+(* [make mode] returns a function that takes the caller and says whether
+   their request may queue for a slot, or how long they should wait. *)
+let make mode subject =
+  match mode with
+  | "none" -&gt; Ok (within "everyone")
+  | "fair" -&gt; Ok (within subject)
+  | "bucket" -&gt;
+      let next, decision = Limiter.check rule ~now:(Unix.gettimeofday ()) subject !buckets in
+      buckets := next;
+      Result.map (fun () -&gt; within "everyone") decision
+  | other -&gt; invalid_arg ("unknown mode " ^ other)
+</code></pre>
+<p>The four slots are shared by every mode. Mode <code>none</code> puts every waiting request in one queue called <code>everyone</code>, which makes <code>Fair</code> behave like an ordinary first-come, first-served line. Mode <code>fair</code> uses the caller’s subject as the queue’s key, and that is the only difference between them. The server checks the token, asks <code>admit</code> whether the caller may proceed, and then either answers 429 or does the work inside a slot.</p>
+<p class="source-path">Source excerpt: <code>ch30/bin/server.ml</code></p>
+
+<pre><code class="language-ocaml">  let call request =
+    match Board_api.Handle.caller ~secret ~now:(Edge.now ()) (Dream.header request "Authorization") with
+    | Error response -&gt; json response.status response.body
+    | Ok who -&gt; (
+        match admit who.subject with
+        | Error wait -&gt;
+            Dream.json ~status:`Too_Many_Requests
+              ~headers:[ ("Retry-After", string_of_int (int_of_float (Float.ceil wait))) ]
+              {|{"error":"too many requests"}|}
+        | Ok enter -&gt; enter (fun () -&gt; serve secret request))
+  in
+</code></pre>
+<p>These are the medians of three five-second runs of each mode, with the same load as before.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Mode</th><th><code>ana</code>’s answers</th><th><code>ana</code> accepted</th><th><code>ci</code> requests</th><th><code>ci</code> p50</th><th><code>ci</code> p95</th></tr>
+</thead>
+<tbody>
+<tr><td>none</td><td>2,965</td><td>2,965</td><td>24</td><td>112.1 ms</td><td>117.6 ms</td></tr>
+<tr><td>bucket</td><td>100,655</td><td>520</td><td>45</td><td>5.3 ms</td><td>18.9 ms</td></tr>
+<tr><td>fair</td><td>2,922</td><td>2,922</td><td>43</td><td>12.5 ms</td><td>15.0 ms</td></tr>
+</tbody>
+</table>
+</div>
+<p>Both fixes rescue the dashboard, in different ways. With buckets, <code>ana</code> gets 520 requests through in five seconds, which is the burst of 20 plus 100 a second, and the dashboard’s typical wait drops from 112 to about 5 milliseconds. <code>ana</code>’s agent ignored the <code>Retry-After</code> header and kept asking, so it received over 100,000 refusals. Each refusal is cheap, but it is not free, and a client that ignores 429s makes the server spend time saying no. With fair sharing, <code>ana</code> loses nothing and still gets about 2,900 answers, while the dashboard waits about 12 milliseconds, roughly the time for the slots to free up once. Which answer is right depends on whether the extra requests are work that should be done or noise that should be stopped, and many servers use both.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The buckets live in the memory of one server process. Suppose the board service becomes popular and we run two copies of the server behind a load balancer, which is the usual first step when one machine is not enough. Each copy keeps its own map of buckets and knows nothing about the other. We ran two copies in <code>bucket</code> mode, on ports 8030 and 8031, and sent <code>ana</code>’s load to both at once, 32 connections to each.</p>
+<pre><code class="language-text">replica 8030: 66018 requests (200: 520, 429: 65498), ok in ms: p50 7.4, p95 83.1, max 192.3
+replica 8031: 65537 requests (200: 520, 429: 65017), ok in ms: p50 7.4, p95 78.0, max 195.3
+</code></pre>
+<p>Each copy let <code>ana</code> have its full allowance, so together they accepted 1,040 requests in five seconds, twice the limit we meant to set. The median of three runs was the same 1,040. With ten copies the limit would be ten times too high. The rule in <code>Bucket</code> is correct, and the problem is where its state is kept. A limit that has to hold across many processes needs state that all of them share, such as counters in a database, and Chapter 31 moves state of that kind into Postgres.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>A caller on the network sees a 429 without knowing anything about our buckets. The <code>Retry-After</code> header is the whole contract, so it should be accurate, and the documentation of an interface should say what the limits are, so that clients can be written to stay inside them. Many public interfaces also send headers that say how many requests remain in the current window, which lets a client slow down before it is refused.</p>
+<p>Clients far away also retry, and a crowd of clients that were all refused at the same moment and all told to wait one second will all come back at the same moment. Chapter 32 adds randomness to retries to spread them out.</p>
+<p>Finally, a limit can be enforced at more than one layer. A proxy or gateway in front of the servers can apply coarse limits per network address before a request reaches any OCaml code, which protects against floods from callers without tokens. Limits per caller, by subject and scope, need the authentication that only the service itself performs, so they usually live in the service, as ours do. Chapter 39 looks at what runs in front of a service.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Limit each caller separately, after you know who they are and before you do their work. Write limits as pure functions of their state and the time, refuse with a status and a time to retry, and choose between refusing excess work and serving callers in turn according to whether that work should be done at all.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>BotBoard has no server to protect, so it has no rate limits. Every agent writes to the board through Git, and contention between agents shows up as refused ref updates, which Chapter 34 retries with backoff.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>Universal Functions uses concurrency limits and no token buckets. <code>runtime/limits.ml</code> defines <code>type gate = { capacity : int; mutable active : int }</code>, with gates for requests (32), streams (4), blocking work (4) and pulls (4), and a comment that says “Only the main Lwt loop owns these counters”.</li>
+<li>The same file states its policy in a comment, “Never queue behind a full pool”. <code>acquire</code> raises <code>Busy</code> when a gate is full, and <code>runtime/main.ml</code> turns that into <code>error 503 "Server busy"</code>. This is the refuse-at-once choice from this chapter, applied to concurrency.</li>
+<li><code>runtime/pool.ml</code> defines named pools, each with its own gate, timeout and maximum input size (<code>type t = { name : string; gate : Limits.gate; timeout : int; max_input_bytes : int }</code>), so functions placed in a slow pool cannot use up the slots of another.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Change <code>load.ml</code> so that it honours <code>Retry-After</code>, sleeping for the given number of seconds after a 429, and rerun the <code>bucket</code> experiment. How many requests does <code>ana</code> send now, and does the number of accepted requests change?</li>
+<li>Give the <code>ci</code> dashboard a larger rate than <code>ana</code> by choosing the rule from the principal’s scopes. Where should the table of rules live, and should <code>Limiter</code> know about scopes?</li>
+<li>Add a mode <code>both</code> that gives each caller a bucket and also serves the queues in rotation. Predict the dashboard’s latency before you run it.</li>
+<li>Make the server refuse with 503 when more than 16 requests are waiting for a slot, in every mode. Run <code>none</code> again and compare the dashboard’s latency and the number of refusals.</li>
+<li>Run two copies of the server in <code>bucket</code> mode and write down how many of <code>ana</code>’s requests are accepted. Then stop one copy halfway through the run, as a crash would, and start it again. The restarted copy has forgotten every bucket, so <code>ana</code> immediately gets a fresh burst on it. Chapter 31 keeps state like this in Postgres, where every copy of a server sees the same counters and a restart forgets nothing.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch29-auth.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch31-durable-state.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch29-auth.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch31-durable-state.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

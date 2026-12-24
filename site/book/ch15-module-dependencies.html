@@ -1,0 +1,466 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Deciding which modules depend on which - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-15-deciding-which-modules-depend-on-which"><a class="header" href="#chapter-15-deciding-which-modules-depend-on-which"><span class="chapter-number">Chapter 15</span> Deciding which modules depend on which</a></h1>
+<p class="companion-path">Companion programs: <code>ch15/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>At the end of Chapter 14 the board program could keep its cards in a file or in memory, and it chose between the two stores with a flag on the command line. The store knew how to load a board and save it, and the rules for changing a board lived in <code>Step</code>. Each part made sense on its own. The trouble started when we wanted them to work together, because the store wanted to call <code>step</code> to apply a command, and <code>step</code> wanted to save the board through the store after every change.</p>
+<p>Suppose we let both of those wishes come true. The store’s module would mention <code>Step</code>, and <code>Step</code> would mention the store’s module. Many languages would accept that and sort it out at run time. OCaml refuses, and this chapter is about why that refusal helps, how to arrange modules so that it never comes up, and how to let the build check the arrangement for us.</p>
+<h2 id="why-ocaml-refuses-a-cycle-between-modules"><a class="header" href="#why-ocaml-refuses-a-cycle-between-modules">Why OCaml refuses a cycle between modules</a></h2>
+<p>OCaml compiles a module only after it has compiled every module that the first one uses, because it needs their types to check the new code. That rule gives the modules of a program an order. If <code>A</code> uses <code>B</code>, then <code>B</code> comes first. If <code>B</code> also uses <code>A</code>, there is no order that works, and the compiler stops. The same rule applies to whole libraries.</p>
+<p>To see this, we put the board back into a single library, as it was in Chapter 14, and gave <code>File_store</code> a function that loads the board, applies a command and saves the result.</p>
+<pre><code class="language-ocaml">let apply ~now command =
+  match Step.step ~now (load ()) command with
+  | Ok board -&gt; save board; Ok ()
+  | Error e -&gt; Error e
+</code></pre>
+<p>That builds, because <code>File_store</code> uses <code>Step</code> and nothing uses <code>File_store</code>. Then we added a function to <code>step.ml</code> that saves after each successful step.</p>
+<pre><code class="language-ocaml">let step_and_save ~now board command =
+  let* board = step ~now board command in
+  File_store.save board;
+  Ok board
+</code></pre>
+<p>Dune refused to build the library.</p>
+<pre><code class="language-text">Error: dependency cycle between modules in _build/default/lib:
+   Step
+-&gt; File_store
+-&gt; Step
+-&gt; required by _build/default/lib/board.a
+-&gt; required by alias lib/all
+-&gt; required by alias default
+</code></pre>
+<p>The error lists the cycle in order. <code>Step</code> needs <code>File_store</code>, which needs <code>Step</code> again. The lines starting “required by” say what dune was trying to build when it found the cycle, and they can be ignored here.</p>
+<p>A cycle like this is more than a technical problem. It means that neither module can be understood, changed or tested without the other, so they have stopped being two modules in any useful sense. The compiler’s refusal forces a decision about which of the two is more basic.</p>
+<h2 id="breaking-a-cycle-by-passing-the-dependency-in"><a class="header" href="#breaking-a-cycle-by-passing-the-dependency-in">Breaking a cycle by passing the dependency in</a></h2>
+<p>When two modules seem to need each other, the usual way out is to make one of them receive the other as an argument. The module that receives the argument no longer names the other module, so the dependency in the source code points one way only. Chapter 10 used the same idea for the time. <code>step</code> takes <code>~now</code> as an argument instead of reading the clock, so it does not depend on a clock module.</p>
+<p>In our board, the decisions in <code>Step</code> are the more basic part. They should stay pure, and they should not know that boards are ever saved. So <code>Step</code> loses <code>step_and_save</code>, and the job of loading, stepping and saving goes into a new module, <code>Run</code>, which takes the store as a first-class module, the technique from Chapter 14.</p>
+<p class="source-path">Source: <code>ch15/store/store.ml</code></p>
+
+<pre><code class="language-ocaml">(** Anything that can load a board and save a new one. *)
+module type S = sig
+  val load : unit -&gt; Board_core.Card.t list
+  val save : Board_core.Card.t list -&gt; unit
+end
+</code></pre>
+<p class="source-path">Source: <code>ch15/store/run.ml</code></p>
+
+<pre><code class="language-ocaml">(** Load the board from a store, apply one command, and save the result. *)
+let command (module S : Store.S) ~now command =
+  match Board_core.Step.step ~now (S.load ()) command with
+  | Ok board -&gt;
+      S.save board;
+      Ok ()
+  | Error e -&gt; Error e
+</code></pre>
+<p><code>Run</code> depends on <code>Step</code> and on the signature <code>Store.S</code>. It does not depend on <code>File_store</code> or <code>Memory_store</code> at all. Any module with a <code>load</code> and a <code>save</code> of the right types can be passed in, and the caller decides which one.</p>
+<h2 id="arranging-modules-in-layers"><a class="header" href="#arranging-modules-in-layers">Arranging modules in layers</a></h2>
+<p>A common way to keep dependencies under control is to arrange modules in <em>layers</em>. Each layer may use the layers below it and never the layers above. The layers are a design decision, and the right ones depend on the program, but one arrangement suits a great many programs. At the bottom sits a core of types and decisions that performs no input or output. Above it sit adapters that talk to the outside world, such as files, databases or networks. At the top sits the edge, which reads the command line and turns results into output and exit codes.</p>
+<p>For our board we have chosen three layers.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Layer</th><th>Modules</th><th>May use</th></tr>
+</thead>
+<tbody>
+<tr><td>Core</td><td><code>Card</code>, <code>Lease</code>, <code>Command</code>, <code>Step</code></td><td>the standard library only</td></tr>
+<tr><td>Store</td><td><code>Store</code>, <code>Codec</code>, <code>File_store</code>, <code>Memory_store</code>, <code>Run</code></td><td>the core and Yojson</td></tr>
+<tr><td>Edge</td><td><code>bb</code></td><td>the core, the store and Unix</td></tr>
+</tbody>
+</table>
+</div>
+<p>The core is the part that changes least often and matters most, so it is the part we most want to test without files, clocks or a terminal. Putting it at the bottom means that nothing it contains can reach for those things, at least not through another module of ours.</p>
+<h2 id="letting-dune-enforce-the-direction"><a class="header" href="#letting-dune-enforce-the-direction">Letting dune enforce the direction</a></h2>
+<p>A table in a document is easy to ignore. If each layer is its own dune library, the build checks the table for us, because a module can only use a library that its own library lists in <code>(libraries ...)</code>. The project for this chapter is laid out like this.</p>
+<pre><code class="language-text">ch15/
+├── dune-project
+├── core/      library board_core
+├── store/     library board_store
+├── bin/       executable bb
+└── test/
+</code></pre>
+<p>Each directory’s <code>dune</code> file names its library and the libraries it may use.</p>
+<pre><code class="language-text">; core/dune
+(library
+ (name board_core))
+
+; store/dune
+(library
+ (name board_store)
+ (libraries board_core yojson))
+
+; bin/dune
+(executable
+ (name bb)
+ (libraries board_core board_store unix))
+</code></pre>
+<p>The core lists no libraries at all. To see what that buys us, we tried once more to save from inside <code>step.ml</code>, this time by calling <code>Board_store.File_store.save</code>.</p>
+<pre><code class="language-text">File "core/step.ml", line 53, characters 2-13:
+Error: Unbound module Board_store
+</code></pre>
+<p>Inside the core, the store library does not exist. Someone determined to get past this could add <code>board_store</code> to the core’s <code>(libraries ...)</code> field, which would make the two libraries depend on each other. Dune rejects that as well, and names the libraries involved.</p>
+<pre><code class="language-text">Error: Dependency cycle between:
+   library "board_store" in _build/default/store
+-&gt; library "board_core" in _build/default/core
+-&gt; library "board_store" in _build/default/store
+-&gt; required by alias default
+</code></pre>
+<p>The core can now only change in ways that keep it at the bottom, and anyone who tries otherwise gets an error that says which rule they broke.</p>
+<h2 id="choosing-what-a-library-shows-to-other-libraries"><a class="header" href="#choosing-what-a-library-shows-to-other-libraries">Choosing what a library shows to other libraries</a></h2>
+<p>A dune library usually exposes all of its modules under the library’s name, so the edge could write <code>Board_store.Codec.to_json</code> and depend on the details of our JSON format. We would rather the edge only used <code>Store</code>, the two stores and <code>Run</code>. If a library contains a module with the same name as the library, dune uses that file as the library’s main module, and other libraries see only what it lists.</p>
+<p class="source-path">Source: <code>ch15/store/board_store.ml</code></p>
+
+<pre><code class="language-ocaml">(* The modules other libraries may use. Codec stays inside. *)
+module Store = Store
+module File_store = File_store
+module Memory_store = Memory_store
+module Run = Run
+</code></pre>
+<p>With that file in place, a use of <code>Board_store.Codec</code> from the edge fails to build.</p>
+<pre><code class="language-text">File "bin/bb.ml", line 45, characters 8-25:
+Error: Unbound module Board_store.Codec
+</code></pre>
+<p>This is a strong hint, but it is not a wall. Dune compiles each module of the library under a longer internal name, and <code>Board_store__Codec.to_json</code> still builds from the edge. The double underscore makes such a use easy to spot in review. Dune also has a <code>(private_modules ...)</code> field for libraries, but in our tests with dune 3.25 it did not stop another library in the same project from using the module, so we rely on the main module here.</p>
+<h2 id="looking-at-the-dependency-graph"><a class="header" href="#looking-at-the-dependency-graph">Looking at the dependency graph</a></h2>
+<p>The compiler’s tool <code>ocamldep</code> lists the modules each file refers to. Run from <code>ch15/</code>, it shows the whole graph in a few lines.</p>
+<pre><code class="language-text">$ ocamldep -modules core/*.ml store/*.ml
+core/card.ml: Lease
+core/command.ml:
+core/lease.ml:
+core/step.ml: Card Command Lease List Result
+store/codec.ml: Board_core Card Lease List Yojson
+store/file_store.ml: Codec Yojson
+store/memory_store.ml: Board_core
+store/run.ml: Board_core Store
+store/store.ml: Board_core
+</code></pre>
+<p>Each line names a file and then every module name it mentions, including standard library modules such as <code>List</code>. The core files mention only each other and the standard library. <code>codec.ml</code> mentions <code>Card</code> and <code>Lease</code> without the <code>Board_core.</code> prefix because it starts with <code>open Board_core</code>. A good habit when reviewing a change is to look at this list for the files that changed, and to ask whether each new name points down the layers.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>ocamldep</strong> comes with the compiler and lists the modules each file mentions, as above.</li>
+<li><strong>codept</strong> is an alternative dependency analyser that understands more of the module system, and with <code>-dot</code> it writes the graph in the Graphviz format, ready to draw.</li>
+<li><strong>dune</strong> itself enforces the direction between libraries, as the earlier section showed, which turns a wrong arrow into a build error instead of a review comment.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The modules of the core are the ones from earlier chapters with their interfaces, now in their own library. The store library holds the JSON codec, the two stores and <code>Run</code>. The edge uses <code>Run</code> with the file store for every command, and loads the board directly to show it.</p>
+<p class="source-path">Source excerpt: <code>ch15/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">let () =
+  let now = int_of_float (Unix.time ()) in
+  let store = (module Board_store.File_store : Board_store.Store.S) in
+  match List.tl (Array.to_list Sys.argv) with
+  | [ "show" ] -&gt;
+      let module S = (val store) in
+      List.iter (show ~now) (S.load ())
+  | args -&gt; (
+      match Board_store.Run.command store ~now (command args) with
+      | Ok () -&gt; ()
+      | Error e -&gt;
+          prerr_endline ("bb: " ^ explain e);
+          exit 3)
+</code></pre>
+<p>From the outside nothing has changed, which is what we want from a change of structure.</p>
+<pre><code class="language-text">$ bb show
+c1  split-core  open
+c2  split-cli   open
+c3  docs        done
+c4  jobs-table  blocked (waiting for Postgres)
+$ bb claim c1 ana 60
+$ bb claim c1 bo 60
+bb: ana holds this card until 1797712097
+$ bb show
+c1  split-core  doing (ana, 60s left)
+...
+</code></pre>
+<p>The layers show up in the tests. <code>test/replay.ml</code> is Chapter 10’s table of commands, and its <code>dune</code> stanza lists only <code>board_core</code>, so the rules are tested without the store library being linked in at all. A second test runs two claims through <code>Run</code> with the memory store, which checks the store layer without touching a file.</p>
+<pre><code class="language-text">$ dune test --force
+8 cases, 0 failed
+run with a memory store: ok
+</code></pre>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Layers settle which way dependencies point. They say nothing about two people changing the same layer at the same time. Suppose two agents work on our board on separate Git branches. <code>ana</code> adds a <code>Block</code> command to <code>core/command.ml</code> and its interface, and teaches <code>step</code> to handle it. <code>bo</code> adds a module <code>store/journal.ml</code> that describes each command in a line of text, for a history of the board.</p>
+<pre><code class="language-ocaml">let describe : Board_core.Command.t -&gt; string = function
+  | Claim { card; agent; seconds } -&gt; Printf.sprintf "%s claims %s for %ds" agent card seconds
+  | Renew { card; agent } -&gt; Printf.sprintf "%s renews %s" agent card
+  | Release { card; agent } -&gt; Printf.sprintf "%s releases %s" agent card
+  | Finish { card; agent } -&gt; Printf.sprintf "%s finishes %s" agent card
+</code></pre>
+<p>Each branch built cleanly on its own. Both dependencies point the right way, since <code>ana</code> changed the core and <code>bo</code> added a store module that uses it. Git merged the two branches without a conflict, because they changed different files. Then the merged code failed to build.</p>
+<pre><code class="language-text">File "store/journal.ml", lines 2-6, characters 48-72:
+Error (warning 8 [partial-match]): this pattern-matching is not exhaustive.
+  Here is an example of a case that is not matched: Block _
+</code></pre>
+<p>Nothing went wrong in either branch. The problem lies between them. <code>bo</code> wrote a consumer of <code>Command.t</code> against the interface as it stood, while <code>ana</code> was changing that interface. The compiler found the problem here because the match had no wildcard, as Chapter 6 advised, but it found it only after the merge, and in a file that <code>ana</code> never looked at. Chapter 16 asks who should decide on a change to an interface that other people depend on.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>Services depend on each other in the same way that modules do, but no compiler checks the direction. If one service calls a second, and the second calls back into the first while handling the request, the cycle shows up at run time instead. Each request ties up a worker in both services, so under load both can run out of workers while waiting for each other. Deployment suffers too, because neither service can be started or upgraded safely without the other.</p>
+<p>The remedies carry over from this chapter. Decide which service is more basic, and let calls go only towards it. When the more basic service needs to tell the other one something, it can publish an event or write to a queue that the other reads, which plays the part that passing a module as an argument played for <code>Run</code>. Libraries also have an advantage that services lack. When <code>ana</code> changed <code>Command.t</code>, every consumer was rebuilt against the new type. A service’s consumers keep running the old code until someone redeploys them, which Chapter 38 takes up.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Decide which way dependencies point before the code grows, and keep the decisions in a core that depends on nothing that performs effects. When two modules seem to need each other, pass one into the other as an argument. Make each layer its own library, so that the build refuses a dependency that points the wrong way.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>lib/readme.md</code> gives a dependency and responsibility map. <code>lib/protocol/</code> owns “Typed records, invariants, transition decisions and typed errors” and must not own “IO, current clock, CLI text, project prompts”, and <code>bin/</code> owns “Arguments, output, exit status” but not “Business rules”.</li>
+<li>The same file states the direction: “Dependencies point from CLI to client, and from client to protocol and effect adapters”, and “The pure protocol imports no effect adapter.” No file in <code>lib/protocol/</code> uses <code>Unix</code>.</li>
+<li>BotBoard builds all of <code>lib/</code> as one dune library with <code>(include_subdirs unqualified)</code>, so dune does not enforce that direction. The written map and review keep it.</li>
+<li>The Studio runner in <code>bin/studio/runner/dune</code> is a separate library that lists <code>(private_modules board check)</code>.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>runtime/dune</code> builds the syntax extension as its own library, <code>ppx_uf</code>, which uses only <code>ppxlib</code>. The server executable takes every other module in the directory with <code>(modules (:standard \ ppx_uf ppx_types ppx_workflow))</code>. The extension runs while the program is being compiled, so it cannot depend on the code it helps to compile.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Run <code>ocamldep -modules bin/*.ml</code> and add the edge to the graph. Which libraries does it name, and does each one point down the layers?</li>
+<li>Move <code>codec.ml</code> into <code>core/</code> and build. Read the error, and explain why the codec belongs in the store layer and not the core.</li>
+<li>Write a function <code>logged : (module Store.S) -&gt; (module Store.S)</code> that returns a store which prints a line each time it saves, and use it in the edge. Which layer should it live in?</li>
+<li>Remove <code>board_store.ml</code> from <code>store/</code> and use <code>Board_store.Codec</code> from <code>bb.ml</code>. Then put the file back. What did the edge learn about that it should not have?</li>
+<li>Repeat the experiment from “Where the simple version fails” in a Git repository of your own, with two branches that each build cleanly and a merge that does not. Then add a second consumer of <code>Command.t</code> that uses a wildcard, and check whether the merged build notices it. Chapter 16 looks at how to agree such changes before anyone writes the code.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch14-first-class-modules.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch16-interface-owners.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch14-first-class-modules.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch16-interface-owners.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

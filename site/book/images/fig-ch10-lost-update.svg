@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-size="14" fill="#2a2520">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a2520"/></marker><marker id="arrow-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a4a1f"/></marker></defs>
+<text x="20" y="75" font-size="14" text-anchor="start" fill="#9a4a1f" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">ana</text>
+<text x="20" y="235" font-size="14" text-anchor="start" fill="#2f6b5e" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">bo</text>
+<text x="20" y="155" font-size="14" text-anchor="start" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">file</text>
+<line x1="70" y1="70" x2="760" y2="70" stroke="#d9ccb6" stroke-width="1.4"/>
+<line x1="70" y1="230" x2="760" y2="230" stroke="#d9ccb6" stroke-width="1.4"/>
+<rect x="70" y="132" width="690" height="36" rx="8" fill="#efe4d2" stroke="#d9ccb6" stroke-width="1.4"/>
+<text x="160" y="155" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">c1 open, c2 open</text>
+<text x="510" y="155" font-size="12" text-anchor="middle" fill="#8a8174" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">c1 doing ana</text>
+<text x="670" y="155" font-size="12" text-anchor="middle" fill="#9a4a1f" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">c1 open, c2 doing bo</text>
+<line x1="580" y1="132" x2="580" y2="168" stroke="#d9ccb6" stroke-width="1.4"/>
+<line x1="440" y1="132" x2="440" y2="168" stroke="#d9ccb6" stroke-width="1.4"/>
+<line x1="150" y1="130" x2="150" y2="84" stroke="#9a4a1f" stroke-width="1.4" marker-end="url(#arrow-rust)"/>
+<text x="158" y="60" font-size="12" text-anchor="start" fill="#9a4a1f" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">read</text>
+<rect x="200" y="56" width="150" height="28" rx="8" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="275" y="75" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">step: claim c1</text>
+<line x1="470" y1="84" x2="470" y2="130" stroke="#9a4a1f" stroke-width="1.4" marker-end="url(#arrow-rust)"/>
+<text x="478" y="60" font-size="12" text-anchor="start" fill="#9a4a1f" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">write whole board</text>
+<line x1="175" y1="170" x2="175" y2="216" stroke="#2f6b5e" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="183" y="260" font-size="12" text-anchor="start" fill="#2f6b5e" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">read (same old board)</text>
+<rect x="260" y="216" width="150" height="28" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="335" y="235" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">step: claim c2</text>
+<line x1="605" y1="216" x2="605" y2="170" stroke="#2f6b5e" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="613" y="260" font-size="12" text-anchor="start" fill="#2f6b5e" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">write whole board</text>
+<text x="410" y="300" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">bo's write was computed from a board without ana's claim, so it replaces it.</text>
+<text x="740" y="40" font-size="12" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">time</text>
+<line x1="690" y1="45" x2="750" y2="45" stroke="#6f675b" stroke-width="1.4" marker-end="url(#arrow)"/>
+</svg>

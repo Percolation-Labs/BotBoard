@@ -1,0 +1,635 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>First-class modules and plugins - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-14-first-class-modules-and-plugins"><a class="header" href="#chapter-14-first-class-modules-and-plugins"><span class="chapter-number">Chapter 14</span> First-class modules and plugins</a></h1>
+<p class="companion-path">Companion programs: <code>ch14/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Chapter 13 ended with a table that OCaml refused to build. We wanted to choose where the board is kept from a flag on the command line, and the natural way to write that is a list that pairs each flag with a store. The stores were modules, though, and a module is not a value. It cannot go in a list, be passed to a function or be returned from one, so the only way to choose a store at run time was a separate branch for every store, each applying the program’s functor again.</p>
+<p>Suppose we also want a set of checks that look over the whole board and report problems, such as two cards with the same id. Each check is small and separate, and new ones will be written over time, perhaps by different people. Each check is also naturally a module, with a name and a function, matching one shared signature. We would like to keep the checks in a list and run them all.</p>
+<p>OCaml has a way to turn a module into an ordinary value, and back again. A module that has been packed into a value is called a <em>first-class module</em>. This chapter shows how to pack and unpack them, how to build a new module while the program runs, and how a list of first-class modules works as a simple system of plugins.</p>
+<h2 id="choosing-at-run-time-without-first-class-modules"><a class="header" href="#choosing-at-run-time-without-first-class-modules">Choosing at run time without first-class modules</a></h2>
+<p>Leave the board aside for a moment and take a program that writes log lines to one of several places, chosen by a flag. There are two common ways to write this in OCaml with what we already know.</p>
+<p>The first is a variant with one constructor for each place, and a <code>match</code> in every function that has to behave differently.</p>
+<pre><code class="language-ocaml"># type sink = Screen | Memory of Buffer.t;;
+type sink = Screen | Memory of Buffer.t
+# let name = function Screen -&gt; "screen" | Memory _ -&gt; "memory";;
+val name : sink -&gt; string = &lt;fun&gt;
+# let write sink line =
+    match sink with
+    | Screen -&gt; print_endline line
+    | Memory b -&gt; Buffer.add_string b (line ^ "\n");;
+val write : sink -&gt; string -&gt; unit = &lt;fun&gt;
+</code></pre>
+<p>This works well when the set of places is small and fixed, and the compiler helps when it grows. Add a constructor and every <code>match</code> that does not handle it is reported, here for <code>name</code>.</p>
+<pre><code class="language-ocaml"># type sink = Screen | Memory of Buffer.t | Nowhere;;
+type sink = Screen | Memory of Buffer.t | Nowhere
+# let name = function Screen -&gt; "screen" | Memory _ -&gt; "memory";;
+Warning 8 [partial-match]: this pattern-matching is not exhaustive.
+  Here is an example of a case that is not matched: Nowhere
+val name : sink -&gt; string = &lt;fun&gt;
+</code></pre>
+<p>The cost is where the code has to live. Each new place means editing the type and every function that matches on it, all inside the module that owns the variant. Someone who wants to add a place without changing that module cannot do it.</p>
+<p>The second way is a record of functions, with one field for each operation. Each place becomes a value that carries its own behaviour, so new places can be written anywhere, and they fit in a list.</p>
+<pre><code class="language-ocaml"># type sink = { name : string; write : string -&gt; unit; lines : unit -&gt; int };;
+type sink = { name : string; write : string -&gt; unit; lines : unit -&gt; int; }
+# let memory () =
+    let b = Buffer.create 64 and n = ref 0 in
+    { name = "memory"; write = (fun l -&gt; Buffer.add_string b l; incr n); lines = (fun () -&gt; !n) };;
+val memory : unit -&gt; sink = &lt;fun&gt;
+# let nowhere = { name = "nowhere"; write = ignore; lines = (fun () -&gt; 0) };;
+val nowhere : sink = {name = "nowhere"; write = &lt;fun&gt;; lines = &lt;fun&gt;}
+# let sinks = [ ("memory", memory ()); ("nowhere", nowhere) ];;
+val sinks : (string * sink) list =
+  [("memory", {name = "memory"; write = &lt;fun&gt;; lines = &lt;fun&gt;});
+   ("nowhere", {name = "nowhere"; write = &lt;fun&gt;; lines = &lt;fun&gt;})]
+# let s = List.assoc "memory" sinks in s.write "a"; s.write "b"; s.lines ();;
+- : int = 2
+</code></pre>
+<p>Records go a long way, and this chapter ends up recommending them for cases like this one. They run into trouble when each implementation wants a type of its own. Suppose a sink keeps its state as a value instead of hiding it in a reference, with a starting state <code>init</code> and a <code>write</code> that returns the next state. One sink only counts lines, so its state is an <code>int</code>, and another keeps them, so its state is a <code>string list</code>. The record needs a type parameter for the state, and then sinks with different states have different types.</p>
+<pre><code class="language-ocaml"># type 's sink = { name : string; init : 's; write : 's -&gt; string -&gt; 's; lines : 's -&gt; int };;
+...
+# let counting = { name = "counting"; init = 0; write = (fun n _ -&gt; n + 1); lines = (fun n -&gt; n) };;
+val counting : int sink =
+  {name = "counting"; init = 0; write = &lt;fun&gt;; lines = &lt;fun&gt;}
+# let keeping = { name = "keeping"; init = []; write = (fun l s -&gt; s :: l); lines = List.length };;
+val keeping : string list sink =
+  {name = "keeping"; init = []; write = &lt;fun&gt;; lines = &lt;fun&gt;}
+# let sinks = [ counting; keeping ];;
+Error: The value keeping has type string list sink
+       but an expression was expected of type int sink
+       Type string list is not compatible with type int
+</code></pre>
+<p>A list holds values of one type, and the state type has leaked into the type of every sink. We want each sink to have a state type of its own that the rest of the program never needs to name. A module with an abstract type does exactly that, as Chapter 12 showed, but in Chapter 13 a module could not be put in a list or chosen while the program runs.</p>
+<div class="definition">
+<p class="definition-label">Definition: static and dynamic dispatch</p>
+
+<p>Dispatch is the choice of which code runs for an operation. It is static when the choice is fixed when the program is compiled, as with a direct call or a functor application, and dynamic when it is made while the program runs, from a value such as a flag, a line in a configuration file or an entry in a table. Object-oriented languages make dynamic dispatch the usual way to call a method. OCaml offers it through records of closures, through objects, and through the first-class modules of this chapter.</p>
+</div>
+
+<p>The rest of this chapter shows how OCaml packs a module, types and all, into an ordinary value, and we come back to the sinks once we can.</p>
+<h2 id="turning-a-module-into-a-value"><a class="header" href="#turning-a-module-into-a-value">Turning a module into a value</a></h2>
+<p>To pack a module, you write <code>module</code>, the module’s name and the signature it should be seen through, all in brackets. The signature is required, because the value’s type has to say which signature the module will be used through, and a module can match many signatures.</p>
+<pre><code class="language-ocaml"># module type STORE = sig
+    val name : string
+    val load : unit -&gt; string list
+    val save : string list -&gt; unit
+  end;;
+module type STORE =
+  sig
+    val name : string
+    val load : unit -&gt; string list
+    val save : string list -&gt; unit
+  end
+# module File_store = struct
+    let name = "file"
+    let load () = [ "c1" ]
+    let save cards = Printf.printf "writing %d cards to board.json\n" (List.length cards)
+  end;;
+module File_store :
+  sig
+    val name : string
+    val load : unit -&gt; string list
+    val save : 'a list -&gt; unit
+  end
+# let store = (module File_store : STORE);;
+val store : (module STORE) = &lt;module&gt;
+</code></pre>
+<p>The type of <code>store</code> is written <code>(module STORE)</code>. It is an ordinary type, so values of it can go anywhere other values go, and the table that Chapter 13 could not build is now accepted.</p>
+<pre><code class="language-ocaml"># let stores = [ ("file", (module File_store : STORE)) ];;
+val stores : (string * (module STORE)) list = [("file", &lt;module&gt;)]
+</code></pre>
+<p>Notice that <code>File_store</code> on its own has a more general type for <code>save</code>, <code>'a list -&gt; unit</code>, because it never looks at the cards. Packing it as a <code>STORE</code> fixes that type to <code>string list -&gt; unit</code>, in the same way that a signature on a module does. A module that does not provide what the signature asks for cannot be packed at all.</p>
+<pre><code class="language-ocaml"># let wrong = (module String : STORE);;
+Error: Signature mismatch:
+       ...
+       The value name is required but not provided
+       The value load is required but not provided
+       The value save is required but not provided
+</code></pre>
+<h2 id="using-a-packed-module"><a class="header" href="#using-a-packed-module">Using a packed module</a></h2>
+<p>A packed module cannot be used with a dot, because it is a value and not a module. It has to be unpacked first. The shortest way is in a function’s parameter, where the pattern <code>(module S : STORE)</code> unpacks the argument and names the module <code>S</code> for the body of the function.</p>
+<pre><code class="language-ocaml"># let describe (module S : STORE) = S.name ^ " holding " ^ string_of_int (List.length (S.load ()));;
+val describe : (module STORE) -&gt; string = &lt;fun&gt;
+# describe store;;
+- : string = "file holding 1"
+</code></pre>
+<p>The other way is the expression <code>(val store : STORE)</code>, which turns the value back into a module and can be given a name with <code>let module</code>, inside any expression.</p>
+<pre><code class="language-ocaml"># let add id store =
+    let module S = (val store : STORE) in
+    S.save (id :: S.load ());;
+val add : string -&gt; (module STORE) -&gt; unit = &lt;fun&gt;
+# add "c2" store;;
+writing 2 cards to board.json
+- : unit = ()
+</code></pre>
+<p>Both forms are the same operation. The pattern is tidier when a function takes a module as an argument, and <code>let module</code> is useful when the packed module arrives some other way, such as from a lookup in a table.</p>
+<h2 id="building-a-module-while-the-program-runs"><a class="header" href="#building-a-module-while-the-program-runs">Building a module while the program runs</a></h2>
+<p>A module expression can appear inside a function, so a function can make a new module each time it is called and return it packed. The function below makes an in-memory store that starts from a given list of cards. Each call creates its own reference, so each store it returns has its own state.</p>
+<pre><code class="language-ocaml"># let memory initial =
+    (module struct
+      let name = "memory"
+      let cards = ref initial
+      let load () = !cards
+      let save new_cards = cards := new_cards
+    end : STORE);;
+val memory : string list -&gt; (module STORE) = &lt;fun&gt;
+# let m = memory [ "c1" ];;
+val m : (module STORE) = &lt;module&gt;
+# add "c2" m; add "c3" m; describe m;;
+- : string = "memory holding 3"
+# let other = memory [];;
+val other : (module STORE) = &lt;module&gt;
+# describe other;;
+- : string = "memory holding 0"
+</code></pre>
+<p>A functor could not have done this, since a functor is applied when the program is compiled and takes modules as its arguments. <code>memory</code> is applied while the program runs and takes an ordinary list. The module it returns has no name outside the function, which is fine, because callers only ever see it as a value of type <code>(module STORE)</code>.</p>
+<h2 id="modules-that-carry-a-type"><a class="header" href="#modules-that-carry-a-type">Modules that carry a type</a></h2>
+<p>The stores above have no types inside them. A module can also carry a type, as the key modules for <code>Map.Make</code> did in Chapter 13, and then a function that takes it as a value needs a way to talk about that type. The syntax <code>(type k)</code> introduces a <em>locally abstract type</em>, a type name that stands for whatever type the caller’s module provides.</p>
+<pre><code class="language-ocaml"># let count_with (type k) (module Key : Map.OrderedType with type t = k) (key : 'a -&gt; k) items =
+    let module Counts = Map.Make (Key) in
+    let bump = function None -&gt; Some 1 | Some n -&gt; Some (n + 1) in
+    List.fold_left (fun counts item -&gt; Counts.update (key item) bump counts) Counts.empty items
+    |&gt; Counts.bindings;;
+val count_with :
+  (module Map.OrderedType with type t = 'k) -&gt;
+  ('a -&gt; 'k) -&gt; 'a list -&gt; ('k * int) list = &lt;fun&gt;
+# count_with (module String) String.lowercase_ascii [ "ana"; "Ben"; "ANA" ];;
+- : (String.t * int) list = [("ana", 2); ("ben", 1)]
+# count_with (module Int) String.length [ "ana"; "Ben"; "cy" ];;
+- : (Int.t * int) list = [(2, 1); (3, 2)]
+</code></pre>
+<p>This is the counter from Chapter 13 written as a function, with the ordering passed in as a value. Inside the body, <code>Map.Make</code> is applied to the unpacked module, which is allowed because <code>let module</code> can apply a functor in the middle of an expression. The type <code>k</code> connects the key module with the key function, so the compiler can check that <code>String.length</code> returns the type that <code>Int</code> compares. When the caller’s module was passed as a value, <code>(module String)</code> needed no signature, because the type of <code>count_with</code> already says which signature to use.</p>
+<p>Without <code>(type k)</code>, the key type would be stuck inside the module and could not appear in the function’s type.</p>
+<pre><code class="language-ocaml"># let count_bad (module Key : Map.OrderedType) key items =
+    let module Counts = Map.Make (Key) in
+    Counts.bindings (List.fold_left (fun m x -&gt; Counts.add (key x) 1 m) Counts.empty items);;
+Error: This expression has type 'a but an expression was expected of type
+         Key.t
+       The type constructor Key.t would escape its scope
+</code></pre>
+<p>The message says that <code>Key.t</code> would <em>escape its scope</em>. The type exists only while the unpacked module does, so it cannot be the type of the key function that the caller passed in from outside. The locally abstract type gives the caller and the body a name they can share.</p>
+<h2 id="records-of-functions-or-first-class-modules"><a class="header" href="#records-of-functions-or-first-class-modules">Records of functions or first-class modules</a></h2>
+<p>We can now finish the sinks from the start of the chapter. The signature gives each sink an abstract state type <code>t</code>, and each module chooses what <code>t</code> is.</p>
+<pre><code class="language-ocaml"># module type SINK = sig
+    type t
+    val name : string
+    val init : t
+    val write : t -&gt; string -&gt; t
+    val lines : t -&gt; int
+  end;;
+...
+# module Counting = struct type t = int let name = "counting" let init = 0 let write n _ = n + 1 let lines n = n end;;
+...
+# module Keeping = struct type t = string list let name = "keeping" let init = [] let write l s = s :: l let lines = List.length end;;
+...
+# let sinks = [ (module Counting : SINK); (module Keeping : SINK) ];;
+val sinks : (module SINK) list = [&lt;module&gt;; &lt;module&gt;]
+# let feed (module S : SINK) input = S.lines (List.fold_left S.write S.init input);;
+val feed : (module SINK) -&gt; string list -&gt; int = &lt;fun&gt;
+# List.map (fun s -&gt; feed s [ "a"; "b"; "c" ]) sinks;;
+- : int list = [3; 3]
+</code></pre>
+<p>The list the record version refused is accepted, because the type of each element is <code>(module SINK)</code>, which says nothing about the state. Inside <code>feed</code>, <code>S.t</code> stands for whichever state type the unpacked sink has, and the compiler checks that <code>S.init</code>, <code>S.write</code> and <code>S.lines</code> agree about it, without the caller ever naming it. This is what a first-class module adds to a record of functions. It can carry a type that stays hidden, as Chapter 12’s abstract types did, and still be chosen while the program runs. What it does not add is any help with keeping track of which implementations exist, which the end of this chapter runs into.</p>
+<p>A store has a name, a <code>load</code> and a <code>save</code>, and nothing else. A record with three fields would describe it equally well, and many OCaml programs would write <code>type store = { name : string; load : unit -&gt; string list; save : string list -&gt; unit }</code> and pass records around. Records are simpler to write and their errors are shorter.</p>
+<p>A first-class module earns its place when the thing being passed around needs what only modules have. A module can carry types, as the sinks and <code>count_with</code> needed. It can be built from other modules with functors and <code>include</code>, and it can be checked against a signature that was written separately and shared between several implementations. For the stores in this chapter either choice would work, and we use modules to show the technique. The checks that follow are closer to the line, because a check may later want helper types of its own, and the signature gives every author one place to read what a check must provide.</p>
+<h2 id="a-list-of-checks-as-plugins"><a class="header" href="#a-list-of-checks-as-plugins">A list of checks as plugins</a></h2>
+<p>For our board we have chosen a signature for checks with two members, a name to show in reports and a function that looks at the whole board and returns a list of problems, each as a sentence. It lives in <code>lib/check.mli</code>, together with the list of checks the program runs.</p>
+<p class="source-path">Source: <code>ch14/lib/check.mli</code></p>
+
+<pre><code class="language-ocaml">(** A check looks at the whole board and lists what is wrong with it. *)
+module type S = sig
+  val name : string
+  val problems : Card.t list -&gt; string list
+end
+
+(** Every check the program runs, in the order it runs them. *)
+val all : (module S) list
+
+(** Run each check and pair every problem with the name of its check. *)
+val run : (module S) list -&gt; Card.t list -&gt; (string * string) list
+</code></pre>
+<p>Each check in <code>lib/check.ml</code> is an ordinary module. <code>Unique_ids</code> reuses the counter from Chapter 13 to find ids that appear more than once. <code>Short_leases</code> holds one of our board’s rules, that a lease may last at most an hour, and that limit is our choice for this program. The list <code>all</code> packs the three modules, and <code>run</code> unpacks each one in turn with a pattern in its <code>fun</code>.</p>
+<p class="source-path">Source: <code>ch14/lib/check.ml</code></p>
+
+<pre><code class="language-ocaml">module type S = sig
+  val name : string
+  val problems : Card.t list -&gt; string list
+end
+
+module Unique_ids = struct
+  let name = "unique-ids"
+
+  module By_id = Count.Make (String)
+
+  let problems cards =
+    By_id.count_by (fun (c : Card.t) -&gt; c.id) cards
+    |&gt; List.filter_map (fun (id, n) -&gt;
+           if n &gt; 1 then Some (Printf.sprintf "%d cards share the id %s" n id) else None)
+end
+
+module Blocked_needs_reason = struct
+  let name = "blocked-needs-reason"
+
+  let problems cards =
+    List.filter_map
+      (fun (c : Card.t) -&gt;
+        match c.status with
+        | Blocked { reason } when String.trim reason = "" -&gt; Some (c.id ^ " is blocked without a reason")
+        | _ -&gt; None)
+      cards
+end
+
+(* On our board a lease may last at most an hour. *)
+module Short_leases = struct
+  let name = "short-leases"
+  let limit = 3600
+
+  let problems cards =
+    List.filter_map
+      (fun (c : Card.t) -&gt;
+        match c.status with
+        | Doing { lease; _ } when Lease.seconds lease &gt; limit -&gt;
+            Some (Printf.sprintf "%s has a lease of %d seconds" c.id (Lease.seconds lease))
+        | _ -&gt; None)
+      cards
+end
+
+let all : (module S) list =
+  [ (module Unique_ids); (module Blocked_needs_reason); (module Short_leases) ]
+
+let run checks cards =
+  List.concat_map
+    (fun (module C : S) -&gt; List.map (fun problem -&gt; (C.name, problem)) (C.problems cards))
+    checks
+</code></pre>
+<p>The modules inside <code>check.ml</code> do not appear in <code>check.mli</code>, so nothing outside the library can call <code>Short_leases.problems</code> directly. Every check is reached through <code>all</code>.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch14/</code>. The stores live in the executable, in <code>bin/store.ml</code>, because they read and write files and the library stays free of files. The interface describes a store and two functions that make one.</p>
+<p class="source-path">Source: <code>ch14/bin/store.mli</code></p>
+
+<pre><code class="language-ocaml">(** Somewhere to keep the board between commands. *)
+module type S = sig
+  val name : string
+  val load : unit -&gt; Board.Card.t list
+  val save : Board.Card.t list -&gt; unit
+end
+
+(** A store that reads and writes a JSON file. *)
+val file : string -&gt; (module S)
+
+(** A store that keeps the board in memory, starting from the cards given. *)
+val memory : Board.Card.t list -&gt; (module S)
+</code></pre>
+<p class="source-path">Source: <code>ch14/bin/store.ml</code></p>
+
+<pre><code class="language-ocaml">module type S = sig
+  val name : string
+  val load : unit -&gt; Board.Card.t list
+  val save : Board.Card.t list -&gt; unit
+end
+
+let file path =
+  (module struct
+    let name = "file " ^ path
+    let load () = Board_codec.of_json (Yojson.Safe.from_file path)
+    let save cards = Yojson.Safe.to_file path (Board_codec.to_json cards)
+  end : S)
+
+let memory initial =
+  (module struct
+    let name = "memory"
+    let cards = ref initial
+    let load () = !cards
+    let save new_cards = cards := new_cards
+  end : S)
+</code></pre>
+<p><code>file</code> and <code>memory</code> are functions that return packed modules, as <code>memory</code> did in the toplevel. In <code>bin/bb.ml</code>, the table of stores pairs each flag with a function that makes a store. The memory store is filled from <code>board.json</code> when it is made, so a command run against it starts from the real board and leaves the file alone.</p>
+<pre><code class="language-ocaml">let stores : (string * (unit -&gt; (module Store.S))) list =
+  [
+    ("file", fun () -&gt; Store.file "board.json");
+    ( "memory",
+      fun () -&gt;
+        let (module File) = Store.file "board.json" in
+        Store.memory (File.load ()) );
+  ]
+
+let run (module S : Store.S) ~now args =
+  let cards = S.load () in
+  match args with
+  | [ "show" ] -&gt; List.iter (show ~now) cards
+  | [ "check" ] -&gt; check cards
+  | [ "count" ] -&gt; count cards
+  | args -&gt; (
+      match Step.apply ~now cards (command args) with
+      | Ok cards -&gt; S.save cards
+      | Error e -&gt;
+          prerr_endline ("bb: " ^ explain e);
+          exit 3)
+</code></pre>
+<figure>
+<img src="images/fig-ch14-dispatch.svg" alt="Two panels. On the left, labelled when the program is compiled, the modules File_store and Memory_store, each matching STORE, are packed into a table called stores, with one entry for file and one for memory. On the right, labelled while the program runs, the flag --store memory leads to a lookup with List.assoc_opt in that table, and the result is passed to run, which unpacks it and calls S.load and S.save. The same code runs for any store in the table.">
+<figcaption>Modules are packed into a table when the program is compiled, and one is chosen from it while the program runs.</figcaption>
+</figure>
+<p>The pattern <code>let (module File) = ...</code> unpacks a store without naming its signature, which is allowed because the type of <code>Store.file</code> already says it. <code>run</code> knows nothing about which store it was given. The rest of the program looks the flag up with <code>List.assoc_opt</code>, and when the memory store was used, it unpacks the store once more to print the board that the command left behind. A dry run of a claim prints the changed board, and the file still shows the card as open afterwards.</p>
+<pre><code class="language-text">$ bb --store memory claim c2 ben 600
+board in memory after the command:
+c1  split-core  doing (ana)
+c2  split-cli   doing (ben)
+c3  docs        done
+c4  jobs-table  blocked (waiting for Postgres)
+c5  queue       doing (ben)
+c6  leases      doing (ana)
+c7  metrics     open
+$ bb show | grep c2
+c2  split-cli   open
+$ bb check
+no problems found
+</code></pre>
+<p>The cram test in <code>ch14/test/store.t</code> runs these commands, and it also writes a broken board with a shared id, a blocked card without a reason and a day-long lease, and checks that <code>bb check</code> reports all three and exits with status 1.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Suppose someone adds a fourth check, that every card has a title. They write it as a new file, <code>lib/titles_present.ml</code>, with a <code>name</code> and a <code>problems</code> function, build the program and run it on a board where a card’s title is empty.</p>
+<pre><code class="language-text">$ dune build
+$ bb check
+no problems found
+</code></pre>
+<p>The build succeeds without a warning, and the check never runs, because nobody added it to <code>Check.all</code>. The compiler cannot know that a module was meant to be a plugin. A file in a library is a module that the library exports, so from the compiler’s point of view <code>Titles_present</code> is a perfectly good module that nobody happens to use yet. Had the check been written inside <code>check.ml</code> instead, the interface would have hidden it, and the development profile’s warning about unused values would have stopped the build. Splitting each plugin into its own file, which is the usual layout once there are many of them, gives that protection up.</p>
+<p>A common answer is to let each plugin register itself. The library keeps a mutable list, and each plugin’s file ends with a top-level <code>let () = Check.register (module struct ... end)</code>, which runs when the module is loaded. We tried this in a copy of the program, with <code>bb check</code> running <code>Check.all @ !Check.registered</code>, and the check still did not run.</p>
+<pre><code class="language-text">$ bb check
+no problems found
+</code></pre>
+<p>When OCaml links an executable against a library, it includes only the library’s modules that the program refers to, directly or through other modules. Nothing refers to <code>Titles_present</code>, since the whole point was that nobody should have to, so the linker left it out and its registration never happened. Adding <code>(link_flags (-linkall))</code> to the executable’s <code>dune</code> file tells the linker to include every module of every library, and then the plugin is found.</p>
+<pre><code class="language-text">$ bb check
+titles-present        c1 has no title
+</code></pre>
+<p>Self-registration therefore trades one thing to remember for another, and <code>-linkall</code> also makes every executable carry every module of every library it uses. For a program where all the plugins are known when it is built, a list written out by hand is easier to follow. A test that lists the expected check names, and compares them with the names in <code>Check.all</code>, turns a forgotten registration into a failing test.</p>
+<h2 id="loading-code-that-was-compiled-separately"><a class="header" href="#loading-code-that-was-compiled-separately">Loading code that was compiled separately</a></h2>
+<p>Everything so far was compiled into one executable. OCaml can also load compiled code while a program runs, through the <code>Dynlink</code> library. A plugin compiled to a <code>.cmxs</code> file can be loaded with <code>Dynlink.loadfile</code>, and its top-level code runs as it loads, so it typically registers itself in the way described above. This is how a few large OCaml programs accept extensions written by other people. It brings real problems of its own, since the plugin must be compiled against exactly the same versions of the libraries it shares with the program, and most programs are better served by a list of modules compiled in.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>A store that talks to another machine fits the same signature as the file store, as long as the signature says what can go wrong. Our <code>STORE</code> promises that <code>load</code> returns a board and that <code>save</code> returns nothing. A store across a network can time out, find that someone else has changed the board, or be refused permission, and none of those fit in <code>unit</code>. A signature for a remote store needs a <code>result</code> in its types, and the callers need to handle the errors it carries. Choosing the signature with the most demanding implementation in mind keeps the simpler ones honest.</p>
+<p>Plugins written by other people raise a second question, which is how far to trust them. A check that runs inside our program can read every card and can also run forever or raise an exception. Once checks come from outside, the program needs limits on time and a way to report a failed check without failing the whole run. Systems that accept plugins over a network usually run each one as a separate process or service, and describe the contract in a schema, because a signature in OCaml cannot cross the network.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Pack a module into a value when the choice of implementation is only known at run time, or when implementations need to be kept in a list or table. Prefer a record of functions when no types travel with the implementation. Keep a plugin list that the compiler can see, and test that every plugin you expect is in it.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>BotBoard chooses behaviour at run time from a short, fixed list of names. <code>bin/provider.ml</code> accepts an agent provider only if <code>List.mem provider [ "claude"; "codex" ]</code> holds, and otherwise fails with <code>Fault.invalid "Expected claude or codex"</code>. The code for each provider is ordinary functions, and no modules are packed as values.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>Each operation is a record of functions, <code>type t</code> in <code>runtime/operation.ml</code>, with fields such as <code>name</code>, <code>scopes</code> and <code>run : json -&gt; (json, Domain.failure) result Lwt.t</code>. The registry in <code>runtime/registry.ml</code> builds its list from <code>Functions.uf_exports @ Mounted.functions token</code>, and <code>validate</code> fails with “Empty registry or duplicate operation_id” when two operations share a name.</li>
+<li>The syntax extension registers itself when it is loaded, with <code>let () = Driver.register_transformation "uf" ~preprocess_impl:expand</code> at the end of <code>runtime/ppx_uf.ml</code>. That is the self-registration pattern from this chapter, applied to a plugin for the compiler’s preprocessor.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Write the store as a record type with three fields, and change <code>Store.file</code> and <code>Store.memory</code> to return records. Which parts of <code>bb.ml</code> change, and which do not?</li>
+<li>Add a check that every card in progress has a lease with more than zero seconds left at the time <code>bb check</code> runs. You will need to pass the time to the check. Decide whether to change the <code>S</code> signature or to build the check with a function that takes <code>now</code> and returns a packed module.</li>
+<li>Write a test executable that compares the names in <code>Check.all</code> with a list of expected names, and make it fail by adding a check file that is not registered.</li>
+<li>Add a <code>--store</code> choice called <code>log</code>, which wraps another store and prints a line every time <code>save</code> is called. Write it as a function from <code>(module Store.S)</code> to <code>(module Store.S)</code>.</li>
+<li>Use <code>count_with</code> from this chapter to count cards by the length of their titles, passing <code>(module Int)</code>.</li>
+<li>Move <code>Store</code> into the library, so that tests can use the memory store, and give it a function <code>apply : (module S) -&gt; now:int -&gt; Command.t -&gt; (unit, Step.error) result</code> that loads, steps and saves. Then let <code>Step</code> save through a store after each command, so that a replay is recorded as it goes. The build will stop with a dependency cycle between <code>Step</code> and <code>Store</code>. Chapter 15 looks at which modules should depend on which, and how to break a cycle like this one.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch13-functors.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch15-module-dependencies.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch13-functors.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch15-module-dependencies.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

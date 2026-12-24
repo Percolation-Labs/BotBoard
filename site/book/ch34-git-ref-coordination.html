@@ -1,0 +1,507 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Coordinating agents through a Git ref - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-34-coordinating-agents-through-a-git-ref"><a class="header" href="#chapter-34-coordinating-agents-through-a-git-ref"><span class="chapter-number">Chapter 34</span> Coordinating agents through a Git ref</a></h1>
+<p class="companion-path">Companion programs: <code>ch34/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Chapter 10 ended with two copies of our program losing a claim between them. Each copy read the board, changed one card and wrote the whole board back, and the second write replaced the first. Chapter 19 moved the board into a Git ref and used <code>git update-ref</code> with the expected old value, so the second write was refused instead of winning. Chapter 21 solved the same problem a different way, by putting the board in Postgres and letting row locks make writers take turns.</p>
+<p>Suppose now that the agents work on different machines, each with its own clone of a repository, and that there is no database they all share. What they do share is a Git remote, which every agent can already fetch from and push to. This chapter finishes the story that Chapter 10 started. We will turn Chapter 19’s refusal into a loop that reads the board again and retries, measure how many agents one ref can serve before the retries take over, share the board between clones through a remote, and look at the case that retries alone cannot fix, which is a change whose outcome the agent never heard about.</p>
+<h2 id="optimistic-concurrency-and-compare-and-swap"><a class="header" href="#optimistic-concurrency-and-compare-and-swap">Optimistic concurrency and compare-and-swap</a></h2>
+<p>There are two broad ways to stop concurrent writers from losing each other’s updates. The <em>pessimistic</em> way takes a lock before reading, as <code>select … for update</code> did in Chapter 21, so that nobody else can change the data until the lock is released. The <em>optimistic</em> way, which Chapter 31 defined, takes no lock. Each writer reads, decides and then writes with a condition attached, which says that the write should only happen if the data is still what the writer read. Without a server to hold locks, the optimistic way is the one left to us, and it rests on one primitive.</p>
+<div class="definition">
+<p class="definition-label">Definition: compare-and-swap</p>
+
+<p>A compare-and-swap takes a location, an expected value and a new value. As one indivisible step, it compares the location’s current value with the expected one and, only if they are equal, replaces it with the new value. It reports whether the swap happened. Processors provide it as an instruction, IBM’s System/370 among the first in the 1970s, and OCaml exposes it as <code>Atomic.compare_and_set</code>. Databases provide the same thing as a conditional update, and Git provides it for refs.</p>
+</div>
+
+<p>The primitive is small enough to try on its own, away from Git and boards. The program <code>ch34/without/counter.ml</code> has several domains each add one to a shared counter a million times. The first version reads the counter and writes the sum, and the second writes with <code>compare_and_set</code> and starts again whenever it is refused.</p>
+<p class="source-path">Source excerpt: <code>ch34/without/counter.ml</code></p>
+
+<pre><code class="language-ocaml">let read_then_write c =
+  for _ = 1 to per_domain do
+    Atomic.set c (Atomic.get c + 1)
+  done;
+  0
+
+let compare_and_set c =
+  let retries = ref 0 in
+  for _ = 1 to per_domain do
+    let rec go () =
+      let seen = Atomic.get c in
+      if not (Atomic.compare_and_set c seen (seen + 1)) then begin
+        incr retries;
+        go ()
+      end
+    in
+    go ()
+  done;
+  !retries
+</code></pre>
+<p>The medians of three runs on an Apple M4 laptop were these.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: right">Domains</th><th style="text-align: right">Read then write: counted</th><th style="text-align: right">Lost</th><th style="text-align: right">Compare-and-set: counted</th><th style="text-align: right">Retries</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: right">1</td><td style="text-align: right">1,000,000</td><td style="text-align: right">0</td><td style="text-align: right">1,000,000</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: right">2</td><td style="text-align: right">744,275 of 2,000,000</td><td style="text-align: right">1,255,725</td><td style="text-align: right">2,000,000</td><td style="text-align: right">848,126</td></tr>
+<tr><td style="text-align: right">4</td><td style="text-align: right">964,428 of 4,000,000</td><td style="text-align: right">3,035,572</td><td style="text-align: right">4,000,000</td><td style="text-align: right">4,206,329</td></tr>
+<tr><td style="text-align: right">8</td><td style="text-align: right">1,253,861 of 8,000,000</td><td style="text-align: right">6,746,139</td><td style="text-align: right">8,000,000</td><td style="text-align: right">21,846,033</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each <code>Atomic.get</code> and each <code>Atomic.set</code> is indivisible on its own, but the pair of them is not. Reading then writing lost most of the additions as soon as two domains shared the counter, because each domain kept writing sums based on values that another domain had already moved past. The compare-and-set version counted every addition at every size. What it added was a refusal at the exact moment a write was based on an old read, and what it cost shows in the last column. With eight domains fighting over one location, each successful addition needed between two and three failed attempts first. Optimistic concurrency works best when conflicts are rare, because a writer that is never refused never waits for anyone, and it works badly when many writers fight over the same value, because every refusal throws away a whole read and decision. We will see the same shape later in this chapter with agents and a Git ref.</p>
+<figure>
+<img src="images/fig-ch34-cas-loop.svg" alt="A loop of three boxes: read the value and its version, decide purely on what was read, compare-and-swap that writes only if unchanged. If the value is the same, the change is accepted. If it changed, the writer waits a little and an arrow returns to read. A separate arrow from decide leads to refused by the rules, which stops the loop.">
+<figcaption>The optimistic loop. Only a refusal from the compare-and-swap leads back to the start.</figcaption>
+</figure>
+<p>A Git ref is a natural place for a compare-and-swap. A ref names one commit, every change to the board makes a new commit whose parent is the commit the writer read, and <code>git update-ref REF NEW OLD</code> moves the ref only if it still points to <code>OLD</code>. Git checks and moves the ref under a lock file, so two writers cannot both succeed against the same <code>OLD</code>.</p>
+<h2 id="retrying-a-change-that-was-refused"><a class="header" href="#retrying-a-change-that-was-refused">Retrying a change that was refused</a></h2>
+<p>When a compare-and-swap is refused, the right response is to read the board again, run the decision again on the newer board, and try to write again. The decision has to run again because the board it was based on no longer exists. A claim that was fine on the old board may be wrong on the new one, for example because another agent has claimed the same card in the meantime. Chapter 10’s pure <code>step</code> makes this cheap, because running the decision again costs one function call.</p>
+<p>Two kinds of refusal must be kept apart. A refusal from the board’s rules, such as “ana holds this card”, is an answer, and trying again will only get the same answer. A refusal from the compare-and-swap means that somebody else got there first, and trying again may well succeed. Our retry loop only retries the second kind. It also waits a little between attempts, so that writers that collided do not collide again at once. The waits grow exponentially and are chosen at random below a ceiling, which is called <em>exponential backoff with full jitter</em>, and the random part keeps writers from falling into step with each other. Chapter 32 used the same backoff for calls to other services.</p>
+<p class="source-path">Source: <code>ch34/core/retry.mli</code></p>
+
+<pre><code class="language-ocaml">(** Retrying an operation that was refused because somebody else changed the shared state
+    after we read it. Nothing here sleeps or reads a clock: waiting is passed in. *)
+
+val delay : base:float -&gt; cap:float -&gt; attempt:int -&gt; Random.State.t -&gt; float
+(** A random delay in seconds between 0 and [min cap (base *. 2 ** attempt)], which is
+    exponential backoff with full jitter. *)
+
+val run :
+  attempts:int -&gt;
+  wait:(int -&gt; unit) -&gt;
+  (unit -&gt; ('a, ([&gt; `Moved of string ] as 'e)) result) -&gt;
+  ('a * int, 'e) result
+(** [run ~attempts ~wait operation] runs [operation] until it succeeds, fails with an error
+    other than [`Moved], or has been refused [attempts] times in a row. Before retry [n] it
+    calls [wait n]. On success it also returns how many retries were needed. *)
+</code></pre>
+<p>The implementation is a few lines. Notice that <code>run</code> neither sleeps nor reads the clock, because waiting is a function the caller passes in, so the tests in <code>ch34/test/retry.ml</code> can check the loop’s decisions without waiting at all.</p>
+<p class="source-path">Source: <code>ch34/core/retry.ml</code></p>
+
+<pre><code class="language-ocaml">let delay ~base ~cap ~attempt rng =
+  let ceiling = Float.min cap (base *. (2. ** float_of_int attempt)) in
+  Random.State.float rng ceiling
+
+let run ~attempts ~wait operation =
+  let rec go retries =
+    match operation () with
+    | Ok value -&gt; Ok (value, retries)
+    | Error (`Moved _) when retries &lt; attempts -&gt;
+        wait (retries + 1);
+        go (retries + 1)
+    | Error e -&gt; Error e
+  in
+  go 0
+</code></pre>
+<p>The polymorphic variant from Chapter 9 makes the classification easy to state. <code>run</code> accepts any error type that includes <code>`Moved</code>, retries only that tag, and passes every other error straight back.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch34/</code>. Its core is Chapter 19’s <code>board_core</code> with the new <code>Retry</code> module, and its store is Chapter 19’s Git store, extended so that the board can live either in the local repository or in a remote. One attempt at a change reads the board, decides, and publishes against the commit it read.</p>
+<p class="source-path">Source excerpt: <code>ch34/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">(* One attempt: read the board, decide with the pure rules, and publish the result
+   against the commit we read. *)
+let attempt store ~now command () =
+  match Store.read store with
+  | Error e -&gt; Error e
+  | Ok None -&gt; Error `No_board
+  | Ok (Some (commit, board)) -&gt; (
+      match Board.step ~now board command with
+      | Error e -&gt; Error (e :&gt; [ Board.error | Store.error | `No_board ])
+      | Ok board -&gt;
+          pause ();
+          Store.write store ~expected:(Some commit) board)
+
+let change store ~now command =
+  let rng = Random.State.make_self_init () in
+  let wait n =
+    let seconds = Retry.delay ~base:0.01 ~cap:1.0 ~attempt:n rng in
+    Printf.eprintf "bb: the board moved, retry %d after %.0f ms\n%!" n (seconds *. 1000.);
+    Unix.sleepf seconds
+  in
+  match Retry.run ~attempts:10 ~wait (attempt store ~now command) with
+  | Ok _ -&gt; ()
+  | Error e -&gt; fail e
+</code></pre>
+<p>The store talks to Git by running the <code>git</code> command, as Chapter 19’s did. That is justified, because the command is the reference implementation of every Git operation we use, including the compare-and-swap in <code>update-ref</code> and the refusal of a <code>push</code> that is not a fast-forward, and every machine that holds a repository already has it.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>git</strong> (3.19.0 as of December 2026) is a Git implementation written entirely in OCaml, for programs that should read and write repositories without running another process.</li>
+<li><strong>Irmin</strong> (3.11.0) is a database library that follows Git’s design, with branches, merges and a Git-compatible storage backend, and it can merge concurrent changes with merge functions you define.</li>
+<li><strong>libgit2</strong> is a C library that implements Git and that many languages bind to.</li>
+<li><strong>A coordination service</strong> such as etcd, Consul or ZooKeeper offers compare-and-swap on keys as its central operation, and can notify watchers when a key changes, which a Git ref cannot. The price is one more service to run.</li>
+</ul>
+</div>
+
+<p>The pause between deciding and writing is there for demonstrations, as in earlier chapters. With it we can run Chapter 10’s experiment once more, with both agents pausing for a second after their decision.</p>
+<pre><code class="language-text">$ BB_PAUSE=1 bb claim c1 ana 600 &amp; sleep 0.2
+$ BB_PAUSE=1 bb claim c2 bo 600
+bb: the board moved, retry 1 after 16 ms
+$ bb show
+c1  split-core  doing (ana, 598s left)
+c2  split-cli   doing (bo, 598s left)
+c3  docs        done
+c4  jobs-table  blocked (waiting for Postgres)
+$ git rev-list --count refs/boards/main
+3
+</code></pre>
+<p>Both agents exited with status 0 and both claims are on the board. <code>bo</code>’s first write was refused because <code>ana</code> had moved the ref, so <code>bo</code> read the board again, found <code>c2</code> still open, claimed it on top of <code>ana</code>’s commit and succeeded. The ref has three commits, the initial board and one for each claim.</p>
+<h2 id="leases-on-the-cards-in-the-ref"><a class="header" href="#leases-on-the-cards-in-the-ref">Leases on the cards in the ref</a></h2>
+<p>The board’s rules still decide who may hold a card, and a lease still runs out at a time recorded in the card. Each agent reads its own clock and passes the time to <code>step</code>, as Chapter 22 taught, and the test in <code>ch34/test/board.t</code> uses <code>BB_NOW</code> to show the rules at work without waiting.</p>
+<pre><code class="language-text">$ export BB_NOW=1000
+$ bb init ../board.json &gt; /dev/null
+$ bb claim c1 ana 60
+$ bb claim c1 bo 60
+bb: ana holds this card until 1060
+[3]
+$ BB_NOW=1061 bb claim c1 bo 60
+$ bb show
+c1  split-core  doing (bo, 121s left)
+</code></pre>
+<p>The second claim failed at once with no retry, because the rules refused it. A minute later <code>ana</code>’s lease had run out and <code>bo</code> took the card over. The compare-and-swap and the lease solve different problems. The compare-and-swap makes sure every decision is based on the latest board, and the lease makes sure a card held by an agent that has gone away becomes free again.</p>
+<p>Since each agent reads its own clock, agents whose clocks disagree will disagree about when a lease ends. A clock that runs a few seconds fast lets its agent take a card a few seconds early. The forgiving leases from Chapter 10 keep this harmless in our board, because an expired lease does nothing until somebody claims the card, and the leases are long compared with the usual difference between clocks.</p>
+<h2 id="how-many-agents-can-share-one-ref"><a class="header" href="#how-many-agents-can-share-one-ref">How many agents can share one ref</a></h2>
+<p>Every change to the board goes through one ref, so the ref is a <em>hot spot</em>, and optimistic concurrency gets worse as more writers fight over it. The script <code>ch34/bench/contend.sh</code> starts a number of agents at once on one board. Each agent claims its own card and then renews it, so the rules never refuse anything and every refusal comes from the compare-and-swap. Each agent makes its share of 192 changes in total. The table shows the median of three runs on an Apple M4 laptop.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: right">Agents</th><th style="text-align: right">Changes accepted</th><th style="text-align: right">Seconds</th><th style="text-align: right">Accepted per second</th><th style="text-align: right">Retries per accepted change</th><th style="text-align: right">Agents gave up</th><th style="text-align: right">Updates lost</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: right">1</td><td style="text-align: right">192</td><td style="text-align: right">11.9</td><td style="text-align: right">16.2</td><td style="text-align: right">0</td><td style="text-align: right">0</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: right">2</td><td style="text-align: right">191</td><td style="text-align: right">11.7</td><td style="text-align: right">16.3</td><td style="text-align: right">0.19</td><td style="text-align: right">1</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: right">4</td><td style="text-align: right">188</td><td style="text-align: right">11.6</td><td style="text-align: right">16.3</td><td style="text-align: right">0.68</td><td style="text-align: right">4</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: right">8</td><td style="text-align: right">185</td><td style="text-align: right">12.0</td><td style="text-align: right">15.2</td><td style="text-align: right">1.44</td><td style="text-align: right">7</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: right">16</td><td style="text-align: right">171</td><td style="text-align: right">14.6</td><td style="text-align: right">11.6</td><td style="text-align: right">3.25</td><td style="text-align: right">21</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: right">32</td><td style="text-align: right">125</td><td style="text-align: right">20.6</td><td style="text-align: right">6.1</td><td style="text-align: right">9.48</td><td style="text-align: right">67</td><td style="text-align: right">0</td></tr>
+</tbody>
+</table>
+</div>
+<p>“Agents gave up” counts the changes that were refused ten times in a row, after which <code>bb</code> stops with exit status 5. The script checks that the ref has exactly one commit for each accepted change, and in all eighteen runs no accepted change was missing.</p>
+<p>Up to eight agents the rate hardly changes. Each change starts <code>bb</code>, which runs about six <code>git</code> processes, so one agent alone manages about 16 changes a second, and with a few agents the machine is busy running processes rather than waiting on the ref. Beyond that the retries take over. At 32 agents each accepted change needed nine or ten retries on average, the rate fell to about six a second, and a third of the changes gave up. The experiment in <code>lab/git-cas</code>, described in the notes on scale, ran the same kind of contention with a small shell script whose writers retry until they succeed. It saw the rate fall from about 30 commits a second with one writer to 8 with 32 writers, at about 17 retries per commit, and it too lost no updates. Both experiments point the same way. A single ref is safe at any number of writers, and it is fast enough for a few dozen agents whose changes are seconds or minutes apart, but it is the wrong design for hundreds of agents writing continuously.</p>
+<h2 id="sharing-the-board-between-machines"><a class="header" href="#sharing-the-board-between-machines">Sharing the board between machines</a></h2>
+<p>So far every agent has worked in the same repository. To share the board between machines, each agent keeps its own clone and the board’s ref lives in a shared remote. Reading the board becomes a fetch of the ref, and writing becomes a push. A push of a commit to a ref in the remote is refused unless the new commit extends the commit the remote ref points to, which Git calls a <em>fast-forward</em>. Our new commit’s parent is the commit we read, so the push succeeds only if the remote ref still points to the commit we read. That is the same compare-and-swap, carried out by the remote.</p>
+<p class="source-path">Source excerpt: <code>ch34/store/git_store.ml</code></p>
+
+<pre><code class="language-ocaml">(* For a remote, a push is refused unless the new commit extends the commit the remote
+   ref points to. Our commit's parent is the commit we read, so that is a compare-and-swap. *)
+let publish store ~expected commit =
+  match store with
+  | Local -&gt;
+      let moved = Process.run [ "git"; "update-ref"; reference; commit; Option.value expected ~default:"" ] in
+      if Process.succeeded moved then Ok commit else Error (`Moved (String.trim moved.stderr))
+  | Remote name -&gt;
+      let pushed = Process.run [ "git"; "push"; "--porcelain"; name; commit ^ ":" ^ reference ] in
+      let rejected =
+        String.split_on_char '\n' pushed.stdout |&gt; List.find_opt (String.starts_with ~prefix:"!")
+      in
+      if Process.succeeded pushed then Ok commit
+      else
+        match rejected with
+        | Some line -&gt; Error (`Moved (String.trim line))
+        | None -&gt; Error (`Git_failed ("push: " ^ String.trim pushed.stderr))
+</code></pre>
+<p>With <code>--porcelain</code>, <code>git push</code> prints one line per ref, and a line starting with <code>!</code> means the ref was rejected. We treat that as <code>`Moved</code>, so the retry loop handles it in the same way as a refused <code>update-ref</code>. Let’s set up a bare repository to play the shared remote, with one clone for each agent.</p>
+<pre><code class="language-text">$ git init -q --bare shared.git
+$ git clone -q shared.git ana &amp;&amp; git clone -q shared.git bo
+$ cd ana &amp;&amp; bb --remote origin init ../board.json
+7f0f592060214660c1967f63f4dc514df5227fb5
+$ (cd ana &amp;&amp; BB_PAUSE=1 bb --remote origin claim c1 ana 600) &amp; sleep 0.2
+$ (cd bo &amp;&amp; BB_PAUSE=1 bb --remote origin claim c2 bo 600)
+bb: the board moved, retry 1 after 16 ms
+$ (cd bo &amp;&amp; bb --remote origin show)
+c1  split-core  doing (ana, 597s left)
+c2  split-cli   doing (bo, 598s left)
+c3  docs        done
+c4  jobs-table  blocked (waiting for Postgres)
+$ git --git-dir=shared.git log --format='%h %s' refs/boards/main
+98d2f53 Change the board
+e8ff039 Change the board
+7f0f592 Change the board
+</code></pre>
+<p>The two agents worked in separate clones, as they would on separate machines. <code>ana</code>’s push reached the shared repository first, <code>bo</code>’s push was rejected because it did not extend the new commit, and <code>bo</code> fetched the board again and pushed a claim on top of <code>ana</code>’s. The shared ref now has a commit for each claim.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The retry loop handles writes that were refused. It does not handle a write whose outcome is unknown. Suppose <code>ana</code> pushes a claim over a slow network, the push reaches the remote and is accepted, and then the connection drops before <code>ana</code> hears the answer. From <code>ana</code>’s side, the push failed. If <code>ana</code> runs the claim again, the program reads the board, sees that <code>c1</code> is held, and refuses.</p>
+<p>We cannot easily make a real network drop at the right moment, but we can see what the second attempt does, because it is the same command run against a board that already holds the first claim.</p>
+<pre><code class="language-text">$ (cd ana &amp;&amp; bb --remote origin claim c1 ana 600)
+bb: ana holds this card until 1797717016
+$ echo $?
+3
+</code></pre>
+<p>The error is accurate and unhelpful. <code>ana</code> does hold the card, because <code>ana</code>’s first claim succeeded, but the program cannot tell <code>ana</code>’s own earlier claim from somebody else’s. For a claim the confusion is mild. For a command that is not refused the second time, such as one that adds a card, running it again would add a second card.</p>
+<p>The cure is the idempotency key from Chapter 32, kept inside the board. Each change carries an operation id chosen by the agent before the first attempt and reused on every retry. The board records the ids it has accepted, together with their results, in the same commit as the change. Before retrying after an unknown outcome, the agent reads the board and looks for its operation id. If the id is there, the change happened and the agent returns the recorded result. If it is not, the agent can retry safely, because the compare-and-swap ensures that the earlier attempt can no longer land on top of a newer board.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>A remote adds latency to every read and write, and the window between reading the board and publishing a change grows from milliseconds to the length of a network round trip or two. A wider window means more collisions for the same number of agents, so the curve in the table above bends sooner. A board that many agents change often can be split into several refs, for example one per project, so that agents working on different projects never collide.</p>
+<p>A shared remote also needs protecting from writes that skip the compare-and-swap. <code>git push --force</code> replaces a ref whatever it points to, and a forced push of an old board would silently undo other agents’ changes. Most Git hosts can forbid forced pushes to a ref, and a board’s ref should always be protected that way.</p>
+<p>The remote is all the infrastructure the agents need. There is no coordinator process to run, monitor or keep available, because the host’s atomic ref update does the one job a coordinator would do. Every agent also has a full copy of the board’s history, so any of them can find out who changed what and when by reading the commits. The price is the limited write rate measured above, and the fact that agents learn about changes by fetching, because a ref does not notify anybody when it moves.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>When writers share one value without a lock, make every write a compare-and-swap against the value that was read, and when it is refused, read again, decide again and retry with jittered backoff. Retry only refusals caused by other writers. Give each change an id that survives retries, so that an outcome you did not hear about can be found instead of repeated.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>protocol/04-transitions.md</code> describes publication in six steps, ending “Publish only if the authoritative ref still names that parent. For a local-only board use a guarded ref update; for a remote board use a normal fast-forward push of the candidate and check the result.” and “On rejection, fetch and re-evaluate against the new state. Never force-push the authoritative board to make an operation succeed.”</li>
+<li><code>lib/git/store.ml</code>’s <code>publish</code> runs <code>update-ref --no-deref</code> with the parent as the expected old value for a local board, and <code>push --quiet --no-follow-tags</code> of the candidate commit for a remote one.</li>
+<li>BotBoard does not retry automatically. When the board has moved, <code>lib/client/client.ml</code> fails with “Board moved; inspect and retry with –operation”, leaving the decision to the agent, which may want to look at the new board first.</li>
+<li>Operation receipts are how BotBoard handles unknown outcomes. <code>protocol/04-transitions.md</code> says “A lost network response is an unknown outcome: fetch and look for the operation receipt before retrying”, and <code>client.ml</code>’s <code>receipt</code> returns the stored result when an operation id is already on the board, or fails with “Operation ID already used for a different request”.</li>
+<li><code>AGENTS.md</code> asks contributors to “Use Git for objects, hashing, trees, commits, refs and transport. Do not build replacements, a coordinator server, database or required message broker.”</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<p>Universal Functions coordinates its workers through Postgres rather than through a Git ref, using leases and <code>for update skip locked</code> as Chapter 33 described. Its retries of a whole request rely on the <code>unique(principal,operation,request_key)</code> constraint in <code>examples/platform/platform.sql</code>, which plays the same part as BotBoard’s operation receipts.</p>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Run <code>bench/contend.sh 16 192</code> with <code>attempts</code> set to 3 and then to 30 in <code>bb.ml</code>. How do the number of agents that give up and the time taken change?</li>
+<li>Change <code>Retry.delay</code> to wait a fixed 10 ms instead of a random time, and run the benchmark with 16 agents again. What happens to the number of retries, and why?</li>
+<li>Add an <code>operations</code> list to the board, and make each change carry an id given on the command line, as BotBoard’s <code>--operation</code> does. Make a repeated id with the same command return success, and a repeated id with a different command fail.</li>
+<li>Split the board into two refs, one for cards whose ids start with <code>a</code> and one for the rest, and measure the benchmark again with agents spread over both.</li>
+<li>Make an agent’s clock run 30 seconds fast with <code>BB_NOW</code>, and find a sequence of claims where it takes a card that another agent believes it still holds. What would make this safe?</li>
+<li>Run the two-clone experiment with a dozen agents for a few minutes, then try to answer the question “why was card c7 released twice this afternoon?” from what the agents printed. Chapter 35 adds logs, traces and metrics so that questions like this have answers.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch33-durable-workflows.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch35-logs-traces-metrics.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch33-durable-workflows.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch35-logs-traces-metrics.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

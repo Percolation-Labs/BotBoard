@@ -1,0 +1,748 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Glossary - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="glossary"><a class="header" href="#glossary">Glossary</a></h1>
+<p>Definitions here use the meanings found in this book. Each entry links to a
+worked explanation; <a href="appendix-i-syntax-reference.html">Appendix I</a> is the companion
+reference for symbols and shorthand. Terms with several meanings, such as
+<em>binding</em>, <em>functor</em>, <em>scope</em> and <em>effect</em>, are distinguished below.</p>
+<h2 id="abstract-type"><a class="header" href="#abstract-type">Abstract type</a></h2>
+<p>A type whose representation is hidden behind an interface. Callers can use the
+operations the interface provides without depending on its internal structure.
+<a href="ch12-signatures.html">Chapter 12</a>.</p>
+<h2 id="agentic-development"><a class="header" href="#agentic-development">Agentic development</a></h2>
+<p>Software development in which coding agents read repositories, edit code, run tools and respond to feedback within work directed and reviewed by people. <a href="introduction.html#building-software-with-agents">Introduction</a>.</p>
+<h2 id="algebraic-data-type"><a class="header" href="#algebraic-data-type">Algebraic data type</a></h2>
+<p>A type built from alternatives and combinations of values. A variant chooses
+between alternatives (a sum); a tuple or record combines fields (a product).
+<a href="ch04-records-and-tuples.html">Chapters 4</a> and <a href="ch06-variants.html">6</a>.</p>
+<h2 id="algebraic-effect"><a class="header" href="#algebraic-effect">Algebraic effect</a></h2>
+<p>An operation a computation requests, leaving a handler to provide its meaning.
+A clock request can therefore receive the real time in production and a fixed
+time in a test. This is one way to organise effects, not a synonym for every
+side effect. <a href="ch24-effect-handlers.html">Chapter 24</a>.</p>
+<h2 id="anonymous-function"><a class="header" href="#anonymous-function">Anonymous function</a></h2>
+<p>A function expression without a binding name, written <code>fun x -&gt; body</code>. It can be passed directly to another function. <a href="ch02-higher-order-functions.html">Chapter 2</a>.</p>
+<h2 id="applicative"><a class="header" href="#applicative">Applicative</a></h2>
+<p>A way to combine computations whose structure can be chosen without first
+inspecting each other’s successful values. It provides a way to introduce a
+plain value and apply a function within that computational context, subject
+to consistency laws. An applicative validation can accumulate independent
+errors; this does not by itself imply parallel execution. Contrast
+<a href="#monad">monad</a>, where later computation may depend on an earlier value.
+<a href="ch07-option-and-result.html#adding-context-and-collecting-every-error">Chapter 7</a>
+shows why the distinction matters when collecting errors.</p>
+<p>In OCaml’s module system, an <em>applicative functor</em> has a different meaning:
+reapplying the same functor to the same module path preserves the identity of
+its resulting abstract types. A <em>generative functor</em> creates fresh type
+identities on application. <a href="ch13-functors.html">Chapter 13</a> explains module
+application; this use of “applicative” is separate from combining computations.</p>
+<h2 id="argument-and-parameter"><a class="header" href="#argument-and-parameter">Argument and parameter</a></h2>
+<p>A parameter is the name or pattern in a function’s definition; an argument is
+the value supplied at a call. In <code>let twice x = x * 2</code>, <code>x</code> is a parameter.
+In <code>twice 3</code>, <code>3</code> is the argument. <a href="ch01-functions-and-types.html">Chapter 1</a>.</p>
+<h2 id="arity"><a class="header" href="#arity">Arity</a></h2>
+<p>The number of arguments being counted. A curried function can be described as
+taking several arguments, although each arrow represents one argument and a
+returned value, which may itself be a function. State whether tuple components
+or curried arguments are meant. <a href="appendix-i-syntax-reference.html#read-the-arrows-first">Appendix I</a>.</p>
+<h2 id="arrow-c-data-interface"><a class="header" href="#arrow-c-data-interface">Arrow C Data Interface</a></h2>
+<p>A native interface for sharing Arrow arrays between libraries in one process. Array descriptors carry buffer pointers and release callbacks; consumers must respect their ownership and layout. <a href="appendix-j-native-libraries.html#copying-values-and-sharing-a-buffer">Appendix J</a>.</p>
+<h2 id="association-list"><a class="header" href="#association-list">Association list</a></h2>
+<p>A list of key/value pairs. <code>List.assoc_opt key pairs</code> finds a value and returns <code>Some value</code>, or <code>None</code> when the key is absent. <a href="ch07-option-and-result.html">Chapter 7</a>.</p>
+<h2 id="associativity"><a class="header" href="#associativity">Associativity</a></h2>
+<p>A rule about grouping. Function arrows group to the right, while function
+application groups to the left. For an operation satisfying an associativity
+law, regrouping applications preserves their meaning; it need not permit
+reordering them. <a href="appendix-i-syntax-reference.html#read-the-arrows-first">Appendix I</a>.</p>
+<h2 id="asynchronous"><a class="header" href="#asynchronous">Asynchronous</a></h2>
+<p>Able to return control while an operation is still waiting for completion.
+Lwt represents that pending answer with a promise. Asynchronous work need not
+execute in parallel. <a href="ch23-lwt.html">Chapter 23</a>.</p>
+<h2 id="authentication"><a class="header" href="#authentication">Authentication</a></h2>
+<p>Establishing who the caller is, for example by verifying an access token.
+It is distinct from deciding which actions that identity may perform.
+<a href="ch29-auth.html">Chapter 29</a>.</p>
+<h2 id="authorisation"><a class="header" href="#authorisation">Authorisation</a></h2>
+<p>Deciding whether an identified caller may perform a particular action. UF
+combines the operation’s protocol profile, signed scopes and configured live
+grants. <a href="ch29-auth.html">Chapters 29</a> and <a href="ch49-offering-functions-mcp.html">49</a>.</p>
+<h2 id="backpressure"><a class="header" href="#backpressure">Backpressure</a></h2>
+<p>A mechanism that makes a producer wait or slow down when a consumer cannot
+keep up, keeping pending work bounded. A bounded stream or queue can carry
+that signal. <a href="ch27-streams-backpressure.html">Chapter 27</a>.</p>
+<h2 id="bind"><a class="header" href="#bind">Bind</a></h2>
+<p>An operation connecting a computation to a function that produces the next
+computation. <code>Result.bind r f</code> calls <code>f</code> with the successful value of <code>r</code>, or
+propagates its error. <code>Option.bind</code> propagates absence; Lwt’s bind waits for
+a promise. <a href="ch07-option-and-result.html#chaining-steps-that-can-fail">Chapter 7</a>.</p>
+<h2 id="binding"><a class="header" href="#binding">Binding</a></h2>
+<p>An association between a name and a value, introduced by forms such as <code>let</code> or
+a function parameter. This ordinary naming operation is distinct from the
+<a href="#bind">bind</a> used to sequence computations.
+<a href="ch01-functions-and-types.html#naming-values-with-let">Chapter 1</a>.</p>
+<h2 id="binding-operator"><a class="header" href="#binding-operator">Binding operator</a></h2>
+<p>An operator with special <code>let</code> syntax, such as <code>let*</code> or <code>let+</code>.
+<code>let* x = e in body</code> expands to <code>( let* ) e (fun x -&gt; body)</code>; the definition
+in scope determines what happens. The syntax alone guarantees neither monad
+laws nor concurrency. <a href="ch07-option-and-result.html#chaining-steps-that-can-fail">Chapter 7</a>.</p>
+<h2 id="callback"><a class="header" href="#callback">Callback</a></h2>
+<p>A function supplied so another part of a program can call it when needed,
+for example when an input becomes ready. A callback may run immediately or
+later, depending on the API. <a href="ch23-lwt.html">Chapter 23</a>.</p>
+<h2 id="cancellation"><a class="header" href="#cancellation">Cancellation</a></h2>
+<p>A request to stop work or stop waiting for it. Its scope matters: cancelling
+an HTTP wait does not automatically cancel a durable job already accepted by
+a server. <a href="ch25-eio.html">Chapters 25</a> and <a href="ch48-http-openapi.html">48</a>.</p>
+<h2 id="capability"><a class="header" href="#capability">Capability</a></h2>
+<p>A value or authority that permits some operation, such as access to a clock,
+file system or service. Passing capabilities explicitly lets a function state
+what facilities it depends on. <a href="ch25-eio.html">Chapter 25</a>.</p>
+<h2 id="card"><a class="header" href="#card">Card</a></h2>
+<p>A recorded piece of work. In BotBoard, a card describes the task, its acceptance conditions and the surfaces it affects. Agents claim cards to take responsibility for them. <a href="introduction.html#two-systems-to-build-and-examine">Introduction</a> and <a href="ch03-recursion-and-lists.html">Chapter 3</a>.</p>
+<h2 id="checkpoint"><a class="header" href="#checkpoint">Checkpoint</a></h2>
+<p>A persisted record of completed work from which an interrupted computation
+can resume. A workflow checkpoint must identify both the progress and the
+compatible implementation. <a href="ch33-durable-workflows.html">Chapters 33</a> and
+<a href="ch52-durable-workflow.html">52</a>.</p>
+<h2 id="claim"><a class="header" href="#claim">Claim</a></h2>
+<p>A recorded assignment of responsibility for work to an agent. In BotBoard, a claim identifies the current attempt and carries a renewable lease. <a href="ch10-pure-state-changes.html">Chapter 10</a> and <a href="ch41-sharing-a-codebase.html">Chapter 41</a>.</p>
+<h2 id="closure"><a class="header" href="#closure">Closure</a></h2>
+<p>A function value together with the environment it retains for free variables.
+For example, the function returned by <code>let add x = fun y -&gt; x + y</code> retains the
+supplied <code>x</code>. <a href="ch02-higher-order-functions.html">Chapter 2</a>.</p>
+<h2 id="codec"><a class="header" href="#codec">Codec</a></h2>
+<p>An encoder and decoder for a representation, such as JSON or protobuf.
+Decoding a well-formed value does not alone establish that the business rules
+permit it. <a href="ch20-checking-outside-data.html">Chapters 20</a> and
+<a href="ch47-one-function-many-callers.html">47</a>.</p>
+<h2 id="collector"><a class="header" href="#collector">Collector</a></h2>
+<p>A process that receives telemetry and can process or forward it to storage and viewers. An OpenTelemetry Collector receives the traces in <a href="ch53-tracing-execution.html#sending-observations-to-a-collector">Chapter 53</a>.</p>
+<h2 id="concurrency"><a class="header" href="#concurrency">Concurrency</a></h2>
+<p>Organising several activities that can be in progress together. They may take
+turns on one processor. Compare <a href="#parallelism">parallelism</a>.
+<a href="ch23-lwt.html">Chapter 23</a>.</p>
+<h2 id="constructor"><a class="header" href="#constructor">Constructor</a></h2>
+<p>A named way to construct a variant value, such as <code>None</code>, <code>Some 3</code> or
+<code>Error "missing"</code>. A <em>type constructor</em> instead forms a type from type
+arguments; see <a href="#type-constructor">type constructor</a>.
+<a href="ch06-variants.html">Chapter 6</a>.</p>
+<h2 id="continuation"><a class="header" href="#continuation">Continuation</a></h2>
+<p>A representation of what remains to be done after a point in a computation.
+An effect handler can receive a continuation and decide how to resume it.
+<a href="ch24-effect-handlers.html">Chapter 24</a>.</p>
+<h2 id="contract"><a class="header" href="#contract">Contract</a></h2>
+<p>The promises and obligations visible to a caller: types, accepted inputs,
+outcomes and relevant behaviour. A type checks part of a contract; rules such
+as required permissions and idempotency need further enforcement.
+<a href="ch16-interface-owners.html">Chapters 16</a> and <a href="ch38-interface-evolution.html">38</a>.</p>
+<h2 id="cooperative-scheduling"><a class="header" href="#cooperative-scheduling">Cooperative scheduling</a></h2>
+<p>A scheduler switches activities at defined suspension points rather than
+interrupting arbitrary OCaml instructions. A long computation that never
+suspends can delay other activities. <a href="ch23-lwt.html">Chapter 23</a>.</p>
+<h2 id="covariance-and-contravariance"><a class="header" href="#covariance-and-contravariance">Covariance and contravariance</a></h2>
+<p>Rules describing how subtyping relationships pass through a type constructor.
+Covariance preserves their direction; contravariance reverses it, as for a
+function’s argument. OCaml can annotate parameters with <code>+'a</code> or <code>-'a</code>.
+<a href="appendix-b-advanced-types.html">Appendix B</a>.</p>
+<h2 id="currying"><a class="header" href="#currying">Currying</a></h2>
+<p>Representing a function of several arguments as successive functions taking
+one argument each. <code>a -&gt; b -&gt; c</code> groups as <code>a -&gt; (b -&gt; c)</code>; supplying the first
+argument returns a function awaiting the next. Compare <a href="#partial-application">partial application</a>.
+<a href="ch02-higher-order-functions.html">Chapter 2</a> and
+<a href="appendix-i-syntax-reference.html#read-the-arrows-first">Appendix I</a>.</p>
+<h2 id="custom-block"><a class="header" href="#custom-block">Custom block</a></h2>
+<p>An OCaml runtime object that holds native data and describes operations such as finalisation to the collector. A binding can use one to own a foreign allocation. <a href="appendix-j-native-libraries.html#keeping-the-buffer-alive-after-its-dataframe">Appendix J</a>.</p>
+<h2 id="dataframe"><a class="header" href="#dataframe">DataFrame</a></h2>
+<p>A table with named, typed columns. The native Polars example keeps a DataFrame alive between OCaml calls. <a href="appendix-j-native-libraries.html#giving-native-objects-an-abstract-type">Appendix J</a>.</p>
+<h2 id="dependency-injection"><a class="header" href="#dependency-injection">Dependency injection</a></h2>
+<p>Supplying a dependency as an argument or module instead of constructing or
+looking it up inside the code that uses it. Passing a clock makes time-dependent
+code easier to test. <a href="ch22-time-and-randomness.html">Chapter 22</a>.</p>
+<h2 id="direct-style"><a class="header" href="#direct-style">Direct style</a></h2>
+<p>Writing a computation as ordinary calls and returned values, with later code
+following the call that produces its input. Effect handlers can support this
+style while handling requests for external facilities.
+<a href="ch24-effect-handlers.html">Chapter 24</a>.</p>
+<h2 id="domain-error"><a class="header" href="#domain-error">Domain error</a></h2>
+<p>An expected refusal expressed in the application’s vocabulary, such as an
+invalid order or an already-claimed card. It is distinct from a transport or
+infrastructure failure. <a href="ch07-option-and-result.html">Chapters 7</a> and
+<a href="ch48-http-openapi.html">48</a>.</p>
+<h2 id="durable"><a class="header" href="#durable">Durable</a></h2>
+<p>Recorded so the system can recover it after a process stops. Durability alone
+does not guarantee that every external side effect happens exactly once.
+<a href="ch31-durable-state.html">Chapters 31</a> and <a href="ch33-durable-workflows.html">33</a>.</p>
+<h2 id="durable-request"><a class="header" href="#durable-request">Durable request</a></h2>
+<p>A stored description of work with an identity that survives the calling
+connection and lets workers recover unfinished processing. Acceptance is
+acknowledged after storage commits.
+<a href="ch52-durable-workflow.html#remembering-requests-with-topics">Chapter 52</a>.</p>
+<h2 id="effect-and-effect-handler"><a class="header" href="#effect-and-effect-handler">Effect and effect handler</a></h2>
+<p>An effect is an observable interaction beyond computing a return value, such
+as reading state, writing output or requesting another service. An OCaml effect
+handler handles operations performed through the effect mechanism; it does
+not automatically intercept every side effect in a program.
+<a href="ch17-mutable-state.html">Chapters 17</a> and <a href="ch24-effect-handlers.html">24</a>.</p>
+<h2 id="event-loop"><a class="header" href="#event-loop">Event loop</a></h2>
+<p>A loop that waits for readiness or scheduled events and resumes the associated
+work. It allows many waits to coexist without giving each its own blocked
+system thread. <a href="ch23-lwt.html">Chapter 23</a>.</p>
+<h2 id="exhaustiveness"><a class="header" href="#exhaustiveness">Exhaustiveness</a></h2>
+<p>Whether a pattern match covers every possible input case. Adding a constructor
+can make a previously exhaustive match incomplete.
+<a href="ch06-variants.html">Chapter 6</a>.</p>
+<h2 id="existential-type"><a class="header" href="#existential-type">Existential type</a></h2>
+<p>A package that hides the identity of a type while carrying values or operations
+that use it consistently. The consumer can use the packaged operations without
+knowing that hidden type. <a href="appendix-b-advanced-types.html">Appendix B</a>.</p>
+<h2 id="finalizer"><a class="header" href="#finalizer">Finalizer</a></h2>
+<p>A cleanup function associated with an object which the collector can invoke after that object becomes unreachable. Its timing is not a prompt-release guarantee. <a href="appendix-j-native-libraries.html#keeping-the-buffer-alive-after-its-dataframe">Appendix J</a>.</p>
+<h2 id="first-class-value"><a class="header" href="#first-class-value">First-class value</a></h2>
+<p>Something that can be passed, returned or stored as a value. OCaml functions
+are first-class; modules can be packaged as first-class module values.
+<a href="ch02-higher-order-functions.html">Chapters 2</a> and
+<a href="ch14-first-class-modules.html">14</a>.</p>
+<h2 id="foreign-function-interface"><a class="header" href="#foreign-function-interface">Foreign-function interface</a></h2>
+<p>A mechanism for calling code compiled for another language. A binding must agree on calling conventions, value representations and ownership across the boundary. <a href="appendix-j-native-libraries.html#calling-code-through-a-foreign-function-interface">Appendix J</a>.</p>
+<h2 id="function-colouring"><a class="header" href="#function-colouring">Function colouring</a></h2>
+<p>The distinction between functions whose types expose a computational context,
+such as waiting through <code>'a Lwt.t</code>, and ordinary functions returning <code>'a</code>.
+Callers must use the matching composition operations when crossing that
+distinction. <a href="ch23-lwt.html">Chapter 23</a>.</p>
+<h2 id="functor"><a class="header" href="#functor">Functor</a></h2>
+<p>In OCaml’s module system, a module parameterised by other modules, producing
+a module when applied. In functional-programming theory, <em>functor</em> also names
+a type constructor with a <code>map</code> operation preserving identity and composition.
+For example, <code>Option.map</code> leaves <code>None</code> intact and transforms the value in <code>Some</code>.
+These are distinct uses of the term. <a href="ch07-option-and-result.html">Chapters 7</a> and
+<a href="ch13-functors.html">13</a>.</p>
+<h2 id="gadt"><a class="header" href="#gadt">GADT</a></h2>
+<p>A generalised algebraic data type: a variant whose constructors can specify
+different result-type instances. Matching a constructor supplies type
+information to that branch. <a href="appendix-b-advanced-types.html">Appendix B</a>.</p>
+<h2 id="garbage-collection"><a class="header" href="#garbage-collection">Garbage collection</a></h2>
+<p>Automatic reclamation of memory that the program can no longer reach. It does
+not replace explicit lifetime management for files, sockets or leases.
+<a href="appendix-d-runtime.html">Appendix D</a>.</p>
+<h2 id="gc-root"><a class="header" href="#gc-root">GC root</a></h2>
+<p>A registered location from which the collector can find a live OCaml value and update its reference if needed. C bindings register arguments and local values that must remain reachable. <a href="appendix-j-native-libraries.html#rooting-values-during-native-calls">Appendix J</a>.</p>
+<h2 id="generative-functor"><a class="header" href="#generative-functor">Generative functor</a></h2>
+<p>A module functor that creates fresh type identities on application, commonly
+written with a unit argument as <code>module F () = ...</code>. This differs from
+applicative module functors, whose repeated application to the same module path
+can share type identities. See <a href="#applicative">applicative</a> and
+<a href="ch13-functors.html">Chapter 13</a>.</p>
+<h2 id="git-ref"><a class="header" href="#git-ref">Git ref</a></h2>
+<p>A named reference to a Git object. BotBoard keeps its board history on a dedicated ref and uses Git to store and share accepted changes. <a href="ch34-git-ref-coordination.html">Chapter 34</a>.</p>
+<h2 id="grpc"><a class="header" href="#grpc">gRPC</a></h2>
+<p>A remote procedure call protocol commonly using HTTP/2 and protobuf contracts.
+UF generates typed request and response messages for its selected non-stream
+operations. <a href="ch51-remote-calls.html">Chapter 51</a>.</p>
+<h2 id="handoff"><a class="header" href="#handoff">Handoff</a></h2>
+<p>Recorded context and unfinished work that let another person or agent continue a task. BotBoard supports checkpointing drafts when a card is released. <a href="ch43-session-handoff.html">Chapter 43</a>.</p>
+<h2 id="higher-order-function"><a class="header" href="#higher-order-function">Higher-order function</a></h2>
+<p>A function that takes another function as an argument or returns a function.
+<code>List.map</code>, <code>Result.bind</code> and partial application provide examples.
+<a href="ch02-higher-order-functions.html">Chapter 2</a>.</p>
+<h2 id="hindleymilner-type-inference"><a class="header" href="#hindleymilner-type-inference">Hindley–Milner type inference</a></h2>
+<p>The family of inference methods behind the familiar polymorphic types of
+ordinary ML functions. Full OCaml also has features requiring annotations or
+additional restrictions, including GADTs and mutable polymorphic values.
+<a href="appendix-e-elsewhere.html">Appendix E</a>.</p>
+<h2 id="historical-replay"><a class="header" href="#historical-replay">Historical replay</a></h2>
+<p>Starting a new processing run over retained events, including events processed
+before. This differs from resuming an unfinished workflow using its recorded
+results. Historical topic replay is not yet implemented in UF.
+<a href="ch52-durable-workflow.html#giving-intermediate-work-the-same-durability">Chapter 52</a>.</p>
+<h2 id="http"><a class="header" href="#http">HTTP</a></h2>
+<p>Hypertext Transfer Protocol, the request-and-response protocol used on the web. A request names an operation through a method and path; the server returns a status and response. <a href="ch48-http-openapi.html">Chapter 48</a>.</p>
+<h2 id="idempotency"><a class="header" href="#idempotency">Idempotency</a></h2>
+<p>A property whereby repeating an operation has the same intended effect as
+performing it once. An idempotency key lets a service recognise retries of one
+submission; reusing it for different input is a conflict.
+<a href="ch32-idempotency-retries.html">Chapter 32</a>. Queue idempotency means that a
+repeated keyed submission finds the same retained work rather than adding
+another delivery; it does not promise that a handler executes only once.
+<a href="ch52-durable-workflow.html#remembering-requests-with-topics">Chapter 52</a>.</p>
+<h2 id="immutable"><a class="header" href="#immutable">Immutable</a></h2>
+<p>Unable to be changed after construction. A new <code>let</code> can shadow a name without
+mutating the earlier value. An immutable binding may still refer to a mutable
+object, array or reference cell. <a href="ch01-functions-and-types.html">Chapters 1</a> and
+<a href="ch17-mutable-state.html">17</a>.</p>
+<h2 id="invariant"><a class="header" href="#invariant">Invariant</a></h2>
+<p>A property that must continue to hold, such as every claimed card having one
+owner. Types can enforce some invariants; validation and transition rules
+enforce others. <a href="ch10-pure-state-changes.html">Chapter 10</a>.</p>
+<h2 id="inversion-of-control"><a class="header" href="#inversion-of-control">Inversion of control</a></h2>
+<p>Giving a framework or runtime the responsibility for deciding when your code
+runs, usually by supplying callbacks or handlers. The control flow is then
+partly owned by the surrounding system. <a href="ch23-lwt.html">Chapter 23</a>.</p>
+<h2 id="json"><a class="header" href="#json">JSON</a></h2>
+<p>JavaScript Object Notation, a text format for exchanging objects, arrays, strings, numbers, booleans and null. An OCaml program decodes these into its own types. <a href="ch05-building-with-dune.html">Chapter 5</a>.</p>
+<h2 id="labelled-argument"><a class="header" href="#labelled-argument">Labelled argument</a></h2>
+<p>An argument identified by a name, such as <code>~agent:"Sam"</code>. Its type uses a colon,
+as in <code>agent:string -&gt; ...</code>. An optional argument is marked with <code>?</code> in its
+definition and type. <a href="ch02-higher-order-functions.html">Chapter 2</a>.</p>
+<h2 id="lazy-evaluation"><a class="header" href="#lazy-evaluation">Lazy evaluation</a></h2>
+<p>Delaying evaluation until a value is needed. Ordinary OCaml expressions are
+eager; <code>lazy expression</code> explicitly delays and shares a computation.
+<a href="appendix-i-syntax-reference.html#mutation-exceptions-and-delayed-work">Appendix I</a>.</p>
+<h2 id="lease"><a class="header" href="#lease">Lease</a></h2>
+<p>A time-limited claim to work or a resource, which a holder can renew. Expiry rules depend on the protocol: in BotBoard, expiry permits another claim, while an unchallenged holder can continue. After takeover, a stale holder must not commit as though it still held the claim. <a href="ch10-pure-state-changes.html">Chapter 10</a> and <a href="ch34-git-ref-coordination.html">Chapter 34</a>.</p>
+<h2 id="linearizability"><a class="header" href="#linearizability">Linearizability</a></h2>
+<p>A consistency property in which completed operations can be understood as
+having taken effect at single points between their invocation and response,
+while respecting real-time ordering. <a href="ch34-git-ref-coordination.html">Chapter 34</a>.</p>
+<h2 id="map"><a class="header" href="#map">Map</a></h2>
+<p>Apply a function to the successful values or elements inside a structure while
+preserving the surrounding structure. <code>Result.map f</code> propagates <code>Error</code> and
+transforms <code>Ok</code>; <code>List.map f</code> transforms each element. An OCaml <code>Map</code> module
+is instead a key-to-value collection. <a href="ch07-option-and-result.html">Chapters 7</a>
+and <a href="ch13-functors.html">13</a>.</p>
+<h2 id="mcp"><a class="header" href="#mcp">MCP</a></h2>
+<p>Model Context Protocol: a protocol through which clients discover and call
+tools and access other supported resources. A tool’s presence in a catalogue
+describes its availability; invocation still requires authorisation.
+<a href="ch49-offering-functions-mcp.html">Chapter 49</a>.</p>
+<h2 id="module-and-module-type"><a class="header" href="#module-and-module-type">Module and module type</a></h2>
+<p>A module groups types, values and other modules. A module type describes the
+interface such a module must provide. A module type is often written as a
+<code>sig ... end</code> signature. <a href="ch11-files-as-modules.html">Chapters 11</a> and
+<a href="ch12-signatures.html">12</a>.</p>
+<h2 id="monad"><a class="header" href="#monad">Monad</a></h2>
+<p>A type constructor for computations, together with <code>return</code> (introducing a
+plain value) and <code>bind</code> (connecting dependent steps), obeying identity and
+associativity laws. For <code>result</code> with a fixed error type, <code>return x</code> is <code>Ok x</code>
+and <code>bind</code> is <code>Result.bind</code>. A <code>let*</code> definition can express this sequencing,
+but its name alone establishes no laws.
+<a href="ch07-option-and-result.html#chaining-steps-that-can-fail">Chapter 7</a> introduces it
+with syntax and examples; <a href="appendix-h-theory.html">Appendix H</a> develops the theory.</p>
+<h2 id="monadic-binding"><a class="header" href="#monadic-binding">Monadic binding</a></h2>
+<p>Sequencing with a monad’s bind operation. The next function can depend on the
+successful value of the preceding computation, while bind handles the
+surrounding context, such as absence, error or waiting. See <a href="#bind">bind</a>
+and <a href="#monad">monad</a>.</p>
+<h2 id="nominal-and-structural-typing"><a class="header" href="#nominal-and-structural-typing">Nominal and structural typing</a></h2>
+<p>Nominal typing distinguishes types by their declarations or identities.
+Structural typing compares the shape of the operations or fields they expose.
+OCaml combines both approaches: ordinary named variants have identities, while
+object types and polymorphic variants use structural information.
+<a href="appendix-a-objects.html">Appendix A</a>.</p>
+<h2 id="opentelemetry-otel"><a class="header" href="#opentelemetry-otel">OpenTelemetry (OTel)</a></h2>
+<p>A set of specifications and tools for describing and transporting telemetry, including traces and metrics. <a href="ch53-tracing-execution.html">Chapter 53</a>.</p>
+<h2 id="operational-semantics"><a class="header" href="#operational-semantics">Operational semantics</a></h2>
+<p>Rules describing how program execution proceeds from one state or expression
+to the next. Structural operational semantics gives rules organised around
+the syntax of programs. <a href="appendix-h-theory.html">Appendix H</a>.</p>
+<h2 id="option"><a class="header" href="#option">Option</a></h2>
+<p>A type representing presence or absence: <code>'a option</code> is <code>Some value</code> or <code>None</code>.
+It supplies no explanation for absence. <a href="ch07-option-and-result.html">Chapter 7</a>.</p>
+<h2 id="otlp"><a class="header" href="#otlp">OTLP</a></h2>
+<p>The OpenTelemetry Protocol used to export telemetry. The book’s example sends JSON over HTTP to a collector. <a href="ch53-tracing-execution.html#sending-observations-to-a-collector">Chapter 53</a>.</p>
+<h2 id="parallelism"><a class="header" href="#parallelism">Parallelism</a></h2>
+<p>Executing work simultaneously, for example on multiple processor cores.
+Concurrency describes the organisation of activities, whether or not they
+execute simultaneously. <a href="ch26-domains.html">Chapter 26</a>.</p>
+<h2 id="parametric-polymorphism"><a class="header" href="#parametric-polymorphism">Parametric polymorphism</a></h2>
+<p>Writing code that works uniformly for different types through type parameters,
+such as <code>let identity x = x</code> with type <code>'a -&gt; 'a</code>.
+<a href="ch08-polymorphism.html">Chapter 8</a>.</p>
+<h2 id="parametricity-and-free-theorems"><a class="header" href="#parametricity-and-free-theorems">Parametricity and free theorems</a></h2>
+<p>Parametricity is the uniform behaviour expected of code abstract over a type.
+A free theorem is a property derived from such a polymorphic type, under the
+assumptions of the language fragment being considered. Effects, nontermination
+and operations such as polymorphic comparison require care with those
+assumptions. <a href="ch08-polymorphism.html">Chapter 8</a>.</p>
+<h2 id="parquet"><a class="header" href="#parquet">Parquet</a></h2>
+<p>A columnar file format which stores column names and types alongside encoded values. The native report example reads a Parquet file into Polars before querying it. <a href="appendix-j-native-libraries.html#the-program">Appendix J</a>.</p>
+<h2 id="partial-application"><a class="header" href="#partial-application">Partial application</a></h2>
+<p>Supplying some of a curried function’s arguments to obtain a function awaiting
+the rest. If <code>add : int -&gt; int -&gt; int</code>, then <code>add 10 : int -&gt; int</code>.
+<a href="ch02-higher-order-functions.html">Chapter 2</a>.</p>
+<h2 id="pattern-matching"><a class="header" href="#pattern-matching">Pattern matching</a></h2>
+<p>Selecting a branch by a value’s shape and binding names for its parts.
+Patterns can inspect variants, tuples, lists and records; guards add conditions.
+<a href="ch06-variants.html">Chapter 6</a>.</p>
+<h2 id="persistent-data-structure"><a class="header" href="#persistent-data-structure">Persistent data structure</a></h2>
+<p>A structure whose earlier versions remain usable after an update produces a
+new version, often sharing unchanged parts. Here persistent does not mean
+saved to disk. <a href="ch17-mutable-state.html">Chapter 17</a>.</p>
+<h2 id="polymorphic-recursion"><a class="header" href="#polymorphic-recursion">Polymorphic recursion</a></h2>
+<p>A recursive function calling itself at a different type instantiation from
+the current call. OCaml generally needs an explicit polymorphic annotation
+to check such a definition. <a href="appendix-b-advanced-types.html">Appendix B</a>.</p>
+<h2 id="polymorphic-variant"><a class="header" href="#polymorphic-variant">Polymorphic variant</a></h2>
+<p>A variant using backtick tags, which need not be declared in one named type
+before use. Row bounds can describe sets of permitted or required tags.
+<a href="ch09-polymorphic-variants.html">Chapter 9</a>.</p>
+<h2 id="ppx"><a class="header" href="#ppx">PPX</a></h2>
+<p>A preprocessor that transforms OCaml’s parsed syntax tree before type checking.
+Deriving codecs and processing <code>let%universal</code> are examples. It requires an
+appropriate extension in the build configuration. <a href="ch28-ppx.html">Chapter 28</a>.</p>
+<h2 id="product-type-and-sum-type"><a class="header" href="#product-type-and-sum-type">Product type and sum type</a></h2>
+<p>A product combines values, as in a tuple or record. A sum chooses one
+alternative, as in <code>Queued | Running of string</code>. See <a href="#algebraic-data-type">algebraic data type</a>.
+<a href="ch04-records-and-tuples.html">Chapters 4</a> and <a href="ch06-variants.html">6</a>.</p>
+<h2 id="promise"><a class="header" href="#promise">Promise</a></h2>
+<p>A value representing an answer that may be pending, resolved or failed.
+<code>'a Lwt.t</code> is Lwt’s promise type. A promise need not imply a new thread.
+<a href="ch23-lwt.html">Chapter 23</a>.</p>
+<h2 id="protocol-profile"><a class="header" href="#protocol-profile">Protocol profile</a></h2>
+<p>A reusable policy selecting which protocols publish an operation. In UF,
+project, module and function selections intersect; authentication and grants
+further restrict the resulting surface. <a href="ch49-offering-functions-mcp.html">Chapter 49</a>.</p>
+<h2 id="pure-function"><a class="header" href="#pure-function">Pure function</a></h2>
+<p>A function whose result depends only on its inputs and whose evaluation has
+no observable side effects. Keeping transition logic pure makes it easier to
+exercise with ordinary values. <a href="ch10-pure-state-changes.html">Chapter 10</a>.</p>
+<h2 id="recursion-and-tail-recursion"><a class="header" href="#recursion-and-tail-recursion">Recursion and tail recursion</a></h2>
+<p>Recursion means a definition refers to itself. A recursive call is in tail
+position when the caller has no further work to perform after it returns;
+tail-call optimisation can then avoid retaining that caller’s stack frame.
+<a href="ch03-recursion-and-lists.html">Chapter 3</a>.</p>
+<h2 id="referential-transparency"><a class="header" href="#referential-transparency">Referential transparency</a></h2>
+<p>The property that an expression can be replaced by its value without changing
+the program’s observable behaviour. Reading a changing clock or modifying
+shared state generally prevents that substitution.
+<a href="ch10-pure-state-changes.html">Chapter 10</a>.</p>
+<h2 id="repl-and-toplevel"><a class="header" href="#repl-and-toplevel">REPL and toplevel</a></h2>
+<p>A read–evaluate–print loop reads expressions, evaluates them and prints their values and types. OCaml calls this a toplevel; <code>utop</code> is an interactive toplevel. End an input phrase with <code>;;</code>. <a href="ch01-functions-and-types.html">Chapter 1</a>.</p>
+<h2 id="result"><a class="header" href="#result">Result</a></h2>
+<p>A type representing success or a reason for refusal: <code>('a, 'e) result</code> is
+<code>Ok value</code> or <code>Error problem</code>. Both are ordinary values that callers can match.
+<a href="ch07-option-and-result.html">Chapter 7</a>.</p>
+<h2 id="return"><a class="header" href="#return">Return</a></h2>
+<p>In monadic interfaces, the operation that introduces a plain value into a
+computation, such as <code>Ok x</code>, <code>Some x</code> or <code>Lwt.return x</code>. OCaml has no general
+<code>return</code> statement that exits a function. See <a href="#monad">monad</a>.</p>
+<h2 id="row-polymorphism"><a class="header" href="#row-polymorphism">Row polymorphism</a></h2>
+<p>Polymorphism over the remaining members of a collection of tags or methods.
+It lets types describe compatible extensions, as with open polymorphic-variant
+rows or object types. <a href="ch09-polymorphic-variants.html">Chapter 9</a> and
+<a href="appendix-a-objects.html">Appendix A</a>.</p>
+<h2 id="rpc"><a class="header" href="#rpc">RPC</a></h2>
+<p>Remote procedure call: invoking an operation across a process or network
+boundary. A lost response can leave a caller uncertain whether the operation
+ran. <a href="ch51-remote-calls.html">Chapter 51</a>.</p>
+<h2 id="runtime-lock"><a class="header" href="#runtime-lock">Runtime lock</a></h2>
+<p>The lock a thread must hold to access its OCaml domain’s runtime. Native code can release it while using only native-owned data, then reacquire it before accessing OCaml values again. <a href="appendix-j-native-libraries.html#rooting-values-during-native-calls">Appendix J</a>.</p>
+<h2 id="scope"><a class="header" href="#scope">Scope</a></h2>
+<p>In language syntax, the region where a binding is available. In authorisation,
+a named permission or required grant. The two meanings are separate.
+<a href="ch01-functions-and-types.html">Chapters 1</a> and <a href="ch29-auth.html">29</a>.</p>
+<h2 id="serialisation"><a class="header" href="#serialisation">Serialisation</a></h2>
+<p>Encoding a value for storage or transmission. Deserialisation reconstructs a
+value from that representation and may fail. An encoding must preserve its
+contract for existing callers. <a href="ch20-checking-outside-data.html">Chapters 20</a> and
+<a href="ch38-interface-evolution.html">38</a>.</p>
+<h2 id="signature"><a class="header" href="#signature">Signature</a></h2>
+<p>An interface describing the types, values and modules a module exposes, often
+written in a <code>.mli</code> file. A function’s signature informally means its name and
+type, such as <code>val claim : ...</code>. <a href="ch12-signatures.html">Chapter 12</a>.</p>
+<h2 id="span"><a class="header" href="#span">Span</a></h2>
+<p>One observed operation, with a name, start and end times, attributes and an identity within a trace. A span link records an additional causal relationship, such as a workflow continuation depending on several completed tasks. <a href="ch53-tracing-execution.html#traces-connect-observations-across-processes">Chapter 53</a>.</p>
+<h2 id="sql"><a class="header" href="#sql">SQL</a></h2>
+<p>Structured Query Language, used to describe queries over tables. In the native Polars example, SQL selects paid orders and groups their totals before a checked conversion into OCaml records. <a href="appendix-j-native-libraries.html#the-program">Appendix J</a>.</p>
+<h2 id="state-machine"><a class="header" href="#state-machine">State machine</a></h2>
+<p>A description of states and the transitions permitted between them. A command
+can be modelled as a transition returning a new state or a refusal.
+<a href="ch10-pure-state-changes.html">Chapter 10</a>.</p>
+<h2 id="static-and-dynamic-dispatch"><a class="header" href="#static-and-dynamic-dispatch">Static and dynamic dispatch</a></h2>
+<p>Selecting an implementation using information fixed before execution, or
+selecting it from a value available at run time. First-class modules allow a
+program to choose an implementation at run time behind a shared interface.
+<a href="ch14-first-class-modules.html">Chapter 14</a>.</p>
+<h2 id="structured-concurrency"><a class="header" href="#structured-concurrency">Structured concurrency</a></h2>
+<p>Organising concurrent activities so their lifetime and cleanup belong to an
+enclosing scope. A scope can wait for its children and coordinate their
+cancellation. <a href="ch25-eio.html">Chapter 25</a>.</p>
+<h2 id="surface-engineering"><a class="header" href="#surface-engineering">Surface engineering</a></h2>
+<p>Agreeing the interfaces that components depend on, assigning responsibility for changes to them, and checking that implementations and callers preserve those agreements. <a href="introduction.html#agreeing-the-surfaces-of-a-system">Introduction</a>.</p>
+<h2 id="topic-and-subscription"><a class="header" href="#topic-and-subscription">Topic and subscription</a></h2>
+<p>A topic is a named destination for published events. A subscription identifies
+a consumer’s interest in that topic. In UF, each active subscription receives
+its own durable delivery job for a new event. This arrangement is called
+publish/subscribe, or pub/sub.
+<a href="ch52-durable-workflow.html#remembering-requests-with-topics">Chapter 52</a>.</p>
+<h2 id="trace"><a class="header" href="#trace">Trace</a></h2>
+<p>Related observations connected by a trace ID. Each span describes one operation; parent relationships and links connect the work across processes. Trace context carries the identifiers and sampling flags needed to continue that connection. <a href="ch53-tracing-execution.html#traces-connect-observations-across-processes">Chapter 53</a>.</p>
+<h2 id="transaction"><a class="header" href="#transaction">Transaction</a></h2>
+<p>A group of database actions committed as one unit or rolled back. The isolation
+level determines what concurrent transactions may observe; a transaction does
+not automatically include an external network side effect.
+<a href="ch31-durable-state.html">Chapter 31</a>.</p>
+<h2 id="tuple"><a class="header" href="#tuple">Tuple</a></h2>
+<p>A value grouping a fixed number of components, which may have different types. <code>(3, "open")</code> has type <code>int * string</code>; a pair is a two-component tuple. <a href="ch04-records-and-tuples.html">Chapter 4</a>.</p>
+<h2 id="type-constructor"><a class="header" href="#type-constructor">Type constructor</a></h2>
+<p>A type form that takes type arguments. <code>list</code> turns <code>int</code> into <code>int list</code>;
+<code>result</code> takes two arguments, as in <code>(int, string) result</code>. A type constructor
+is different from a value constructor such as <code>Some</code> or <code>Ok</code>.
+<a href="ch07-option-and-result.html">Chapters 7</a> and <a href="ch08-polymorphism.html">8</a>.</p>
+<h2 id="type-inference"><a class="header" href="#type-inference">Type inference</a></h2>
+<p>The compiler’s derivation of types from definitions and uses, without requiring
+an annotation on every expression. Inference does not remove type checking.
+<a href="ch01-functions-and-types.html">Chapter 1</a>.</p>
+<h2 id="type-variable"><a class="header" href="#type-variable">Type variable</a></h2>
+<p>A name for a type parameter, such as <code>'a</code>. Repeated occurrences of <code>'a</code> in one
+polymorphic type must agree when it is instantiated. A weak type variable,
+such as <code>'_weak1</code>, is awaiting a particular type rather than being freely
+polymorphic. <a href="ch08-polymorphism.html">Chapter 8</a>.</p>
+<h2 id="unit"><a class="header" href="#unit">Unit</a></h2>
+<p>The type <code>unit</code>, whose sole value is <code>()</code>. It is used when a call needs no
+informative argument or produces no informative return value. Such a call
+may still have side effects. <a href="ch01-functions-and-types.html">Chapter 1</a>.</p>
+<h2 id="value-restriction"><a class="header" href="#value-restriction">Value restriction</a></h2>
+<p>A restriction on which type variables OCaml generalises, needed to keep
+polymorphism safe in the presence of effects such as mutable state. The relaxed
+value restriction also considers variance. <a href="ch08-polymorphism.html">Chapter 8</a>
+and <a href="appendix-b-advanced-types.html">Appendix B</a>.</p>
+<h2 id="variant"><a class="header" href="#variant">Variant</a></h2>
+<p>A type whose values select a named constructor, optionally carrying data.
+Pattern matching handles each possible case. <a href="ch06-variants.html">Chapter 6</a>.</p>
+<h2 id="work-queue"><a class="header" href="#work-queue">Work queue</a></h2>
+<p>A durable backlog selected by a routing name. In UF, the name is stored on runs and tasks; matching workers claim eligible entries. Work can remain queued with no worker running. A work queue does not itself guarantee FIFO completion. <a href="ch52-durable-workflow.html#a-queue-selects-eligible-persisted-work">Chapter 52</a>.</p>
+<h2 id="worker-pool"><a class="header" href="#worker-pool">Worker pool</a></h2>
+<p>A deployment group of worker processes consuming a work queue. Its replica count is separate from a workflow’s map concurrency and from <code>Pool.named</code>, which limits resources inside one process. Kubernetes Deployments can provide these pools, with KEDA scaling replicas from queue demand. <a href="ch52-durable-workflow.html#where-scheduling-and-deployment-meet">Chapter 52</a> and <a href="appendix-g-kind-kubernetes.html#scaling-ufs-named-queues">Appendix G</a>.</p>
+<h2 id="workflow"><a class="header" href="#workflow">Workflow</a></h2>
+<p>A computation organised as dependent steps. A durable workflow records its
+progress so a worker can resume it after interruption, subject to the
+implementation’s versioning and authorisation rules.
+<a href="ch52-durable-workflow.html">Chapter 52</a>.</p>
+<h2 id="zero-copy-interchange"><a class="header" href="#zero-copy-interchange">Zero-copy interchange</a></h2>
+<p>Sharing an existing values buffer across an interface without copying its column contents. Descriptors and scalar results may still allocate. <a href="appendix-j-native-libraries.html#copying-values-and-sharing-a-buffer">Appendix J</a>.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="appendix-j-native-libraries.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="notes-on-scale.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="appendix-j-native-libraries.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="notes-on-scale.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

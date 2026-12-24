@@ -1,0 +1,612 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Polymorphic variants and extensible errors - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-9-polymorphic-variants-and-extensible-errors"><a class="header" href="#chapter-9-polymorphic-variants-and-extensible-errors"><span class="chapter-number">Chapter 9</span> Polymorphic variants and extensible errors</a></h1>
+<p class="companion-path">Companion programs: <code>ch09/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>At the end of Chapter 7, our board reader could fail in several ways, and every failure was a string. A string is fine for a person reading the terminal, but it gives the program very little to work with. Suppose the caller wants to treat a file that is not JSON at all differently from a file that is JSON but has a typo in one card’s status. Perhaps the first should stop everything, while the second should be reported and skipped. With strings, the only way to tell the two apart is to look inside the message, and the first time someone rewords a message, that check stops working without any warning.</p>
+<p>The usual OCaml answer is to give each kind of failure its own constructor in a variant type, as we did for statuses in Chapter 6. That works, and we will see when it is the right choice. Before reaching for anything new, it is worth seeing where it starts to hurt.</p>
+<h2 id="errors-in-one-closed-variant"><a class="header" href="#errors-in-one-closed-variant">Errors in one closed variant</a></h2>
+<p>Suppose a parser declares one type for every way it can fail, and every function in the parser returns it.</p>
+<pre><code class="language-ocaml"># type error = Missing_field of string | Unknown_status of string | Not_json of string;;
+# let find_field name pairs =
+    match List.assoc_opt name pairs with
+    | Some value -&gt; Ok value
+    | None -&gt; Error (Missing_field name);;
+val find_field : string -&gt; (string * 'a) list -&gt; ('a, error) result = &lt;fun&gt;
+</code></pre>
+<p>The type of <code>find_field</code> says that it may fail with any <code>error</code>, including <code>Not_json</code>, although it only ever produces <code>Missing_field</code>. A caller reading the type cannot tell which failures are possible, and a function that handles only field problems is pushed into listing failures it will never see.</p>
+<pre><code class="language-ocaml"># let explain_field e =
+    match e with
+    | Missing_field name -&gt; "missing field " ^ name;;
+Warning 8 [partial-match]: this pattern-matching is not exhaustive.
+  Here is an example of a case that is not matched:
+    (Unknown_status _|Not_json _)
+</code></pre>
+<p>The usual escape is a wildcard case, which silences the warning and also silences it for every case added later. And cases do get added. When the parser learns to refuse an oversized file with a new constructor <code>Too_large of int</code>, every function that matches on <code>error</code> has to change, including the ones that can never receive the new case.</p>
+<pre><code class="language-ocaml"># type error = Missing_field of string | Unknown_status of string | Not_json of string | Too_large of int;;
+# let explain = function
+    | Missing_field name -&gt; "missing field " ^ name
+    | Unknown_status s -&gt; "unknown status " ^ s
+    | Not_json reason -&gt; "not JSON: " ^ reason;;
+Warning 8 [partial-match]: this pattern-matching is not exhaustive.
+  Here is an example of a case that is not matched: Too_large _
+</code></pre>
+<p>That warning is helpful in <code>explain</code>, which really does receive every error. The trouble is that it appears in the same way everywhere, because all the functions share one type.</p>
+<p>The other way to use ordinary variants is to give each part of the program its own small error type, so that <code>find_field</code> returns a <code>field_error</code> and <code>parse_status</code> returns a <code>status_error</code>. Each type is now precise, but two steps with different error types no longer combine.</p>
+<pre><code class="language-ocaml"># type field_error = Missing_field of string;;
+# type status_error = Unknown_status of string;;
+# let find_field name pairs =
+    match List.assoc_opt name pairs with
+    | Some value -&gt; Ok value
+    | None -&gt; Error (Missing_field name);;
+val find_field : string -&gt; (string * 'a) list -&gt; ('a, field_error) result =
+  &lt;fun&gt;
+# let parse_status s = match s with "open" | "done" -&gt; Ok s | other -&gt; Error (Unknown_status other);;
+val parse_status : string -&gt; (string, status_error) result = &lt;fun&gt;
+# let ( let* ) = Result.bind;;
+# let card_status pairs =
+    let* text = find_field "status" pairs in
+    parse_status text;;
+Error: This expression has type (string, status_error) result
+       but an expression was expected of type (string, field_error) result
+       Type status_error is not compatible with type field_error
+</code></pre>
+<p>To combine them, we declare a third type that wraps the other two and convert every error by hand at every call.</p>
+<pre><code class="language-ocaml"># type error = Field of field_error | Status of status_error;;
+# let card_status pairs =
+    let* text = Result.map_error (fun e -&gt; Field e) (find_field "status" pairs) in
+    Result.map_error (fun e -&gt; Status e) (parse_status text);;
+val card_status : (string * string) list -&gt; (string, error) result = &lt;fun&gt;
+</code></pre>
+<p>That works, and in a large program the wrapper types and the conversions pile up, one layer for each place where two parts of the program meet.</p>
+<div class="definition">
+<p class="definition-label">Definition: the expression problem</p>
+
+<p>Philip Wadler named the <em>expression problem</em> in a note to the Java genericity mailing list on 12 November 1998. “The goal is to define a datatype by cases, where one can add new cases to the datatype and new functions over the datatype, without recompiling existing code, and while retaining static type safety.” He described cases as rows and functions as columns in a table. In a functional language it is easy to add a column, a new function, and hard to add a row, because every existing function must handle the new case. In an object-oriented language the difficulty is the other way round.</p>
+</div>
+
+<p>Our errors are a small instance of the expression problem. With one closed variant, adding a function such as <code>retryable</code> is easy, while adding a case touches every function. Polymorphic variants loosen the rows. Each function lists the tags it accepts, so a new tag only affects the functions that can receive it.</p>
+<figure>
+<img src="images/fig-ch09-expression-problem.svg" alt="Two tables side by side. Rows are the error cases Missing_field, Unknown_status, Not_json and a new case Too_large. Columns are the functions explain_field, exit_code and a new function retryable. On the left, one closed variant: every function has a cell for every case, so the new case Too_large adds a cell to all three functions. On the right, polymorphic variants: explain_field only has a cell for Missing_field, and the other cells in its column are dashed and empty, so the new case Too_large adds cells only to exit_code and retryable. In both tables a new function is one new column.">
+<figcaption>Cases are rows and functions are columns. With polymorphic variants, a function only has cells for the tags it can receive.</figcaption>
+</figure>
+<p>This chapter introduces the <em>polymorphic variant</em>, which lets each function say exactly which failures it can produce. When we combine those functions, OCaml works out the full set of failures for us, with no wrapper types, and at the edge of the program the compiler checks that every one of them is handled. Polymorphic variants do not make the expression problem go away. The functions at the edge still change when a new failure appears, and that is what we want from them. They also bring a new risk of their own, which the section “Where the simple version fails” shows.</p>
+<h2 id="constructors-that-need-no-declaration"><a class="header" href="#constructors-that-need-no-declaration">Constructors that need no declaration</a></h2>
+<p>A polymorphic variant constructor is written with a backtick in front of its name, and you can use it without declaring a type first.</p>
+<pre><code class="language-ocaml"># `Open;;
+- : [&gt; `Open ] = `Open
+# [`Open; `Doing "ana"];;
+- : [&gt; `Doing of string | `Open ] list = [`Open; `Doing "ana"]
+</code></pre>
+<p>The type <code>[&gt; `Open ]</code> reads as “a variant that has at least the tag <code> `Open</code>, and possibly more”. The <code>&gt;</code> makes it an <em>open</em> type. When we put <code> `Open</code> and <code> `Doing "ana"</code> in the same list, OCaml widens the type to include both tags, and it stays open, because nothing has said that these are the only tags allowed.</p>
+<p>Matching works in the same way as for ordinary variants. A function that matches a fixed set of tags gets a type with a <code>&lt;</code> instead.</p>
+<pre><code class="language-ocaml"># let describe = function
+    | `Open -&gt; "open"
+    | `Doing agent -&gt; "doing (" ^ agent ^ ")";;
+val describe : [&lt; `Doing of string | `Open ] -&gt; string = &lt;fun&gt;
+# describe `Open;;
+- : string = "open"
+# describe `Done;;
+Error: The constructor `Done has type [&gt; `Done ]
+       but an expression was expected of type [&lt; `Doing of string | `Open ]
+       The second variant type does not allow tag(s) `Done
+</code></pre>
+<p>The type <code>[&lt; `Doing of string | `Open ]</code> is a <em>closed</em> type, and it reads as “at most these tags”. The function can handle <code> `Open</code> and <code> `Doing</code>, and nothing else, so the compiler refuses to pass it <code> `Done</code>. If you add a wildcard case, the function can accept anything, and its type becomes open again.</p>
+<pre><code class="language-ocaml"># let describe_any = function
+    | `Open -&gt; "open"
+    | _ -&gt; "something else";;
+val describe_any : [&gt; `Open ] -&gt; string = &lt;fun&gt;
+</code></pre>
+<p>So the <code>&gt;</code> and <code>&lt;</code> in a polymorphic variant type are about who is allowed to add tags. A value marked <code>[&gt; ...]</code> can be combined with values that carry other tags, and a function marked <code>[&lt; ...]</code> promises to handle only the tags it lists.</p>
+<h2 id="each-function-returns-only-the-errors-it-can-produce"><a class="header" href="#each-function-returns-only-the-errors-it-can-produce">Each function returns only the errors it can produce</a></h2>
+<p>Errors are one of the most common uses of polymorphic variants, and they are the use this chapter follows. Let’s take two small functions from our board reader. The first looks up a field in a list of pairs, and the second turns a status string into a status.</p>
+<pre><code class="language-ocaml"># let find_field name pairs =
+    match List.assoc_opt name pairs with
+    | Some value -&gt; Ok value
+    | None -&gt; Error (`Missing_field name);;
+val find_field :
+  'a -&gt; ('a * 'b) list -&gt; ('b, [&gt; `Missing_field of 'a ]) result = &lt;fun&gt;
+# let parse_status s =
+    match s with
+    | "open" -&gt; Ok `Open
+    | "done" -&gt; Ok `Done
+    | other -&gt; Error (`Unknown_status other);;
+val parse_status :
+  string -&gt; ([&gt; `Done | `Open ], [&gt; `Unknown_status of string ]) result =
+  &lt;fun&gt;
+</code></pre>
+<p>Each type says exactly what can go wrong. <code>find_field</code> can only fail because a field is missing, and <code>parse_status</code> can only fail because it did not recognise the status. Neither function had to agree on a shared error type before it was written.</p>
+<p>Now suppose we combine the two, using the <code>let*</code> operator from Chapter 7 to stop at the first error.</p>
+<pre><code class="language-ocaml"># let ( let* ) = Result.bind;;
+# let card_status pairs =
+    let* text = find_field "status" pairs in
+    parse_status text;;
+val card_status :
+  (string * string) list -&gt;
+  ([&gt; `Done | `Open ],
+   [&gt; `Missing_field of string | `Unknown_status of string ])
+  result = &lt;fun&gt;
+# card_status [ ("status", "doing") ];;
+- : (...) result = Error (`Unknown_status "doing")
+# card_status [ ("title", "docs") ];;
+- : (...) result = Error (`Missing_field "status")
+</code></pre>
+<p>(The full result type is long, so we have shortened it to <code>(...)</code> in the two answers.)</p>
+<p>We did not write the error type of <code>card_status</code> anywhere. OCaml saw that <code>let*</code> requires both steps to share one error type, and because both types were open, it could make them agree by taking the union of their tags. In general, as a parser grows, each new function adds its own failures to the set, and the type of the whole parser always lists every failure it can return.</p>
+<h2 id="giving-a-set-of-errors-a-name"><a class="header" href="#giving-a-set-of-errors-a-name">Giving a set of errors a name</a></h2>
+<p>Long types like the one above are tiring to read, so it helps to give the common sets of errors a name. A type abbreviation for a polymorphic variant lists its tags in square brackets, and it can include another abbreviation by naming it.</p>
+<pre><code class="language-ocaml"># type field_error = [ `Missing_field of string | `Wrong_type of string ];;
+# type board_error = [ field_error | `Unknown_status of string | `Not_json of string ];;
+type board_error =
+    [ `Missing_field of string
+    | `Not_json of string
+    | `Unknown_status of string
+    | `Wrong_type of string ]
+</code></pre>
+<p>These abbreviations are exact. A <code>board_error</code> has those four tags and no others, and the compiler prints it with the tags expanded.</p>
+<p>A named set also gives us a shorter way to write a match. The pattern <code>#field_error</code> matches any of the tags in <code>field_error</code>, and <code>as e</code> keeps the matched value so that we can pass it on to a function that only handles field errors.</p>
+<pre><code class="language-ocaml"># let explain_field : field_error -&gt; string = function
+    | `Missing_field name -&gt; "missing field " ^ name
+    | `Wrong_type name -&gt; "field " ^ name ^ " has the wrong type";;
+# let explain : board_error -&gt; string = function
+    | #field_error as e -&gt; explain_field e
+    | `Unknown_status s -&gt; "unknown status " ^ s
+    | `Not_json reason -&gt; "not JSON: " ^ reason;;
+val explain : board_error -&gt; string = &lt;fun&gt;
+</code></pre>
+<h2 id="widening-a-closed-type-with-a-coercion"><a class="header" href="#widening-a-closed-type-with-a-coercion">Widening a closed type with a coercion</a></h2>
+<p>Once a value has an exact type, OCaml will not widen it for you. Suppose we have a <code>field_error</code> and want to pass it to <code>explain</code>, which takes a <code>board_error</code>.</p>
+<pre><code class="language-ocaml"># let e : field_error = `Missing_field "id";;
+# explain e;;
+Error: The value e has type field_error
+       but an expression was expected of type board_error
+       The first variant type does not allow tag(s)
+       `Not_json, `Unknown_status
+</code></pre>
+<p>Every <code>field_error</code> is also a <code>board_error</code>, but OCaml does not infer that kind of relation between named types. You have to ask for it with a <em>coercion</em>, written <code>(e :&gt; board_error)</code>, which says “treat this value as the larger type”.</p>
+<pre><code class="language-ocaml"># explain (e :&gt; board_error);;
+- : string = "missing field id"
+</code></pre>
+<p>A coercion never changes the value, and it can only go from a smaller set of tags to a larger one. Trying to coerce in the other direction is a type error.</p>
+<h2 id="handling-every-error-at-the-edge"><a class="header" href="#handling-every-error-at-the-edge">Handling every error at the edge</a></h2>
+<p>When the errors reach the edge of the program, each one needs a message and an exit code. Because the error set is closed, the compiler can check that we covered all of them. If we forget one, we get the same partial-match warning that Chapter 3 introduced.</p>
+<pre><code class="language-ocaml"># let exit_code (e : board_error) =
+    match e with
+    | `Not_json _ -&gt; 3
+    | `Missing_field _ | `Wrong_type _ -&gt; 2;;
+Warning 8 [partial-match]: this pattern-matching is not exhaustive.
+  Here is an example of a case that is not matched: `Unknown_status _
+</code></pre>
+<p>In dune’s development profile, which Chapter 5 described, this warning is an error, so the program will not build until <code> `Unknown_status</code> has an exit code.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The open types that make combining errors so easy have a cost, and it shows up the moment you misspell a tag. Suppose we write a function that decides whether an error is worth retrying, and we type <code> `Unkown_status</code> with a letter missing.</p>
+<pre><code class="language-ocaml"># let retryable = function
+    | `Not_json _ -&gt; false
+    | `Unkown_status _ -&gt; false
+    | _ -&gt; true;;
+val retryable : [&gt; `Not_json of 'a | `Unkown_status of 'b ] -&gt; bool = &lt;fun&gt;
+# retryable (`Unknown_status "doign");;
+- : bool = true
+</code></pre>
+<p>The compiler accepted this without a word. Because of the wildcard, <code>retryable</code> has an open type, so <code> `Unkown_status</code> is a perfectly good tag as far as OCaml knows. It is a new tag that no part of the program ever produces. The real <code> `Unknown_status</code> falls through to the wildcard, and the function says that a typo in the board is worth retrying, which it is not.</p>
+<p>With an ordinary variant this mistake is impossible, because <code>Unkown_status</code> would be an unbound constructor. With polymorphic variants, the fix is to tell the compiler which set of tags the function is meant to handle, by annotating the argument with the closed type.</p>
+<pre><code class="language-ocaml"># let retryable (e : board_error) =
+    match e with
+    | `Not_json _ -&gt; false
+    | `Unkown_status _ -&gt; false
+    | _ -&gt; true;;
+Error: This pattern matches values of type [? `Unkown_status of 'a ]
+       but a pattern was expected which matches values of type board_error
+       The second variant type does not allow tag(s) `Unkown_status
+</code></pre>
+<p>Once the typo is fixed, the function compiles and gives the right answer.</p>
+<pre><code class="language-ocaml"># retryable (`Unknown_status "doign");;
+- : bool = false
+</code></pre>
+<p>A good working rule is to let the functions that <em>produce</em> errors keep their open, inferred types, and to annotate the functions that <em>consume</em> errors with a named, closed type. The producers stay easy to combine, and the consumers get checked.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch09/</code>. It reads a board much like Chapter 7’s, in which a card that is being worked on names its agent and a blocked card gives a reason, and it reports failures with polymorphic variants. The library defines the two error sets and the parser.</p>
+<p class="source-path">Source: <code>ch09/lib/board.ml</code></p>
+
+<pre><code class="language-ocaml">type status = Open | Doing of { agent : string } | Done | Blocked of { reason : string }
+type card = { id : string; title : string; status : status }
+
+type field_error = [ `Missing_field of string | `Wrong_type of string ]
+type board_error = [ field_error | `Unknown_status of string | `Not_json of string ]
+
+let ( let* ) = Result.bind
+
+let field name (json : Yojson.Safe.t) =
+  match json with
+  | `Assoc pairs -&gt; (
+      match List.assoc_opt name pairs with
+      | Some value -&gt; Ok value
+      | None -&gt; Error (`Missing_field name))
+  | _ -&gt; Error (`Wrong_type "card")
+
+let string_field name json =
+  let* value = field name json in
+  match value with `String text -&gt; Ok text | _ -&gt; Error (`Wrong_type name)
+
+let status_of_json json =
+  let* text = string_field "status" json in
+  match text with
+  | "open" -&gt; Ok Open
+  | "done" -&gt; Ok Done
+  | "doing" -&gt;
+      let* agent = string_field "agent" json in
+      Ok (Doing { agent })
+  | "blocked" -&gt;
+      let* reason = string_field "reason" json in
+      Ok (Blocked { reason })
+  | other -&gt; Error (`Unknown_status other)
+
+let card_of_json json =
+  let* id = string_field "id" json in
+  let* title = string_field "title" json in
+  let* status = status_of_json json in
+  Ok { id; title; status }
+
+let rec all = function
+  | [] -&gt; Ok []
+  | first :: rest -&gt;
+      let* card = card_of_json first in
+      let* cards = all rest in
+      Ok (card :: cards)
+
+let parse text =
+  let* json =
+    try Ok (Yojson.Safe.from_string text)
+    with Yojson.Json_error reason -&gt; Error (`Not_json reason)
+  in
+  let* cards = field "cards" json in
+  match cards with `List items -&gt; all items | _ -&gt; Error (`Wrong_type "cards")
+
+let describe = function
+  | Open -&gt; "open"
+  | Doing { agent } -&gt; "doing (" ^ agent ^ ")"
+  | Done -&gt; "done"
+  | Blocked { reason } -&gt; "blocked (" ^ reason ^ ")"
+</code></pre>
+<p><code>string_field</code> can fail with <code> `Missing_field</code> or <code> `Wrong_type</code>, and <code>status_of_json</code> adds <code> `Unknown_status</code>. <code>parse</code> adds <code> `Not_json</code>, which it makes from the exception that Yojson raises for malformed text. Nowhere in the file do we write the type of <code>parse</code>, and OCaml infers that its error is the union of all four tags.</p>
+<p>The executable adds one more failure of its own, <code> `Cannot_read</code>, when the file cannot be opened. Its <code>explain</code> function maps every error to an exit code and a message.</p>
+<p class="source-path">Source: <code>ch09/bin/bb_status.ml</code></p>
+
+<pre><code class="language-ocaml">let read_file path =
+  try Ok (In_channel.with_open_text path In_channel.input_all)
+  with Sys_error reason -&gt; Error (`Cannot_read reason)
+
+let explain_field : Board.field_error -&gt; string = function
+  | `Missing_field name -&gt; "a card has no field called " ^ name
+  | `Wrong_type name -&gt; "the field " ^ name ^ " has the wrong type"
+
+let explain = function
+  | `Cannot_read reason -&gt; (4, "cannot read the board: " ^ reason)
+  | `Not_json reason -&gt; (3, "the board is not valid JSON: " ^ reason)
+  | `Unknown_status text -&gt; (2, "unknown status " ^ text)
+  | #Board.field_error as e -&gt; (2, explain_field e)
+
+let show (card : Board.card) =
+  Printf.printf "%-3s %-11s %s\n" card.id card.title (Board.describe card.status)
+
+let () =
+  let path = if Array.length Sys.argv &gt; 1 then Sys.argv.(1) else "board.json" in
+  let result = Board.(let* text = read_file path in parse text) in
+  match result with
+  | Ok cards -&gt; List.iter show cards
+  | Error e -&gt;
+      let code, message = explain e in
+      prerr_endline ("bb_status: " ^ message);
+      exit code
+</code></pre>
+<p>The expression <code>Board.(let* text = read_file path in parse text)</code> opens the <code>Board</code> module for the length of the brackets, so that <code>let*</code> refers to the operator defined there. Chapter 11 looks at modules and local opens properly.</p>
+<p><code>explain</code> has no annotation, and it has no wildcard either. Its inferred type is closed, and lists the five tags it handles. Because the error from <code>parse</code> and <code>read_file</code> is open, the compiler can check one against the other. To see that check at work, we misspelt <code> `Unknown_status</code> in <code>explain</code> in a copy of the program and built it.</p>
+<pre><code class="language-text">Error: The value e has type
+         [&gt; `Cannot_read of string
+          | `Missing_field of string
+          | `Not_json of string
+          | `Unknown_status of string
+          | `Wrong_type of string ]
+       but an expression was expected of type
+         [&lt; `Cannot_read of string
+          | `Missing_field of string
+          | `Not_json of string
+          | `Unkown_status of string
+          | `Wrong_type of string ]
+       The second variant type does not allow tag(s) `Unknown_status
+</code></pre>
+<p>The parser can produce <code> `Unknown_status</code>, and <code>explain</code> does not handle it, so the build fails. A wildcard in <code>explain</code> would have hidden this, which is one more reason to leave the wildcard out of functions at the edge.</p>
+<p>With the correct program, the board in the repository prints one card in each state.</p>
+<pre><code class="language-text">$ dune exec bin/bb_status.exe -- board.json
+c1  split-core  doing (ana)
+c2  split-cli   open
+c3  docs        done
+c4  jobs-table  blocked (waiting for Postgres)
+</code></pre>
+<p>Each kind of broken board now gets its own message and exit code. These runs come from the cram test in <code>ch09/test/status.t</code>, which <code>dune test</code> checks.</p>
+<pre><code class="language-text">$ bb_status typo.json
+bb_status: unknown status doign
+[2]
+$ bb_status noagent.json
+bb_status: a card has no field called agent
+[2]
+$ bb_status broken.json
+bb_status: the board is not valid JSON: Line 2, bytes -1-0:
+[3]
+$ bb_status missing.json
+bb_status: cannot read the board: missing.json: No such file or directory
+[4]
+</code></pre>
+<h2 id="choosing-between-ordinary-and-polymorphic-variants-for-errors"><a class="header" href="#choosing-between-ordinary-and-polymorphic-variants-for-errors">Choosing between ordinary and polymorphic variants for errors</a></h2>
+<p>We saw at the start of the chapter that an ordinary variant can describe the same errors, as long as it is declared first, and that the type of <code>find_field</code> then says it can return any <code>error</code>, including <code>Not_json</code>, even though it never will. That is the main trade-off. An ordinary variant is one list of failures that the whole program shares. It is simple to read, misspellings are caught at once, and error messages from the compiler are short. Polymorphic variants let each function describe its own failures precisely and let the compiler assemble the union, at the price of longer types and the typo problem we met above.</p>
+<p>As a rough guide, an ordinary variant fits well when a module has one small, stable set of failures that its callers handle together. Polymorphic variants fit well when errors come from several independent layers, such as parsing, file access and network calls, and you want each layer’s signature to say exactly what it adds.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>When an error crosses a network, its tag has to become data. An HTTP service usually turns each kind of failure into a status code and a JSON body with a stable <code>code</code> field, such as <code>{"code": "unknown_status", "status": "doign"}</code>. A caller in another language cannot see our OCaml types, so that <code>code</code> string becomes the contract, and renaming it breaks every caller in the same way that renaming a tag breaks the build. The difference is that nothing checks the remote callers for us. Chapter 38 looks at how to change such a contract without breaking the programs that depend on it.</p>
+<p>The exit codes in <code>explain</code> are a small version of the same idea. A script that runs <code>bb_status</code> cannot read our types, but it can test whether the exit code was 3, so those numbers are part of the program’s interface and deserve the same care as the tags.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Let each function return only the errors it can produce, and let the compiler combine them. Give the combined sets names, annotate the functions that consume errors with those closed types, and handle every error at the edge without a wildcard.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>Yojson, which both BotBoard and Universal Functions use, represents JSON values with polymorphic variants such as <code> `Assoc</code>, <code> `String</code> and <code> `Int</code>. BotBoard’s <code>lib/protocol/json.ml</code> matches on them directly, as in <code>let string = function `String x -&gt; x | _ -&gt; Fault.invalid "Expected string"</code>.</li>
+<li>BotBoard’s own errors use an ordinary variant. <code>lib/protocol/fault.mli</code> declares <code>type t = Invalid of string | Conflict of string | Io of string</code>, together with an exception <code>E of t</code> that carries it. That fits BotBoard’s design, where every layer reports failures in the same three categories and the protocol decides which category applies.</li>
+<li><code>Fault.explain</code> maps each fault to an exit code and a message, <code>Invalid s -&gt; (2, s) | Conflict s -&gt; (3, s) | Io s -&gt; (4, s)</code>, and <code>bin/main.ml</code> catches <code>Botboard.Fault.E</code> at the edge and calls it, in the same way that our <code>explain</code> does.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>Universal Functions also uses an ordinary variant for failures. <code>runtime/domain.ml</code> declares <code>type failure = Invalid of string | Rejected of Yojson.Safe.t</code>, and its adapters turn each case into the error shape that the caller’s protocol expects.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add a check that every card id starts with <code>c</code>, failing with <code> `Bad_id of string</code>. Do not change any type abbreviation. Which part of the program does the compiler ask you to change, and why?</li>
+<li>Add <code> `Bad_id</code> to <code>board_error</code> and write <code>explain</code> with a type annotation <code>: [ Board.board_error | `Cannot_read of string ] -&gt; int * string</code>. What does the annotation give you that the inferred type did not?</li>
+<li>Rewrite the library with an ordinary variant <code>type error = ...</code> instead of polymorphic variants. Compare the type of <code>string_field</code> before and after.</li>
+<li>Write <code>retryable</code> for the program’s errors, decide which ones are worth retrying, and annotate it so that a misspelt tag cannot slip through.</li>
+<li>Change the program so that it collects every broken card, as Chapter 7 did, instead of stopping at the first one. Print all the problems and exit with the highest code. Then add a command that changes a card’s status and writes the board back to <code>board.json</code>. You will find the reading and checking code easy to reuse, and the code that decides whether a change is allowed tangled up with the code that reads and writes the file. Chapter 10 separates the two.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch08-polymorphism.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch10-pure-state-changes.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch08-polymorphism.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch10-pure-state-changes.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

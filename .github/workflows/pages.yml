@@ -1,5 +1,11 @@
-name: protocol site and public board demo
+name: BotBoard docs, HTML book, and public board demo
 on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "examples/interface-flow/**"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,16 +29,18 @@ jobs:
           ref: main
       - uses: ocaml/setup-ocaml@v3
         with:
-          ocaml-compiler: "4.14"
+          ocaml-compiler: "5.4.1"
       - name: Build bb
         run: |
           opam install . --deps-only --yes
           opam exec -- dune build --profile release bin/main.exe
-      - name: Generate the public scripted demonstration
+      - name: Assemble docs, HTML book, and public scripted demo
         run: |
           python3 examples/interface-flow/run.py "$PWD/_build/default/bin/main.exe" "$RUNNER_TEMP/board-demo"
+          rm -rf "$RUNNER_TEMP/board-site"
+          cp -R site "$RUNNER_TEMP/board-site"
+          touch "$RUNNER_TEMP/board-site/.nojekyll"
           mkdir -p "$RUNNER_TEMP/board-site/demo"
-          cp site/index.html site/favicon.svg site/favicon.png site/apple-touch-icon.png site/logo.svg "$RUNNER_TEMP/board-site/"
           cp "$RUNNER_TEMP/board-demo/board.html" "$RUNNER_TEMP/board-site/demo/index.html"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

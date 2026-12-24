@@ -1,0 +1,420 @@
+/* Book typography: serif body, warm paper, readable measure. */
+:root {
+  --content-max-width: 720px;
+}
+
+.light {
+  --bg: #fdf9f2;
+  --fg: #1f1d1a;
+  --sidebar-bg: #f4ecdf;
+  --sidebar-fg: #3b362e;
+  --sidebar-active: #a0521c;
+  --links: #a0521c;
+  --inline-code-color: #6b3a14;
+  --quote-bg: #f4ecdf;
+  --quote-border: #c4862b;
+  --table-alternate-bg: #f7f0e4;
+  --table-border-color: #e2d6c3;
+  --table-header-bg: #efe4d2;
+}
+
+.content main {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 1.9rem;
+  line-height: 1.65;
+  hyphens: auto;
+}
+
+.content main h1,
+.content main h2,
+.content main h3 {
+  font-family: "Avenir Next", "Helvetica Neue", Helvetica, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.content main h1 {
+  font-size: 3.4rem;
+  margin-top: 3rem;
+  margin-bottom: 2.4rem;
+}
+
+.content main h1 + p::first-letter {
+  float: left;
+  font-size: 3.6em;
+  line-height: 0.9;
+  padding: 0.05em 0.08em 0 0;
+  color: var(--sidebar-active);
+}
+
+.content main h2 {
+  margin-top: 2.6rem;
+  border-bottom: 1px solid var(--table-border-color);
+  padding-bottom: 0.25rem;
+}
+
+.content main pre {
+  border-radius: 6px;
+  line-height: 1.5;
+}
+
+.content main pre > code {
+  font-size: 1.45rem;
+}
+
+.content main :not(pre) > code {
+  hyphens: none;
+  font-size: 0.85em;
+}
+
+.content main blockquote {
+  font-style: italic;
+  font-size: 1.05em;
+  border-left-width: 4px;
+  padding: 0.6rem 1.2rem;
+}
+
+.content main .source-path,
+.content main .companion-path {
+  font-family: "Avenir Next", "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 0.75em;
+  line-height: 1.4;
+  color: #6f675b;
+}
+.content main .source-path {
+  margin-bottom: 0.4rem;
+  break-after: avoid;
+}
+.content main .companion-path::first-letter {
+  float: none;
+  font: inherit;
+  padding: 0;
+  color: inherit;
+}
+
+@media print {
+  .content main {
+    font-size: 11pt;
+  }
+  /* Keep a short listing together; oversized listings can still fragment. */
+  .content main pre {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .content main pre > code {
+    page-break-inside: auto;
+    break-inside: auto;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    orphans: 4;
+    widows: 4;
+  }
+  .content main p:has(+ pre),
+  .content main p:has(+ .source-path),
+  .content main p:has(+ table),
+  .content main h2,
+  .content main h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .content main p { orphans: 3; widows: 3; }
+  .content main pre > code {
+    font-size: 9pt;
+  }
+}
+
+/* Front matter */
+.cover-page img {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  margin: 1rem auto 2rem;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+
+.title-page {
+  text-align: center;
+  padding: 6rem 0 4rem;
+}
+.title-page p { margin: 0; }
+.title-page .tp-title {
+  font-family: "Baskerville", "Hoefler Text", Georgia, serif;
+  font-size: 5.6rem;
+  line-height: 1.1;
+}
+.title-page .tp-subtitle {
+  font-family: "Baskerville", "Hoefler Text", Georgia, serif;
+  font-style: italic;
+  font-size: 3rem;
+  margin-top: 1rem;
+  color: #b8501c;
+}
+.title-page .tp-detail { margin-top: 3rem; font-style: italic; }
+.title-page .tp-author { margin-top: 6rem; font-size: 2.8rem; }
+.title-page .tp-imprint {
+  margin-top: 8rem;
+  font-family: "Avenir Next", "Helvetica Neue", sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 1.4rem;
+  color: #b8501c;
+}
+
+.copyright-page {
+  font-size: 0.82em;
+  max-width: 34em;
+  margin-top: 4rem;
+}
+
+/* The contents page: no bullets, written chapters in the accent colour */
+.content main .toc-page ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.3rem 0;
+}
+.content main .toc-page ul li {
+  padding: 0.15rem 0;
+  border-bottom: 1px dotted var(--table-border-color);
+  color: #8a8174;
+}
+.content main .toc-page ul li a { font-weight: 600; }
+.content main .toc-page h3 {
+  margin-top: 1.8rem;
+  font-size: 1.15em;
+}
+
+@media print {
+  .cover-page img { max-width: 100%; box-shadow: none; margin: 0 auto; }
+  .title-page { padding-top: 10rem; }
+}
+
+/* mdBook adds a heading to pages that have none; the front matter needs none. */
+.content main h1#cover,
+.content main h1#title-page,
+.content main h1#copyright {
+  display: none;
+}
+
+@media print {
+  html, body, .light { --bg: #ffffff; background: #ffffff; }
+}
+
+/* Code: warm paper, a rule on the left, and a palette that matches the page. */
+.light .content main pre,
+.light .content main pre > code.hljs {
+  background: #f6efe3;
+}
+.content main pre {
+  border-left: 3px solid #c4862b;
+  border-radius: 0 6px 6px 0;
+  padding: 0.2rem 0;
+}
+.content main pre > code,
+.content main :not(pre) > code {
+  font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  font-variant-ligatures: none;
+}
+.content main pre > code { padding: 1.1rem 1.4rem; }
+.light .content main :not(pre) > code {
+  background: #f3eadb;
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+}
+
+/* Syntax-only table cells use plain monospace; prose keeps inline highlights. */
+.content main table :is(td, th).syntax-only code {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+
+.light .hljs { color: #2a2520; }
+.light .hljs-keyword,
+.light .hljs-selector-tag,
+.light .hljs-built_in.hljs-keyword { color: #9a4a1f; font-weight: 600; }
+.light .hljs-type,
+.light .hljs-title,
+.light .hljs-class,
+.light .hljs-name { color: #2f6b5e; }
+.light .hljs-literal,
+.light .hljs-symbol,
+.light .hljs-built_in { color: #2f6b5e; }
+.light .hljs-string,
+.light .hljs-char { color: #5d7a2a; }
+.light .hljs-number { color: #8a4f7d; }
+.light .hljs-comment { color: #8a8174; font-style: italic; }
+.light .hljs-meta,
+.light .hljs-operator,
+.light .hljs-variable,
+.light .hljs-attr,
+.light .hljs-attribute { color: #2a2520; }
+
+/* utop transcripts: what you type is ink, what OCaml answers is quieter. */
+.content main pre .utop-prompt { color: #b8a993; user-select: none; }
+.content main pre .utop-out,
+.content main pre .utop-out * {
+  color: #6f675b !important;
+  font-weight: normal !important;
+  font-style: normal;
+}
+.content main pre .utop-err,
+.content main pre .utop-err * { color: #a3341f !important; font-weight: normal !important; }
+
+@media print {
+  .content main pre { border-left-width: 2pt; }
+}
+
+/* Figures */
+.content main figure { margin: 2.4rem 0; text-align: center; }
+.content main figure img { max-width: 100%; height: auto; }
+.content main figure.workflow-part { margin: 1.2rem 0; }
+.content main figcaption {
+  font-size: 0.85em; font-style: italic; color: #5a5247;
+  margin-top: 0.6rem; text-align: left;
+}
+@media print { .content main figure { page-break-inside: avoid; } }
+
+/* Chapter headings: a small "Chapter N" label above the title */
+.content main h1 .chapter-number {
+  display: block;
+  font-size: 0.5em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sidebar-active);
+  margin-bottom: 0.5rem;
+}
+
+/* Boxes for the running examples, BotBoard and Universal Functions */
+.content main .system-note {
+  margin: 1.8rem 0;
+  padding: 0.9rem 1.3rem 0.4rem;
+  border-radius: 6px;
+  border: 1px solid;
+  font-size: 0.92em;
+  line-height: 1.55;
+}
+.content main .system-note.botboard { background: #eef2f6; border-color: #c9d5e2; }
+.content main .system-note.uf { background: #eef4ee; border-color: #c6dbc7; }
+.content main .system-note .system-note-label {
+  margin: 0 0 0.5rem;
+  font-family: "Avenir Next", "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.content main .system-note.botboard .system-note-label { color: #2f5274; }
+.content main .system-note.uf .system-note-label { color: #2f6a3a; }
+.content main .system-note ul { padding-left: 1.2em; }
+.content main .system-note li { margin-bottom: 0.5rem; }
+@media print {
+  .content main .system-note { page-break-inside: avoid; break-inside: avoid; }
+}
+
+/* Definition boxes: a named, well-defined problem or term. */
+.content main .definition {
+  margin: 1.8rem 0;
+  padding: 0.9rem 1.3rem 0.4rem;
+  background: #fbf6ec;
+  border: 1px solid #e4d6bd;
+  border-left: 4px solid #9a4a1f;
+  border-radius: 4px;
+  font-size: 0.95em;
+  line-height: 1.55;
+}
+.content main .definition .definition-label {
+  margin: 0 0 0.5rem;
+  font-family: "Avenir Next", "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9a4a1f;
+}
+.content main .definition ul { padding-left: 1.2em; }
+@media print {
+  .content main .definition { page-break-inside: avoid; break-inside: avoid; }
+}
+
+/* Other options: libraries and tools the reader could use instead. */
+.content main .options {
+  margin: 1.8rem 0;
+  padding: 0.9rem 1.3rem 0.4rem;
+  background: #f4f1f8;
+  border: 1px solid #d8d0e4;
+  border-radius: 6px;
+  font-size: 0.92em;
+  line-height: 1.55;
+}
+.content main .options .options-label {
+  margin: 0 0 0.5rem;
+  font-family: "Avenir Next", "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #5a4a7a;
+}
+.content main .options ul { padding-left: 1.2em; }
+.content main .options li { margin-bottom: 0.5rem; }
+@media print {
+  .content main .options { page-break-inside: avoid; break-inside: avoid; }
+}
+
+/* Reserve space for running furniture independently of the chapter content. */
+@page {
+  size: Letter;
+  margin: 0.65in 0.6in 0.7in;
+  @top-left {
+    content: "Learning OCaml";
+    font: 8pt "Helvetica Neue", Helvetica, sans-serif;
+    color: #6f675b;
+  }
+  @top-right {
+    font: 8pt "Helvetica Neue", Helvetica, sans-serif;
+    color: #6f675b;
+  }
+  @bottom-center {
+    content: counter(page);
+    font: 8pt "Helvetica Neue", Helvetica, sans-serif;
+    color: #6f675b;
+  }
+}
+@page :first {
+  @top-left { content: none; }
+  @bottom-center { content: none; }
+}
+@page book-cover {
+  margin: 0;
+  background: #f5eee2;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+@media print {
+  .content main { max-width: none; margin: 0; }
+  #mdbook-menu-bar-hover-placeholder { display: none; }
+  .nav-wrapper, .nav-wide-wrapper { display: none !important; }
+  .page { padding: 0; margin: 0; }
+  .print-chapter { break-before: page; }
+  .print-chapter:first-child { break-before: auto; }
+  .print-chapter > h1 { break-before: auto; page-break-before: auto; }
+  .cover-page {
+    width: 8.5in;
+    height: 11in;
+    background: #f5eee2;
+    overflow: hidden;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .cover-page img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+    margin: 0;
+    box-shadow: none;
+  }
+  .content main table { break-inside: avoid; }
+  .content main .worked-example { break-inside: avoid; }
+}

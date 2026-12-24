@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 315" width="760" height="315" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-size="14" fill="#2a2520">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a2520"/></marker><marker id="arrow-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a4a1f"/></marker></defs>
+<rect x="20" y="120" width="150" height="54" rx="8" fill="#fbf6ec" stroke="#2a2520" stroke-width="1.4"/>
+<text x="95" y="143" font-size="14" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="SF Mono, Menlo, monospace" font-style="normal">queued</text>
+<text x="95" y="162" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">receipt returned</text>
+<rect x="260" y="120" width="150" height="54" rx="8" fill="#efe4d2" stroke="#c4862b" stroke-width="1.4"/>
+<text x="335" y="143" font-size="14" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="SF Mono, Menlo, monospace" font-style="normal">running</text>
+<text x="335" y="162" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">attempt n, leased</text>
+<rect x="540" y="20" width="150" height="54" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="615" y="43" font-size="14" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="SF Mono, Menlo, monospace" font-style="normal">succeeded</text>
+<text x="615" y="62" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">result stored</text>
+<rect x="540" y="120" width="150" height="54" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="615" y="143" font-size="14" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="SF Mono, Menlo, monospace" font-style="normal">rejected</text>
+<text x="615" y="162" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">domain error stored</text>
+<rect x="540" y="220" width="150" height="54" rx="8" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="615" y="243" font-size="14" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="SF Mono, Menlo, monospace" font-style="normal">failed</text>
+<text x="615" y="262" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">reason stored</text>
+<line x1="170" y1="147" x2="258" y2="147" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="214" y="138" font-size="11.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">claim</text>
+<line x1="410" y1="135" x2="538" y2="50" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="410" y1="147" x2="538" y2="147" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="410" y1="160" x2="538" y2="245" stroke="#9a4a1f" stroke-width="1.4" marker-end="url(#arrow-rust)"/>
+<text x="470" y="75" font-size="11.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">finish</text>
+<text x="430" y="228" font-size="11.5" text-anchor="middle" fill="#9a4a1f" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">too many attempts</text>
+<path d="M300,176 C290,235 380,235 370,178" fill="none" stroke="#c4862b" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="335" y="250" font-size="11.5" text-anchor="middle" fill="#7a4f10" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">lease ran out: claim again as attempt n+1</text>
+<text x="380" y="300" font-size="12.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">Only the attempt that holds the run may move it to a final state.</text>
+</svg>

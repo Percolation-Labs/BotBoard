@@ -1,0 +1,634 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Asynchronous code with Lwt - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-23-asynchronous-code-with-lwt"><a class="header" href="#chapter-23-asynchronous-code-with-lwt"><span class="chapter-number">Chapter 23</span> Asynchronous code with Lwt</a></h1>
+<p class="companion-path">Companion programs: <code>ch23/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>The last exercise in Chapter 22 asked for a command, <code>bb work</code>, that claims a card, works on it for a while, finishes it and starts again. The awkward part was renewing the lease halfway through the work. While the program sat in <code>Unix.sleepf</code>, pretending to work, it could do nothing else, so it could not renew the lease on time, and it could not notice that someone had pressed Ctrl-C either. A program written that way can only wait for one thing at a time.</p>
+<p>Suppose the worker could say “renew this lease every two seconds, finish the card after five seconds, and stop early if I am interrupted”, and leave something else to keep track of which of those should happen next. That is what an <em>asynchronous</em> library offers. This chapter uses Lwt, a long-established library that much of the OCaml ecosystem builds on, including the web framework Dream. Chapter 25 looks at Eio, a newer library built on the effect handlers of Chapter 24, and most of the ideas carry over.</p>
+<p>Before we meet Lwt, it is worth seeing what a program can do without it, because each of the older answers fails in a way that explains a part of Lwt’s design.</p>
+<h2 id="waiting-for-two-things-without-promises"><a class="header" href="#waiting-for-two-things-without-promises">Waiting for two things without promises</a></h2>
+<p>Take a program that needs the answers to two slow requests, each of which takes one second. The requests could be database queries or calls to another service. In the small programs in <code>ch23/without/</code>, each request is a sleep, so the timings are easy to read.</p>
+<p>The first way to write this is the ordinary one. A function that makes a request blocks until the answer arrives and then returns it.</p>
+<p class="source-path">Source excerpt: <code>ch23/without/blocking.ml</code></p>
+
+<pre><code class="language-ocaml">let fetch name seconds =
+  Unix.sleepf seconds;
+  name
+
+let () =
+  let start = Unix.gettimeofday () in
+  let a = fetch "a" 1.0 in
+  let b = fetch "b" 1.0 in
+  Printf.printf "got %s and %s after %.2fs\n" a b (Unix.gettimeofday () -. start)
+</code></pre>
+<pre><code>$ ./blocking.exe
+got a and b after 2.01s
+</code></pre>
+<p>The code reads well, but the program spent the first second waiting for <code>a</code> while it could also have been waiting for <code>b</code>. With ten requests it would take ten seconds, and a program that also has to notice a key press or renew a lease cannot do either while it is blocked.</p>
+<p>The second way gives each request its own system thread, from OCaml’s <code>threads</code> library. Each thread blocks on its own request, and the operating system switches between them.</p>
+<pre><code>$ ./threaded.exe
+got a and b after 1.00s
+</code></pre>
+<p>Two waits now overlap, and the code in each thread still reads in order. The cost shows up when there are many waits. Each system thread has its own stack and its own entry in the operating system’s tables. On our Apple M4 laptop, 4,000 threads that each sleep for one second took 1.21 seconds and peaked at 272 MB of memory, the median of three runs of <code>many.exe threads 4000</code>. Asking for 10,000 threads failed outright.</p>
+<pre><code>$ ./many.exe threads 10000
+Fatal error: exception Sys_error("Thread.create: Resource temporarily unavailable")
+</code></pre>
+<p>macOS allows a process 6,144 threads on this machine (<code>sysctl kern.num_taskthreads</code>), and other systems have similar limits. Threads also share memory, so any variable that two threads update needs a lock, which is the subject of Chapter 26. And in OCaml, the threads of one program take turns running OCaml code, so they let a program wait for many things at once without making its computation any faster. That difference has a name.</p>
+<div class="definition">
+<p class="definition-label">Definition: concurrency and parallelism</p>
+
+<p>A program is <em>concurrent</em> when it is organised as several activities that are in progress at the same time, such as several requests being waited on. It is <em>parallel</em> when several of those activities are actually executing at the same instant on different processors. Concurrency is a way of structuring a program, and parallelism is a way of running it. Rob Pike made this distinction the subject of his talk “Concurrency is not Parallelism” at Heroku’s Waza conference in January 2012. A single processor can run a concurrent program, and a concurrent program does not become parallel unless the runtime spreads it over several cores.</p>
+</div>
+
+<p>The third way keeps a single thread and never blocks it. Instead of returning an answer, a request takes a <em>callback</em>, a function to call when the answer is ready, and a small <em>event loop</em> keeps a list of what is due and calls each callback in turn.</p>
+<p class="source-path">Source excerpt: <code>ch23/without/callbacks.ml</code></p>
+
+<pre><code class="language-ocaml">let timers = ref []
+
+let after seconds callback =
+  timers := (Unix.gettimeofday () +. seconds, callback) :: !timers
+
+let rec run_loop () =
+  match List.sort (fun (a, _) (b, _) -&gt; Float.compare a b) !timers with
+  | [] -&gt; ()
+  | (due, callback) :: rest -&gt;
+      timers := rest;
+      Unix.sleepf (Float.max 0. (due -. Unix.gettimeofday ()));
+      callback ();
+      run_loop ()
+
+let start = Unix.gettimeofday ()
+let say s = Printf.printf "%.2fs  %s\n%!" (Unix.gettimeofday () -. start) s
+
+(* A request that answers through a callback instead of returning. *)
+let fetch name seconds on_done = after seconds (fun () -&gt; on_done name)
+
+let two_at_once () =
+  fetch "a" 1.0 (fun a -&gt; say ("got " ^ a));
+  fetch "b" 1.0 (fun b -&gt; say ("got " ^ b))
+</code></pre>
+<pre><code>$ ./callbacks.exe two
+1.01s  got b
+1.01s  got a
+</code></pre>
+<p>Both waits overlapped on one thread, and a pending wait costs only an entry in a list. The trouble starts when steps depend on each other. A step that needs the result of the previous one has to be written inside the previous one’s callback, so three steps in order become three levels of nesting.</p>
+<p class="source-path">Source excerpt: <code>ch23/without/callbacks.ml</code></p>
+
+<pre><code class="language-ocaml">let three_in_order () =
+  fetch "login" 0.2 (fun token -&gt;
+      fetch ("profile for " ^ token) 0.2 (fun profile -&gt;
+          fetch ("orders for " ^ profile) 0.2 (fun orders -&gt;
+              say ("got " ^ orders))))
+</code></pre>
+<p>Errors are worse. The function <code>failing</code> wraps its request in <code>try ... with</code>, but by the time the callback raises its exception, <code>failing</code> has long since returned. The exception reaches the event loop instead, which has no idea what the failed request was for.</p>
+<p class="source-path">Source excerpt: <code>ch23/without/callbacks.ml</code></p>
+
+<pre><code class="language-ocaml">let failing () =
+  try fetch "broken" 0.1 (fun _ -&gt; failwith "parse error")
+  with Failure m -&gt; say ("caught " ^ m)
+</code></pre>
+<pre><code>$ ./callbacks.exe fail
+0.00s  failing () returned
+0.11s  the loop stopped with: parse error
+</code></pre>
+<div class="definition">
+<p class="definition-label">Definition: inversion of control</p>
+
+<p>In ordinary code, our code calls a library and gets an answer back. Under <em>inversion of control</em>, we hand our code to a framework, and the framework decides when to call it. An event loop that calls our callbacks is an example. The order of events no longer follows the order of our source code, and a <code>try</code> around the code that registered a callback cannot catch what that callback raises later. Martin Fowler traces the term to Ralph Johnson and Brian Foote’s paper “Designing Reusable Classes”, published in 1988.</p>
+</div>
+
+<figure>
+<img src="images/fig-ch23-waiting.svg" alt="Three timelines for two one-second requests. Blocking calls run one after the other and finish at 2.01 seconds. Two system threads each wait one second and finish at 1.00 second, but 4,000 waits this way use 272 MB. With one thread and an event loop, both timers are pending at once, the loop sleeps until the first is due, and both callbacks run at about one second; 4,000 waits this way use 8 MB.">
+<figcaption>Three ways to wait for two one-second requests, timed on an Apple M4 laptop.</figcaption>
+</figure>
+<p>So the three older answers each give up something. Blocking calls keep the code readable and give up overlap. Threads keep the code readable and overlap the waits, at the price of memory, a limit on their number and shared-memory bugs. Callbacks overlap many cheap waits on one thread, at the price of nested code and errors that arrive in the wrong place.</p>
+<p>A <em>promise</em> keeps the cheap waits of the event loop and gives back most of what callbacks took away. A promise is a value that stands for an answer that will arrive later, so a function can return it, and the next step can be written after it, in order, with <code>let*</code>. A failure travels inside the promise to whoever is waiting for it, so <code>Lwt.catch</code> around a step catches that step’s errors. Lwt’s scheduler is still an event loop underneath. The same 4,000 one-second waits as Lwt promises took 1.01 seconds and 8.1 MB, and 100,000 of them took 1.04 seconds and 65 MB. Promises do not make the program parallel, and they bring a cost of their own, which the section on colours below describes.</p>
+<p>Lwt is a library, so the toplevel needs <code>#use "topfind";;</code> and <code>#require "lwt.unix";;</code> before the examples below will run. In a dune project, the libraries are called <code>lwt</code> and <code>lwt.unix</code>.</p>
+<p>Chapter 7 introduced <a href="glossary.html#monad">monadic binding</a> with <code>Result.bind</code>:
+a successful value was passed to the next step. With Lwt, <code>Lwt.bind promise f</code>
+waits for the promise to resolve before passing its value to <code>f</code>. The operator
+<code>let*</code> selects whichever bind definition is in scope; its punctuation does not
+itself mean waiting or parallel execution.</p>
+<h2 id="a-promise-is-a-value-that-will-be-ready-later"><a class="header" href="#a-promise-is-a-value-that-will-be-ready-later">A promise is a value that will be ready later</a></h2>
+<p>Lwt’s central type is <code>'a Lwt.t</code>, a <em>promise</em> of a value of type <code>'a</code>. A promise is in one of three states. It may already hold its value, it may have failed with an exception, or it may still be waiting. <code>Lwt.return</code> makes a promise that is ready straight away, and <code>Lwt.state</code> lets us look at a promise’s state without waiting for it.</p>
+<pre><code class="language-ocaml"># let p = Lwt.return 3;;
+val p : int Lwt.t = &lt;abstr&gt;
+# Lwt.state p;;
+- : int Lwt.state = Lwt.Return 3
+</code></pre>
+<p><code>Lwt.wait</code> makes a promise that is still waiting, together with a <em>resolver</em>, which is the only thing that can give the promise its value. Until the resolver is used, the state is <code>Sleep</code>.</p>
+<pre><code class="language-ocaml"># let waiting, resolver = Lwt.wait ();;
+val waiting : '_weak1 Lwt.t = &lt;abstr&gt;
+val resolver : '_weak1 Lwt.u = &lt;abstr&gt;
+# Lwt.state waiting;;
+- : '_weak2 Lwt.state = Lwt.Sleep
+# Lwt.wakeup resolver "ready";;
+- : unit = ()
+# Lwt.state waiting;;
+- : string Lwt.state = Lwt.Return "ready"
+</code></pre>
+<p>The weak type variables are the ones from Chapter 8. Nothing has said yet what type of value the promise will hold, and the first use, a string, fixes it.</p>
+<h2 id="running-code-after-a-promise-resolves"><a class="header" href="#running-code-after-a-promise-resolves">Running code after a promise resolves</a></h2>
+<p>We rarely look at a promise’s state directly. Instead we say what should happen once the value is ready, with <code>Lwt.bind</code>. It takes a promise and a function, and returns a new promise for the function’s result.</p>
+<pre><code class="language-ocaml"># let doubled = Lwt.bind p (fun n -&gt; Lwt.return (n * 2));;
+val doubled : int Lwt.t = &lt;abstr&gt;
+# Lwt.state doubled;;
+- : int Lwt.state = Lwt.Return 6
+</code></pre>
+<p>This is the same shape as <code>Result.bind</code> in Chapter 7, and Lwt provides a <code>let*</code> for it in the module <code>Lwt.Syntax</code>. With <code>let*</code>, code that waits reads in the same order as code that does not.</p>
+<pre><code class="language-ocaml"># open Lwt.Syntax;;
+# let later =
+    let* n = Lwt_unix.sleep 0.5 |&gt; Lwt.map (fun () -&gt; 21) in
+    Lwt.return (n * 2);;
+val later : int Lwt.t = &lt;abstr&gt;
+# Lwt.state later;;
+- : int Lwt.state = Lwt.Sleep
+# Lwt_main.run later;;
+- : int = 42
+</code></pre>
+<p><code>Lwt_unix.sleep 0.5</code> is a promise that resolves after half a second, and <code>Lwt.map</code> turns its <code>()</code> into <code>21</code>. When <code>later</code> is defined, the half second has not passed, so it is still waiting. <code>Lwt_main.run</code> runs Lwt’s <em>scheduler</em>, which waits for timers and input and output, resolves promises as their events arrive, and returns once the promise it was given has a value. A program calls <code>Lwt_main.run</code> once, at its edge, in the same place where earlier chapters read the clock.</p>
+<p>Older code often uses the syntax extension <code>lwt_ppx</code>, which offers <code>let%lwt</code> in place of <code>let*</code>. This book uses <code>let*</code>, because it needs nothing beyond the library itself.</p>
+<h2 id="waiting-for-several-things-at-once"><a class="header" href="#waiting-for-several-things-at-once">Waiting for several things at once</a></h2>
+<p>The first section timed two one-second waits as blocking calls, threads and callbacks. With promises, a small helper that runs a function and measures how long it took lets us time the same thing in the toplevel.</p>
+<pre><code class="language-ocaml"># let timed f =
+    let start = Unix.gettimeofday () in
+    let r = f () in
+    (r, Float.round ((Unix.gettimeofday () -. start) *. 100.) /. 100.);;
+val timed : (unit -&gt; 'a) -&gt; 'a * float = &lt;fun&gt;
+# let nap name seconds =
+    let* () = Lwt_unix.sleep seconds in
+    Lwt.return name;;
+val nap : 'a -&gt; float -&gt; 'a Lwt.t = &lt;fun&gt;
+# timed (fun () -&gt; Lwt_main.run (Lwt.both (nap "a" 1.0) (nap "b" 1.0)));;
+- : (string * string) * float = (("a", "b"), 1.01)
+</code></pre>
+<p><code>Lwt.both</code> waits for two promises and pairs their results. Two naps of one second each finished together after one second, because both timers were running at the same time. <code>Lwt.all</code> does the same for a list of promises.</p>
+<p><code>Lwt.pick</code> waits for the first of several promises to resolve, and cancels the others. <code>Lwt_unix.with_timeout</code> is built from the same idea. It runs a piece of work against a timer and fails with the exception <code>Lwt_unix.Timeout</code> if the timer wins.</p>
+<pre><code class="language-ocaml"># timed (fun () -&gt; Lwt_main.run (Lwt.pick [ nap "slow" 2.0; nap "fast" 0.5 ]));;
+- : string * float = ("fast", 0.5)
+# timed (fun () -&gt; Lwt_main.run (Lwt_unix.with_timeout 0.5 (fun () -&gt; nap "slow" 2.0)));;
+Exception: Lwt_unix.Timeout.
+</code></pre>
+<p>A promise that fails carries its exception, and <code>Lwt.catch</code> handles it, much as <code>try ... with</code> handles an ordinary exception. Its first argument is a function that makes the promise, so that an exception raised while making it is caught too.</p>
+<pre><code class="language-ocaml"># let shout =
+    Lwt.catch
+      (fun () -&gt; Lwt_unix.with_timeout 0.5 (fun () -&gt; nap "slow" 2.0))
+      (function Lwt_unix.Timeout -&gt; Lwt.return "gave up" | e -&gt; Lwt.reraise e);;
+val shout : string Lwt.t = &lt;abstr&gt;
+# Lwt_main.run shout;;
+- : string = "gave up"
+</code></pre>
+<h2 id="cancelling-a-promise-and-cleaning-up"><a class="header" href="#cancelling-a-promise-and-cleaning-up">Cancelling a promise and cleaning up</a></h2>
+<p><code>Lwt.pick</code> cancelled the slow nap when the fast one finished. We can also cancel a promise by hand. A cancelled promise fails with the exception <code>Lwt.Canceled</code>, which the toplevel prints with its full internal path.</p>
+<pre><code class="language-ocaml"># let slow = nap "slow" 2.0;;
+val slow : string Lwt.t = &lt;abstr&gt;
+# Lwt.cancel slow;;
+- : unit = ()
+# Lwt.state slow;;
+- : string Lwt.state = Lwt.Fail Lwt.Resolution_loop.Canceled
+</code></pre>
+<p>Cancellation travels down to the promise that is actually waiting, here the timer inside <code>nap</code>, and every promise built on top of it fails in turn. Sometimes that is not wanted. A promise that several pieces of code share, such as a signal that the program should stop, should not be cancelled because one of them lost a <code>pick</code>. Wrapping it in <code>Lwt.protected</code> gives each user a copy that can be cancelled without touching the original.</p>
+<p>When a piece of work holds something that must be given back, such as a lock or a lease, <code>Lwt.finalize</code> runs a clean-up step whether the work succeeds, fails or is cancelled. It is the asynchronous partner of <code>Fun.protect</code> from Chapter 18.</p>
+<pre><code class="language-ocaml"># let tidy =
+    Lwt.finalize
+      (fun () -&gt; nap "work" 0.2)
+      (fun () -&gt; print_endline "cleaned up"; Lwt.return_unit);;
+val tidy : string Lwt.t = &lt;abstr&gt;
+# Lwt_main.run tidy;;
+cleaned up
+- : string = "work"
+</code></pre>
+<h2 id="code-that-never-gives-the-scheduler-a-turn"><a class="header" href="#code-that-never-gives-the-scheduler-a-turn">Code that never gives the scheduler a turn</a></h2>
+<p>Lwt runs every promise on a single thread. The scheduler only gets control back when the running code reaches a point where it waits, such as a <code>let*</code> on a promise that is not ready yet.</p>
+<div class="definition">
+<p class="definition-label">Definition: cooperative scheduling</p>
+
+<p>A scheduler is <em>cooperative</em> when it switches to another task only at points where the running task gives up control, for example by waiting for a promise. A <em>preemptive</em> scheduler, such as the operating system’s scheduler for threads, can interrupt a task at any instruction. Cooperative scheduling needs no locks between tasks on one thread, because nothing can interrupt a task between two of its own steps. In exchange, a task that never gives up control stops every other task.</p>
+</div>
+
+<p>A function that blocks the whole thread, such as <code>Unix.sleepf</code>, does not cooperate, and nothing else can run until it returns.</p>
+<pre><code class="language-ocaml"># let stuck name seconds = Unix.sleepf seconds; Lwt.return name;;
+val stuck : 'a -&gt; float -&gt; 'a Lwt.t = &lt;fun&gt;
+# timed (fun () -&gt; Lwt_main.run (Lwt.both (stuck "a" 1.0) (stuck "b" 1.0)));;
+- : (string * string) * float = (("a", "b"), 2.01)
+</code></pre>
+<p><code>stuck</code> returns a promise, so its type looks like <code>nap</code>’s, but its sleep happened before the promise was even made. The two sleeps ran one after the other and took two seconds. This mistake is easy to make in asynchronous code, and the type checker cannot catch it, because the types are the same. The general rule is that code running under Lwt should wait only through Lwt’s own functions, such as <code>Lwt_unix.sleep</code>, <code>Lwt_io</code> for files and sockets, and <code>Lwt_unix</code> for processes.</p>
+<h2 id="the-price-of-promises-a-type-that-spreads"><a class="header" href="#the-price-of-promises-a-type-that-spreads">The price of promises: a type that spreads</a></h2>
+<p>Promises solved the problems of callbacks, but they change the type of every function that uses one. A function that waits returns <code>'a Lwt.t</code> instead of <code>'a</code>, and a caller that wants the <code>'a</code> inside has to wait too. Suppose a program reads its settings from somewhere slow, so that reading a setting returns a promise.</p>
+<pre><code class="language-ocaml"># let read_setting name =
+    let* () = Lwt_unix.sleep 0.1 in
+    Lwt.return (if name = "port" then "8080" else "localhost");;
+val read_setting : string -&gt; string Lwt.t = &lt;fun&gt;
+</code></pre>
+<p>A function that wants the port as a number cannot call it and use the answer.</p>
+<pre><code class="language-ocaml"># let port () = int_of_string (read_setting "port");;
+Error: This expression has type string Lwt.t
+       but an expression was expected of type string
+</code></pre>
+<p>The fix is to make <code>port</code> return a promise too, and then its own caller meets the same error.</p>
+<pre><code class="language-ocaml"># let port () = Lwt.map int_of_string (read_setting "port");;
+val port : unit -&gt; int Lwt.t = &lt;fun&gt;
+# let address () = read_setting "host" ^ ":" ^ string_of_int (port ());;
+Error: This expression has type string Lwt.t
+       but an expression was expected of type string
+# let address () =
+    let* host = read_setting "host" in
+    let* port = port () in
+    Lwt.return (host ^ ":" ^ string_of_int port);;
+val address : unit -&gt; string Lwt.t = &lt;fun&gt;
+</code></pre>
+<p>The same happens with the standard library’s own functions. <code>List.iter</code> expects a function that returns <code>unit</code>, and a function that returns <code>unit Lwt.t</code> does not fit, so Lwt has to provide its own copy, <code>Lwt_list.iter_s</code>, and the same for <code>map</code>, <code>filter</code> and the rest.</p>
+<pre><code class="language-ocaml"># let show names =
+    List.iter (fun n -&gt; let* v = read_setting n in Lwt_io.printl v) names;;
+Error: This expression has type unit Lwt.t
+       but an expression was expected of type unit
+# let show names =
+    Lwt_list.iter_s (fun n -&gt; let* v = read_setting n in Lwt_io.printl v) names;;
+val show : string list -&gt; unit Lwt.t = &lt;fun&gt;
+</code></pre>
+<p>The way back from a promise to a plain value is <code>Lwt_main.run</code>, and it may be used only once, at the outside of the program. Code that is already running inside Lwt cannot use it to get a plain value out of a promise.</p>
+<pre><code class="language-ocaml"># let address_now () = Lwt_main.run (address ());;
+val address_now : unit -&gt; string = &lt;fun&gt;
+# address_now ();;
+- : string = "localhost:8080"
+# Lwt_main.run (let* () = Lwt_unix.sleep 0.1 in Lwt.return (address_now ()));;
+Exception: Failure "Nested calls to Lwt_main.run are not allowed".
+</code></pre>
+<div class="definition">
+<p class="definition-label">Definition: function colouring</p>
+
+<p>Suppose every function has one of two colours. A function of the first colour can be called from anywhere, while a function of the second colour can only be called from another function of the second colour, or through a special entry point at the edge of the program. Making one function the second colour then forces every function that calls it, directly or indirectly, to change colour too, and code written for the first colour, such as a library’s <code>map</code>, cannot take functions of the second. Bob Nystrom described this problem in his 2015 essay “What Color is Your Function?”, using asynchronous functions in JavaScript as the second colour. In Lwt, the second colour is a function that returns <code>'a Lwt.t</code>.</p>
+</div>
+
+<figure>
+<img src="images/fig-ch23-colours.svg" alt="Two call graphs side by side. On the left, main calls address, which calls port and read_setting; all four are direct-style functions. On the right, read_setting returns a promise, so port and address must return promises too, and main reaches them through Lwt_main.run, called once.">
+<figcaption>One function that returns a promise changes the type of every function above it.</figcaption>
+</figure>
+<p>The colour reaches further than syntax. A coloured program has two versions of many library functions, a decision about waiting at the bottom of the program changes signatures all the way to the top, and a function written for one colour has to be rewritten to be reused in the other. Chapter 24 shows a way for code deep in a program to wait, or to ask for the time, without changing the type of any function above it.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Eio</strong> (1.7 on opam), the subject of Chapter 25, uses effect handlers instead of promises, so functions keep their direct types.</li>
+<li><strong>Async</strong> (v0.17.0, Jane Street) is a promise-based library much like Lwt, used across Jane Street’s libraries.</li>
+<li><strong>Miou</strong> (0.10.3) is a smaller effect-based scheduler that focuses on composable primitives and can use several domains.</li>
+<li><strong>Picos</strong> (0.6.0) is an interface between schedulers and concurrent libraries, so a library written against it can run under more than one scheduler.</li>
+<li><strong>Lwt</strong> (used here) has the largest set of existing libraries, which is often what decides the choice.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch23/</code>. It keeps Chapter 22’s pure rules in <code>board_core</code>, with one addition, a function <code>next_free</code> that finds the first card a worker could claim. To keep the chapter about concurrency, the board lives in <code>board.json</code>, written with the temporary file and rename from Chapter 19, and the new command is <code>bb work AGENT LEASE WORK</code>. In our program a worker renews its lease when half of it has passed, which is a choice we made, and other programs renew more or less often.</p>
+<p>The worker races three promises against each other for every card. One stands for the work itself, one renews the lease forever, and one resolves when the user presses Ctrl-C.</p>
+<p class="source-path">Source excerpt: <code>ch23/bin/work.ml</code></p>
+
+<pre><code class="language-ocaml">let working ~busy seconds =
+  if busy then (
+    spin seconds;
+    Lwt.return `Done)
+  else
+    let* () = Lwt_unix.sleep seconds in
+    Lwt.return `Done
+
+let rec renewing ~agent ~every card =
+  let* () = Lwt_unix.sleep every in
+  (match apply (Board.Renew { card; agent }) with
+  | Ok () -&gt; say "renewed %s" card
+  | Error e -&gt; say "could not renew %s: %s" card (describe e));
+  renewing ~agent ~every card
+
+let work_on ~agent ~lease ~work ~busy ~stop card =
+  let every = float_of_int lease /. 2. in
+  let stopped = Lwt.map (fun () -&gt; `Stopped) (Lwt.protected stop) in
+  let* outcome = Lwt.pick [ working ~busy work; renewing ~agent ~every card; stopped ] in
+  match outcome with
+  | `Done -&gt; Lwt.return (report ("finished " ^ card) (apply (Board.Finish { card; agent })))
+  | `Stopped -&gt; Lwt.return (report ("released " ^ card) (apply (Board.Release { card; agent })))
+</code></pre>
+<p><code>renewing</code> never returns, so its type is <code>'a Lwt.t</code>, which fits whatever type the other two promises have. <code>Lwt.pick</code> waits for the work or for the stop signal and then cancels the renewal, which is sleeping in <code>Lwt_unix.sleep</code> at that moment. The result is a polymorphic variant from Chapter 9, so the code after <code>pick</code> can tell the two endings apart. <code>stop</code> is wrapped in <code>Lwt.protected</code>, because the same stop signal is shared by every card the worker handles, and losing one <code>pick</code> must not cancel it.</p>
+<p>The stop signal comes from a resolver that the program’s signal handler uses when SIGINT arrives.</p>
+<p class="source-path">Source excerpt: <code>ch23/bin/work.ml</code></p>
+
+<pre><code class="language-ocaml">let run ~agent ~lease ~work ~busy =
+  let stop, stopper = Lwt.wait () in
+  let on_interrupt _ = if Lwt.is_sleeping stop then Lwt.wakeup_later stopper () in
+  let _ = Lwt_unix.on_signal Sys.sigint on_interrupt in
+  Lwt_main.run (loop ~agent ~lease ~work ~busy ~stop)
+</code></pre>
+<p>With a four-second lease and five seconds of work per card, the worker renews each lease twice and finishes both open cards.</p>
+<pre><code>$ bb work ana 4 5
+  0.0s  ana claimed c1 for 4s
+  2.0s  renewed c1
+  4.0s  renewed c1
+  5.0s  finished c1
+  5.0s  ana claimed c2 for 4s
+  7.0s  renewed c2
+  9.0s  renewed c2
+ 10.0s  finished c2
+ 10.0s  nothing left to claim
+</code></pre>
+<p>Interrupting the worker after three seconds releases the card it holds, so another agent can take it straight away.</p>
+<pre><code>$ bb work ana 4 5 &amp; sleep 3; kill -INT %1
+  0.0s  ana claimed c1 for 4s
+  2.0s  renewed c1
+  3.0s  released c1
+$ bb show
+c1  split-core  open
+c2  split-cli   open
+c3  docs        done
+</code></pre>
+<p>The pure tests in <code>ch23/test/free.ml</code> check <code>next_free</code> against a fixed time.</p>
+<pre><code>$ dune test
+ok    an open card is free
+ok    a held card is not free
+ok    a card is free once its lease runs out
+ok    done and blocked cards are never free
+ok    the first free card wins
+</code></pre>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The pretend work so far has been a sleep, which cooperates. Real work often uses the processor instead, for example checking every card on a large board or hashing a large file. The <code>--busy</code> flag replaces the sleep with <code>spin</code>, a loop that hashes a 100 KB string over and over for the given number of seconds without ever waiting on a promise. We started a busy worker with a four-second lease and six seconds of work, and after five seconds a second agent looked at the board.</p>
+<pre><code>$ bb work ana 4 6 --busy &gt; ana.log &amp;
+$ sleep 5; bb show
+c1  split-core  doing (ana, lease expired)
+c2  split-cli   open
+c3  docs        done
+$ bb claim c1 bo 60
+$ cat ana.log
+  0.0s  ana claimed c1 for 4s
+  6.0s  could not finish: this agent does not hold card c1
+  6.0s  ana claimed c2 for 4s
+ 12.0s  finished c2
+ 12.0s  nothing left to claim
+</code></pre>
+<p>The renewal promise was due at two and four seconds, but the scheduler never got a turn while <code>spin</code> ran, so no renewal happened. At four seconds the lease ran out, <code>bo</code> claimed the card at five, and <code>ana</code>’s six seconds of work were wasted. The log has no “renewed” lines at all. On the second card nobody else was waiting, so the forgiving lease from Chapter 10 let <code>ana</code> finish late, which hides the problem instead of solving it. Cooperative concurrency cannot help with work that keeps the processor busy, because a single thread can only do one thing at a time. Chapter 26 moves heavy work onto other processor cores with domains.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>Most of what a program waits for in practice is the network, such as a database query, an HTTP call or a push to a Git remote. Each of those can take much longer than expected or never answer, so code that talks to other machines usually puts a timeout around every call, as <code>Lwt_unix.with_timeout</code> does here.</p>
+<p>A timeout or a cancellation only stops our side from waiting. If we cancel a request that has already reached the server, the server may still carry it out. A claim that timed out on our side may have been committed on the board, and the worker cannot tell from the timeout alone. Retrying blindly could then claim a second card or report an error for a claim that succeeded. Chapter 32 returns to this problem with idempotency keys, which let a retry find out what happened to the first attempt.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Use promises when a program has several things to wait for, combine them with <code>both</code>, <code>pick</code> and timeouts, and put clean-up in <code>finalize</code>. Under a cooperative scheduler, wait only through the library’s own functions and keep long computations off the scheduler’s thread, because code that never waits stops everything else.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>The <code>bb</code> client itself is synchronous, and nothing under <code>lib/</code> uses Lwt. Lwt appears only in BotBoard Studio, the local web interface, whose server in <code>bin/studio/server/dune</code> lists <code>dream</code>, <code>lwt</code> and <code>lwt.unix</code>.</li>
+<li><code>bin/studio/server/events.ml</code> streams board updates to the browser. Each time round its loop it uses <code>Lwt.pick</code> between a condition that signals a change and <code>Lwt_unix.sleep 10.</code>, and sends either the new board or a short keep-alive line, depending on which finished first.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>runtime/poll.ml</code> runs a worker’s polling loop in the same shape as our <code>bb work</code>. It makes a stop promise with <code>Lwt.wait</code>, wakes it from <code>Lwt_unix.on_signal</code> handlers for SIGINT and SIGTERM, waits between polls with <code>Lwt.pick [ Lwt.protected stopped; Lwt_unix.sleep delay ]</code>, and removes the signal handlers in <code>Lwt.finalize</code>.</li>
+<li><code>runtime/budget.ml</code> applies a function’s timeout with <code>Lwt_unix.with_timeout</code>, and <code>runtime/limits.ml</code> releases a concurrency gate with <code>Lwt.finalize work release</code>.</li>
+<li><code>runtime/limits.ml</code> also shows the usual answer to the problem in “Where the simple version fails”. Its <code>offload</code> function runs blocking work with <code>Lwt_preemptive.detach</code>, which hands it to a pool of system threads so that the Lwt scheduler stays free.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Write <code>retry : attempts:int -&gt; (unit -&gt; 'a Lwt.t) -&gt; 'a Lwt.t</code>, which runs a function and, if its promise fails, waits one second and tries again, up to the given number of attempts.</li>
+<li>Change <code>bb work</code> so that it gives up on a card and releases it if the work takes longer than a limit given on the command line. Use <code>Lwt_unix.with_timeout</code>, and make sure the card is released whichever way the work ends.</li>
+<li>Use <code>Lwt.all</code> to make a command <code>bb ping</code>, which reads the board three times at once and reports how long the slowest read took.</li>
+<li>Rewrite <code>spin</code> so that it gives the scheduler a turn after every thousand hashes, using <code>Lwt.pause ()</code>. Does the busy worker keep its lease now? What does that cost the work itself?</li>
+<li>Write a test for <code>bb work</code> that checks the lease is renewed twice for five seconds of work. You will find that the test takes five real seconds, and that the times in the log depend on how busy the machine is. The work and the renewal read the clock and sleep through Lwt directly, so a test has no way to give them a different clock. Chapter 24 uses effect handlers to let the same code run against a real clock in the program and a simulated clock in a test.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch22-time-and-randomness.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch24-effect-handlers.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch22-time-and-randomness.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch24-effect-handlers.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

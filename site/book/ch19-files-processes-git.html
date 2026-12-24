@@ -1,0 +1,582 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Working with files, processes and Git - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-19-working-with-files-processes-and-git"><a class="header" href="#chapter-19-working-with-files-processes-and-git"><span class="chapter-number">Chapter 19</span> Working with files, processes and Git</a></h1>
+<p class="companion-path">Companion programs: <code>ch19/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Since Chapter 5 our board has lived in <code>board.json</code>, and the programs have read and written it with one call to Yojson each time. That was enough while we were learning about types, because nothing went wrong between the program and the disk. Reading and writing files is one of the places where programs most often lose data, though, and the losses tend to happen at the worst moment, such as when a process is killed halfway through saving.</p>
+<p>Suppose an agent claims a card and its process is stopped by the operating system while it is writing the new board. The next agent to read the board should find either the old board or the new one. If it finds half of one, or an empty file, every agent sharing the board is stuck until someone repairs the file by hand. This chapter looks at how OCaml reads and writes files, how to save a file so that an interruption cannot leave it half-written, and how to run another program, such as <code>git</code>, and read what it says. At the end, our board moves from a plain file into a Git ref.</p>
+<h2 id="reading-and-writing-files-with-in_channel-and-out_channel"><a class="header" href="#reading-and-writing-files-with-in_channel-and-out_channel">Reading and writing files with In_channel and Out_channel</a></h2>
+<p>OCaml reads files through <em>input channels</em> and writes them through <em>output channels</em>. The standard library has had low-level functions for channels since the beginning, and since OCaml 5.1 it also has two modules, <code>In_channel</code> and <code>Out_channel</code>, that collect the common operations in one place. The most useful functions in them are the <code>with_open_*</code> functions, which open a file, pass the channel to a function of yours, and close the channel when that function returns, even if it raises an exception.</p>
+<pre><code class="language-ocaml"># let size = String.length (In_channel.with_open_bin "board.json" In_channel.input_all);;
+val size : int = 294
+# let lines = In_channel.with_open_text "board.json" In_channel.input_lines;;
+val lines : string list =
+  ["{"; "  \"cards\": [";
+   "    { \"id\": \"c1\", \"title\": \"split-core\", \"status\": \"open\" },";
+   "    { \"id\": \"c2\", \"title\": \"split-cli\", \"status\": \"open\" },";
+   "    { \"id\": \"c3\", \"title\": \"docs\", \"status\": \"done\" },";
+   "    { \"id\": \"c4\", \"title\": \"jobs-table\", \"status\": \"blocked\", \"reason\": \"waiting for Postgres\" }";
+   "  ]"; "}"]
+# Out_channel.with_open_text "note.txt" (fun oc -&gt; Out_channel.output_string oc "hello\n");;
+- : unit = ()
+# In_channel.with_open_text "note.txt" In_channel.input_all;;
+- : string = "hello\n"
+</code></pre>
+<p><code>input_all</code> reads everything that is left in the channel into one string, and <code>input_lines</code> splits it into lines. The difference between <code>with_open_bin</code> and <code>with_open_text</code> only matters on Windows, where text mode translates line endings. On macOS and Linux the two behave the same, and code that should produce exactly the same bytes on every system uses binary mode.</p>
+<p>When a file cannot be opened, these functions raise the exception <code>Sys_error</code>, with a message from the operating system.</p>
+<pre><code class="language-ocaml"># In_channel.with_open_bin "missing.json" In_channel.input_all;;
+Exception: Sys_error "missing.json: No such file or directory".
+</code></pre>
+<p>Chapter 18 explained when to let an exception like this travel to the edge of the program and when to turn it into a <code>result</code>. A missing board file is usually something the person running the program has to fix, so our program lets it reach the edge.</p>
+<h2 id="what-happens-when-a-write-is-interrupted"><a class="header" href="#what-happens-when-a-write-is-interrupted">What happens when a write is interrupted</a></h2>
+<p>The direct way to save a board is to open the file for writing and write the new text into it. Opening a file for writing empties it straight away, before the first byte of the new text arrives. Output channels also keep what you write in a buffer, and they pass the buffer to the operating system when it fills up, when you call <code>flush</code>, or when the channel is closed. So there is a moment when the file on disk is empty and the new board exists only in the program’s memory.</p>
+<p>To see that moment, we gave a scratch copy of the program a version of <code>write</code> that works in this direct way, and an optional pause after the text is written, which stands in for the time it takes to write a large board to a slow disk.</p>
+<pre><code class="language-ocaml">let write ?(while_writing = ignore) path board =
+  Out_channel.with_open_bin path (fun channel -&gt;
+      Out_channel.output_string channel (Codec.to_string board);
+      while_writing ())
+</code></pre>
+<p>We started a claim with a two-second pause, killed the process half a second later with <code>kill -9</code>, and then looked at the board.</p>
+<pre><code class="language-text">$ BB_WRITE_PAUSE=2 bb claim c1 ana 60 &amp; sleep 0.5; kill -9 $!
+$ wc -c board.json
+       0 board.json
+$ bb show
+Fatal error: exception Yojson__Common.Json_error("Blank input data")
+</code></pre>
+<p>The file is empty, and the board is gone. <code>kill -9</code> cannot be caught, so no <code>finally</code> clause and no exception handler had a chance to run. A crash, an out-of-memory kill or someone pressing Ctrl-C at the wrong moment would have the same effect.</p>
+<h2 id="writing-a-file-safely-with-a-rename"><a class="header" href="#writing-a-file-safely-with-a-rename">Writing a file safely with a rename</a></h2>
+<p>The usual way to avoid this is to write the new contents to a temporary file and then rename the temporary file over the old one. On POSIX systems such as macOS and Linux, renaming a file within one file system replaces the old name in a single step. Any program that opens <code>board.json</code> gets either the complete old file or the complete new one, and never a mixture. The temporary file has to be in the same directory as the target, because a rename between two file systems is not a single step and fails with an error.</p>
+<p class="source-path">Source: <code>ch19/store/file_store.ml</code></p>
+
+<pre><code class="language-ocaml">let read path = Codec.of_string (In_channel.with_open_bin path In_channel.input_all)
+
+let write ?(while_writing = ignore) path board =
+  let text = Codec.to_string board in
+  let temp = Filename.temp_file ~temp_dir:(Filename.dirname path) "board" ".tmp" in
+  Fun.protect
+    ~finally:(fun () -&gt; if Sys.file_exists temp then Sys.remove temp)
+    (fun () -&gt;
+      Out_channel.with_open_bin temp (fun channel -&gt;
+          Out_channel.output_string channel text;
+          while_writing ());
+      Unix.rename temp path)
+</code></pre>
+<p>Writing the rename ourselves is justified because it is the point of this section, and it takes only a few lines. Before writing it again in another program, it is worth checking the libraries in the box at the end of the next section.</p>
+<p><code>Filename.temp_file</code> makes a file with a fresh name in the directory we give it. <code>Fun.protect</code> removes the temporary file if anything goes wrong before the rename, and after a successful rename the file no longer exists under that name, so the check in <code>finally</code> finds nothing to remove. We ran the same experiment with this version.</p>
+<pre><code class="language-text">$ BB_WRITE_PAUSE=2 bb claim c1 ana 60 &amp; sleep 0.5; kill -9 $!
+$ ls
+board.json
+board54aa64.tmp
+$ bb show
+c1  split-core  open
+c2  split-cli   open
+c3  docs        done
+c4  jobs-table  blocked (waiting for Postgres)
+</code></pre>
+<p>The claim was lost, because the process died before it finished, but the board is intact. The leftover temporary file is harmless, and a tidy program removes old ones when it starts.</p>
+<p>A rename protects readers from a half-written file and protects the file from a process that dies. It does not, on its own, protect against a power cut. After a rename the operating system may still be holding the new file’s contents in memory, and if the machine loses power at that moment, the file can come back empty after a restart. <code>Unix.fsync</code> asks the operating system to write a file’s contents to the disk before it returns, and programs that must survive a power cut call it on the temporary file before renaming it. Databases are built around this problem, which is one reason Chapter 21 moves durable state into Postgres.</p>
+<h2 id="running-another-program"><a class="header" href="#running-another-program">Running another program</a></h2>
+<p>Many useful tools already exist as separate programs, and OCaml can start them and read their output. The <code>Unix</code> library has several functions for this. The simplest one that is still safe is <code>Unix.open_process_args_in</code>, which starts a program with a list of arguments and gives us a channel connected to its standard output. <code>Unix.close_process_in</code> waits for the program to finish and returns its <em>exit status</em>. The <code>Unix</code> library is not loaded into the toplevel by default, so type <code>#directory "+unix";;</code> and <code>#load "unix.cma";;</code> first if you are following along.</p>
+<pre><code class="language-ocaml"># let read_all program args =
+    let channel = Unix.open_process_args_in program (Array.of_list (program :: args)) in
+    let output = In_channel.input_all channel in
+    let status = Unix.close_process_in channel in
+    (status, output);;
+val read_all : string -&gt; string list -&gt; Unix.process_status * string = &lt;fun&gt;
+# read_all "git" [ "--version" ];;
+- : Unix.process_status * string =
+(Unix.WEXITED 0, "git version 2.50.1 (Apple Git-155)\n")
+</code></pre>
+<p>The status is a variant. <code>WEXITED n</code> means the program finished and chose the exit code <code>n</code>, while <code>WSIGNALED</code> and <code>WSTOPPED</code> mean a signal killed or paused it. By convention an exit code of 0 means success, and every other code is a kind of failure that the program’s documentation describes. The first element of the argument array is the name the program sees for itself, which is why <code>read_all</code> puts <code>program</code> at the front of the list.</p>
+<p>A failure does not raise an exception. It comes back as a status for us to inspect.</p>
+<pre><code class="language-ocaml"># read_all "git" [ "rev-parse"; "--verify"; "--quiet"; "refs/boards/main" ];;
+- : Unix.process_status * string = (Unix.WEXITED 1, "")
+# read_all "ls" [ "board.json"; "missing.json" ];;
+ls: missing.json: No such file or directory
+- : Unix.process_status * string = (Unix.WEXITED 1, "board.json\n")
+</code></pre>
+<p>The first command asks Git whether a ref exists, in a repository where it does not, and Git answers with exit code 1 and no output. The second shows that <code>open_process_args_in</code> only captures standard output. The error message from <code>ls</code> went to standard error, which the child shares with the toplevel, so it was printed on our terminal while the list of files that did exist came back in the string.</p>
+<p>If the program cannot be started at all, there is no exit status to return, and OCaml raises an exception from the <code>Unix</code> library.</p>
+<pre><code class="language-ocaml"># read_all "no-such-program" [];;
+Exception: Unix.Unix_error(Unix.ENOENT, "create_process", "no-such-program")
+</code></pre>
+<h2 id="passing-arguments-without-a-shell"><a class="header" href="#passing-arguments-without-a-shell">Passing arguments without a shell</a></h2>
+<p>The standard library also has <code>Sys.command</code>, which takes one string and runs it through the shell. The shell then interprets the string, expanding variables, splitting it at spaces and treating characters such as <code>;</code> and <code>|</code> as instructions.</p>
+<pre><code class="language-ocaml"># Sys.command "echo $SHELL";;
+/bin/zsh
+- : int = 0
+# read_all "echo" [ "$HOME"; "two words" ];;
+- : Unix.process_status * string = (Unix.WEXITED 0, "$HOME two words\n")
+</code></pre>
+<p>With <code>Sys.command</code>, the shell replaced <code>$SHELL</code> with its value. With <code>read_all</code>, the program received exactly the two arguments we passed, <code>$HOME</code> and <code>two words</code>, and nothing was expanded or split. This matters as soon as any part of a command comes from outside the program. A card id such as <code>c1; rm -rf ~</code> would be two commands to a shell, and only an odd string to a program started with an argument list. Programs that run other programs should pass their arguments as a list, and reach for the shell only when they need what the shell does.</p>
+<h2 id="capturing-both-output-streams"><a class="header" href="#capturing-both-output-streams">Capturing both output streams</a></h2>
+<p>Our board program needs a little more than <code>read_all</code> offers. It has to send text to the child’s standard input, because Git reads the contents of a new object from there, and it should capture standard error as well, so that it can report Git’s message itself. <code>Unix.open_process_args_full</code> connects all three streams.</p>
+<p class="source-path">Source: <code>ch19/store/process.ml</code></p>
+
+<pre><code class="language-ocaml">type result = { status : Unix.process_status; stdout : string; stderr : string }
+
+let run ?(input = "") args =
+  let argv = Array.of_list args in
+  let env = Unix.environment () in
+  let ((out, into, err) as channels) = Unix.open_process_args_full argv.(0) argv env in
+  Out_channel.output_string into input;
+  Out_channel.close into;
+  let stdout = In_channel.input_all out in
+  let stderr = In_channel.input_all err in
+  let status = Unix.close_process_full channels in
+  { status; stdout; stderr }
+
+let succeeded result = result.status = Unix.WEXITED 0
+</code></pre>
+<p><code>run</code> writes the input, closes the child’s standard input so that the child knows no more is coming, reads standard output to the end, then reads standard error, and finally waits for the child to exit. Reading the two streams one after the other has a weakness. The operating system holds only a limited amount of unread output for each stream, often 64 KB. If a child wrote more than that to standard error before finishing its standard output, it would wait for us to read standard error while we waited for it to finish standard output, and neither would move. Git’s messages for the commands we use are a line or two, so this version is safe for our program, but a general-purpose runner has to read both streams at once or send them to temporary files.</p>
+<p>Our process runner is a thin layer over <code>Unix</code>, and keeping it that thin is justified here because it shows what the libraries hide, the exit status and the arguments passed without a shell.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Bos</strong> (0.3.0 on opam) wraps files, directories and commands behind functions that return results, and builds command lines as values, so nothing goes through a shell.</li>
+<li><strong>Feather</strong> (0.3.0) gives OCaml a small shell-like language, with pipes and redirections written as OCaml functions.</li>
+<li><strong>shexp</strong> (v0.17.0, Jane Street) offers a process library and a shell built on S-expressions.</li>
+<li><strong><code>Eio.Process</code></strong>, which Chapter 25 introduces, starts processes inside a structured-concurrency program, and Lwt has <strong><code>Lwt_process</code></strong> for the same job.</li>
+</ul>
+</div>
+
+<h2 id="keeping-the-board-in-git"><a class="header" href="#keeping-the-board-in-git">Keeping the board in Git</a></h2>
+<p>Git stores everything as <em>objects</em> named by the hash of their contents. A <em>blob</em> holds the bytes of a file, a <em>tree</em> lists names and the objects they refer to, and a <em>commit</em> points to a tree, to its parent commits and to a message. A <em>ref</em> is a name, such as <code>refs/heads/main</code>, that points to one commit. Branches are refs, and nothing stops a program from keeping refs of its own in another part of the namespace.</p>
+<p>In our board, we have chosen to keep the board as a file called <code>board.json</code> inside commits on a ref called <code>refs/boards/main</code>. Saving a board takes four Git commands, each run through <code>Process.run</code>. <code>git hash-object -w --stdin</code> stores the text as a blob and prints its hash. <code>git mktree</code> reads a line describing one file and prints the hash of a tree that holds it. <code>git commit-tree</code> makes a commit from the tree, with the previous commit as its parent, and finally <code>git update-ref</code> moves the ref to the new commit.</p>
+<p>Running the <code>git</code> program, rather than using a Git library, is a choice we can justify. The <code>git</code> command is the reference implementation that every other tool on the machine uses, and it gives us <code>update-ref</code> with an expected old value. The cost is one process for every command, which a library written in OCaml avoids.</p>
+<p class="source-path">Source: <code>ch19/store/git_store.ml</code></p>
+
+<pre><code class="language-ocaml">type error = [ `Git_failed of string | `Moved of string ]
+
+let reference = "refs/boards/main"
+let identity = [ "-c"; "user.name=bb"; "-c"; "user.email=bb@localhost" ]
+
+let git ?input args : (string, [&gt; error ]) result =
+  let result = Process.run ?input ("git" :: identity @ args) in
+  if Process.succeeded result then Ok (String.trim result.stdout)
+  else Error (`Git_failed (String.concat " " args ^ ": " ^ String.trim result.stderr))
+
+let ( let* ) = Result.bind
+
+let read () =
+  let found = Process.run [ "git"; "rev-parse"; "--verify"; "--quiet"; reference ] in
+  if not (Process.succeeded found) then Ok None
+  else
+    let commit = String.trim found.stdout in
+    let* text = git [ "show"; commit ^ ":board.json" ] in
+    Ok (Some (commit, Codec.of_string text))
+
+let write ~expected board =
+  let* blob = git ~input:(Codec.to_string board) [ "hash-object"; "-w"; "--stdin" ] in
+  let* tree = git ~input:("100644 blob " ^ blob ^ "\tboard.json\n") [ "mktree" ] in
+  let parent = match expected with Some c -&gt; [ "-p"; c ] | None -&gt; [] in
+  let* commit = git ~input:"Change the board\n" ([ "commit-tree"; tree ] @ parent) in
+  let old = Option.value expected ~default:"" in
+  let moved = Process.run [ "git"; "update-ref"; reference; commit; old ] in
+  if Process.succeeded moved then Ok commit else Error (`Moved (String.trim moved.stderr))
+</code></pre>
+<p>Reading is shorter. <code>git rev-parse</code> tells us which commit the ref points to, or exits with 1 if there is no ref yet, and <code>git show COMMIT:board.json</code> prints the file stored in that commit.</p>
+<h2 id="refusing-a-write-when-the-ref-has-moved"><a class="header" href="#refusing-a-write-when-the-ref-has-moved">Refusing a write when the ref has moved</a></h2>
+<p><code>git update-ref</code> takes an optional last argument, the value the ref is expected to have. Git moves the ref only if it still points to that commit, and it checks and moves the ref as one step, so no other writer can slip in between. An empty string means that the ref must not exist yet. This is the <em>compare-and-swap</em> that Chapter 10 asked for, done by Git on our behalf.</p>
+<p><code>Git_store.write</code> takes the commit it read the board from as <code>expected</code>, and returns <code>`Moved</code> with Git’s message when the ref has changed in the meantime. We can now repeat Chapter 10’s experiment on a board kept in Git. Two agents claim different cards at the same moment, and each pauses for a second between reading the board and writing it.</p>
+<pre><code class="language-text">$ BB_PAUSE=1 bb --git claim c1 ana 600 &amp; sleep 0.2
+$ BB_PAUSE=1 bb --git claim c2 bo 600
+bb: the board changed while we were working (fatal: update_ref failed for ref 'refs/boards/main': cannot lock ref 'refs/boards/main': is at d0bdeb8b4109790143817e299e85b851768fe68c but expected 70c76ed155ef02fa327aacc0a3ada5e32a72af95)
+$ echo $?
+3
+$ bb --git show
+c1  split-core  doing (ana, 598s left)
+c2  split-cli   open
+c3  docs        done
+c4  jobs-table  blocked (waiting for Postgres)
+</code></pre>
+<p>In Chapter 10 both programs reported success and one claim vanished. Here <code>ana</code>’s claim reached Git first, and <code>bo</code>’s write was refused because it was based on the board before <code>ana</code>’s claim. Nothing was lost without a message, and <code>bo</code> can run the command again. Retrying by hand is still clumsy, and Chapter 34 turns this refusal into a complete protocol, with automatic retries and a board shared between machines.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>ocaml-git</strong> (packages <code>git</code> and <code>git-unix</code>, 3.19.0 on opam) reads and writes Git objects, refs and the network protocol in OCaml, without starting the <code>git</code> program.</li>
+<li><strong>Irmin</strong> (3.11.0) is a database that stores its data in the Git format, with branches, merges and its own compare-and-set on branches.</li>
+<li>The <strong><code>git</code> command</strong>, as in this chapter, is the safest choice when other tools share the repository, because it is the implementation they all agree with.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch19/</code>. As at the end of Part III, it has a pure library, <code>board_core</code>, which holds Chapter 10’s rules unchanged, and a library at the edge, <code>board_store</code>, which holds everything that touches files and processes. The store library has four modules, the JSON codec, the file store, the process runner and the Git store, and each has a small <code>.mli</code>. The executable chooses a store from the command line.</p>
+<p class="source-path">Source: <code>ch19/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">open Board_core
+
+let usage () =
+  prerr_endline "usage: bb [--git] show | bb --git init | bb [--git] claim CARD AGENT SECONDS";
+  prerr_endline "       bb [--git] (renew|release|finish) CARD AGENT";
+  exit 2
+
+let command = function
+  | [ "claim"; card; agent; seconds ] -&gt; Board.Claim { card; agent; seconds = int_of_string seconds }
+  | [ "renew"; card; agent ] -&gt; Board.Renew { card; agent }
+  | [ "release"; card; agent ] -&gt; Board.Release { card; agent }
+  | [ "finish"; card; agent ] -&gt; Board.Finish { card; agent }
+  | _ -&gt; usage ()
+
+let explain = function
+  | `No_such_card id -&gt; (3, "no card with id " ^ id)
+  | `Not_open id -&gt; (3, "card " ^ id ^ " is not open")
+  | `Held_by (agent, until) -&gt; (3, Printf.sprintf "%s holds this card until %d" agent until)
+  | `Not_holder id -&gt; (3, "you do not hold card " ^ id)
+  | `Moved detail -&gt; (3, "the board changed while we were working (" ^ detail ^ ")")
+  | `Git_failed detail -&gt; (4, "git failed: " ^ detail)
+  | `No_board -&gt; (4, "there is no board yet; run bb --git init")
+
+let fail error =
+  let code, message = explain error in
+  prerr_endline ("bb: " ^ message);
+  exit code
+
+let show ~now (card : Board.card) =
+  let state =
+    match card.status with
+    | Open -&gt; "open"
+    | Done -&gt; "done"
+    | Blocked { reason } -&gt; "blocked (" ^ reason ^ ")"
+    | Doing { agent; lease } when now &gt;= lease.expires_at -&gt; "doing (" ^ agent ^ ", lease expired)"
+    | Doing { agent; lease } -&gt; Printf.sprintf "doing (%s, %ds left)" agent (lease.expires_at - now)
+  in
+  Printf.printf "%-3s %-11s %s\n" card.id card.title state
+
+let pause name () =
+  match Sys.getenv_opt name with Some s -&gt; Unix.sleepf (float_of_string s) | None -&gt; ()
+
+let in_file ~now args =
+  let board = Board_store.File_store.read "board.json" in
+  match args with
+  | [ "show" ] -&gt; List.iter (show ~now) board
+  | args -&gt; (
+      match Board.step ~now board (command args) with
+      | Ok board -&gt;
+          pause "BB_PAUSE" ();
+          Board_store.File_store.write ~while_writing:(pause "BB_WRITE_PAUSE") "board.json" board
+      | Error e -&gt; fail e)
+
+let in_git ~now args =
+  let ( let* ) r f = match r with Ok x -&gt; f x | Error e -&gt; fail e in
+  let* found = Board_store.Git_store.read () in
+  match (args, found) with
+  | [ "init" ], _ -&gt;
+      let board = Board_store.File_store.read "board.json" in
+      let* commit = Board_store.Git_store.write ~expected:None board in
+      print_endline commit
+  | _, None -&gt; fail `No_board
+  | [ "show" ], Some (_, board) -&gt; List.iter (show ~now) board
+  | args, Some (commit, board) -&gt; (
+      match Board.step ~now board (command args) with
+      | Error e -&gt; fail e
+      | Ok board -&gt;
+          pause "BB_PAUSE" ();
+          let* _ = Board_store.Git_store.write ~expected:(Some commit) board in
+          ())
+
+let () =
+  let now = int_of_float (Unix.time ()) in
+  match List.tl (Array.to_list Sys.argv) with
+  | "--git" :: args -&gt; in_git ~now args
+  | args -&gt; in_file ~now args
+</code></pre>
+<p>With <code>--git</code>, the program works on <code>refs/boards/main</code> in the repository in the current directory, and <code>bb --git init</code> copies <code>board.json</code> into a first commit. Without it, the program uses <code>board.json</code> as before, now saved with a rename. Let’s start a board in a new repository.</p>
+<pre><code class="language-text">$ git init -q . &amp;&amp; cp ../board.json .
+$ bb --git show
+bb: there is no board yet; run bb --git init
+$ echo $?
+4
+$ bb --git init
+53ce7f0a71c450fe5453581ff6d666e32544102f
+$ bb --git init
+bb: the board changed while we were working (fatal: update_ref failed for ref 'refs/boards/main': cannot lock ref 'refs/boards/main': reference already exists)
+$ bb --git claim c1 ana 60
+$ bb --git show
+c1  split-core  doing (ana, 60s left)
+c2  split-cli   open
+c3  docs        done
+c4  jobs-table  blocked (waiting for Postgres)
+$ git log --format='%h %s' refs/boards/main
+ce93bf8 Change the board
+53ce7f0 Change the board
+</code></pre>
+<p>The second <code>init</code> was refused because the ref already existed, which protects a board from being replaced by an old copy of the file. Every change is now a commit, so <code>git log</code> shows the board’s history. The test in <code>ch19/test/store.t</code> repeats these steps with both stores, and checks that a stale <code>update-ref</code> is refused.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The board now survives interrupted writes and refuses stale ones. It still believes whatever it reads. Suppose someone edits <code>board.json</code> by hand to fix a problem, or an older copy of the program writes it, and the file still parses as JSON but says something our rules never allow. We tried a board with two cards called <code>c1</code>, a status field that appears twice, and a card with an empty id and a negative lease.</p>
+<pre><code class="language-text">$ bb show
+c1  split-core  open
+c1  split-cli   done
+                doing (ana, lease expired)
+$ bb claim c1 bo 60
+$ bb show
+c1  split-core  doing (bo, 60s left)
+c1  split-core  doing (bo, 60s left)
+                doing (ana, lease expired)
+</code></pre>
+<p>The program accepted all of it. The claim then replaced both cards called <code>c1</code> with the same card, so the second card’s title, <code>split-cli</code>, is gone from the board, and the program reported success. Data that is merely badly typed fails differently. A lease written as <code>"sixty"</code> stops the program with an exception about an integer, and so does a status misspelt as <code>"doign"</code>, because the codec treats any status it does not recognise as <code>doing</code> and then finds no lease. Neither message tells the person which card is wrong. Chapter 20 checks everything that comes in from outside the program, and reports each problem with its place in the file.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>A file on one machine is shared by the programs on that machine, and the rename makes each save all-or-nothing for them. Once the board is shared between machines, the copies have to be moved over the network, and each machine’s copy can be older than another’s. Git was built for exactly this. Its objects are named by their contents, so two machines that hold an object with the same name hold the same bytes, and a ref update can be checked against the value the writer expected on the machine that holds the shared ref.</p>
+<p>Running other programs also changes when the program moves. A tool that calls <code>git</code> assumes that <code>git</code> is installed, is on the <code>PATH</code> and is a version that understands its arguments. On a developer’s laptop that is usually true. In a small container image it often is not, and Chapter 39 comes back to packaging a program together with the tools it runs.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Save a file by writing a temporary file in the same directory and renaming it over the old one, and add an fsync when the data must survive a power cut. Run other programs with an argument list instead of a shell string, read their exit status, and capture their error output so that you can report it.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>bin/runner.ml</code> saves files with <code>Filename.temp_file ~temp_dir:(Filename.dirname file) "local" ".tmp"</code> followed by <code>Unix.rename tmp file</code>, inside a <code>Fun.protect</code> that removes the temporary file. <code>bin/board_page.ml</code> writes its HTML page the same way.</li>
+<li><code>lib/git/process.mli</code> declares <code>type result = { status : Unix.process_status; stdout : string; stderr : string }</code> and <code>val run : ?env:(string * string) list -&gt; ?input:string -&gt; string list -&gt; result</code>. Its comment says it runs “argv without a shell”.</li>
+<li><code>lib/git/process.ml</code> sends the child’s input, output and error through three temporary files with <code>Unix.create_process_env</code>, so a child that writes a lot to standard error cannot block it, and it retries <code>Unix.waitpid</code> when the wait is interrupted with <code>EINTR</code>.</li>
+<li><code>lib/git/store.ml</code> builds the board’s commits with the same plumbing commands, <code>hash-object -w --stdin</code>, <code>mktree -z</code> and <code>commit-tree</code>, and publishes a local board with <code>update-ref --no-deref</code>, passing the parent commit as the expected old value.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add <code>Unix.fsync</code> to <code>File_store.write</code>. You will need a <code>Unix.file_descr</code>, which <code>Unix.descr_of_out_channel</code> gives you, and you must flush the channel before calling it.</li>
+<li>Make <code>bb</code> remove temporary files called <code>board*.tmp</code> that are more than an hour old when it starts. Use <code>Sys.readdir</code> and <code>Unix.stat</code>.</li>
+<li>Write <code>git_lines : string list -&gt; string list</code> with <code>Process.run</code>, which runs a Git command and returns its output as lines, or raises with Git’s error message. Use it to print the history of <code>refs/boards/main</code> as a list of commit hashes.</li>
+<li>Change <code>Process.run</code> so that standard error goes to a temporary file, and test it with a program that writes 200 KB to standard error, such as <code>sh -c 'head -c 200000 /dev/zero &gt;&amp;2; echo done'</code>. What happens with the version in this chapter?</li>
+<li>Make <code>bb --git</code> retry a claim once when the write is refused, by reading the board again and running <code>step</code> on the new board. Try it with the two-agent experiment. Then try three agents claiming the same card, and think about what the third should be told. Chapter 34 turns this into a protocol.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch18-exceptions.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch20-checking-outside-data.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch18-exceptions.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch20-checking-outside-data.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,571 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Streams and backpressure - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-27-streams-and-backpressure"><a class="header" href="#chapter-27-streams-and-backpressure"><span class="chapter-number">Chapter 27</span> Streams and backpressure</a></h1>
+<p class="companion-path">Companion programs: <code>ch27/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Chapter 26 ended with a producer that could hand out work faster than the workers could finish it. The queue between them grew for as long as the program ran, and nothing in the program noticed until it ran out of memory. Adding more domains made the workers faster, but it did not change the shape of the problem, because any producer that is faster than its consumers will eventually fill whatever space it is given.</p>
+<p>Suppose our board has a million cards, stored in a file, and each card has to be checked by a service that takes about a millisecond to answer. Reading the file is quick, and checking the cards is slow. The program that does this has to decide what happens to the cards it has read but not yet checked. It can keep all of them, it can stop reading for a while, or it can turn some of them away. This chapter is about making that decision on purpose. Along the way we will meet Eio’s streams, measure what an unbounded queue costs, and read a large file one line at a time so that the file never has to fit in memory at once.</p>
+<h2 id="a-queue-between-a-producer-and-a-consumer"><a class="header" href="#a-queue-between-a-producer-and-a-consumer">A queue between a producer and a consumer</a></h2>
+<p>Many programs are built from a part that produces items and a part that consumes them, such as a reader and a set of workers, or a network connection and a request handler. Putting a queue between the two lets each run at its own pace for a while. The producer can add a burst of items without waiting, and a consumer that becomes free can take the next item without asking the producer for it.</p>
+<p>Eio’s queue is called a <em>stream</em>. <code>Eio.Stream.create capacity</code> makes one that can hold <code>capacity</code> items, <code>Eio.Stream.add</code> puts an item at the back, and <code>Eio.Stream.take</code> removes the item at the front, waiting if there is none. The interesting part is what <code>add</code> does when the stream is full. It waits, and while it waits, other fibers run.</p>
+<p>The small program <code>ch27/examples/handoff.ml</code> shows the effect of the capacity. A producer offers five numbers and a consumer takes them, and each prints a line as it goes.</p>
+<p class="source-path">Source: <code>ch27/examples/handoff.ml</code></p>
+
+<pre><code class="language-ocaml">(* A producer offers five items to a consumer through a stream whose
+   capacity comes from the command line. Each line shows who did what. *)
+let () =
+  let capacity = int_of_string Sys.argv.(1) in
+  Eio_main.run @@ fun _env -&gt;
+  let stream = Eio.Stream.create capacity in
+  let producer () =
+    for i = 1 to 5 do
+      Printf.printf "producer adds %d\n" i;
+      Eio.Stream.add stream i
+    done;
+    print_endline "producer done"
+  in
+  let consumer () =
+    for _ = 1 to 5 do
+      let i = Eio.Stream.take stream in
+      Printf.printf "  consumer takes %d (%d waiting)\n" i (Eio.Stream.length stream)
+    done
+  in
+  Eio.Fiber.both producer consumer
+</code></pre>
+<p>With a capacity of zero, every <code>add</code> waits until the consumer is ready to take that item, so the two fibers take turns. The producer prints its line before it calls <code>add</code>, which is why “adds 3” appears before the consumer has taken 2.</p>
+<pre><code>$ ./handoff.exe 0
+producer adds 1
+  consumer takes 1 (0 waiting)
+producer adds 2
+producer adds 3
+  consumer takes 2 (0 waiting)
+  consumer takes 3 (0 waiting)
+producer adds 4
+producer adds 5
+  consumer takes 4 (0 waiting)
+  consumer takes 5 (0 waiting)
+producer done
+</code></pre>
+<p>With a capacity of two, the producer gets two items ahead before it has to wait. With a capacity of a hundred it never waits at all, and it finishes before the consumer takes anything.</p>
+<pre><code>$ ./handoff.exe 2
+producer adds 1
+producer adds 2
+producer adds 3
+  consumer takes 1 (2 waiting)
+  consumer takes 2 (1 waiting)
+  consumer takes 3 (0 waiting)
+producer adds 4
+producer adds 5
+producer done
+  consumer takes 4 (1 waiting)
+  consumer takes 5 (0 waiting)
+$ ./handoff.exe 100
+producer adds 1
+producer adds 2
+producer adds 3
+producer adds 4
+producer adds 5
+producer done
+  consumer takes 1 (4 waiting)
+  consumer takes 2 (3 waiting)
+  consumer takes 3 (2 waiting)
+  consumer takes 4 (1 waiting)
+  consumer takes 5 (0 waiting)
+</code></pre>
+<p>The capacity sets how far the producer may run ahead of the consumer. A capacity of zero turns the stream into a meeting point, and a very large capacity turns it into a list that only grows.</p>
+<h2 id="a-queue-with-no-limit"><a class="header" href="#a-queue-with-no-limit">A queue with no limit</a></h2>
+<p>To see what the capacity is protecting against, take it away. The program <code>ch27/without/growth.ml</code> has a producer that makes items of a hundred bytes as fast as it can, yielding to the other fibers after every hundred, and fifty consumers that each take an item and then wait a millisecond, standing in for a call to a slow service. Every quarter of a second it prints how many items have been produced, how many consumed, how many are waiting and the size of the heap.</p>
+<p class="source-path">Source excerpt: <code>ch27/without/growth.ml</code></p>
+
+<pre><code class="language-ocaml">  let queue = Stream.create capacity in
+  let produced = ref 0 and consumed = ref 0 in
+  let producer () =
+    while true do
+      (* An item of a hundred bytes, as if read from a file. *)
+      Stream.add queue (String.make 100 'x');
+      incr produced;
+      if !produced mod 100 = 0 then Fiber.yield ()
+    done
+  in
+  let consumer () =
+    while true do
+      ignore (Stream.take queue);
+      Time.sleep clock 0.001;
+      incr consumed
+    done
+  in
+  let report () =
+    for tick = 1 to 8 do
+      Time.sleep clock 0.25;
+      let heap = (Gc.quick_stat ()).heap_words * (Sys.word_size / 8) / 1_048_576 in
+      traceln "%.2f s  produced %7d  consumed %6d  waiting %7d  heap %4d MB"
+        (float tick *. 0.25) !produced !consumed (Stream.length queue) heap
+    done
+  in
+  Fiber.first report (fun () -&gt;
+      Fiber.all (producer :: List.init 50 (fun _ -&gt; consumer)))
+</code></pre>
+<p>With a capacity of a billion, which never fills, the queue grew by about nine million items a second.</p>
+<pre><code>$ ./growth.exe 1000000000
++0.25 s  produced 1703400  consumed   9999  waiting 1693351  heap  220 MB
++0.50 s  produced 3951900  consumed  21059  waiting 3930791  heap  513 MB
++1.00 s  produced 8384300  consumed  43481  waiting 8340769  heap 1088 MB
++1.50 s  produced 12987700  consumed  65720  waiting 12921930  heap 1687 MB
++2.00 s  produced 16097100  consumed  85084  waiting 16011966  heap 2092 MB
+</code></pre>
+<p>With a capacity of 100, the queue held 100 items the whole time and the heap stayed at about one megabyte.</p>
+<pre><code>$ ./growth.exe 100
++0.25 s  produced   10750  consumed  10600  waiting     100  heap    1 MB
++1.00 s  produced   41901  consumed  41751  waiting     100  heap    1 MB
++2.00 s  produced   81400  consumed  81251  waiting      99  heap    1 MB
+</code></pre>
+<p>Over three runs of each, the medians after two seconds were 89,153 items consumed with no limit and 81,251 with a limit of 100. The unbounded run finished slightly more work, probably because its producer was suspended less often, but it held about 17.8 million items and 2.3 GB to do so. Every item it produced beyond what the consumers could take was a cost and nothing else, and the cost grew for as long as the program ran.</p>
+<figure>
+<img src="images/fig-ch27-growth.svg" alt="Top: a producer making up to nine million items a second feeds a queue drained by fifty consumers that manage about forty-five thousand a second. Bottom: a chart of heap size over two seconds. Without a limit the heap rises in a straight line to about 2,100 MB with sixteen million items waiting. With a capacity of 100 it stays flat at about 1 MB with 100 items waiting.">
+<figcaption>The same producer and consumers, with and without a limit on the queue.</figcaption>
+</figure>
+<h2 id="what-backpressure-means"><a class="header" href="#what-backpressure-means">What backpressure means</a></h2>
+<div class="definition">
+<p class="definition-label">Definition: backpressure</p>
+
+<p><em>Backpressure</em> is any way in which a stage that cannot keep up makes the stages before it slow down to its pace. The pressure travels backwards, against the flow of the work. A full buffer pauses the writer that fills it, and that writer in turn stops reading from whatever feeds it. Without backpressure, the slow stage still decides how fast work is finished, and everything that arrives faster waits in memory.</p>
+</div>
+
+<p>A bounded stream gives backpressure for free. Once the stream is full, the producer’s next <code>add</code> waits until a consumer has made room, and so the producer can never be more than <code>capacity</code> items ahead.</p>
+<p>How long an item waits follows from how many are waiting, by a result that holds for almost any queue.</p>
+<div class="definition">
+<p class="definition-label">Definition: Little's law</p>
+
+<p>In a system that is stable over a long period, the average number of items inside it equals the rate at which they arrive multiplied by the average time each one spends inside, written <em>L</em> = λ<em>W</em>. It holds whatever the order of service and whatever the pattern of arrivals.</p>
+<p>John D. C. Little published the proof in “A Proof for the Queuing Formula: L = λW”, <em>Operations Research</em>, 1961.</p>
+</div>
+
+<p>Turned around, <em>W</em> = <em>L</em> / λ says that the wait is the length of the queue divided by the rate at which it drains. In the bounded run the consumers finished about 41,000 items a second, so an item behind 100 others waited about 2.5 milliseconds. In the unbounded run they finished about 45,000 a second, and an item added at the two-second mark had almost 18 million ahead of it, a wait of about 400 seconds. The unbounded queue also breaks the law’s condition, because it is not stable. Items arrive faster than they leave, so the queue and the wait keep growing, and no average exists to compute.</p>
+<p>Backpressure does not make the consumers faster, and it does not remove the work. It decides where the excess waits. With a bounded queue the excess stays in the producer, as a file not yet read or a request not yet sent, which costs nothing until it is needed.</p>
+<p>The idea applies well beyond one program. A pipe between two Unix processes has a fixed buffer, so a process that writes faster than the next one reads is paused by the operating system. TCP does the same between two machines, because a receiver tells the sender how much room it has left. In each case the slowest stage sets the pace for everything before it, and the amount of memory in use stays fixed.</p>
+<p>Without backpressure, the slowest stage still sets the pace at which work is <em>finished</em>. The difference is that the work waiting in front of it has no limit, and the program pays for every waiting item in memory and in delay.</p>
+<h2 id="what-to-do-when-the-queue-is-full"><a class="header" href="#what-to-do-when-the-queue-is-full">What to do when the queue is full</a></h2>
+<p>Waiting is one answer to a full queue, and there are two others. Each one suits a different kind of producer, and choosing between them is a design decision.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Policy</th><th>What happens to a new item when the queue is full</th><th>Fits when</th></tr>
+</thead>
+<tbody>
+<tr><td>Block</td><td>The producer waits until there is room.</td><td>The producer can be paused, such as a reader of a file.</td></tr>
+<tr><td>Drop</td><td>The item is thrown away.</td><td>A newer item makes an older one worthless, such as a progress update.</td></tr>
+<tr><td>Reject</td><td>The item is handed back to the producer with a refusal.</td><td>The producer is someone else who can try again later, such as a caller over a network.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Blocking keeps every item and slows the producer down. Dropping keeps the producer at full speed and loses items without telling anyone, which is only acceptable when losing them does no harm. Rejecting also keeps the producer at full speed, but it tells the producer which items were refused, so the decision about what to do next goes back to whoever made them.</p>
+<h2 id="reading-a-large-file-a-line-at-a-time"><a class="header" href="#reading-a-large-file-a-line-at-a-time">Reading a large file a line at a time</a></h2>
+<p>A queue limits how much work waits between two stages. The stage that reads the input needs the same care, because reading a whole file into memory before processing it is an unbounded queue of another kind. A board with a million cards in one JSON array has to be parsed completely before the first card can be used.</p>
+<p>A common alternative is <em>JSON lines</em>, a format in which each line of the file is one complete JSON value. Our board in this chapter is stored that way, one card per line.</p>
+<pre><code>{"id":"c1","title":"task 1","status":"open"}
+{"id":"c2","title":"task 2","status":"open"}
+</code></pre>
+<p>A program can then read one line, handle it, and forget it before reading the next. Eio’s <code>Buf_read</code> module reads a file through a fixed buffer and can return its lines as a sequence, which our store module uses.</p>
+<p class="source-path">Source excerpt: <code>ch27/store/lines.ml</code></p>
+
+<pre><code class="language-ocaml">let iter path f =
+  Eio.Path.with_open_in path (fun flow -&gt;
+      let r = Eio.Buf_read.of_flow flow ~max_size:(1024 * 1024) in
+      Seq.iter f (Eio.Buf_read.seq Eio.Buf_read.line r))
+</code></pre>
+<p>To see the difference, the program has a <code>count</code> command that counts cards by status, either by reading the whole file first or by streaming it. The file <code>big.jsonl</code> has a million cards and is about 55 MB. The figures are from an Apple M4 laptop, and each was the same in all three runs.</p>
+<pre><code>$ bb count --whole big.jsonl
+open       1000000
+peak heap 160.0 MB
+$ bb count big.jsonl
+open       1000000
+peak heap 0.9 MB
+</code></pre>
+<p>The operating system’s own measure agreed. The process that read the whole file peaked at 178 MB of resident memory, and the streaming one at 12 MB, most of which is the program itself. The streaming version would use the same amount for a file ten times as large.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong><code>Eio.Stream</code></strong>, used here, is a bounded queue whose <code>add</code> waits when it is full, so backpressure comes from the queue’s capacity.</li>
+<li><strong><code>Lwt_stream</code></strong> offers a bounded push stream for Lwt programs, whose push waits when the stream is full.</li>
+<li><strong>Saturn</strong> (1.0.0 on opam) has bounded queues that several domains can share without a lock, for producers and consumers on different cores.</li>
+<li><strong>streaming</strong> (0.8.0) provides sources, flows and sinks that process large data in constant space and close their resources.</li>
+<li><strong>jsonm</strong> (1.0.2) parses one large JSON document as a stream of tokens, for files that are not already split into lines.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program in <code>ch27/</code> checks every card in a JSON lines file. One fiber reads the file and offers each line to a queue, and a pool of worker fibers takes lines from the queue and checks them. The policy, the capacity, the number of workers and a delay that stands for the outside service are all chosen on the command line. The queue and its three policies live in <code>bin/pipeline.ml</code>.</p>
+<p class="source-path">Source: <code>ch27/bin/pipeline.ml</code></p>
+
+<pre><code class="language-ocaml">type policy = Block | Drop | Reject
+
+type report = { checked : int; failed : int; dropped : int; rejected : int; longest : int }
+
+let run ~policy ~capacity ~workers ~produce ~work ~on_reject =
+  let size = match policy with Block -&gt; capacity | Drop | Reject -&gt; max_int in
+  let queue = Eio.Stream.create size in
+  let checked = ref 0 and failed = ref 0 and dropped = ref 0 in
+  let rejected = ref 0 and longest = ref 0 in
+  let add item =
+    Eio.Stream.add queue (Some item);
+    longest := max !longest (Eio.Stream.length queue)
+  in
+  let full () = Eio.Stream.length queue &gt;= capacity in
+  let offer item =
+    match policy with
+    | Block -&gt; add item
+    | Drop -&gt; if full () then incr dropped else add item
+    | Reject -&gt; if full () then (incr rejected; on_reject item) else add item
+  in
+  let producer () =
+    produce offer;
+    for _ = 1 to workers do Eio.Stream.add queue None done
+  in
+  let rec worker () =
+    match Eio.Stream.take queue with
+    | None -&gt; ()
+    | Some item -&gt;
+        incr checked;
+        (match work item with Ok () -&gt; () | Error _ -&gt; incr failed);
+        worker ()
+  in
+  Eio.Fiber.all (producer :: List.init workers (fun _ -&gt; worker));
+  { checked = !checked; failed = !failed; dropped = !dropped; rejected = !rejected; longest = !longest }
+</code></pre>
+<p>For the <code>Drop</code> and <code>Reject</code> policies the stream itself is unbounded, and <code>offer</code> checks the length before adding, so that a full queue never makes the producer wait. For <code>Block</code>, the stream’s own capacity does the work. When the producer has offered every item, it adds one <code>None</code> for each worker, and each worker stops when it takes one. That way <code>Eio.Fiber.all</code> returns only after every item has been handled.</p>
+<p>The <code>check</code> command connects the pipeline to the file and to the check from <code>board_core</code>. Rejected lines are written to a second file, so they can be offered again later.</p>
+<p class="source-path">Source excerpt: <code>ch27/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">let check env ~policy ~capacity ~workers ~rounds ~delay file =
+  let clock = Eio.Stdenv.clock env in
+  let started = Eio.Time.now clock in
+  let work line =
+    (* [delay] stands for a call to another service, such as a code host. *)
+    if delay &gt; 0. then Eio.Time.sleep clock delay;
+    Result.bind (Board_store.Lines.card_of_line line) (Board.check ~rounds)
+  in
+  let produce offer = Board_store.Lines.iter Eio.Path.(Eio.Stdenv.fs env / file) offer in
+  let refused = ref [] in
+  let on_reject line = refused := line :: !refused in
+  let r = Pipeline.run ~policy ~capacity ~workers ~produce ~work ~on_reject in
+  Printf.printf "checked %d, failed %d, dropped %d, rejected %d\n" r.checked r.failed r.dropped
+    r.rejected;
+  if !refused &lt;&gt; [] then begin
+    let retry = file ^ ".rejected" in
+    Out_channel.with_open_bin retry (fun oc -&gt;
+        List.iter (fun l -&gt; Out_channel.output_string oc (l ^ "\n")) (List.rev !refused));
+    Printf.printf "rejected cards written to %s\n" retry
+  end;
+  Printf.printf "longest queue %d, peak heap %.1f MB, %.2f s\n" r.longest (peak_mb ())
+    (Eio.Time.now clock -. started)
+</code></pre>
+<p>With 200,000 cards, 100 workers, a 1 ms delay and a capacity of 100, every card is checked and the queue never holds more than 100 lines.</p>
+<pre><code>$ bb check --capacity 100 --workers 100 --delay 1 cards.jsonl
+checked 200000, failed 200, dropped 0, rejected 0
+longest queue 100, peak heap 1.7 MB, 3.83 s
+</code></pre>
+<p>The 200 failures are the cards with no title, one in every thousand, which our generator leaves out on purpose.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The simple version of this program has no limit on its queue. We can get it by giving the blocking policy an enormous capacity. On the same 200,000 cards the run took about as long, and the queue grew to almost the whole file.</p>
+<pre><code>$ bb check --capacity 1000000000 --workers 100 --delay 1 cards.jsonl
+checked 200000, failed 200, dropped 0, rejected 0
+longest queue 197275, peak heap 34.6 MB, 4.09 s
+</code></pre>
+<p>With a million cards the pattern held. These are the medians of three runs.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Capacity</th><th>Longest queue</th><th>Peak heap</th><th>Time</th></tr>
+</thead>
+<tbody>
+<tr><td>100</td><td>100</td><td>1.7 MB</td><td>18.0 s</td></tr>
+<tr><td>unbounded</td><td>986,484</td><td>170.7 MB</td><td>18.7 s</td></tr>
+</tbody>
+</table>
+</div>
+<p>The unbounded queue made the program no faster, because the workers and their 1 ms delay set the pace either way. All it did was hold almost the entire file in memory while the workers caught up, and the memory it needs grows with the size of the input.</p>
+<p>The delay matters to this result. In a first run with no delay, the queue never grew past 83 lines, even with no limit. All the fibers share one domain, so the producer only ran when the workers had emptied the queue and were waiting for more, and each time it read one buffer of the file, about 80 lines. An unbounded queue becomes dangerous when the consumers spend their time waiting on something outside the program, which is the normal case for a service that calls other services.</p>
+<p>Dropping and rejecting have their own failure, which shows up when they are used with a producer that could have waited. With a capacity of 100, the reader offered the whole file in a fraction of a second, and almost all of it was turned away.</p>
+<pre><code>$ bb check --policy drop --capacity 100 --workers 100 --delay 1 cards.jsonl
+checked 2817, failed 1, dropped 197183, rejected 0
+longest queue 100, peak heap 1.3 MB, 0.07 s
+$ bb check --policy reject --capacity 100 --workers 100 --delay 1 cards.jsonl
+checked 2803, failed 1, dropped 0, rejected 197197
+rejected cards written to cards.jsonl.rejected
+longest queue 100, peak heap 21.8 MB, 0.07 s
+</code></pre>
+<p>The rejected cards were not lost, but offering them again straight away achieved almost nothing, because the producer was still faster than the workers. The second attempt checked 2,764 cards and rejected 194,433. A refusal only helps if the producer waits before it tries again, and our file reader has no reason to wait, because it could have been paused instead. For a reader of a file, blocking is the right policy.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>When the producer is on another machine, blocking stops being an easy choice. A server can slow a client down for a while by reading its request slowly, and TCP’s flow control will make the client wait. But a request that waits for a long time ties up a connection and some memory on the server, and the client cannot tell the difference between a server that is busy and one that has failed. So services usually reject work once their queue is full and tell the caller when to try again. In HTTP this is a response with status 503 (Service Unavailable) or 429 (Too Many Requests) and a <code>Retry-After</code> header. The caller then has to wait before retrying, and Chapter 32 looks at how long it should wait.</p>
+<p>The other answer to a growing queue is to add consumers. When the queue lives in a database, its length is visible to anything that can run a query. The experiment in <code>lab/kind-keda</code>, described in the notes on scale, used that length to start queue workers on Kubernetes. With 400 two-second jobs queued, the number of workers stepped from 0 to 8 within about 30 seconds and dropped back to zero once the queue was empty. Scaling the consumers fixes a lasting gap between production and consumption, while a bounded queue protects the system during the half minute it takes the new consumers to start.</p>
+<p>Part VI moves our functions behind a network, where every caller is a producer we do not control. A few of those callers will send more than their share, and the next chapters give the program ways to know who each caller is and how much work to accept from each one.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Put a limit on every queue between two stages, and choose on purpose what happens when it is full. Block a producer that can be paused, reject work from a producer that can try again later, and drop only items that a newer item makes worthless. Read large inputs a piece at a time instead of all at once.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>A project limits how many cards may be in progress at once, which is a bound on work waiting to be finished. <code>lib/protocol/domain.ml</code> reads <code>max_active_cards</code> with a default of 20, and <code>lib/protocol/transition.ml</code> refuses a claim beyond it with <code>Fault.conflict "Project active-card cap reached"</code>. That is the reject policy, applied to agents asking for work.</li>
+<li><code>bin/board_contracts.ml</code> refuses a <code>surfaces.json</code> larger than 1 MiB before parsing it, with <code>"surfaces.json exceeds the 1 MiB display limit"</code>.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>runtime/limits.ml</code> keeps a counter for each kind of work, such as <code>let requests = gate 32</code> and <code>let streams = gate 4</code>. Its <code>acquire</code> raises <code>Busy</code> when a gate is full, under the comment “Never queue behind a full pool”, so a full gate rejects work instead of queueing it. <code>runtime/main.ml</code> turns <code>Limits.Busy</code> into a 503 response with the message “Server busy”.</li>
+<li>Functions that return many items are streamed to the caller as JSON lines. <code>runtime/main.ml</code> sends them with the content type <code>application/x-ndjson</code>, calling <code>Dream.write</code> and then <code>Dream.flush</code> for each line, and stops a stream that takes longer than <code>Limits.deadline</code>.</li>
+<li><code>runtime/limits.ml</code> also caps request bodies at <code>request_bytes = 1024 * 1024</code>, raising <code>Oversize</code> while it reads, which <code>main.ml</code> reports as 413 “Request too large”.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Run <code>handoff.exe</code> with a capacity of 1. Before you run it, write down the order in which you expect the lines to appear.</li>
+<li>Add a <code>--policy drop-oldest</code> option, in which a full queue throws away the item at the front to make room for the new one. Which kinds of data would you use it for?</li>
+<li>Change the program so that a worker which finds a failing card stops the whole run. Use a switch, as in Chapter 25, and check that the reader stops too.</li>
+<li>Make <code>check</code> print the length of the queue every second while it runs, using a separate fiber and <code>Eio.Time.sleep</code>. Watch it with each policy.</li>
+<li>Write <code>bb count --whole</code> and <code>bb count</code> for a board stored as one JSON array instead of JSON lines. How much of the streaming advantage can you keep?</li>
+<li>Put <code>bb check</code> behind a small HTTP endpoint, so that callers send cards in a request body, and use the reject policy with a 503 response when the queue is full. Then run two callers at once, one sending a thousand cards as fast as it can and one sending a single card every second. The polite caller will be turned away almost every time, because the queue cannot tell one caller from another. Chapter 29 shows how to identify each caller, and Chapter 30 shares the queue fairly between them.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch26-domains.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch28-ppx.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch26-domains.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch28-ppx.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

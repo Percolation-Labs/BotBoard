@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CLI, Config &amp; MCP Reference &mdash; BotBoard &amp; Studio Docs</title>
+  <meta name="description" content="Lookup reference for bb CLI command groups, global options, .botboard/project.json and studio.json schemas, Studio HTTP/MCP limits, and uninstall steps.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;750&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('percolation-labs-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-controls="sidebar-toc" aria-expanded="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke-linecap="round"/></svg>
+        </button>
+        <a class="brand" href="index.html">
+          <span class="brand-name"><span class="brand-text-full">Percolation Labs</span><span class="brand-tag">BB</span></span>
+        </a>
+      </div>
+      <nav class="suite-nav" aria-label="Percolation Labs documentation suite">
+        <a class="suite-pill" href="https://percolation-labs.github.io/uf/">UF</a>
+        <a class="suite-pill" href="https://percolation-labs.github.io/ufs/">UFS</a>
+        <a class="suite-pill" href="https://percolation-labs.github.io/ufd/">UFD</a>
+        <a class="suite-pill is-active" href="https://percolation-labs.github.io/BotBoard/" aria-current="page">BB</a>
+      </nav>
+      <div class="header-right">
+        <a class="icon-btn" href="https://github.com/Percolation-Labs/BotBoard" target="_blank" rel="noopener noreferrer" aria-label="View BotBoard on GitHub">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 1.8a8.2 8.2 0 0 0-2.59 15.98c.41.08.56-.18.56-.4v-1.42c-2.28.5-2.76-1.1-2.76-1.1-.37-.95-.91-1.2-.91-1.2-.75-.51.06-.5.06-.5.83.06 1.26.85 1.26.85.74 1.26 1.93.9 2.4.69.07-.53.29-.9.52-1.1-1.82-.21-3.74-.91-3.74-4.05 0-.9.32-1.63.84-2.2-.08-.21-.36-1.04.08-2.17 0 0 .69-.22 2.26.84a7.8 7.8 0 0 1 4.1 0c1.57-1.06 2.26-.84 2.26-.84.44 1.13.16 1.96.08 2.17.52.57.84 1.3.84 2.2 0 3.15-1.92 3.84-3.75 4.04.3.25.56.75.56 1.52v2.25c0 .22.15.48.57.4A8.2 8.2 0 0 0 10 1.8Z"/></svg>
+          <span class="github-label">GitHub</span>
+        </a>
+        <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z" stroke-linejoin="round"/></svg>
+          <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell is-book">
+    <aside id="sidebar-toc" class="sidebar" aria-label="Documentation navigation">
+      <div class="nav-group">
+        <p class="nav-group-title">Getting Started</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html"><span>Introduction</span></a></li>
+          <li><a class="nav-link" href="quickstart.html"><span>Quickstart (5 min)</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">BotBoard CLI</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="workflow.html"><span>Cards, Holds &amp; Evidence</span></a></li>
+          <li><a class="nav-link" href="coordination.html"><span>Parallel Agents &amp; Interfaces</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">BotBoard Studio</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="studio.html"><span>Studio UI, Schematics &amp; MCP</span></a></li>
+          <li><a class="nav-link" href="observatory.html"><span>Observatory &amp; Surface Analysis</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">Surface Engineering</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="theory.html"><span>Principles &amp; Aging Hypotheses</span></a></li>
+          <li><a class="nav-link" href="book/index.html"><span>Surface Engineering Book</span><span class="nav-badge">HTML</span></a></li>
+        </ul>
+      </div>
+      <hr class="nav-divider">
+      <div class="nav-group">
+        <p class="nav-group-title">Reference &amp; Demo</p>
+        <ul class="nav-list">
+          <li><a class="nav-link is-active" href="reference.html" aria-current="page"><span>CLI, Config &amp; MCP Reference</span></a></li>
+          <li><a class="nav-link" href="demo/index.html"><span>Public Board Demo</span></a></li>
+        </ul>
+      </div>
+      <div class="sidebar-meta">
+        <p class="sidebar-meta-title">Percolation Suite</p>
+        <ul class="sidebar-meta-links">
+          <li><a href="https://percolation-labs.github.io/uf/">UF &mdash; Universal Functions</a></li>
+          <li><a href="https://percolation-labs.github.io/ufs/">UFS &mdash; Recollect Storage</a></li>
+          <li><a href="https://percolation-labs.github.io/ufd/">UFD &mdash; Decisions &amp; Agents</a></li>
+          <li><a href="llms.txt">llms.txt (Agent Index)</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main id="main" class="main-content">
+      <header class="page-head">
+        <p class="page-breadcrumb">Reference &amp; Demo</p>
+        <h1>CLI, Configuration &amp; Studio Reference</h1>
+        <p class="page-lead">Compact lookup tables for every <code>bb</code> command group, global flags, configuration files, Studio HTTP/MCP limits, and protocol links.</p>
+      </header>
+
+      <section id="cli-groups" class="doc-section">
+        <h2>1. <code>bb</code> Command Groups</h2>
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr><th>Group</th><th>Key Commands</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>board</code></td><td><code>init</code>, <code>status</code>, <code>open</code>, <code>export</code>, <code>audit</code></td><td>Initialize/inspect a Git board ref, export static HTML snapshots, and run offline planning audits.</td></tr>
+              <tr><td><code>project</code></td><td><code>init</code>, <code>register</code>, <code>configure [--map]</code></td><td>Register a project, update module ownership maps, and publish editable policy bundles.</td></tr>
+              <tr><td><code>agent</code></td><td><code>register [--model]</code>, <code>guide</code></td><td>Declare worker identities/models and fetch active assignments + pinned rules.</td></tr>
+              <tr><td><code>card</code></td><td><code>create</code>, <code>list</code>, <code>claim</code>, <code>renew</code>, <code>finish</code>, <code>release</code>, <code>restore</code>, <code>reopen</code></td><td>Manage work outcomes, attempt leases, checkpoints, and deliveries.</td></tr>
+              <tr><td><code>resource</code></td><td><code>acquire (file | contract | --staged | --module)</code></td><td>Acquire exclusive file or contract holds atomically on a card attempt.</td></tr>
+              <tr><td><code>check</code></td><td><code>run</code>, <code>record</code>, <code>correct</code></td><td>Run local clean-HEAD checks, record external CI evidence, or demote overstated passes.</td></tr>
+              <tr><td><code>plan</code></td><td><code>schematic</code>, <code>design</code>, <code>agree</code>, <code>open</code>, <code>retract</code></td><td>Submit validated <code>plan.v1</code> design review transitions.</td></tr>
+              <tr><td><code>ci</code></td><td><code>break</code>, <code>list</code></td><td>Record and inspect explicit <code>ci.break.v1</code> rebase-CI break events.</td></tr>
+              <tr><td><code>coordinator</code></td><td><code>register</code>, <code>join</code>, <code>status</code>, <code>renew</code>, <code>watch</code>, <code>wake</code>, <code>reset</code>, <code>release</code></td><td>Connect optional local Codex or Claude Code coordinator sessions.</td></tr>
+              <tr><td><code>message</code> / <code>instructions</code></td><td><code>send</code>, <code>list</code> / <code>export</code></td><td>Read/send durable board messages and export pinned instruction bundles.</td></tr>
+              <tr><td><code>guard</code> / <code>studio</code></td><td><code>bb guard PROJECT AGENT</code> / <code>bb studio [--port] [--no-open]</code></td><td>Verify staged files against live holds (<code>SHARED-TREE-1</code>); launch bundled Studio UI + MCP.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Global Options (Placed Before the Group)</h3>
+        <ul>
+          <li><code>--json</code> &mdash; Stable machine-readable JSON output (default when stdout is piped).</li>
+          <li><code>--pretty</code> &mdash; Human-readable formatted output even when piped.</li>
+          <li><code>--operation &lt;id&gt;</code> &mdash; Stable idempotency receipt ID for safe retries.</li>
+          <li><code>--color auto|always|never</code> (or <code>NO_COLOR=1</code>) &mdash; Control ANSI colour output.</li>
+          <li><code>--version</code> / <code>--build-info</code> &mdash; Show version, executable digest, and resolved binary path.</li>
+        </ul>
+      </section>
+
+      <section id="studio-limits" class="doc-section">
+        <h2>2. Studio Security &amp; Request Limits</h2>
+        <ul>
+          <li><strong>Loopback only:</strong> Studio binds exclusively to <code>127.0.0.1</code> and authenticates MCP calls with the private <code>0600</code> <code>.studio-token</code>.</li>
+          <li><strong><code>STUDIO-HTTP-1</code> body limits:</strong> UI commands accept at most <code>16 KiB</code> and MCP requests at most <code>1 MiB</code> (streaming chunk budget returning HTTP <code>413</code> immediately; 30-second read deadline returning HTTP <code>408</code>).</li>
+          <li><strong><code>BB_BIN</code> override:</strong> Set <code>BB_BIN=/path/to/bb</code> when testing a development CLI binary with Studio.</li>
+        </ul>
+      </section>
+
+      <section id="protocol-links" class="doc-section">
+        <h2>3. Protocol Specs, Demo &amp; Book Links</h2>
+        <ul>
+          <li><a href="demo/index.html"><strong>Public Board Demo</strong></a> &mdash; Live scripted multi-agent interface negotiation snapshot.</li>
+          <li><a href="book/index.html"><strong>Surface Engineering with OCaml (HTML Book)</strong></a> &mdash; Full 53-chapter book + Appendices A&ndash;J (<a href="book/print.html">Print / PDF edition</a>).</li>
+          <li><a href="https://github.com/Percolation-Labs/BotBoard/blob/main/protocol/v0.md" target="_blank" rel="noopener noreferrer"><strong>BotBoard v0 Protocol Contract</strong></a> &mdash; Exact supported CLI/ref contract on GitHub.</li>
+          <li><a href="https://github.com/Percolation-Labs/BotBoard/blob/main/protocol/v1-destination.md" target="_blank" rel="noopener noreferrer"><strong>v1 Protocol Destination</strong></a> &mdash; Roadmap and invariants.</li>
+        </ul>
+      </section>
+
+      <details class="prompt-box">
+        <summary>
+          <span class="concept-summary-left">
+            <span class="prompt-pill">AI-First</span>
+            <span>Prompts for Agents</span>
+          </span>
+          <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="prompt-body">
+          <p>Copy a prompt into your coding agent. Point your agent at <a href="llms.txt"><code>llms.txt</code></a> for compact machine-readable BotBoard docs.</p>
+
+          <div class="code-block">
+            <div class="code-header"><span class="code-label"><span>Diagnose installed bb binary and board health</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Run `bb --version`, `bb --build-info`, `bb --pretty board status`, and `bb board audit [PROJECT]`, then report any stale installation on PATH, active card leases, unmapped modified files, or incomplete planning cycles.</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header"><span class="code-label"><span>Export a read-only HTML board snapshot for stakeholders</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Run `bb board export ./board-snapshot.html` (ensuring the target file does not yet exist) and verify it captures the current project's Work, Surfaces, Agents, Checks, and Activity tabs.</code></pre>
+          </div>
+        </div>
+      </details>
+
+      <div class="xref-strip" aria-label="Related guides">
+        <span class="xref-label">Related:</span>
+        <a class="xref-pill" href="demo/index.html">Public Board Demo</a>
+        <a class="xref-pill" href="book/index.html">Surface Engineering Book</a>
+        <a class="xref-pill" href="llms.txt">llms.txt</a>
+      </div>
+
+      <nav class="page-pager" aria-label="Guide pagination">
+        <a class="pager-link" href="theory.html">
+          <span class="pager-dir">&larr; Previous</span>
+          <span class="pager-title">Principles &amp; Aging Hypotheses</span>
+        </a>
+        <a class="pager-link is-next" href="book/index.html">
+          <span class="pager-dir">Read Book &rarr;</span>
+          <span class="pager-title">Surface Engineering with OCaml</span>
+        </a>
+      </nav>
+    </main>
+
+    <aside class="on-this-page" aria-label="On this page">
+      <p class="toc-heading">On This Page</p>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#cli-groups">1. CLI Command Groups</a></li>
+        <li><a class="toc-link" href="#studio-limits">2. Studio Limits</a></li>
+        <li><a class="toc-link" href="#protocol-links">3. Specs, Demo &amp; Book</a></li>
+      </ul>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Percolation Labs &middot; BotBoard (bb) &amp; BotBoard Studio</span>
+      <div class="footer-links">
+        <a href="quickstart.html">Quickstart</a>
+        <a href="studio.html">Studio</a>
+        <a href="theory.html">Theory</a>
+        <a href="book/index.html">OCaml Book</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="https://github.com/Percolation-Labs/BotBoard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="site.js" defer></script>
+</body>
+</html>

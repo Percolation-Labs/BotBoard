@@ -1,0 +1,649 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Writing signatures for modules - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-12-writing-signatures-for-modules"><a class="header" href="#chapter-12-writing-signatures-for-modules"><span class="chapter-number">Chapter 12</span> Writing signatures for modules</a></h1>
+<p class="companion-path">Companion programs: <code>ch12/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Chapter 11 split the board library into four modules, and then a twelve-line program called <code>grab</code> showed that the split had hidden nothing. <code>grab</code> built a lease record of its own, a year long, and gave a card to an agent without asking <code>Step</code> whether that was allowed. Every rule in <code>Step</code> held only for code that chose to go through <code>Step</code>.</p>
+<p>Suppose we could write down, for each module, which of its parts the rest of the program may use. The lease module could keep the layout of its record to itself and offer only functions that make sensible leases. The card module could let other code read a card without letting it assemble one from scratch. Code like <code>grab</code> would then fail to compile, and the compiler would tell us so before the program ever ran.</p>
+<p>That list of what a module offers is called its <em>signature</em>, and this chapter is about writing signatures by hand. We will see how a signature hides a type, how the compiler checks that a module really provides what its signature promises, and how a <em>private</em> type lets other code read a record but not build one. At the end we will find one thing that a signature cannot hide, which leads to Chapter 13.</p>
+<h2 id="what-goes-wrong-when-every-caller-can-see-inside"><a class="header" href="#what-goes-wrong-when-every-caller-can-see-inside">What goes wrong when every caller can see inside</a></h2>
+<p>Before writing any signatures, it helps to watch a program without them go wrong. Leave the board aside for a moment and take a small queue, the kind a program uses to hold jobs in the order they arrived. Its first version keeps the items in a list with the newest at the front, because adding to the front of a list is cheap.</p>
+<pre><code class="language-ocaml"># module Queue = struct
+    type 'a t = { items : 'a list }
+    let empty = { items = [] }
+    let push x q = { items = x :: q.items }
+  end;;
+module Queue :
+  sig
+    type 'a t = { items : 'a list; }
+    val empty : 'a t
+    val push : 'a -&gt; 'a t -&gt; 'a t
+  end
+</code></pre>
+<p>The module offers no way to look at the oldest item, so a caller who needs one writes it, reaching into the record. Everything in the module is visible, and nothing stops them.</p>
+<pre><code class="language-ocaml"># let oldest (q : 'a Queue.t) = List.nth q.Queue.items (List.length q.Queue.items - 1);;
+val oldest : 'a Queue.t -&gt; 'a = &lt;fun&gt;
+# let q = Queue.(empty |&gt; push "first" |&gt; push "second" |&gt; push "third");;
+val q : string Queue.t = {Queue.items = ["third"; "second"; "first"]}
+# oldest q;;
+- : string = "first"
+</code></pre>
+<p>Later the author of <code>Queue</code> decides to keep the items oldest first, because that order is easier to print. The type does not change at all. It is still a record with one field that holds a list.</p>
+<pre><code class="language-ocaml"># module Queue = struct
+    type 'a t = { items : 'a list }
+    let empty = { items = [] }
+    let push x q = { items = q.items @ [ x ] }
+  end;;
+...
+# let oldest (q : 'a Queue.t) = List.nth q.Queue.items (List.length q.Queue.items - 1);;
+val oldest : 'a Queue.t -&gt; 'a = &lt;fun&gt;
+# let q = Queue.(empty |&gt; push "first" |&gt; push "second" |&gt; push "third");;
+val q : string Queue.t = {Queue.items = ["first"; "second"; "third"]}
+# oldest q;;
+- : string = "third"
+</code></pre>
+<p>The caller’s code compiled again without a word, and it now returns the newest item under the name <code>oldest</code>. The order of the list was never written in any type, so the compiler had nothing to check. A third version, which keeps two lists, one for each end of the queue, as fast queues often do, breaks the same caller in a louder way.</p>
+<pre><code class="language-ocaml"># module Queue = struct
+    type 'a t = { front : 'a list; back : 'a list }
+    let empty = { front = []; back = [] }
+    let push x q = { q with back = x :: q.back }
+  end;;
+...
+# let oldest (q : 'a Queue.t) = List.nth q.Queue.items (List.length q.Queue.items - 1);;
+Error: Unbound record field Queue.items
+</code></pre>
+<p>The compile error is the better of the two outcomes, but it lands in the caller’s code, and in a larger program it would land in every file that had looked inside the queue. Both failures have the same cause. A decision that belonged to the queue, how to lay out its items, had become something every caller depended on, and so the queue’s author could no longer change it alone.</p>
+<div class="definition">
+<p class="definition-label">Definition: information hiding</p>
+
+<p>Information hiding means giving each module a design decision to keep to itself, usually one that is difficult or likely to change, and an interface that reveals as little about that decision as possible. David Parnas made it the criterion for dividing a program into modules in “On the criteria to be used in decomposing systems into modules” (Communications of the ACM, December 1972). In his words, each module “is characterized by its knowledge of a design decision which it hides from all others”.</p>
+</div>
+
+<figure>
+<img src="images/fig-ch12-boundary.svg" alt="Two panels. On the left, without a signature, three callers named oldest, size and report each draw an arrow straight into the queue&#39;s record, which holds a list kept newest first. On the right, with a signature, the same three callers stop at a signature listing type &#39;a t, empty, push and oldest. Behind it sit two interchangeable layouts, a single list today and a pair of front and back lists tomorrow.">
+<figcaption>Without a signature every caller depends on the layout. With one, the layout is the module's own decision.</figcaption>
+</figure>
+<p>OCaml’s tool for drawing that line is the signature. The rest of this chapter writes signatures, and the queue comes back once we have them.</p>
+<h2 id="a-signature-lists-what-a-module-offers"><a class="header" href="#a-signature-lists-what-a-module-offers">A signature lists what a module offers</a></h2>
+<p>Each time we defined a module in the toplevel in Chapter 11, OCaml answered with its signature, starting with <code>sig</code> and ending with <code>end</code>. We can also write a signature ourselves, give it a name with <code>module type</code>, and then declare a module with that signature. The module may contain more than the signature mentions, but from outside, only what the signature lists can be seen.</p>
+<pre><code class="language-ocaml"># module type LEASE = sig
+    type t
+    val start : now:int -&gt; seconds:int -&gt; t
+    val expires_at : t -&gt; int
+  end;;
+module type LEASE =
+  sig
+    type t
+    val start : now:int -&gt; seconds:int -&gt; t
+    val expires_at : t -&gt; int
+  end
+# module Lease : LEASE = struct
+    type t = { seconds : int; expires_at : int }
+    let start ~now ~seconds = { seconds; expires_at = now + seconds }
+    let expires_at l = l.expires_at
+  end;;
+module Lease : LEASE
+</code></pre>
+<p>Each <code>val</code> line declares a value and its type, without giving its definition. The line <code>type t</code> declares that the module has a type called <code>t</code>, and says nothing about what that type is. A type declared like this is called an <em>abstract type</em>. Inside the module, <code>t</code> is still a record with two fields. Outside it, the record is gone.</p>
+<pre><code class="language-ocaml"># let l = Lease.start ~now:100 ~seconds:60;;
+val l : Lease.t = &lt;abstr&gt;
+# Lease.expires_at l;;
+- : int = 160
+# l.seconds;;
+Error: Unbound record field seconds
+</code></pre>
+<p>The toplevel prints the lease as <code>&lt;abstr&gt;</code>, because it is not allowed to know what is inside. The only things the rest of the program can do with a <code>Lease.t</code> are the things the signature offers, which here are making one with <code>start</code> and asking for its expiry time with <code>expires_at</code>. Reading the field directly is an error, and so is building the record directly, because outside the module the fields do not exist.</p>
+<h2 id="the-queue-behind-a-signature"><a class="header" href="#the-queue-behind-a-signature">The queue behind a signature</a></h2>
+<p>Let’s give the queue a signature that offers a way to make a queue, a way to add to it and a way to look at the oldest item, and hides everything else. The first implementation behind it is the newest-first list from before.</p>
+<pre><code class="language-ocaml"># module type QUEUE = sig
+    type 'a t
+    val empty : 'a t
+    val push : 'a -&gt; 'a t -&gt; 'a t
+    val oldest : 'a t -&gt; 'a option
+  end;;
+...
+# module Queue : QUEUE = struct
+    type 'a t = { items : 'a list }
+    let empty = { items = [] }
+    let push x q = { items = x :: q.items }
+    let oldest q = match List.rev q.items with [] -&gt; None | x :: _ -&gt; Some x
+  end;;
+module Queue : QUEUE
+# let q = Queue.(empty |&gt; push "first" |&gt; push "second" |&gt; push "third");;
+val q : string Queue.t = &lt;abstr&gt;
+# Queue.oldest q;;
+- : string option = Some "first"
+# let size (q : 'a Queue.t) = List.length q.Queue.items;;
+Error: Unbound record field Queue.items
+</code></pre>
+<p>A caller who wants the size of the queue can no longer count the list, and has to ask for a <code>size</code> function to be added to the signature. That is the price, and it is paid once, by the module’s author. Now we swap in the two-list layout and run the same caller code.</p>
+<pre><code class="language-ocaml"># module Queue : QUEUE = struct
+    type 'a t = { front : 'a list; back : 'a list }
+    let empty = { front = []; back = [] }
+    let push x q = { q with back = x :: q.back }
+    let oldest q =
+      match q.front with
+      | x :: _ -&gt; Some x
+      | [] -&gt; (match List.rev q.back with [] -&gt; None | x :: _ -&gt; Some x)
+  end;;
+module Queue : QUEUE
+# let q = Queue.(empty |&gt; push "first" |&gt; push "second" |&gt; push "third");;
+val q : string Queue.t = &lt;abstr&gt;
+# Queue.oldest q;;
+- : string option = Some "first"
+</code></pre>
+<p>Nothing outside the module changed, and nothing outside it could tell that anything had. This is what the signature adds, measured against the version without one. The layout and its order are now the queue’s own decision, a change to them is checked against the signature in one file, and the meaning of “oldest” lives next to the layout it depends on.</p>
+<div class="definition">
+<p class="definition-label">Definition: representation independence</p>
+
+<p>Two implementations of an abstract type are interchangeable when no program that uses only the interface can tell them apart. A language has representation independence when its type system guarantees this, so that the implementer may change the representation without any caller noticing. John C. Mitchell gave the idea a precise form for typed languages in “Representation independence and data abstraction” (POPL, 1986).</p>
+</div>
+
+<p>A signature does not make the code inside the module right. If <code>oldest</code> were written wrongly, every caller would get the wrong item, although there would now be exactly one place to fix and test. And OCaml keeps the promise of representation independence with a few exceptions, the most common of which, polymorphic comparison, we meet at the end of this chapter.</p>
+<p>The queue in this section is ours only because it is small enough to read in full while we study the signature around it. A program that needs a queue should use one from a library.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Queue</strong>, in the standard library, is a mutable first-in, first-out queue with constant-time operations.</li>
+<li><strong>CCFQueue</strong>, in the containers-data package, is an immutable queue, so every old version stays usable, like the one we wrote. <strong>CCDeque</strong> in the same package adds and removes at both ends.</li>
+<li><strong>Base.Queue</strong> and Core’s <strong>Fqueue</strong> offer the mutable and immutable versions in Jane Street’s libraries.</li>
+</ul>
+</div>
+
+<h2 id="interface-files"><a class="header" href="#interface-files">Interface files</a></h2>
+<p>In a project, a module’s signature usually lives in a file of its own, beside the module. The module <code>lease.ml</code> gets an <em>interface file</em> called <code>lease.mli</code>, which holds what would go between <code>sig</code> and <code>end</code>. When both files exist, the compiler checks the <code>.ml</code> file against the <code>.mli</code> file, and other modules see only what the <code>.mli</code> file declares. A module without an <code>.mli</code> file exports everything in it, which is what Chapter 11’s modules did.</p>
+<p>A good way to start an interface file is to ask the compiler what it has inferred for the module. For a file that does not depend on other modules of the project, <code>ocamlc -i</code> prints the inferred signature. Running it on Chapter 11’s <code>lease.ml</code> gives this.</p>
+<pre><code class="language-text">$ ocamlc -i lib/lease.ml
+type t = { seconds : int; expires_at : int; }
+val start : now:int -&gt; seconds:int -&gt; t
+val expired : now:int -&gt; t -&gt; bool
+val renew : now:int -&gt; t -&gt; t
+val remaining : now:int -&gt; t -&gt; int
+</code></pre>
+<p>That is everything, and it is a starting point to cut down, because an interface is about deciding what to leave out. Comments that start with <code>(**</code>, with two stars, are <em>documentation comments</em>. Tools such as odoc turn them into documentation, and most editors show them when you hover over a name, so the comment beside a <code>val</code> line is the place to say what the value is for and any condition the caller has to meet.</p>
+<h2 id="when-the-implementation-and-the-interface-disagree"><a class="header" href="#when-the-implementation-and-the-interface-disagree">When the implementation and the interface disagree</a></h2>
+<p>Once a module has an interface, the compiler holds the module to it. Suppose <code>lease.mli</code> declares <code>val expired : now:int -&gt; t -&gt; bool</code>, and someone rewrites the function in <code>lease.ml</code> to take the lease first.</p>
+<pre><code class="language-text">$ dune build
+File "lib/lease.ml", line 1:
+Error: The implementation lib/lease.ml
+       does not match the interface lib/lease.mli: 
+       Values do not match:
+         val expired : t -&gt; now:int -&gt; bool
+       is not included in
+         val expired : now:int -&gt; t -&gt; bool
+       The type t -&gt; now:int -&gt; bool is not compatible with the type
+         now:int -&gt; t -&gt; bool
+       A label now was expected
+       File "lib/lease.mli", line 19, characters 0-34: Expected declaration
+       File "lib/lease.ml", line 11, characters 4-11: Actual declaration
+</code></pre>
+<p>The message says which value is wrong, gives both types, and points at both declarations. If a value that the interface promises is missing altogether, the message is shorter.</p>
+<pre><code class="language-text">$ dune build
+File "lib/lease.ml", line 1:
+Error: The implementation lib/lease.ml
+       does not match the interface lib/lease.mli: 
+       The value remaining is required but not provided
+       File "lib/lease.mli", line 25, characters 0-35: Expected declaration
+</code></pre>
+<p>Both errors are reported in <code>lease.ml</code> itself, and no other module is involved. This is one of the main benefits of interface files. When the implementation changes, the compiler checks it against the promise first, and code elsewhere in the program is only affected if the promise itself changes.</p>
+<h2 id="values-the-interface-leaves-out"><a class="header" href="#values-the-interface-leaves-out">Values the interface leaves out</a></h2>
+<p>A value defined in <code>lease.ml</code> and not declared in <code>lease.mli</code> is private to the module. That is the right place for helper functions. In this chapter’s <code>step.ml</code>, the functions <code>claim</code> and <code>held_by</code> do much of the work, but <code>step.mli</code> declares only <code>apply</code> and <code>replay</code>, so the rest of the program cannot call them.</p>
+<p>A private value that nothing inside the module uses is dead code, and the compiler says so. Suppose we add a helper to <code>lease.ml</code> and forget to use it.</p>
+<pre><code class="language-text">$ dune build
+File "lib/lease.ml", line 15, characters 4-9:
+15 | let twice lease = { lease with seconds = 2 * lease.seconds }
+         ^^^^^
+Error (warning 32 [unused-value-declaration]): unused value twice.
+</code></pre>
+<p>This is warning 32. Without an interface the compiler cannot give it, because any value might be used by another module. Dune’s development profile, which Chapter 5 described, turns the warning into an error, so unused code has to be deleted or used before the build succeeds.</p>
+<h2 id="abstract-types-and-smart-constructors"><a class="header" href="#abstract-types-and-smart-constructors">Abstract types and smart constructors</a></h2>
+<p>Making a type abstract means that the module decides how every value of the type is made. A function that makes values of an abstract type, and checks them on the way, is often called a <em>smart constructor</em>.</p>
+<p>In our board, we have chosen to move the rule about lease lengths from <code>Step</code> into <code>Lease</code>. A lease of our board must last between one second and one hour, and <code>Lease</code> is now the only module that can make a lease, so the check can live there and cover every lease, whoever asks for it. <code>start</code> makes a new lease and <code>restore</code> rebuilds one that was read from the board file. Both return a <code>result</code>, so a caller cannot get a lease without finding out whether it was allowed.</p>
+<p class="source-path">Source: <code>ch12/lib/lease.mli</code></p>
+
+<pre><code class="language-ocaml">(** How long an agent may hold a card. Times are integer Unix seconds. *)
+
+type t
+(** A lease. Its fields are hidden, so every lease is made by [start] or [restore], and both
+    check its length. *)
+
+val longest : int
+(** The longest lease our board allows, in seconds. *)
+
+val start : now:int -&gt; seconds:int -&gt; (t, [&gt; `Bad_lease of int ]) result
+(** A lease of [seconds] starting at [now], if [seconds] is between 1 and [longest]. *)
+
+val restore : seconds:int -&gt; expires_at:int -&gt; (t, [&gt; `Bad_lease of int ]) result
+(** A lease read back from storage, checked in the same way as [start]. *)
+
+val seconds : t -&gt; int
+val expires_at : t -&gt; int
+
+val expired : now:int -&gt; t -&gt; bool
+(** True once [now] has reached the expiry time. *)
+
+val renew : now:int -&gt; t -&gt; t
+(** The same length again, counted from [now]. *)
+
+val remaining : now:int -&gt; t -&gt; int
+
+val compare : t -&gt; t -&gt; int
+(** Orders leases by when they run out, the soonest first. *)
+</code></pre>
+<p>The implementation is short. <code>start</code> is written in terms of <code>restore</code>, so the check exists in one place.</p>
+<p class="source-path">Source: <code>ch12/lib/lease.ml</code></p>
+
+<pre><code class="language-ocaml">type t = { seconds : int; expires_at : int }
+
+let longest = 3600
+
+let restore ~seconds ~expires_at =
+  if seconds &lt; 1 || seconds &gt; longest then Error (`Bad_lease seconds) else Ok { seconds; expires_at }
+
+let start ~now ~seconds = restore ~seconds ~expires_at:(now + seconds)
+let seconds lease = lease.seconds
+let expires_at lease = lease.expires_at
+let expired ~now lease = now &gt;= lease.expires_at
+let renew ~now lease = { lease with expires_at = now + lease.seconds }
+let remaining ~now lease = lease.expires_at - now
+let compare a b = Int.compare a.expires_at b.expires_at
+</code></pre>
+<p>The error type in the interface is open, <code>[&gt; `Bad_lease of int ]</code>, in the way Chapter 9 described, so that <code>Step</code> can combine it with its own errors when it calls <code>Lease.start</code> with <code>let*</code>.</p>
+<h2 id="read-only-records-with-private"><a class="header" href="#read-only-records-with-private">Read-only records with private</a></h2>
+<p>An abstract type hides everything. Sometimes we want something in between, where other modules can read a record’s fields and match on them, but cannot build a record themselves. A <em>private type</em> does that.</p>
+<pre><code class="language-ocaml"># module Card : sig
+    type t = private { id : string; title : string }
+    val make : id:string -&gt; title:string -&gt; t
+  end = struct
+    type t = { id : string; title : string }
+    let make ~id ~title = { id; title }
+  end;;
+module Card :
+  sig
+    type t = private { id : string; title : string; }
+    val make : id:string -&gt; title:string -&gt; t
+  end
+# let c = Card.make ~id:"c1" ~title:"split-core";;
+val c : Card.t = {Card.id = "c1"; title = "split-core"}
+# c.Card.title;;
+- : string = "split-core"
+# let describe ({ id; title } : Card.t) = id ^ ": " ^ title;;
+val describe : Card.t -&gt; string = &lt;fun&gt;
+# { Card.id = "c2"; title = "docs" };;
+Error: Cannot create values of the private type Card.t
+</code></pre>
+<p>The fields can be read, and a pattern can take the record apart, but the last line is refused. The same applies to a functional update such as <code>{ c with title = "docs" }</code>, because it builds a new record too. Making a type private keeps the convenience of fields and patterns for the code that reads cards, and leaves the module in charge of making them.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch12/</code>. Three of the four library modules now have interface files. <code>command.ml</code> has none, because it contains only a type that the rest of the program needs in full, and an interface would have to repeat the type word for word.</p>
+<p>The card’s interface makes <code>Card.t</code> private, and offers two ways to make a card. <code>make</code> builds one from its parts and <code>with_status</code> returns a copy with a new status.</p>
+<p class="source-path">Source: <code>ch12/lib/card.mli</code></p>
+
+<pre><code class="language-ocaml">(** Cards on the board and the states they can be in. *)
+
+type status =
+  | Open
+  | Doing of { agent : string; lease : Lease.t }
+  | Done
+  | Blocked of { reason : string }
+
+type t = private { id : string; title : string; status : status }
+(** Code outside this module can read a card's fields and match on them, but only [make] and
+    [with_status] can build one. *)
+
+val make : id:string -&gt; title:string -&gt; status -&gt; t
+val with_status : status -&gt; t -&gt; t
+
+val find : string -&gt; t list -&gt; (t, [&gt; `No_such_card of string ]) result
+val replace : t -&gt; t list -&gt; t list
+</code></pre>
+<p><code>step.mli</code> declares the errors and the two functions that the executable and the test use.</p>
+<p class="source-path">Source: <code>ch12/lib/step.mli</code></p>
+
+<pre><code class="language-ocaml">(** The rules of the board. Every change to a card goes through [apply]. *)
+
+type error =
+  [ `No_such_card of string
+  | `Not_open of string
+  | `Held_by of string * int
+  | `Not_holder of string
+  | `Bad_lease of int ]
+
+val apply : now:int -&gt; Card.t list -&gt; Command.t -&gt; (Card.t list, error) result
+val replay : Card.t list -&gt; (int * Command.t) list -&gt; (Card.t list, error) result
+</code></pre>
+<p>Inside <code>step.ml</code>, the claim rule now asks <code>Lease.start</code> for the lease, so the length check happens there. Each change to a card goes through <code>Card.with_status</code>, because <code>Step</code> is outside <code>Card</code> and can no longer write <code>{ card with status = ... }</code>.</p>
+<p class="source-path">Source excerpt: <code>ch12/lib/step.ml</code></p>
+
+<pre><code class="language-ocaml">let claim ~now ~agent ~seconds (card : Card.t) =
+  let* lease = Lease.start ~now ~seconds in
+  let doing = Card.Doing { agent; lease } in
+  match card.status with
+  | Open -&gt; Ok (Card.with_status doing card)
+  | Doing { lease; _ } when Lease.expired ~now lease -&gt; Ok (Card.with_status doing card)
+  | Doing { agent = holder; lease } -&gt; Error (`Held_by (holder, Lease.expires_at lease))
+  | Done | Blocked _ -&gt; Error (`Not_open card.id)
+</code></pre>
+<p>The JSON code in <code>bin/board_codec.ml</code> builds cards with <code>Card.make</code> and leases with <code>Lease.restore</code>, and stops with an error if the file holds a lease that is too long. The program behaves as before.</p>
+<pre><code class="language-text">$ bb claim c1 ana 60
+$ bb show
+c1  split-core  doing (ana, 60s left)
+c2  split-cli   open
+c3  docs        done
+c4  jobs-table  blocked (waiting for Postgres)
+$ bb claim c2 bo 7200
+bb: a lease must last 1 to 3600 seconds, not 7200
+</code></pre>
+<p>Now let’s try Chapter 11’s <code>grab</code> against the new library. The first problem the compiler finds is the lease record.</p>
+<pre><code class="language-text">$ dune build
+File "bin/grab.ml", line 9, characters 16-29:
+Error: Unbound record field Lease.seconds
+</code></pre>
+<p>If we change <code>grab</code> to ask <code>Lease.start</code> for a year-long lease, it compiles, but <code>start</code> refuses the length and <code>grab</code> exits without changing anything. The next problem the compiler finds is the card.</p>
+<pre><code class="language-text">$ dune build
+File "bin/grab.ml", line 10, characters 44-86:
+Error: Cannot create values of the private type Card.t
+</code></pre>
+<p>Both of the tricks that <code>grab</code> used are now compile errors, although a program like <code>grab</code> is still possible. <code>Card</code> offers <code>with_status</code>, because <code>Step</code> needs it, and anything that <code>Card</code> offers to <code>Step</code> it also offers to the executable. A version of <code>grab</code> that calls <code>Lease.start</code> with an hour and then <code>Card.with_status</code> compiles, runs, and takes <code>c1</code> away from <code>ana</code> for an hour. The signatures have stopped the year-long lease and the hand-built card, but within one library, an interface cannot offer a function to one module and withhold it from another. Chapter 15 splits the program into several libraries, so that some functions can be shared inside the core and kept away from the edge.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>There is one more thing that a signature does not hide. Suppose we want to list the cards in progress with the one whose lease runs out first at the top. OCaml’s <code>compare</code> works on any type, so it is tempting to sort the leases with it. Let’s try that with the small <code>LEASE</code> signature from the start of the chapter, and two leases where the one that runs out first is the longer one.</p>
+<pre><code class="language-ocaml"># let soon = Lease.start ~now:0 ~seconds:120;;
+val soon : Lease.t = &lt;abstr&gt;
+# let later = Lease.start ~now:500 ~seconds:60;;
+val later : Lease.t = &lt;abstr&gt;
+# Lease.expires_at soon, Lease.expires_at later;;
+- : int * int = (120, 560)
+# compare soon later;;
+- : int = 1
+# List.sort compare [later; soon] |&gt; List.map Lease.expires_at;;
+- : int list = [560; 120]
+</code></pre>
+<p>The sort put the later expiry first. Polymorphic comparison, which Chapter 8 described, does not care that <code>Lease.t</code> is abstract. At run time it looks inside the value and compares the fields in the order they were declared, and the first field of our record is <code>seconds</code>. If we define the module again with the two fields swapped, and change nothing else, the same calls give the opposite answer.</p>
+<pre><code class="language-ocaml"># module Lease : LEASE = struct
+    type t = { expires_at : int; seconds : int }
+    let start ~now ~seconds = { seconds; expires_at = now + seconds }
+    let expires_at l = l.expires_at
+  end;;
+module Lease : LEASE
+# let soon = Lease.start ~now:0 ~seconds:120;;
+val soon : Lease.t = &lt;abstr&gt;
+# let later = Lease.start ~now:500 ~seconds:60;;
+val later : Lease.t = &lt;abstr&gt;
+# compare soon later;;
+- : int = -1
+# List.sort compare [later; soon] |&gt; List.map Lease.expires_at;;
+- : int list = [120; 560]
+</code></pre>
+<p>The signature is the same in both versions, so the compiler sees no change, and yet the order of the program’s output has changed. The signature was meant to let us rearrange the inside of <code>Lease</code> freely, and polymorphic comparison has undone that promise without any warning.</p>
+<p>The repair is for the module to say what ordering it means. This chapter’s <code>lease.mli</code> declares <code>val compare : t -&gt; t -&gt; int</code>, documented as ordering leases by when they run out, and the implementation compares the expiry times with <code>Int.compare</code>. Code that sorts leases should call <code>List.sort Lease.compare</code>, and the answer will not change when the record does.</p>
+<p>Ordering comes up again as soon as we want more than a sorted list. The standard library’s maps and sets keep their contents in order, which is what makes them fast, and to do that they have to be told how to compare keys. They are not told with a function argument. They are told with a whole module, which provides the key type and its <code>compare</code>, and the map is built from that module by a <em>functor</em>. Chapter 13 is about functors, and it uses one to replace the slow counting function from Chapter 8.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>An interface file is a contract between a module and the rest of the program, and the compiler checks both sides of it every time the program is built. A remote interface, such as an HTTP API or a tool offered to an AI agent, is a contract too, but nothing checks both sides together. The server and its callers are built separately, often at different times and by different people, so a change that would be a compile error inside one program becomes a failed request in production.</p>
+<p>Some of the ideas in this chapter carry over well. An abstract type corresponds to an <em>opaque</em> value in an API, such as an id or a token that the caller passes back without looking inside, and a smart constructor corresponds to the server checking every value it receives. Other ideas carry over badly. A caller of an HTTP API can always send a request that the server’s types would have ruled out, so the server must check its input in full, which Chapter 20 covers. And because the two sides are not rebuilt together, changing a remote interface needs a plan for callers that still use the old one, which Chapter 38 covers.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Give each module an interface that offers what other code needs and nothing more. Make a type abstract when the module should decide how its values are made and checked, make it private when other code may read it but not build it, and give the module its own comparison whenever order matters, because polymorphic comparison looks through abstraction.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>Each of the twenty-three <code>.ml</code> files in <code>lib/</code> has an <code>.mli</code> file beside it, and the library’s main interface, <code>lib/botboard.mli</code>, lists the modules it offers to the executable, from <code>module Client = Client</code> to <code>module Clock = Clock</code>.</li>
+<li><code>lib/protocol/lease.mli</code> opens with a documentation comment that states the module’s rules, “Pure decisions over an observed time [now] … This module reads no clock and performs no effects”, and each <code>val</code>, such as <code>val renew : now:int -&gt; Domain.holding -&gt; Domain.holding</code>, has a comment saying when it fails.</li>
+<li>BotBoard’s lease is not abstract. <code>lib/protocol/domain.mli</code> declares <code>type lease = { seconds : int; expires_at : int }</code> in full, because the transitions, the validation and the JSON code all need its fields, and the protocol checks a whole board with <code>State_validate</code> instead of checking each lease when it is made.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>Among the twenty-six modules in <code>runtime/</code>, only <code>workflow.ml</code> has an interface file. <code>runtime/workflow.mli</code> begins with <code>type 'a t</code>, an abstract type for a workflow that produces an <code>'a</code>, documented as “Pure composition of typed calls”. In <code>workflow.ml</code> the type is a function, <code>type 'a t = cursor -&gt; 'a progress * string list</code>, and nothing outside the module can call it directly or depend on that choice.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Write an interface file for <code>command.ml</code> that declares the type in full. Then try declaring it as abstract, <code>type t</code>, and build. Which files does the compiler complain about, and why is an abstract command type no use to them?</li>
+<li>Add <code>val is_open : t -&gt; bool</code> to <code>card.mli</code> and write it in <code>card.ml</code>. Build before writing the implementation, and read the error.</li>
+<li>Remove <code>val seconds : t -&gt; int</code> from <code>lease.mli</code>. Which modules stop compiling? Is there another way for them to get what they needed?</li>
+<li>Change the inside of <code>Lease.t</code> so that it stores <code>started_at</code> and <code>seconds</code> instead of <code>seconds</code> and <code>expires_at</code>, and keep <code>lease.mli</code> the same. Count the files you had to change, and compare the count with exercise 5 of Chapter 11.</li>
+<li>Write <code>bb soonest</code>, which prints the cards in progress sorted by when their leases run out, using <code>Lease.compare</code>. Then add a command that prints how many cards are in each status, in the order open, doing, blocked, done, using <code>count_by</code> from Chapter 8 with a key that ignores the agent and the lease. It works, but <code>count_by</code> is still a list of pairs, and the status order is something you had to arrange by hand. Chapter 13 builds a map that keeps its keys in the order given by a comparison function you write.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch11-files-as-modules.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch13-functors.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch11-files-as-modules.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch13-functors.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

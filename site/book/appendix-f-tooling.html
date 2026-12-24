@@ -1,0 +1,477 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>F. Tooling reference - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="appendix-f-tooling-reference"><a class="header" href="#appendix-f-tooling-reference"><span class="chapter-number">Appendix F</span> Tooling reference</a></h1>
+<p>This appendix collects the tools used throughout the book in one place: the package manager, the compilers, the build system, the formatter, editor support, the toplevels, documentation, debugging and profiling. Each section shows real output from the machine used for the book, an Apple M4 laptop with OCaml 5.4.1, opam 2.6.1 and dune 3.25.0. Where a tool is not installed on that machine, the section says so and shows what opam would install. Versions are as of December 2026, and <code>--help</code> on your own installation is the final word when a flag has changed.</p>
+<p>The examples use a small project called <code>tally</code>, created fresh for this appendix, that counts the words on its command line.</p>
+<h2 id="opam-and-switches"><a class="header" href="#opam-and-switches">opam and switches</a></h2>
+<p>opam installs OCaml compilers and libraries. It keeps each set of them in a <em>switch</em>, a directory holding one compiler and the packages built with it.</p>
+<div class="definition">
+<p class="definition-label">Definition: opam switch</p>
+
+<p>A switch is an isolated installation of one OCaml compiler together with the packages compiled against it. Packages are compiled code, so a library built for OCaml 5.4.1 cannot be used by a different compiler, and two projects that need different compilers or incompatible library versions each need their own switch. A switch is either global, named and stored under <code>~/.opam</code>, or local, stored in an <code>_opam</code> directory inside one project.</p>
+</div>
+
+<p>The machine used for the book has a single global switch.</p>
+<pre><code class="language-sh">$ opam switch list
+#  switch   compiler                                           description
+→  default  ocaml-base-compiler.5.4.1,ocaml-options-vanilla.1  ocaml &gt;= 4.05.0
+</code></pre>
+<p>A project that needs its own compiler version can create a local switch with <code>opam switch create . 5.4.1</code> in the project directory, and opam then selects it whenever the shell is inside that directory. That command was not run for this book, because a second switch costs several hundred megabytes. In a fresh shell, <code>eval "$(opam env)"</code> puts the current switch’s programs on the <code>PATH</code>.</p>
+<p>Before installing anything, ask opam what it plans to do. The dry run below shows a detail worth knowing: the newest <code>ocaml-lsp-server</code> is 1.28.1, but opam picks 1.26.1, because that is the newest release compatible with OCaml 5.4.1.</p>
+<pre><code class="language-sh">$ opam install --dry-run odoc ocaml-lsp-server
+The following actions will be simulated:
+=== install 5 packages
+  ∗ crunch           4.1.0  [required by odoc]
+  ∗ ocaml-lsp-server 1.26.1
+  ∗ odoc             3.2.2
+  ∗ odoc-parser      3.2.2  [required by odoc]
+  ∗ tyxml            5.0.0  [required by odoc]
+</code></pre>
+<p>A dry run also catches the problem noted in Chapter 31, where installing one migration library would have downgraded libraries the book already uses. <code>opam show NAME --field=version</code> reports what opam knows about a package without installing it, and it is how every version in this book was checked.</p>
+<h2 id="the-compilers"><a class="header" href="#the-compilers">The compilers</a></h2>
+<p><code>ocaml</code> starts the plain toplevel, <code>ocamlc</code> compiles to bytecode, and <code>ocamlopt</code> compiles to native code. <code>ocamlc -config</code> describes the installation, and Appendix E shows its output. The compilers are rarely run by hand in a project, because dune runs them, but calling them directly is the quickest way to try a single file. <code>ocamlfind</code> locates installed libraries for such one-off builds and lists them.</p>
+<pre><code class="language-sh">$ ocamlfind list 2&gt;/dev/null | grep -E "^(yojson|cmdliner|lwt) "
+cmdliner            (version: 2.1.2)
+lwt                 (version: 6.1.2)
+yojson              (version: 3.0.0)
+</code></pre>
+<h2 id="dune"><a class="header" href="#dune">Dune</a></h2>
+<h3 id="starting-a-project"><a class="header" href="#starting-a-project">Starting a project</a></h3>
+<p><code>dune init project</code> creates a project with a library, an executable and a test.</p>
+<pre><code class="language-sh">$ dune init project tally
+Success: initialized project component named tally
+$ find . -type f | sort
+./bin/dune
+./bin/main.ml
+./dune-project
+./lib/dune
+./tally.opam
+./test/dune
+./test/test_tally.ml
+</code></pre>
+<p>Each <code>dune</code> file describes one directory. The generated ones are short.</p>
+<pre><code class="language-lisp">; bin/dune
+(executable
+ (public_name tally)
+ (name main)
+ (libraries tally))
+
+; lib/dune
+(library
+ (name tally))
+
+; test/dune
+(test
+ (name test_tally)
+ (libraries tally))
+</code></pre>
+<p>The <code>dune-project</code> file at the root names the dune language version and, with <code>(generate_opam_files true)</code>, the package metadata from which dune writes <code>tally.opam</code>. The generated file contains placeholders such as <code>Author Name</code> and <code>https://url/to/documentation</code>, which have to be replaced before the package is published. Chapter 36 covers that file in detail.</p>
+<h3 id="building-running-and-testing"><a class="header" href="#building-running-and-testing">Building, running and testing</a></h3>
+<p>With a one-line <code>count_words</code> function in the library, a small <code>main.ml</code> and two assertions in the test, the everyday commands look like this.</p>
+<pre><code class="language-sh">$ dune build
+$ dune exec tally -- the quick  brown fox
+4 words
+$ dune test
+tally: 2 checks passed
+$ dune test
+$
+</code></pre>
+<p>The second <code>dune test</code> printed nothing. Dune remembers that the test passed for exactly these inputs and does not run it again until a dependency changes, which is why a passing suite costs almost nothing on a second run. <code>dune test --force</code> runs it regardless. <code>dune build -w</code> keeps dune running and rebuilds whenever a file is saved, which pairs well with an editor.</p>
+<p><code>dune clean</code> deletes the <code>_build</code> directory. Rebuilding this small project from nothing afterwards took 0.22 seconds of wall-clock time, the median of three runs.</p>
+<h3 id="profiles"><a class="header" href="#profiles">Profiles</a></h3>
+<p>Dune builds in the <code>dev</code> profile unless told otherwise. <code>dune printenv</code> shows the flags a profile passes to the compilers, here for <code>dev</code> and then for <code>release</code>.</p>
+<pre><code class="language-sh">$ dune printenv . | head -4
+(flags
+ (-short-paths -keep-locs -warn-error +a))
+(ocamlc_flags (-g))
+(ocamlopt_flags (-g))
+$ dune printenv --profile release . | head -3
+(flags ())
+(ocamlc_flags (-g))
+(ocamlopt_flags (-g))
+</code></pre>
+<p>The important difference is <code>-warn-error +a</code> in <code>dev</code>, which turns every enabled warning into an error so that problems stop the build during development. In <code>release</code> the same warnings are reported and the build carries on, as Chapter 36 shows. <code>dune build --profile release</code> selects it. The release build of <code>tally</code> produced an executable of 1,092,360 bytes.</p>
+<h3 id="other-useful-targets"><a class="header" href="#other-useful-targets">Other useful targets</a></h3>
+<p><code>dune build @check</code> type-checks everything without linking, which is the fastest way to find errors in a large project and the check Chapter 46 uses for its merge queue. <code>dune build @fmt</code> checks formatting, described next. <code>dune describe</code> prints dune’s view of the project, and <code>dune describe pp FILE</code> shows a file after its preprocessors have run (Chapter 28). <code>dune utop</code> starts a toplevel with the project’s libraries already loaded.</p>
+<h2 id="formatting-with-ocamlformat"><a class="header" href="#formatting-with-ocamlformat">Formatting with ocamlformat</a></h2>
+<p>ocamlformat rewrites source files into one consistent layout. It reads its settings from a <code>.ocamlformat</code> file at the project root, and it refuses to run without one, which stops it reformatting a project that never asked for it. Recording the version in that file keeps everyone’s output identical, because different versions of ocamlformat lay code out differently.</p>
+<pre><code class="language-sh">$ cat .ocamlformat
+version = 0.30.0
+</code></pre>
+<p><code>dune build @fmt</code> compares each file with its formatted version and prints the difference.</p>
+<pre><code class="language-sh">$ dune build @fmt
+File "lib/tally.ml", line 1, characters 0-0:
+diff --git a/_build/default/lib/tally.ml b/_build/.sandbox/.../lib/tally.ml.corrected
+@@ -1,2 +1,2 @@
+ let count_words s =
+-  String.split_on_char ' ' s |&gt; List.filter (fun w -&gt;   w &lt;&gt; "") |&gt; List.length
++  String.split_on_char ' ' s |&gt; List.filter (fun w -&gt; w &lt;&gt; "") |&gt; List.length
+$ echo $?
+1
+</code></pre>
+<p><code>dune fmt</code> makes the same comparison and then copies the formatted versions over the source files. It still exits with status 1 on that run, because it found differences, and a second <code>dune build @fmt</code> exits with 0. In CI, run <code>dune build @fmt</code> so that the check fails without changing anything, as Chapter 45 does.</p>
+<h2 id="editors"><a class="header" href="#editors">Editors</a></h2>
+<p>Editor support for OCaml comes from two programs. Merlin (5.9.1 on opam) understands OCaml source as you type and answers questions such as “what is the type of this expression?” and “where is this defined?”. <code>ocaml-lsp-server</code> wraps Merlin in the Language Server Protocol, so any editor with an LSP client can use it. Both need the project to have been built once, because they read the type information that dune writes into <code>_build</code>. Neither is installed on the machine used for this book. The dry run earlier shows what installing the language server would bring in.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Visual Studio Code</strong> with the OCaml Platform extension uses <code>ocaml-lsp-server</code> and is the easiest starting point.</li>
+<li><strong>Emacs</strong> can use Merlin directly through its own Emacs mode, or the language server through Eglot or lsp-mode.</li>
+<li><strong>Vim and Neovim</strong> can use Merlin’s Vim mode or Neovim’s built-in LSP client with <code>ocaml-lsp-server</code>.</li>
+<li><strong>Any other editor with an LSP client</strong>, such as Zed, Helix or a JetBrains IDE with an LSP plugin, can use the same server.</li>
+</ul>
+</div>
+
+<h2 id="toplevels"><a class="header" href="#toplevels">Toplevels</a></h2>
+<p>The plain <code>ocaml</code> toplevel is what most chapters show, because its output is easy to copy. <code>utop</code> (2.18.0 on opam) is a friendlier toplevel with completion, history and colour. On this installation, asking it for its version prints an unexpanded placeholder, a small packaging quirk.</p>
+<pre><code class="language-sh">$ utop -version
+The universal toplevel for OCaml, version %%VERSION%%, compiled for OCaml version 5.4.1
+</code></pre>
+<p><code>opam list utop</code> reports the installed version correctly. Inside a dune project, <code>dune utop</code> loads the project’s libraries into utop, so <code>Tally.count_words "a b";;</code> works straight away.</p>
+<h2 id="documentation-with-odoc"><a class="header" href="#documentation-with-odoc">Documentation with odoc</a></h2>
+<p>odoc turns the comments in <code>.mli</code> files into HTML. <code>dune build @doc</code> runs it for every library in the project and writes the result under <code>_build/default/_doc/_html</code>. On a machine without odoc, dune says exactly what is missing.</p>
+<pre><code class="language-sh">$ dune build @doc
+File "_doc/_html/_unknown_", line 1, characters 0-0:
+Error: Program odoc not found in the tree or in PATH
+ (context: default)
+Hint: opam install odoc
+</code></pre>
+<p>Documentation comments start with <code>(**</code>, and a comment placed directly before a <code>val</code> in an interface documents that value. Chapter 12 describes what belongs in them.</p>
+<h2 id="debugging"><a class="header" href="#debugging">Debugging</a></h2>
+<h3 id="backtraces"><a class="header" href="#backtraces">Backtraces</a></h3>
+<p>An uncaught exception ends a program with its name and nothing else.</p>
+<pre><code class="language-sh">$ ./crash
+Fatal error: exception Failure("int_of_string")
+</code></pre>
+<p>Setting <code>OCAMLRUNPARAM=b</code> makes the runtime print where the exception came from, provided the program was compiled with <code>-g</code>, which dune does in both profiles.</p>
+<pre><code class="language-sh">$ OCAMLRUNPARAM=b ./crash
+Fatal error: exception Failure("int_of_string")
+Raised by primitive operation at Crash.parse in file "crash.ml" (inlined), line 1, characters 14-29
+Raised by primitive operation at Crash.total.(fun) in file "crash.ml", line 2, characters 50-57
+Called from Stdlib__List.fold_left in file "list.ml", line 125, characters 24-34
+Called from Crash in file "crash.ml", line 3, characters 30-57
+</code></pre>
+<p>A program can turn backtraces on for itself with <code>Printexc.record_backtrace true</code>, which is a sensible first line in a command-line tool’s <code>main</code>.</p>
+<h3 id="the-bytecode-debugger"><a class="header" href="#the-bytecode-debugger">The bytecode debugger</a></h3>
+<p><code>ocamldebug</code> runs a bytecode program under control. It can stop at a breakpoint, print variables and show the stack. The session below stops each time <code>parse</code> is called, and the third stop finds the bad input.</p>
+<pre><code class="language-text">$ ocamldebug ./crash.byte
+(ocd) break @ Crash 1
+Breakpoint 1 at 3:187800: file crash.ml, line 1, characters 15-30
+(ocd) run
+Time: 20 - pc: 3:187800 - module Crash
+Breakpoint: 1
+1 let parse s = &lt;|b|&gt;int_of_string s
+(ocd) print s
+s: string = "1"
+(ocd) run
+Time: 27 - pc: 3:187800 - module Crash
+Breakpoint: 1
+1 let parse s = &lt;|b|&gt;int_of_string s
+(ocd) print s
+s: string = "2"
+(ocd) run
+Time: 34 - pc: 3:187800 - module Crash
+Breakpoint: 1
+1 let parse s = &lt;|b|&gt;int_of_string s
+(ocd) print s
+s: string = "three"
+(ocd) backtrace
+Backtrace:
+#0 Crash crash.ml:1:15
+#1 Crash crash.ml:2:58
+#2 Stdlib__List list.ml:125:35
+#3 Crash crash.ml:3:58
+</code></pre>
+<p>The <code>Time</code> in each stop counts the events the program has executed so far. <code>ocamldebug</code> can also step backwards in time with <code>backstep</code> and <code>reverse</code>, because it takes checkpoints of the program as it runs. It works only on bytecode, so build a bytecode version (<code>(modes byte exe)</code> in dune) for a debugging session.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>earlybird</strong> (1.3.6 on opam) puts <code>ocamldebug</code> behind the Debug Adapter Protocol, so an editor such as VS Code can set breakpoints in the source.</li>
+<li><strong>lldb or gdb</strong> can debug native executables. Function names appear in a mangled form, such as <code>camlCrash$fun_397</code> for an anonymous function in <code>crash.ml</code> on this compiler, and source lines are available when the program was built with <code>-g</code>.</li>
+<li><strong>Printing and logging</strong> with the Logs library (Chapter 35) is often quicker for a problem that only appears in a long-running service.</li>
+</ul>
+</div>
+
+<h2 id="profiling-and-memory"><a class="header" href="#profiling-and-memory">Profiling and memory</a></h2>
+<p>For time, the operating system’s sampling profiler works on native OCaml executables: Instruments or <code>sample</code> on macOS, <code>perf</code> on Linux. Frame pointers make the call stacks easier to read, and opam offers compiler variants with them enabled. For allocation, <code>Gc.stat</code> and <code>Gc.quick_stat</code> report what the program has allocated so far, which is how Chapter 17 measured the words allocated by maps and tables.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>landmarks</strong> (1.7 on opam) instruments chosen functions, or every function through its PPX, and reports time and allocation per call site.</li>
+<li><strong>memtrace</strong> (0.2.3) records a statistical sample of allocations from OCaml’s built-in Memprof, for viewing in a separate tool, which helps find what keeps memory alive.</li>
+<li><strong>core_bench</strong> and <strong>bechamel</strong> measure small functions carefully, as the Other options box in Chapter 8 describes.</li>
+<li><strong>bisect_ppx</strong> (2.8.3) measures test coverage, which is a different question from speed and sits beside the mutation testing of Chapter 44.</li>
+</ul>
+</div>
+
+<h2 id="commands-used-in-this-book"><a class="header" href="#commands-used-in-this-book">Commands used in this book</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Task</th><th>Command</th></tr>
+</thead>
+<tbody>
+<tr><td>Show switches</td><td><code>opam switch list</code></td></tr>
+<tr><td>Preview an install</td><td><code>opam install --dry-run PACKAGE</code></td></tr>
+<tr><td>Check a package’s version</td><td><code>opam show PACKAGE --field=version</code></td></tr>
+<tr><td>Lock dependencies</td><td><code>opam lock .</code></td></tr>
+<tr><td>Build</td><td><code>dune build</code></td></tr>
+<tr><td>Type-check only</td><td><code>dune build @check</code></td></tr>
+<tr><td>Run a program</td><td><code>dune exec NAME -- ARGS</code></td></tr>
+<tr><td>Run tests</td><td><code>dune test</code> (add <code>--force</code> to rerun)</td></tr>
+<tr><td>Release build</td><td><code>dune build --profile release</code></td></tr>
+<tr><td>Check formatting</td><td><code>dune build @fmt</code></td></tr>
+<tr><td>Apply formatting</td><td><code>dune fmt</code></td></tr>
+<tr><td>Show preprocessed source</td><td><code>dune describe pp FILE</code></td></tr>
+<tr><td>Toplevel with the project loaded</td><td><code>dune utop</code></td></tr>
+<tr><td>Build documentation</td><td><code>dune build @doc</code></td></tr>
+<tr><td>Backtrace on a crash</td><td><code>OCAMLRUNPARAM=b ./program</code></td></tr>
+<tr><td>Delete build output</td><td><code>dune clean</code></td></tr>
+</tbody>
+</table>
+</div>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<p>The repository’s instructions list the commands an agent runs before handing work over: <code>dune build</code>, <code>dune exec bb -- --help</code>, <code>dune exec bb -- --version</code> and <code>dune runtest</code>. Formatting is checked by <code>ci/format.sh</code>, which runs <code>ocamlformat --check</code> over the OCaml files in <code>bin</code>, <code>lib</code> and <code>test</code>, with the version fixed in <code>.ocamlformat</code>.</p>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="appendix-e-elsewhere.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="appendix-g-kind-kubernetes.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="appendix-e-elsewhere.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="appendix-g-kind-kubernetes.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

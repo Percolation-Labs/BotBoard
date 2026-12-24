@@ -1,0 +1,729 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Option and result - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-7-option-and-result"><a class="header" href="#chapter-7-option-and-result"><span class="chapter-number">Chapter 7</span> Option and result</a></h1>
+<p class="companion-path">Companion programs: <code>ch07/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>At the end of Chapter 6 the board program knew the difference between a card that is open, one that is in progress and one that is done. When we added <code>Blocked</code> as a fourth status, the compiler pointed at every <code>match</code> that had to handle it, and this chapter’s program keeps that fourth status. The weak point was the step that reads a status from the JSON file. When the file said <code>"doign"</code>, the parser had nowhere to put the problem, so it raised an exception and the program stopped with an error message meant for OCaml programmers.</p>
+<p>Suppose the board file has four cards and three of them are broken in different ways. One has a typo in its status, one is missing its title, and one says it is in progress without saying which agent holds it. Someone fixing the file would like to hear about all three problems at once, in plain words, and the program should finish with an exit code that a script can check. Neither of those is possible while a problem stops the program the moment it is found.</p>
+<p>This chapter introduces two types from the standard library that turn “there may be nothing here” and “this may have failed” into ordinary values. The type <code>option</code> describes a value that may be absent, and <code>result</code> describes a computation that either succeeds with a value or fails with a reason. Once failures are values, we can pass them around, add context to them, collect them in a list and decide at the edge of the program what to do with them.</p>
+<h2 id="saying-nothing-without-option"><a class="header" href="#saying-nothing-without-option">Saying “nothing” without option</a></h2>
+<p>Before looking at <code>option</code>, it helps to see the two older ways in which programs say “there is nothing here”, because <code>option</code> exists to repair what goes wrong with both of them.</p>
+<p>The first is a <em>sentinel</em>, a special value of the ordinary type that every caller is expected to recognise. Suppose we want the part of an email address after the <code>@</code>. A search function written in the style of many C libraries returns the position of the character, or -1 when the character is not there.</p>
+<pre><code class="language-ocaml"># let find_index c s =
+    let rec go i =
+      if i &gt;= String.length s then -1
+      else if s.[i] = c then i
+      else go (i + 1)
+    in
+    go 0;;
+val find_index : char -&gt; string -&gt; int = &lt;fun&gt;
+# let domain email =
+    let at = find_index '@' email in
+    String.sub email (at + 1) (String.length email - at - 1);;
+val domain : string -&gt; string = &lt;fun&gt;
+# domain "ana@example.com";;
+- : string = "example.com"
+# domain "ana";;
+- : string = "ana"
+</code></pre>
+<p>The second answer is wrong, and nothing noticed. The search returned -1, so <code>String.sub</code> started at position 0 and copied the whole name, which then came back looking like a domain. The program carries on with that value, and the mistake may only show itself much later, far away from the line that caused it. The type <code>string -&gt; string</code> gave the caller no hint that a check was needed.</p>
+<p>The second older way is an exception. The standard library’s <code>String.index</code> raises <code>Not_found</code> when the character is missing, instead of returning a sentinel.</p>
+<pre><code class="language-ocaml"># let domain email =
+    let at = String.index email '@' in
+    String.sub email (at + 1) (String.length email - at - 1);;
+val domain : string -&gt; string = &lt;fun&gt;
+# domain "ana";;
+Exception: Not_found.
+</code></pre>
+<p>This is better, because the program stops instead of carrying on with a wrong value. The type is still <code>string -&gt; string</code>, though, so the compiler cannot warn the caller that this can happen. The exception travels up through every caller until something catches it, and if nothing does, the program ends.</p>
+<div class="definition">
+<p class="definition-label">Definition: the null reference</p>
+
+<p>In many languages any reference to an object may instead be <em>null</em>, a value meaning “no object here” that fails when the program tries to use it. It is a sentinel built into the type system. Every reference type includes it, so a type never tells you whether a check is needed. Tony Hoare added null references to ALGOL W in 1965, and in a talk at QCon London in 2009, “Null References: The Billion Dollar Mistake”, he called them his billion-dollar mistake because of the errors and crashes they have caused since.</p>
+</div>
+
+<p>With <code>String.index_opt</code>, which returns an <code>option</code>, the possibility of finding nothing moves into the type. Like the variants in Chapter 6, <code>option</code> has named cases: <code>Some value</code> carries a value, and <code>None</code> says that no value is present.</p>
+<pre><code class="language-ocaml"># let domain email =
+    match String.index_opt email '@' with
+    | Some at -&gt; Some (String.sub email (at + 1) (String.length email - at - 1))
+    | None -&gt; None;;
+val domain : string -&gt; string option = &lt;fun&gt;
+# domain "ana";;
+- : string option = None
+</code></pre>
+<p>The type <code>string -&gt; string option</code> now tells every caller that the answer may be missing, and a caller cannot reach the string without saying what happens when there is none.</p>
+<figure>
+<img src="images/fig-ch07-nothing.svg" alt="Three rows, each calling domain on the string ana. With a sentinel, the function has type string to string and returns the string ana, and the wrong answer travels on. With an exception, the type is still string to string and the call raises Not_found, so control jumps to a handler or the program stops. With an option, the type is string to string option and the call returns None, so the caller must decide what to do at that point and the compiler checks that it does.">
+<figcaption>Three ways for a function to say that it found nothing. Only the last one shows up in the type.</figcaption>
+</figure>
+<p>What <code>option</code> adds is that the compiler now knows about the missing case, so forgetting it becomes a build error instead of a wrong answer or a crash. What it does not add is a reason. <code>None</code> says that nothing was found and nothing more, and the rest of this chapter introduces <code>result</code> for the cases where the caller needs to know why.</p>
+<h2 id="values-that-may-be-absent"><a class="header" href="#values-that-may-be-absent">Values that may be absent</a></h2>
+<p>OCaml has no null value. When a value may be missing, its type says so, and the standard type for this is <code>option</code>, whose two constructors are <code>None</code> and <code>Some</code>. To see it in use with our running example, suppose we keep a short list of which agent is working on which card, as pairs of strings. A list of key/value pairs is called an <em>association list</em>. Looking up a card that nobody holds has no sensible string answer. The function <code>List.assoc</code> deals with this by raising an exception, while <code>List.assoc_opt</code> returns a value of type <code>string option</code>.</p>
+<pre><code class="language-ocaml"># let agents = [ ("c1", "ana"); ("c4", "ben") ];;
+val agents : (string * string) list = [("c1", "ana"); ("c4", "ben")]
+# List.assoc_opt "c1" agents;;
+- : string option = Some "ana"
+# List.assoc_opt "c2" agents;;
+- : string option = None
+# List.assoc "c2" agents;;
+Exception: Not_found.
+</code></pre>
+<p>An <code>option</code> has two cases. <code>Some "ana"</code> holds a value, and <code>None</code> holds nothing. The type says which kind of value would be inside, so <code>string option</code> and <code>int option</code> are different types. You cannot use a <code>string option</code> where a <code>string</code> is expected.</p>
+<p>The way to get at the value is the same <code>match</code> we used for lists and variants. Each case says what to do, and the <code>None</code> case is where you decide what “nobody” means for your program.</p>
+<pre><code class="language-ocaml"># let holder id =
+    match List.assoc_opt id agents with
+    | Some agent -&gt; agent
+    | None -&gt; "nobody";;
+val holder : string -&gt; string = &lt;fun&gt;
+# holder "c2";;
+- : string = "nobody"
+</code></pre>
+<p>If you leave out the <code>None</code> case, the compiler warns you and even tells you which case is missing. This is the same warning 8 that we met in Chapter 3, and under dune’s default settings it stops the build.</p>
+<pre><code class="language-ocaml"># let shout id = match List.assoc_opt id agents with Some agent -&gt; String.uppercase_ascii agent;;
+Warning 8 [partial-match]: this pattern-matching is not exhaustive.
+  Here is an example of a case that is not matched: None
+</code></pre>
+<p>The standard library also has <code>Option.get</code>, which returns the value inside a <code>Some</code> and raises an exception for <code>None</code>. It brings back the crash that <code>option</code> was meant to remove, so it is best kept for places where you can show that the value is present.</p>
+<pre><code class="language-ocaml"># Option.get (List.assoc_opt "c2" agents);;
+Exception: Invalid_argument "option is None".
+</code></pre>
+<h2 id="working-with-options-without-matching-every-time"><a class="header" href="#working-with-options-without-matching-every-time">Working with options without matching every time</a></h2>
+<p>Writing a <code>match</code> for every lookup gets tiresome, and the <code>Option</code> module has small functions for the common shapes. <code>Option.value</code> supplies a default for the <code>None</code> case, which is what <code>holder</code> did in four lines.</p>
+<pre><code class="language-ocaml"># Option.value ~default:"nobody" (List.assoc_opt "c2" agents);;
+- : string = "nobody"
+</code></pre>
+<p><code>Option.map</code> applies a function to the value inside a <code>Some</code> and leaves <code>None</code> alone. It lets us carry on working with a value that may not be there, without deciding yet what to do if it is missing.</p>
+<pre><code class="language-ocaml"># Option.map String.uppercase_ascii (List.assoc_opt "c1" agents);;
+- : string option = Some "ANA"
+# Option.map String.uppercase_ascii (List.assoc_opt "c2" agents);;
+- : string option = None
+</code></pre>
+<p>Things get more interesting when the function we want to apply can itself come back empty. Say we also know which team each agent belongs to, and we want the team of whoever holds card <code>c1</code>. Both lookups can fail. If we use <code>Option.map</code>, the result is an option inside an option, which is awkward to use and says more than we care about.</p>
+<pre><code class="language-ocaml"># let teams = [ ("ana", "core"); ("ben", "docs") ];;
+val teams : (string * string) list = [("ana", "core"); ("ben", "docs")]
+# Option.map (fun agent -&gt; List.assoc_opt agent teams) (List.assoc_opt "c1" agents);;
+- : string option option = Some (Some "core")
+# Option.bind (List.assoc_opt "c1" agents) (fun agent -&gt; List.assoc_opt agent teams);;
+- : string option = Some "core"
+</code></pre>
+<p><code>Option.bind</code> takes the option first and the function second. When the option is <code>None</code>, it stops there and returns <code>None</code>. When it is <code>Some agent</code>, it calls the function and returns whatever the function returns, so the two layers collapse into one. This “stop at the first missing step” behaviour is the shape we will want for parsing, with one change.</p>
+<h2 id="saying-why-something-failed-with-result"><a class="header" href="#saying-why-something-failed-with-result">Saying why something failed with result</a></h2>
+<p>An option can say that a value is missing, but it cannot say why. When we read a card, there are several different reasons it can fail, and the person fixing the file needs to know which one applies. Recall <code>split</code> from Chapter 1 and the checks from Chapter 2. The <code>result</code> type has a case for success, <code>Ok</code>, and a case for failure, <code>Error</code>, and each carries a value. The failure usually carries a message or, as we will see in Chapter 9, a value that describes the problem more exactly.</p>
+<p>We can now write the status parser that Chapter 6 needed. It takes the status name and an optional agent, using the optional argument from Chapter 2. Inside the function, an optional argument arrives as an <code>option</code>, so <code>agent</code> has type <code>string option</code> and we can match on it.</p>
+<pre><code class="language-ocaml"># type status = Open | Doing of { agent : string } | Blocked of { reason : string } | Done;;
+type status =
+    Open
+  | Doing of { agent : string; }
+  | Blocked of { reason : string; }
+  | Done
+# let status_of_string ?agent name =
+    match (name, agent) with
+    | "open", _ -&gt; Ok Open
+    | "done", _ -&gt; Ok Done
+    | "doing", Some agent -&gt; Ok (Doing { agent })
+    | "doing", None -&gt; Error "a doing card needs an agent"
+    | other, _ -&gt; Error ("unknown status " ^ other);;
+val status_of_string : ?agent:string -&gt; string -&gt; (status, string) result =
+  &lt;fun&gt;
+</code></pre>
+<p>The type <code>(status, string) result</code> names both sides. A successful call gives a <code>status</code>, and a failed one gives a <code>string</code> that explains what went wrong. (We have left out <code>blocked</code> here to keep the example short. The program at the end of the chapter handles it in the same way, by reading a <code>reason</code> field.)</p>
+<pre><code class="language-ocaml"># status_of_string ~agent:"ana" "doing";;
+- : (status, string) result = Ok (Doing {agent = "ana"})
+# status_of_string "doing";;
+- : (status, string) result = Error "a doing card needs an agent"
+# status_of_string "doign";;
+- : (status, string) result = Error "unknown status doign"
+</code></pre>
+<p>The caller handles a result with <code>match</code> in the same way as an option, and it can look inside the <code>Ok</code> case with a more detailed pattern when that helps.</p>
+<pre><code class="language-ocaml"># let describe name =
+    match status_of_string name with
+    | Ok Open -&gt; "ready to claim"
+    | Ok _ -&gt; "not ready"
+    | Error reason -&gt; "problem: " ^ reason;;
+val describe : string -&gt; string = &lt;fun&gt;
+# describe "doign";;
+- : string = "problem: unknown status doign"
+</code></pre>
+<h2 id="chaining-steps-that-can-fail"><a class="header" href="#chaining-steps-that-can-fail">Chaining steps that can fail</a></h2>
+<p>Most parsing takes several steps, and any of them can fail. In our board, reading a whole card means reading several fields in turn. To try this in the toplevel without a JSON library, we can represent a card as a list of key and value pairs and write a <code>field</code> function that turns a missing key into an error.</p>
+<pre><code class="language-ocaml"># type card = { id : string; title : string; status : status };;
+type card = { id : string; title : string; status : status; }
+# let field name fields =
+    match List.assoc_opt name fields with
+    | Some value -&gt; Ok value
+    | None -&gt; Error ("missing field " ^ name);;
+val field : string -&gt; (string * 'a) list -&gt; ('a, string) result = &lt;fun&gt;
+</code></pre>
+<p>If we write <code>card_of_fields</code> with a <code>match</code> for each step, every successful step pushes the next one further to the right, and every failed step repeats <code>Error e -&gt; Error e</code>.</p>
+<pre><code class="language-ocaml">let card_of_fields fields =
+  match field "id" fields with
+  | Error e -&gt; Error e
+  | Ok id -&gt; (
+      match field "title" fields with
+      | Error e -&gt; Error e
+      | Ok title -&gt; (
+          match field "status" fields with
+          | Error e -&gt; Error e
+          | Ok name -&gt; (
+              match status_of_string ?agent:(List.assoc_opt "agent" fields) name with
+              | Error e -&gt; Error e
+              | Ok status -&gt; Ok { id; title; status })));;
+</code></pre>
+<p>This is the same pattern as <code>Option.bind</code>. Each step either stops with an error or hands its value to the rest of the computation. The <code>Result</code> module has its own <code>bind</code>, and its type shows that the error type <code>'e</code> passes through unchanged while the success type can change from step to step.</p>
+<pre><code class="language-ocaml"># Result.bind;;
+- : ('a, 'e) result -&gt; ('a -&gt; ('b, 'e) result) -&gt; ('b, 'e) result = &lt;fun&gt;
+</code></pre>
+<p>The name <em>bind</em> describes this hand-off: the next function receives a successful
+value and decides what computation comes next. This is also called <em>monadic
+binding</em>. We can give that term a precise meaning using the types already here.</p>
+<div class="definition">
+<p class="definition-label">Definition: monad</p>
+
+<p>A monad consists of a type constructor <code>'a t</code>, an operation <code>return</code> that puts
+a value into that type, and an operation <code>bind</code> that connects dependent steps.
+A type constructor takes type arguments: <code>option</code> turns <code>int</code> into <code>int option</code>.
+For <code>result</code> with a fixed error type, <code>return x</code> is <code>Ok x</code> and <code>bind</code> is
+<code>Result.bind</code>. These operations must obey the identity and associativity rules
+below. Defining an operator named <code>let*</code> alone does not establish those rules.</p>
+</div>
+
+<p><code>return</code> is an ordinary function name here; it does not exit the enclosing
+function. The identity rules say that binding <code>return x</code> to <code>f</code> gives <code>f x</code>,
+and binding a computation to <code>return</code> leaves it unchanged. Associativity says
+that regrouping a chain of binds preserves its meaning without changing the
+order of its steps. Written as equations:</p>
+<pre><code class="language-text">bind (return x) f = f x
+bind m return = m
+bind (bind m f) g = bind m (fun x -&gt; bind (f x) g)
+</code></pre>
+<p>For the result type, an error bypasses the remaining functions in all three
+equations. We will use this behaviour whenever one parsing step depends on
+the successful value of another. <a href="appendix-h-theory.html#computations-that-ask-for-something">Appendix H</a>
+returns to the theory and history; the <a href="glossary.html#monad">glossary</a> keeps the
+short definition at hand.</p>
+<p>Using <code>Result.bind</code> removes the repeated error cases, but the nesting is still there, now as a row of closing brackets. OCaml has a feature for exactly this situation, called <em>binding operators</em>. If you define a function named <code>let*</code>, then the expression <code>let* x = e in rest</code> means the same as <code>( let* ) e (fun x -&gt; rest)</code>. We can define <code>let*</code> as <code>Result.bind</code>, and define <code>let+</code> as <code>Result.map</code> for the last step, whose function returns a plain value.</p>
+<pre><code class="language-ocaml"># let ( let* ) = Result.bind;;
+val ( let* ) : ('a, 'b) result -&gt; ('a -&gt; ('c, 'b) result) -&gt; ('c, 'b) result =
+  &lt;fun&gt;
+# let ( let+ ) result f = Result.map f result;;
+val ( let+ ) : ('a, 'b) result -&gt; ('a -&gt; 'c) -&gt; ('c, 'b) result = &lt;fun&gt;
+</code></pre>
+<p>The complete example and its assertions are in <code>ch07/binding/syntax.ml</code>. From a REPL started at the repository root, <code>#use "ch07/binding/syntax.ml";;</code> loads and checks it. From the shell, <code>dune runtest --root ch07</code> runs the chapter’s tests.</p>
+<p>A small example makes the difference between the two operators visible.
+<code>parse</code> can fail to read an integer; <code>positive</code> can reject its value:</p>
+<p class="source-path">Source excerpt: <code>ch07/binding/syntax.ml</code></p>
+
+<pre><code class="language-ocaml">let parse text =
+  match int_of_string_opt text with
+  | Some n -&gt; Ok n
+  | None -&gt; Error "expected an integer"
+
+let positive n = if n &gt; 0 then Ok n else Error "expected a positive integer"
+
+let doubled text =
+  let* n = parse text in
+  let+ n = positive n in
+  n * 2
+</code></pre>
+<p><code>doubled "3"</code> returns <code>Ok 6</code>, <code>doubled "0"</code> returns
+<code>Error "expected a positive integer"</code>, and <code>doubled "no"</code> returns
+<code>Error "expected an integer"</code> without calling <code>positive</code>.
+The final body <code>n * 2</code> is a plain integer, so <code>let+</code> maps it into <code>Ok</code>.
+The same program with the operators expanded is:</p>
+<p class="source-path">Source excerpt: <code>ch07/binding/syntax.ml</code></p>
+
+<pre><code class="language-ocaml">let doubled_expanded text =
+  Result.bind (parse text) (fun n -&gt;
+    Result.map (fun n -&gt; n * 2) (positive n))
+</code></pre>
+<p><code>map</code> changes a successful value using a function that returns a plain value.
+<code>bind</code> connects it to a function that returns another result. Both are
+higher-order functions: they take functions as arguments. Neither spelling
+starts a background task or runs steps in parallel.</p>
+<p>With these two operators in scope, the parser reads from top to bottom like ordinary code. Each <code>let*</code> line either binds a name and carries on, or stops the whole function with that line’s error.</p>
+<pre><code class="language-ocaml"># let card_of_fields fields =
+    let* id = field "id" fields in
+    let* title = field "title" fields in
+    let* name = field "status" fields in
+    let+ status = status_of_string ?agent:(List.assoc_opt "agent" fields) name in
+    { id; title; status };;
+val card_of_fields : (string * string) list -&gt; (card, string) result = &lt;fun&gt;
+# card_of_fields [ ("id", "c1"); ("title", "split-core"); ("status", "doing"); ("agent", "ana") ];;
+- : (card, string) result =
+Ok {id = "c1"; title = "split-core"; status = Doing {agent = "ana"}}
+# card_of_fields [ ("id", "c3"); ("status", "done") ];;
+- : (card, string) result = Error "missing field title"
+</code></pre>
+<p>The operators are ordinary definitions, so a library can define <code>let*</code> for its own types. Always check which definition is in scope: Chapter 23 uses the same syntax for promises, where bind waits for an answer rather than inspecting an <code>Ok</code>. The end of this chapter shows a library that does this for workflows.</p>
+<h2 id="adding-context-and-collecting-every-error"><a class="header" href="#adding-context-and-collecting-every-error">Adding context and collecting every error</a></h2>
+<p>The message “unknown status doign” is accurate, but on a board with forty cards it does not say where to look. <code>Result.map_error</code> changes the value inside an <code>Error</code> and leaves an <code>Ok</code> untouched, which makes it the natural place to add the card’s id.</p>
+<pre><code class="language-ocaml"># Result.map_error (fun e -&gt; "card c2: " ^ e) (card_of_fields [ ("id", "c2"); ("title", "split-cli"); ("status", "doign") ]);;
+- : (card, string) result = Error "card c2: unknown status doign"
+</code></pre>
+<p>Whether to stop at the first error or to collect them all depends on whether the steps depend on each other. <code>let*</code> stops at the first problem, which is right inside a single card, because there is no point reading the status of a card that has no id. Across the cards of a board we want the opposite behaviour. Each card can be read on its own, so we read all of them and keep every error. <code>List.map</code> gives us one result per card, and <code>List.partition_map</code> splits that list into the cards that were read and the reasons the others were not.</p>
+<pre><code class="language-ocaml"># let results = List.map card_of_fields [
+    [ ("id", "c1"); ("title", "split-core"); ("status", "open") ];
+    [ ("id", "c3"); ("status", "done") ];
+    [ ("id", "c2"); ("title", "split-cli"); ("status", "doign") ] ];;
+val results : (card, string) result list =
+  [Ok {id = "c1"; title = "split-core"; status = Open};
+   Error "missing field title"; Error "unknown status doign"]
+# List.partition_map (function Ok c -&gt; Either.Left c | Error e -&gt; Either.Right e) results;;
+- : card list * string list =
+([{id = "c1"; title = "split-core"; status = Open}],
+ ["missing field title"; "unknown status doign"])
+</code></pre>
+<p>If the second list is empty, the board is good. Otherwise the board as a whole fails, with every problem listed.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program in <code>ch07/</code> reads the same kind of board file as Chapter 5, now with an <code>agent</code> field for cards in progress and a <code>reason</code> field for blocked ones. Its library replaces the parsing code from Chapter 6 with functions that return results. Because the file is real JSON, <code>optional_field</code> and <code>field</code> look inside a Yojson object. Apart from that, they are the functions we wrote in the toplevel.</p>
+<p class="source-path">Source: <code>ch07/lib/board.ml</code></p>
+
+<pre><code class="language-ocaml">type status =
+  | Open
+  | Doing of { agent : string }
+  | Blocked of { reason : string }
+  | Done
+
+type card = { id : string; title : string; status : status; modules : string list }
+
+let ( let* ) = Result.bind
+let ( let+ ) result f = Result.map f result
+
+(* Look up a field that may be absent. *)
+let optional_field name (json : Yojson.Safe.t) =
+  match json with `Assoc fields -&gt; List.assoc_opt name fields | _ -&gt; None
+
+(* Look up a field that must be present. *)
+let field name json =
+  match optional_field name json with
+  | Some value -&gt; Ok value
+  | None -&gt; Error (Printf.sprintf "missing field %S" name)
+
+let string_field name json =
+  let* value = field name json in
+  match value with
+  | `String s -&gt; Ok s
+  | _ -&gt; Error (Printf.sprintf "field %S should be a string" name)
+
+(* Turn a list of results into a result holding a list, stopping at the first error. *)
+let rec all = function
+  | [] -&gt; Ok []
+  | result :: rest -&gt;
+      let* x = result in
+      let+ xs = all rest in
+      x :: xs
+
+let module_name = function
+  | `String s -&gt; Ok s
+  | _ -&gt; Error "field \"modules\" should hold strings"
+
+(* A card may leave out "modules", which means it changes no files. *)
+let modules_field json =
+  match optional_field "modules" json with
+  | None -&gt; Ok []
+  | Some (`List items) -&gt; all (List.map module_name items)
+  | Some _ -&gt; Error "field \"modules\" should be a list"
+
+let status_of_json json =
+  let* name = string_field "status" json in
+  match name with
+  | "open" -&gt; Ok Open
+  | "done" -&gt; Ok Done
+  | "doing" -&gt;
+      let+ agent = string_field "agent" json in
+      Doing { agent }
+  | "blocked" -&gt;
+      let+ reason = string_field "reason" json in
+      Blocked { reason }
+  | other -&gt; Error (Printf.sprintf "unknown status %S" other)
+
+let card_of_json json =
+  let* id = string_field "id" json in
+  Result.map_error (fun reason -&gt; Printf.sprintf "card %s: %s" id reason)
+    (let* title = string_field "title" json in
+     let* status = status_of_json json in
+     let+ modules = modules_field json in
+     { id; title; status; modules })
+
+(* Read every card, and keep every problem instead of stopping at the first. *)
+let of_json json =
+  let* items =
+    match field "cards" json with
+    | Ok (`List items) -&gt; Ok items
+    | Ok _ -&gt; Error [ "field \"cards\" should be a list" ]
+    | Error e -&gt; Error [ e ]
+  in
+  match List.partition_map
+          (fun item -&gt;
+            match card_of_json item with
+            | Ok card -&gt; Either.Left card
+            | Error e -&gt; Either.Right e)
+          items
+  with
+  | cards, [] -&gt; Ok cards
+  | _, errors -&gt; Error errors
+
+let find id cards = List.find_opt (fun card -&gt; card.id = id) cards
+
+let agent card =
+  match card.status with Doing { agent } -&gt; Some agent | _ -&gt; None
+
+let status_name = function
+  | Open -&gt; "open"
+  | Doing _ -&gt; "doing"
+  | Blocked _ -&gt; "blocked"
+  | Done -&gt; "done"
+</code></pre>
+<p>A few details are worth pointing out. In our board format the <code>modules</code> field is optional, so <code>modules_field</code> uses <code>optional_field</code> and treats a missing list as an empty one, while a list that holds something other than strings is still an error. The <code>all</code> function turns a list of results into a result holding a list, and it is written with <code>let*</code> and <code>let+</code> in the same way as the card parser. In <code>card_of_json</code>, the id is read first and <code>Result.map_error</code> wraps the rest, so every later error names the card it belongs to.</p>
+<p>The executable is the edge of the program. Reading the file is the one step that can raise an exception, because the file may not exist or may not be JSON, and the <code>match ... with exception</code> form turns both cases into an <code>Error</code> straight away. Chapter 18 looks at exceptions properly. Everything after that is a chain of results, and only the last few lines decide what the user sees and which exit code the shell gets.</p>
+<p class="source-path">Source: <code>ch07/bin/bb_status.ml</code></p>
+
+<pre><code class="language-ocaml">(* Reading the file is the one step that can raise an exception.
+   We turn it into a result straight away; Chapter 18 explains how. *)
+let read_json path =
+  match Yojson.Safe.from_file path with
+  | json -&gt; Ok json
+  | exception Sys_error reason -&gt; Error [ "cannot read " ^ reason ]
+  | exception Yojson.Json_error reason -&gt; Error [ "not valid JSON: " ^ reason ]
+
+let print_summary cards =
+  let count name = List.length (List.filter (fun c -&gt; Board.status_name c.Board.status = name) cards) in
+  List.iter
+    (fun name -&gt; Printf.printf "%-8s %d\n" name (count name))
+    [ "open"; "doing"; "blocked"; "done" ]
+
+let print_card (card : Board.card) =
+  let holder = Option.value ~default:"nobody" (Board.agent card) in
+  Printf.printf "%s %s: %s, held by %s\n" card.id card.title
+    (Board.status_name card.status) holder
+
+let run path wanted =
+  let ( let* ) = Result.bind in
+  let* json = read_json path in
+  let* cards = Board.of_json json in
+  match wanted with
+  | None -&gt; Ok (print_summary cards)
+  | Some id -&gt; (
+      match Board.find id cards with
+      | Some card -&gt; Ok (print_card card)
+      | None -&gt; Error [ "no card with id " ^ id ])
+
+let () =
+  let path, wanted =
+    match Array.to_list Sys.argv with
+    | [ _; path ] -&gt; (path, None)
+    | [ _; path; id ] -&gt; (path, Some id)
+    | _ -&gt;
+        prerr_endline "usage: bb_status BOARD.json [CARD-ID]";
+        exit 2
+  in
+  match run path wanted with
+  | Ok () -&gt; ()
+  | Error problems -&gt;
+      List.iter prerr_endline problems;
+      exit 1
+</code></pre>
+<p>On the sample board, the program prints one line per status, or the details of a single card. <code>Option.value</code> turns a card that nobody holds into the word “nobody”.</p>
+<pre><code class="language-console">$ dune exec bin/bb_status.exe -- board.json
+open     1
+doing    1
+blocked  1
+done     1
+$ dune exec bin/bb_status.exe -- board.json c1
+c1 split-core: doing, held by ana
+$ dune exec bin/bb_status.exe -- board.json c9
+no card with id c9
+</code></pre>
+<p>The file <code>broken.json</code> contains the four kinds of mistake from the start of the chapter. The program reports all of them, each with the card it came from, and exits with status 1.</p>
+<pre><code class="language-console">$ dune exec bin/bb_status.exe -- broken.json
+card c1: missing field "agent"
+card c2: unknown status "doign"
+card c3: missing field "title"
+card c4: field "modules" should be a list
+$ echo $?
+1
+</code></pre>
+<p>The cram test in <code>ch07/test/status.t</code> runs the same commands, so <code>dune test</code> checks this behaviour from now on.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Every error in the program is a string. That is fine for a person reading the output, but suppose a script that runs <code>bb_status</code> wants to treat a missing file differently from a broken board. Perhaps a missing file means the board has not been created yet, which is normal, while a broken board means someone has to step in. The program would need a different exit code for each case, and the only way to tell the cases apart is to look at the text of the message.</p>
+<pre><code class="language-ocaml"># let exit_code problem =
+    if String.starts_with ~prefix:"cannot read" problem then 3 else 1;;
+val exit_code : string -&gt; int = &lt;fun&gt;
+# exit_code "cannot read missing.json: No such file or directory";;
+- : int = 3
+# exit_code "could not read missing.json: No such file or directory";;
+- : int = 1
+</code></pre>
+<p>The second call shows the problem. If someone improves the wording of the message in <code>read_json</code>, the exit code changes and nothing warns them. The compiler checked every <code>match</code> on <code>status</code> in Chapter 6, but it cannot check a match on the contents of a string. Chapter 9 gives each kind of error its own constructor, so that a caller can match on the kind of failure and the compiler can tell us when a new kind appears.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>A remote caller has the same need as the script. It receives a failed response and has to decide whether to retry, to fix its input or to give up. Over HTTP the first part of that answer is the status code, where a 400 means the request was wrong and a 503 means the service could not handle it right now. The rest is usually a JSON body with a machine-readable code and a message for people. That split between a stable code and a message that can change is the same split the previous section was missing.</p>
+<p>The distinction between <code>option</code> and <code>result</code> also crosses the boundary. A JSON field that may be left out corresponds to an <code>option</code> in OCaml, and in a JSON Schema it is a property that is not listed under <code>required</code>. A field that must be present corresponds to a value that the parser either finds or reports as an error. Getting this right in the OCaml type means the generated schema says the same thing, which Chapter 20 and Chapter 48 rely on.</p>
+<p>Finally, collecting every error matters more when the caller is far away. A person editing a file can run the program again after each fix. A remote client that sends a request, learns about one problem, fixes it and sends the request again pays for a round trip each time, so a service that validates input should report all the problems it can find in one response.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Use <code>option</code> when a value may be absent and <code>result</code> when an operation can fail for a reason the caller needs to know. Chain steps that can fail with <code>let*</code>, add context with <code>Result.map_error</code>, collect errors when the parts are independent, and decide on messages and exit codes only at the edge of the program.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>lib/protocol/json.ml</code> defines the same pair of lookups that our program uses. The line <code>let optional k j = List.assoc_opt k (fields j)</code> returns an option, and <code>field</code> turns a <code>None</code> into a failure with the message <code>"Missing field: " ^ k</code>.</li>
+<li>BotBoard uses options for values that are allowed to be absent. In <code>lib/protocol/domain.mli</code> a card has <code>holding : holding option</code> and a holding has <code>lease : lease option</code>, and <code>lib/protocol/lease.ml</code> fills in a missing lease length with <code>Option.value ~default:default_lease_seconds p.lease</code>.</li>
+<li>BotBoard reports failures with an exception carrying a typed value, defined in <code>lib/protocol/fault.mli</code> as <code>type t = Invalid of string | Conflict of string | Io of string</code>. Its function <code>explain : t -&gt; int * string</code> turns each kind of fault into an exit code and a message at the edge, which is the step our program does with strings. Chapter 9 and Chapter 18 come back to both halves of that design.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>runtime/workflow.mli</code> defines <code>val ( let* ) : 'a t -&gt; ('a -&gt; 'b t) -&gt; 'b t</code> for workflows, so a workflow is written as a column of <code>let*</code> lines in the same way as our card parser. Its <code>attempt</code> function has the type <code>'a t -&gt; ('a, failure) result t</code>, which turns a step’s failure into an ordinary <code>result</code> value that the workflow can inspect.</li>
+<li>The example function <code>split</code> in Universal Functions’ <code>examples/functions.ml</code> returns <code>Error "Invalid group or total"</code> for bad input instead of raising an exception, so every protocol that serves it can turn that error into its own kind of failed response.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Write <code>team_of_card : string -&gt; string option</code> using <code>Option.bind</code> and the <code>agents</code> and <code>teams</code> lists from this chapter. Then write it again with a <code>let*</code> defined as <code>Option.bind</code>.</li>
+<li>Add the <code>blocked</code> case to the toplevel <code>status_of_string</code>, with an optional <code>?reason</code> argument. What should happen if a card is blocked but has no reason?</li>
+<li>Change <code>all</code> in <code>ch07/lib/board.ml</code> so that it collects every bad module name instead of stopping at the first. What type does it need to return?</li>
+<li>Make <code>bb_status</code> print a warning, without failing, when a card’s <code>modules</code> list is empty. Where in the program does that decision belong?</li>
+<li>Make <code>bb_status</code> exit with status 3 when the board file does not exist and 1 when the board is broken, by looking at the error messages. Then change the wording of the “cannot read” message and run your test again. The program still builds, and the exit code is now wrong. Chapter 9 repairs this by giving each kind of error a name the compiler knows about.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch06-variants.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch08-polymorphism.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch06-variants.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch08-polymorphism.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

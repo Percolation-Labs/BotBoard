@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surface Engineering Principles &amp; Book &mdash; BotBoard Docs</title>
+  <meta name="description" content="The 18 Surface Engineering principles (SE-1 to SE-18), 10 falsifiable aging hypotheses (H1-H10), and the hosted HTML book Learning OCaml: Surface Engineering from Functions to Infrastructure.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;750&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('percolation-labs-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-controls="sidebar-toc" aria-expanded="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke-linecap="round"/></svg>
+        </button>
+        <a class="brand" href="index.html">
+          <span class="brand-name"><span class="brand-text-full">Percolation Labs</span><span class="brand-tag">BB</span></span>
+        </a>
+      </div>
+      <nav class="suite-nav" aria-label="Percolation Labs documentation suite">
+        <a class="suite-pill" href="https://percolation-labs.github.io/uf/">UF</a>
+        <a class="suite-pill" href="https://percolation-labs.github.io/ufs/">UFS</a>
+        <a class="suite-pill" href="https://percolation-labs.github.io/ufd/">UFD</a>
+        <a class="suite-pill is-active" href="https://percolation-labs.github.io/BotBoard/" aria-current="page">BB</a>
+      </nav>
+      <div class="header-right">
+        <a class="icon-btn" href="https://github.com/Percolation-Labs/BotBoard" target="_blank" rel="noopener noreferrer" aria-label="View BotBoard on GitHub">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 1.8a8.2 8.2 0 0 0-2.59 15.98c.41.08.56-.18.56-.4v-1.42c-2.28.5-2.76-1.1-2.76-1.1-.37-.95-.91-1.2-.91-1.2-.75-.51.06-.5.06-.5.83.06 1.26.85 1.26.85.74 1.26 1.93.9 2.4.69.07-.53.29-.9.52-1.1-1.82-.21-3.74-.91-3.74-4.05 0-.9.32-1.63.84-2.2-.08-.21-.36-1.04.08-2.17 0 0 .69-.22 2.26.84a7.8 7.8 0 0 1 4.1 0c1.57-1.06 2.26-.84 2.26-.84.44 1.13.16 1.96.08 2.17.52.57.84 1.3.84 2.2 0 3.15-1.92 3.84-3.75 4.04.3.25.56.75.56 1.52v2.25c0 .22.15.48.57.4A8.2 8.2 0 0 0 10 1.8Z"/></svg>
+          <span class="github-label">GitHub</span>
+        </a>
+        <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z" stroke-linejoin="round"/></svg>
+          <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell is-book">
+    <aside id="sidebar-toc" class="sidebar" aria-label="Documentation navigation">
+      <div class="nav-group">
+        <p class="nav-group-title">Getting Started</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html"><span>Introduction</span></a></li>
+          <li><a class="nav-link" href="quickstart.html"><span>Quickstart (5 min)</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">BotBoard CLI</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="workflow.html"><span>Cards, Holds &amp; Evidence</span></a></li>
+          <li><a class="nav-link" href="coordination.html"><span>Parallel Agents &amp; Interfaces</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">BotBoard Studio</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="studio.html"><span>Studio UI, Schematics &amp; MCP</span></a></li>
+          <li><a class="nav-link" href="observatory.html"><span>Observatory &amp; Surface Analysis</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">Surface Engineering</p>
+        <ul class="nav-list">
+          <li><a class="nav-link is-active" href="theory.html" aria-current="page"><span>Principles &amp; Aging Hypotheses</span></a></li>
+          <li><a class="nav-link" href="book/index.html"><span>Surface Engineering Book</span><span class="nav-badge">HTML</span></a></li>
+        </ul>
+      </div>
+      <hr class="nav-divider">
+      <div class="nav-group">
+        <p class="nav-group-title">Reference &amp; Demo</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="reference.html"><span>CLI, Config &amp; MCP Reference</span></a></li>
+          <li><a class="nav-link" href="demo/index.html"><span>Public Board Demo</span></a></li>
+        </ul>
+      </div>
+      <div class="sidebar-meta">
+        <p class="sidebar-meta-title">Percolation Suite</p>
+        <ul class="sidebar-meta-links">
+          <li><a href="https://percolation-labs.github.io/uf/">UF &mdash; Universal Functions</a></li>
+          <li><a href="https://percolation-labs.github.io/ufs/">UFS &mdash; Recollect Storage</a></li>
+          <li><a href="https://percolation-labs.github.io/ufd/">UFD &mdash; Decisions &amp; Agents</a></li>
+          <li><a href="llms.txt">llms.txt (Agent Index)</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main id="main" class="main-content">
+      <header class="page-head">
+        <p class="page-breadcrumb">Surface Engineering</p>
+        <h1>Surface Engineering Principles &amp; Book</h1>
+        <p class="page-lead">How explicit module ownership, written interface contracts, exact-commit evidence, and recoverable work keep the cost of change flat as a codebase and its parallel agent fleet grow.</p>
+      </header>
+
+      <section id="the-book" class="doc-section">
+        <h2>1. Read the Book: Surface Engineering with OCaml (Hosted HTML)</h2>
+        <p>
+          Want the deep, hands-on treatment from first functions to distributed infrastructure? Read our complete hosted HTML book <strong><em>Learning OCaml: Surface Engineering from Functions to Infrastructure</em></strong> (53 chapters + Appendices A&ndash;J, SVG figures, and interactive search):
+        </p>
+
+        <div class="hero-actions" style="margin-bottom: 1.5rem;">
+          <a class="btn btn-primary" href="book/index.html">Open the Book (HTML) &rarr;</a>
+          <a class="btn btn-secondary" href="book/print.html">Single-Page Print / PDF Edition</a>
+        </div>
+
+        <div class="card-grid">
+          <a class="card card-link" href="book/ch12-signatures.html">
+            <span class="card-tag">Chapters 11&ndash;16</span>
+            <h4>Modules, Signatures &amp; Interface Owners</h4>
+            <p>Opaque <code>.mli</code> boundaries, acyclic module graphs, functors, and assigning one owner per crossing.</p>
+            <span class="card-arrow">Read Ch. 12 &rarr;</span>
+          </a>
+          <a class="card card-link" href="book/ch34-git-ref-coordination.html">
+            <span class="card-tag">Chapter 34</span>
+            <h4>Git Ref Coordination</h4>
+            <p>How BotBoard uses Git compare-and-swap on a single ref as a durable coordination log with zero servers.</p>
+            <span class="card-arrow">Read Ch. 34 &rarr;</span>
+          </a>
+          <a class="card card-link" href="book/ch41-sharing-a-codebase.html">
+            <span class="card-tag">Chapters 41&ndash;46</span>
+            <h4>Parallel Agents on One Tree</h4>
+            <p>Sharing a codebase, agreeing interfaces, session handoff, reliable tests, CI, and merging safely.</p>
+            <span class="card-arrow">Read Ch. 41 &rarr;</span>
+          </a>
+          <a class="card card-link" href="book/ch47-one-function-many-callers.html">
+            <span class="card-tag">Chapters 47&ndash;53</span>
+            <h4>Universal Functions, MCP &amp; Workflows</h4>
+            <p>Compiling typed OCaml functions into HTTP, OpenAPI, MCP, durable workflows, and OpenTelemetry traces.</p>
+            <span class="card-arrow">Read Ch. 47 &rarr;</span>
+          </a>
+        </div>
+        <p>Also jump directly to <a href="book/notes-on-scale.html">Notes on Scale</a> (empirical Postgres, Git CAS, and KEDA benchmarks) and <a href="book/appendix-h-theory.html">Appendix H: Theory</a>.</p>
+      </section>
+
+      <section id="principles" class="doc-section">
+        <h2>2. The 18 Surface Engineering Principles</h2>
+        <p>With parallel agents, <strong>context is the scarce resource</strong>, the written contract is the literal specification, preventing collisions beats late merges, and human attention belongs on decisions rather than mechanical detection:</p>
+
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr><th>Theme</th><th>ID</th><th>Principle</th><th>Measured By</th></tr>
+            </thead>
+            <tbody>
+              <tr><td rowspan="5"><strong>Divide</strong></td><td><code>SE-1</code></td><td>Decompose by hidden decisions &mdash; each module hides one volatile choice.</td><td><code>H2</code></td></tr>
+              <tr><td><code>SE-5</code></td><td>Dependencies point inward toward stable policy; I/O sits behind ports.</td><td><code>H8</code></td></tr>
+              <tr><td><code>SE-6</code></td><td>Couple through narrow explicit data; keep each file cohesive (&le;300 lines, &le;40/fn).</td><td><code>H4</code>, <code>H8</code></td></tr>
+              <tr><td><code>SE-7</code></td><td>Shape the work graph (cards) like the module graph (inverse Conway).</td><td><code>H3</code>, <code>H5</code></td></tr>
+              <tr><td><code>SE-8</code></td><td>Coordination cost scales with shared crossings, not worker count.</td><td><code>H4</code></td></tr>
+              <tr><td rowspan="3"><strong>Agree</strong></td><td><code>SE-2</code></td><td>Agree the interface contract before dividing provider and consumer work.</td><td><code>H5</code></td></tr>
+              <tr><td><code>SE-9</code></td><td>Any honest implementation or projection of a contract is substitutable.</td><td><code>H6</code></td></tr>
+              <tr><td><code>SE-10</code></td><td>Evolve interfaces deliberately with consumers &mdash; never last-writer-wins.</td><td><code>H5</code></td></tr>
+              <tr><td rowspan="2"><strong>Own &amp; Hold</strong></td><td><code>SE-3</code></td><td>One owning module per shared file or contract; attempts hold temporarily.</td><td><code>H3</code></td></tr>
+              <tr><td><code>SE-4</code></td><td>Permission (card), holding (attempt), and impact (consumers) are distinct sets.</td><td><code>H6</code></td></tr>
+              <tr><td rowspan="4"><strong>Check</strong></td><td><code>SE-11</code></td><td>Every fact names an immutable baseline (exact commit SHA, tree, pinned bundle).</td><td><code>H7</code></td></tr>
+              <tr><td><code>SE-12</code></td><td>Verify at the specified level and record what was observed (a skip is not a pass).</td><td><code>H7</code></td></tr>
+              <tr><td><code>SE-13</code></td><td>Stop the line; refuse invariant violations early with typed errors.</td><td><code>H4</code>, <code>H7</code></td></tr>
+              <tr><td><code>SE-16</code></td><td>State explicit tolerances and inspect with automated gauges.</td><td><code>H8</code></td></tr>
+              <tr><td rowspan="2"><strong>Deliver</strong></td><td><code>SE-14</code></td><td>Small batches (one outcome per card), integrated onto trunk often.</td><td><code>H1</code></td></tr>
+              <tr><td><code>SE-15</code></td><td>Codes &amp; standard parts govern the whole project as a versioned pinned bundle.</td><td><code>H7</code></td></tr>
+              <tr><td rowspan="2"><strong>Continue</strong></td><td><code>SE-17</code></td><td>Design for continuation &mdash; unfinished work survives its worker via checkpoints.</td><td><code>H9</code></td></tr>
+              <tr><td><code>SE-18</code></td><td>Keep knowledge beside what it governs; correct obsolete docs in place.</td><td><code>H2</code>, <code>H10</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="hypotheses" class="doc-section">
+        <h2>3. Ten Falsifiable Aging Hypotheses (<code>H1</code>&ndash;<code>H10</code>)</h2>
+        <p>Surface engineering is treated as a testable scientific claim across project age (measured in finished cards) compared against an ad-hoc control arm:</p>
+        <ul>
+          <li><strong>H1 &amp; H2 (Cost &amp; Context):</strong> Change cost stays flat and required context per card stays bounded as repository size grows.</li>
+          <li><strong>H3 &amp; H4 (Locality &amp; Collisions):</strong> Edits stay local to permitted modules; collisions are refused early at hold time rather than merged late.</li>
+          <li><strong>H5 &amp; H6 (Interfaces &amp; Rework):</strong> Interface churn stabilizes and integration rework against real providers stays low.</li>
+          <li><strong>H7 &amp; H8 (Defects &amp; Structure):</strong> Defects are caught earlier over time; file/function caps and acyclic dependencies do not erode.</li>
+          <li><strong>H9 &amp; H10 (Continuation &amp; Humans):</strong> Restored handoff cards stay cheap to finish and human interventions per card decline.</li>
+        </ul>
+      </section>
+
+      <details class="prompt-box">
+        <summary>
+          <span class="concept-summary-left">
+            <span class="prompt-pill">AI-First</span>
+            <span>Prompts for Agents</span>
+          </span>
+          <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="prompt-body">
+          <p>Copy a prompt into your coding agent. Point your agent at <a href="llms.txt"><code>llms.txt</code></a> and our hosted HTML book.</p>
+
+          <div class="code-block">
+            <div class="code-header"><span class="code-label"><span>Audit a module against SE-1 through SE-18</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Read https://percolation-labs.github.io/BotBoard/llms.txt and `theory.html`. Review our module [MODULE] for Surface Engineering violations: check opaque `.mli` / public boundaries (`SE-1`, `SE-2`), inward dependencies (`SE-5`), file/function size caps (`SE-6`, `SE-16`), and missing contract tests (`SE-12`).</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header"><span class="code-label"><span>Design an OCaml library boundary following the Surface Engineering Book</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Consult https://percolation-labs.github.io/BotBoard/book/ch12-signatures.html and https://percolation-labs.github.io/BotBoard/book/ch16-interface-owners.html. Design a sealed Dune library with an explicit `.mli` contract, private internal representation, typed error variants, and an isolated negative-consumer test proving internals cannot leak.</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header"><span class="code-label"><span>Customize project language policy in .botboard/bundle/</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Review `.botboard/bundle/language-policy.md` and `.botboard/bundle/agreement.md` in this repo, tailor the gauges and tolerance caps for our OCaml/Python/TypeScript stack, register the updated bundle with `bb project configure`, and verify new attempts pin the updated bundle tree.</code></pre>
+          </div>
+        </div>
+      </details>
+
+      <div class="xref-strip" aria-label="Related guides">
+        <span class="xref-label">Related:</span>
+        <a class="xref-pill" href="book/index.html">Surface Engineering Book (HTML)</a>
+        <a class="xref-pill" href="observatory.html">Studio Observatory</a>
+        <a class="xref-pill" href="reference.html">CLI &amp; MCP Reference</a>
+      </div>
+
+      <nav class="page-pager" aria-label="Guide pagination">
+        <a class="pager-link" href="observatory.html">
+          <span class="pager-dir">&larr; Previous</span>
+          <span class="pager-title">Observatory &amp; Surface Analysis</span>
+        </a>
+        <a class="pager-link is-next" href="reference.html">
+          <span class="pager-dir">Next &rarr;</span>
+          <span class="pager-title">CLI, Config &amp; MCP Reference</span>
+        </a>
+      </nav>
+    </main>
+
+    <aside class="on-this-page" aria-label="On this page">
+      <p class="toc-heading">On This Page</p>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#the-book">1. Surface Engineering Book</a></li>
+        <li><a class="toc-link" href="#principles">2. 18 Principles (SE-1&ndash;18)</a></li>
+        <li><a class="toc-link" href="#hypotheses">3. Aging Hypotheses (H1&ndash;10)</a></li>
+      </ul>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Percolation Labs &middot; BotBoard (bb) &amp; BotBoard Studio</span>
+      <div class="footer-links">
+        <a href="quickstart.html">Quickstart</a>
+        <a href="studio.html">Studio</a>
+        <a href="theory.html">Theory</a>
+        <a href="book/index.html">OCaml Book</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="https://github.com/Percolation-Labs/BotBoard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="site.js" defer></script>
+</body>
+</html>

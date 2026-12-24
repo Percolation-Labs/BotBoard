@@ -1,0 +1,517 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Parallelism with domains - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-26-parallelism-with-domains"><a class="header" href="#chapter-26-parallelism-with-domains"><span class="chapter-number">Chapter 26</span> Parallelism with domains</a></h1>
+<p class="companion-path">Companion programs: <code>ch26/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>At the end of Chapter 25 our worker lost its lease again. Its heavy work kept the processor busy, the fiber that renews the lease never got a turn, and another agent took the card. Running the work in four fibers did not help with speed either, because four boards took 0.39 seconds one after another and 0.38 seconds in four fibers. Every fiber in the program was taking turns on a single core, while the laptop’s other cores did nothing.</p>
+<p>Suppose the heavy work could run on a core of its own, while the fibers that renew leases and listen for Ctrl-C carried on as before on another. Suppose also that a large job, such as checking every card on a big board, could be cut into pieces and spread over all the cores at once. OCaml 5 makes both possible with <em>domains</em>. This chapter shows how to start them, what goes wrong when two of them change the same data, the tools that keep shared data correct, and how much faster the work really gets.</p>
+<p>The measurements in this chapter come from an Apple M4 laptop. Its processor has ten cores of two kinds, four fast <em>performance</em> cores and six slower <em>efficiency</em> cores, and that mix shows up clearly in the numbers.</p>
+<h2 id="doing-two-things-at-once-and-doing-them-at-the-same-moment"><a class="header" href="#doing-two-things-at-once-and-doing-them-at-the-same-moment">Doing two things at once, and doing them at the same moment</a></h2>
+<p>Everything in Chapters 23 to 25 was concurrent, and none of it was parallel. The two words are easy to mix up, and the difference is the subject of this chapter.</p>
+<div class="definition">
+<p class="definition-label">Definition: concurrency and parallelism</p>
+
+<p>A program is <em>concurrent</em> when it is made of several tasks whose lifetimes overlap, so that one can start before another has finished. It is <em>parallel</em> when some of those tasks are running at the same instant, on different processors. Concurrency is a way of structuring a program, and parallelism is a way of running it. A concurrent program on one core takes turns, and gets faster only when its tasks spend time waiting for something outside the processor.</p>
+<p>Rob Pike drew the distinction in his talk “Concurrency is not Parallelism” at Heroku’s Waza conference in January 2012.</p>
+</div>
+
+<p>Before OCaml 5, an OCaml program could only be parallel by being more than one process. The runtime had a single lock, and only the thread that held it could run OCaml code. OCaml 5 keeps that rule within each domain, so the system threads of the <code>Thread</code> module still take turns. The program <code>ch26/without/before.ml</code> runs the same heavy job four ways to show what each costs. The job digests each of 8,000 numbers two thousand times, and each way splits the numbers into four parts.</p>
+<p class="source-path">Source excerpt: <code>ch26/without/before.ml</code></p>
+
+<pre><code class="language-ocaml">let with_threads n =
+  let results = Array.make n 0 in
+  List.init n (fun k -&gt; Thread.create (fun () -&gt; results.(k) &lt;- part n k) ())
+  |&gt; List.iter Thread.join;
+  Array.fold_left ( + ) 0 results
+</code></pre>
+<p>These are the medians of three runs.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>How the work runs</th><th>Time</th></tr>
+</thead>
+<tbody>
+<tr><td>one core, no splitting</td><td>1.318 s</td></tr>
+<tr><td>four system threads</td><td>1.320 s</td></tr>
+<tr><td>four processes made with <code>Unix.fork</code>, answers sent back through pipes</td><td>0.339 s</td></tr>
+<tr><td>four domains</td><td>0.349 s</td></tr>
+</tbody>
+</table>
+</div>
+<p>The four threads took as long as one, because they ran one after another, each waiting for its turn at the lock. The processes were as fast as the domains, and for a job like this one, where each part needs no help from the others and its answer is a single number, separate processes were always a reasonable choice and still are. The cost shows in the code more than in the time. Each child process has a copy of the parent’s memory, so it cannot put its answer into the parent’s data. It has to turn the answer into bytes, write them to a pipe, and let the parent read and decode them.</p>
+<p class="source-path">Source excerpt: <code>ch26/without/before.ml</code></p>
+
+<pre><code class="language-ocaml">let with_processes n =
+  let children =
+    List.init n (fun k -&gt;
+        let r, w = Unix.pipe () in
+        match Unix.fork () with
+        | 0 -&gt;
+            Unix.close r;
+            let out = Unix.out_channel_of_descr w in
+            output_string out (string_of_int (part n k) ^ "\n");
+            close_out out;
+            Unix._exit 0
+        | pid -&gt;
+            Unix.close w;
+            (pid, r))
+  in
+  List.fold_left
+    (fun total (pid, r) -&gt;
+      let input = Unix.in_channel_of_descr r in
+      let value = int_of_string (input_line input) in
+      close_in input;
+      ignore (Unix.waitpid [] pid);
+      total + value)
+    0 children
+</code></pre>
+<p>A second job in the same program makes the answers bigger, one digest for each of two million numbers, which the processes return with <code>Marshal</code> through their pipes. Even here the processes were a little faster, at 0.114 seconds against 0.149 for four domains (medians of three, with 0.300 seconds on one core). Each process has its own garbage collector that never waits for the others, while domains share one heap and sometimes stop together to collect it, as the measurements later in this chapter show.</p>
+<p>So domains do not add speed that was impossible before. They add <em>shared memory</em>. A domain can read the program’s existing data without copying it, write its results straight into an array the others can see, update a counter that reports progress, take the next piece of work from a shared queue when it finishes early, and be cancelled by the program’s scheduler. All of this happens inside one process, so a long computation can run on another core while fibers on the first domain keep answering the network. The price of sharing is that two domains can now change the same memory at the same moment, which separate processes never could, and the rest of this chapter is mostly about that price.</p>
+<h2 id="starting-a-domain"><a class="header" href="#starting-a-domain">Starting a domain</a></h2>
+<p>A domain is a thread of execution that the operating system can run on its own core, at the same time as the program’s other domains. <code>Domain.spawn</code> starts a new domain running a function, and <code>Domain.join</code> waits for it to finish and returns the function’s result.</p>
+<pre><code class="language-ocaml"># let sum_to n = let s = ref 0 in for i = 1 to n do s := !s + i done; !s;;
+val sum_to : int -&gt; int = &lt;fun&gt;
+# let d = Domain.spawn (fun () -&gt; sum_to 1_000_000);;
+val d : int Domain.t = &lt;abstr&gt;
+# Domain.join d;;
+- : int = 500000500000
+# Domain.recommended_domain_count ();;
+- : int = 10
+</code></pre>
+<p><code>Domain.recommended_domain_count</code> reports how many domains the machine can run at once, which on this laptop is one for each of its ten cores. A domain is much more expensive than a fiber. Each one has its own stack, its own part of the garbage collector’s work and a system thread underneath, so a program usually starts a small number of domains, about one per core, and gives each of them a lot of work. A thousand small tasks belong in fibers or in a queue that a few domains share, and should not each get a domain of their own.</p>
+<h2 id="sharing-a-counter-between-two-domains"><a class="header" href="#sharing-a-counter-between-two-domains">Sharing a counter between two domains</a></h2>
+<p>Fibers in Chapter 25 could share a <code>ref</code> without any care, because only one of them ran at a time. Domains run at the same time, and that changes what sharing means. The benchmark in <code>ch26/bench/race.ml</code> starts a second domain, and then both domains add one to the same counter a million times.</p>
+<pre><code class="language-ocaml">let counter = ref 0 in
+twice (fun () -&gt; for _ = 1 to n do incr counter done);
+!counter
+</code></pre>
+<p>The answer should be 2,000,000. Three runs gave 1,442,433, 1,555,212 and 1,739,248. <code>incr counter</code> reads the counter, adds one and writes the result back, and when both domains read the same old value at about the same moment, one of the two additions is lost.</p>
+<figure>
+<img src="images/fig-ch26-race.svg" alt="Three lanes over time: Domain A, the counter in memory, and Domain B. The counter holds 41. Domain A reads 41, then Domain B reads 41. Domain A writes 42, then Domain B writes 42. The counter ends at 42 after two increments, so one is lost.">
+<figcaption>Two increments that overlap, and the update that disappears.</figcaption>
+</figure>
+<div class="definition">
+<p class="definition-label">Definition: data race</p>
+
+<p>A <em>data race</em> happens when two domains or threads access the same memory location at the same time, at least one of the accesses is a write, and nothing in the program orders the two accesses, such as a lock that both take or an atomic operation. The outcome then depends on timing, which changes from run to run.</p>
+</div>
+
+<p>The standard library’s <code>Atomic</code> module provides values whose operations happen as one indivisible step, even when several domains use them at once. <code>Atomic.incr</code> adds one without any chance of losing an update, and <code>Atomic.compare_and_set</code> changes a value only if it still holds the value the caller expects.</p>
+<pre><code class="language-ocaml"># let counter = Atomic.make 0;;
+val counter : int Atomic.t = &lt;abstr&gt;
+# Atomic.incr counter;;
+- : unit = ()
+# Atomic.compare_and_set counter 1 5;;
+- : bool = true
+# Atomic.compare_and_set counter 1 9;;
+- : bool = false
+# Atomic.get counter;;
+- : int = 5
+</code></pre>
+<p>The second <code>compare_and_set</code> failed because the counter no longer held 1. This check, “change it only if nobody has changed it since I looked”, is the same idea that Chapter 19 used on a Git ref, applied here to a single word of memory. With an atomic counter, all three runs of the benchmark gave exactly 2,000,000.</p>
+<h2 id="what-ocaml-promises-when-domains-race"><a class="header" href="#what-ocaml-promises-when-domains-race">What OCaml promises when domains race</a></h2>
+<p>A data race in OCaml 5 is a bug, but its effects are limited. The language’s memory model guarantees that a racing program cannot crash and cannot read a value that no domain ever wrote. It can still lose updates, as the plain counter did, and it can leave a larger structure in a state that its own code never expected.</p>
+<p>A hash table shows the second problem. The same benchmark lets two domains each add a million different keys to one <code>Hashtbl</code>, with no keys in common, so the table should end with 2,000,000 entries. The three runs ended with 1,927,484, 1,928,795 and 1,925,146. Adding a key can make the table grow and move its entries into a larger array, and when the other domain adds a key during that move, the key can be lost. The documentation of <code>Hashtbl</code> in OCaml 5.4 says it directly: “Unsynchronized accesses to a hash table may lead to an invalid hash table state.”</p>
+<p>The fix for a structure like this is a <em>mutex</em>, a lock that only one domain can hold at a time. <code>Mutex.protect</code> takes the lock, runs a function and releases the lock, even if the function raises an exception.</p>
+<pre><code class="language-ocaml">Mutex.protect lock (fun () -&gt; Hashtbl.replace table key i)
+</code></pre>
+<p>With every access to the table inside <code>Mutex.protect</code>, all three runs ended with exactly 2,000,000 entries. The protection has a price. The unprotected version took about 0.57 seconds for its two million insertions, and the protected one about 1.36 seconds, because the two domains spent much of their time waiting for each other at the lock.</p>
+<h2 id="choosing-between-a-lock-an-atomic-value-and-no-sharing-at-all"><a class="header" href="#choosing-between-a-lock-an-atomic-value-and-no-sharing-at-all">Choosing between a lock, an atomic value and no sharing at all</a></h2>
+<p>The three tools fit different situations. An atomic value suits a single counter, flag or pointer that several domains update, and it costs little, at 0.019 seconds for two million increments against 0.006 seconds for the racing version. A mutex suits a larger structure that has to change in several steps at once, such as a hash table or a queue, and it costs more because the domains take turns. The cheapest option of all is to avoid sharing anything that changes. If each domain works on its own part of the data and writes its results to a place no other domain writes, there is nothing to race over and nothing to wait for.</p>
+<p>The function <code>map_array</code> in this chapter’s program follows that rule. It applies a function to every element of an array, spreading the elements over a number of domains.</p>
+<p class="source-path">Source excerpt: <code>ch26/parallel/parallel.ml</code></p>
+
+<pre><code class="language-ocaml">let map_array ~domains f xs =
+  let n = Array.length xs in
+  let results = Array.make n None in
+  (* Domain [k] handles elements k, k + domains, k + 2 * domains and so on. No two domains
+     write the same cell, and [Domain.join] makes every write visible to the caller. *)
+  let worker k () =
+    let i = ref k in
+    while !i &lt; n do
+      results.(!i) &lt;- Some (f xs.(!i));
+      i := !i + domains
+    done
+  in
+  let others = List.init (domains - 1) (fun k -&gt; Domain.spawn (worker (k + 1))) in
+  worker 0 ();
+  List.iter Domain.join others;
+  Array.map Option.get results
+</code></pre>
+<p>Each domain reads the input array, which nobody changes, and writes only the cells of <code>results</code> that belong to it. When <code>Domain.join</code> returns, OCaml guarantees that everything the joined domain wrote is visible to the domain that joined it, so the final <code>Array.map</code> sees every result. The comment in the code states the condition that keeps this safe, and the interface repeats it for callers, because nothing in the types can check that <code>f</code> leaves shared state alone.</p>
+<p>Native libraries add another ownership boundary. <a href="appendix-j-native-libraries.html">Appendix J</a> shares immutable Polars columns between domains and explains when a C wrapper releases the calling domain’s runtime lock. Its tests check shared reads while the garbage collector runs.</p>
+<h2 id="how-much-faster-the-work-gets"><a class="header" href="#how-much-faster-the-work-gets">How much faster the work gets</a></h2>
+<p>The benchmark in <code>ch26/bench/speed.ml</code> builds a board in memory and runs two kinds of work over it, first on one domain and then on 1, 2, 4, 6, 8 and 10. The first is the board’s fingerprint from Chapter 25, computed on two million cards. The second is an expensive check, written for the benchmark, that digests each card’s text two thousand times, applied to 20,000 cards. The times below are the medians of three runs.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Domains</th><th>Fingerprint</th><th>Speed-up</th><th>Heavy check</th><th>Speed-up</th></tr>
+</thead>
+<tbody>
+<tr><td>sequential</td><td>0.195 s</td><td></td><td>3.236 s</td><td></td></tr>
+<tr><td>1</td><td>0.182 s</td><td>1.1x</td><td>3.261 s</td><td>1.0x</td></tr>
+<tr><td>2</td><td>0.110 s</td><td>1.8x</td><td>1.653 s</td><td>2.0x</td></tr>
+<tr><td>4</td><td>0.077 s</td><td>2.5x</td><td>0.842 s</td><td>3.8x</td></tr>
+<tr><td>6</td><td>0.059 s</td><td>3.3x</td><td>0.678 s</td><td>4.8x</td></tr>
+<tr><td>8</td><td>0.063 s</td><td>3.1x</td><td>0.577 s</td><td>5.6x</td></tr>
+<tr><td>10</td><td>0.055 s</td><td>3.5x</td><td>0.486 s</td><td>6.7x</td></tr>
+</tbody>
+</table>
+</div>
+<p>The heavy check uses the processor and allocates very little. Up to four domains it runs almost four times faster, because each domain gets one of the four performance cores. After that the gains shrink, since the extra domains run on efficiency cores that do less work per second, and ten domains end up 6.7 times faster rather than ten.</p>
+<p>The fingerprint stops improving much earlier, at about three and a half times. Two things hold it back. Part of the work happens on one domain before and after the parallel part, cutting the board into chunks at the start and combining the digests at the end, and that part does not get faster with more domains. The fingerprint also allocates a great deal, building a string for every card, and in OCaml 5 a collection of the young part of the heap, the <em>minor heap</em>, makes every domain stop and help at the same time. Work that allocates heavily spends more of its time in those shared pauses as domains are added. Before spreading work over domains, it is worth measuring which kind of work you have.</p>
+<div class="definition">
+<p class="definition-label">Definition: Amdahl's law</p>
+
+<p>If a fraction <em>p</em> of a job’s running time can be spread over <em>n</em> processors and the rest cannot, the job can run at most 1 / ((1 − <em>p</em>) + <em>p</em> / <em>n</em>) times faster. As <em>n</em> grows, the speed-up approaches 1 / (1 − <em>p</em>), so a job whose serial part takes a fifth of the time can never run more than five times faster, however many processors it gets.</p>
+<p>The argument comes from Gene Amdahl’s paper “Validity of the single processor approach to achieving large scale computing capabilities”, presented at the AFIPS Spring Joint Computer Conference in 1967. The paper states it in words, and the formula is the form later writers gave it.</p>
+</div>
+
+<p>The fingerprint’s numbers follow that formula closely with <em>p</em> = 0.8, which gives 1.7, 2.5 and 3.6 times for 2, 4 and 10 domains against the measured 1.8, 2.5 and 3.5. The fitted fifth is not one piece of code that we can point to. It stands for everything that does not shrink as domains are added, the chunking and combining and the shared pauses for collection together. The heavy check, which has almost nothing serial in it, tracks the perfect line up to four domains instead, and bends there for a different reason, the slower cores.</p>
+<figure>
+<img src="images/fig-ch26-speedup.svg" alt="Line chart of speed-up against the number of domains, from 1 to 10. A dashed line shows perfect speed-up. The heavy check follows it to about 3.8 times at four domains, then rises more slowly to 6.7 times at ten, in the region shaded for efficiency cores. The fingerprint rises to about 3.5 times and stays close to a dotted Amdahl curve for a job that is 80 percent parallel.">
+<figcaption>Measured speed-ups on the M4, against perfect scaling and Amdahl's law.</figcaption>
+</figure>
+<p>The benchmark spawns a new domain for each chunk of work and joins it at the end. Doing that by hand is justified here, because it shows what each part costs. A real program would start a fixed pool of domains once and hand it tasks, which is what the libraries below do.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Domainslib</strong> (0.5.2 on opam) provides a pool of domains with <code>parallel_for</code> and tasks that can wait for each other.</li>
+<li><strong>Moonpool</strong> (0.12) runs tasks on pools of threads backed by a pool of domains, and has helpers for splitting work.</li>
+<li><strong><code>Eio.Executor_pool</code></strong>, part of Eio 1.7, sends work from an Eio program to a fixed set of other domains.</li>
+<li><strong>Saturn</strong> (1.0.0) provides queues, stacks and other structures that several domains can use at once without a lock.</li>
+<li><strong>Kcas</strong> (0.7.0) builds transactions over several atomic locations from compare-and-set, for updates that a single <code>Atomic</code> cannot express.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch26/</code>. Besides the new <code>board_parallel</code> library, with <code>map_array</code> and a parallel <code>fingerprint</code> that a test checks against the sequential one, it changes one thing in the work loop. Heavy work now goes through a function called <code>offload</code>, which the loop receives as an argument. The program passes a function that runs the work on a new domain through Eio’s <em>domain manager</em>, a capability from the environment like the clock.</p>
+<p class="source-path">Source excerpt: <code>ch26/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">      let domains = Eio.Stdenv.domain_mgr env in
+      let offload f = Eio.Domain_manager.run domains f in
+      Work.run ~clock ~store ~say ~stop ~offload ~agent ~lease:(int_of_string lease)
+        ~work:(float_of_string work) ~busy
+</code></pre>
+<p>The test passes <code>fun f -&gt; f ()</code>, which runs the work in place, because the mock clock’s tests do no heavy work. <code>Eio.Domain_manager.run</code> suspends the calling fiber until the work is done, so the fibers on the main domain, including the one that renews the lease, keep running in the meantime. With the busy worker from Chapter 25, <code>bo</code> is now turned away.</p>
+<pre><code>$ bb work ana 4 6 --busy &gt; ana.log &amp;
+$ sleep 5; bb show
+c1  split-core  doing (ana, 3s left)
+c2  split-cli   open
+c3  docs        done
+$ bb claim c1 bo 60
+bb: ana holds this card
+$ cat ana.log
+  0.0s  ana claimed c1 for 4s
+  2.0s  renewed c1
+  4.0s  renewed c1
+  6.0s  finished c1
+  6.0s  ana claimed c2 for 4s
+  8.0s  renewed c2
+ 10.0s  renewed c2
+ 12.0s  finished c2
+ 12.0s  nothing left to claim
+</code></pre>
+<p>Cancelling work on another domain needed one more change. When the user presses Ctrl-C, the work fiber is cancelled, and Eio passes the cancellation on to the domain running the work. The new domain has its own small scheduler, though, and the cancellation reaches the work through that scheduler. Our first version of <code>spin</code> called <code>Fiber.check ()</code> after each hash, which asks whether the current fiber has been cancelled without giving the scheduler a turn. Interrupted after three seconds, that version released the card only when the work ended.</p>
+<pre><code>  0.0s  ana claimed c1 for 4s
+  2.0s  renewed c1
+  6.0s  released c1
+</code></pre>
+<p>Replacing <code>Fiber.check ()</code> with <code>Fiber.yield ()</code> gives the domain’s scheduler a moment after each hash, which is enough for it to deliver the cancellation.</p>
+<p class="source-path">Source excerpt: <code>ch26/work/work.ml</code></p>
+
+<pre><code class="language-ocaml">(* Stands in for heavy work, such as checking a large board. It never waits, so after
+   each hash it yields, which lets its domain's scheduler deliver a cancellation. *)
+let spin seconds =
+  let until = Unix.gettimeofday () +. seconds in
+  let text = String.make 100_000 'x' in
+  while Unix.gettimeofday () &lt; until do
+    ignore (Digest.string text);
+    Fiber.yield ()
+  done
+</code></pre>
+<pre><code>  0.0s  ana claimed c1 for 4s
+  2.0s  renewed c1
+  2.8s  released c1
+</code></pre>
+<p>Work running on another domain can only be stopped at the points where it lets its scheduler in, so long computations that might need to stop should offer those points regularly.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Faster workers raise a new question, which is how work reaches them. Suppose one domain reads cards and hands them out, and another checks them, with a queue between the two. The benchmark in <code>ch26/bench/flood.ml</code> does this with a <code>Queue</code> protected by a mutex and a consumer whose check takes a few microseconds per card. Every half second it prints how many cards have been handed out and checked, how many are waiting in the queue, and the size of the major heap.</p>
+<pre><code>0.5 s  handed out   4097866  checked   13042  waiting   4084812  heap    269 MB
+1.0 s  handed out   8437631  checked   27001  waiting   8410612  heap    577 MB
+1.5 s  handed out  12800980  checked   40902  waiting  12760066  heap    849 MB
+2.0 s  handed out  17234284  checked   54510  waiting  17179758  heap   1183 MB
+2.5 s  handed out  21629592  checked   68510  waiting  21561068  heap   1484 MB
+3.0 s  handed out  26054728  checked   82762  waiting  25971959  heap   1741 MB
+</code></pre>
+<p>The producer handed out cards about three hundred times faster than the consumer could check them, and the heap grew by more than half a gigabyte a second. Two more runs ended at 1,716 and 1,759 MB after three seconds. Nothing in the program noticed. The queue has no limit, so the producer never had a reason to slow down, and given a few more seconds the program would have used all the memory on the machine. Adding consumer domains would raise the checking rate by a few times at most, while the producer stays hundreds of times faster. Chapter 27 gives the queue a limit and looks at what the producer should do when the queue is full.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>Domains share one process and one machine, so they are the last step of scaling that stays inside a program. Past ten cores, more capacity means more processes, and usually more machines, which is where Part VII and the appendix on Kubernetes pick up. The lessons of this chapter travel with the work, though. Processes on different machines cannot share a <code>ref</code>, so anything they share lives in a database or a Git ref, and the safe way to change it is the same compare-and-set that <code>Atomic</code> offers, checked by the place that stores the value. Splitting work so that each worker writes only its own results is as useful between machines as between domains, because it removes the need for any coordination at all.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Use domains for work that keeps the processor busy, about one per core, and keep the parts of a program that must stay responsive on a domain that does not do heavy work. Prefer giving each domain its own data, use atomic values for single shared values and a lock for shared structures, and measure, because allocation and slower cores limit how much faster the work gets.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>BotBoard does not use domains or parallel work. The <code>bb</code> client runs one command and exits, and its Studio server uses Lwt on one domain.</li>
+<li>BotBoard has a module of its own called <code>Domain</code>, in <code>lib/protocol/domain.mli</code>, which holds the protocol’s records, such as <code>type card_state = Open | Doing | Waiting | Done</code>. Inside the library, <code>Domain</code> means that module, so code there that wanted OCaml’s domains would have to write <code>Stdlib.Domain</code>. Chapter 11 showed how a name of your own can hide another in the same way.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>Universal Functions does not use domains either. To keep blocking work off its Lwt scheduler, <code>runtime/limits.ml</code> runs it on system threads with <code>Lwt_preemptive.detach</code>, inside a gate that allows four at a time (<code>let slots = gate 4</code>). In OCaml 5, threads started this way belong to one domain and take turns running OCaml code, so they help with calls that wait on the operating system more than with computation.</li>
+<li>When the gate is full, <code>acquire</code> raises <code>Busy</code> straight away. The comment above the gate type gives the rule, “Never queue behind a full pool.” Refusing new work is one of the answers to the growing queue in “Where the simple version fails”, and Chapter 27 compares it with the others.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Write <code>count_parallel : domains:int -&gt; Board.card list -&gt; (string * int) list</code>, which counts cards by status. Give each domain its own <code>Hashtbl</code> and merge the tables after <code>Domain.join</code>, so that no table is ever shared.</li>
+<li>Change the race benchmark so that each domain counts in a local <code>ref</code> and adds its total to an <code>Atomic.t</code> once at the end. How long does it take compared with <code>Atomic.incr</code> on every step?</li>
+<li>Run <code>map_array</code> with 50 and with 200 domains on the heavy check. What happens to the time, and why does <code>Domain.recommended_domain_count</code> matter?</li>
+<li>Write a version of <code>spin</code> that yields only after every hundred hashes. Measure how long Ctrl-C takes to release the card, and how much longer the work takes with a yield after every hash.</li>
+<li>Give the flood benchmark four consumer domains instead of one and run it again. The queue still grows, a little more slowly, and the heap still heads towards the limit of the machine’s memory. Make the producer stop for a millisecond whenever the queue holds more than 10,000 cards, and watch what happens to the heap. You have built a crude version of what Chapter 27 calls backpressure.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch25-eio.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch27-streams-backpressure.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch25-eio.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch27-streams-backpressure.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

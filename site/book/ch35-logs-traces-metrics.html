@@ -1,0 +1,647 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Logs, traces and metrics - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-35-logs-traces-and-metrics"><a class="header" href="#chapter-35-logs-traces-and-metrics"><span class="chapter-number">Chapter 35</span> Logs, traces and metrics</a></h1>
+<p class="companion-path">Companion programs: <code>ch35/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Chapter 34 let many agents share one board through a Git ref. Each agent reads the ref, applies its command with <code>step</code>, and writes the new board back only if the ref has not moved in the meantime. When it has moved, the agent reads again and retries. The rules are correct and no claim is ever lost, but when something surprising happens, the program gives us very little to go on.</p>
+<p>Suppose eight agents each try to claim a different card at the same moment, on a board with eight open cards. Afterwards, five cards are claimed and three are still open. Three agents gave up, and we would like to know which three, how many times each of them tried, and where the time went. In this first version, each agent printed its progress to standard error as plain lines of text, the way most programs start out, and all eight wrote to the same log file. In our run the file has 79 lines, and they begin like this.</p>
+<pre><code>bb.exe: [INFO] command received
+bb.exe: [INFO] reading the board
+bb.exe: [INFO] command received
+bb.exe: [INFO] reading the board
+bb.exe: [INFO] command received
+bb.exe: [INFO] reading the board
+</code></pre>
+<p>The file ends with the three failures.</p>
+<pre><code>bb.exe: [WARNING] command refused
+bb.exe: [INFO] span ended
+bb: the board kept changing; gave up
+bb.exe: [WARNING] command refused
+bb.exe: [INFO] span ended
+bb: the board kept changing; gave up
+</code></pre>
+<p>Every line is true, and together they are almost useless. Nothing says which process wrote which line, which card it was trying to claim, or how long anything took. The eight processes’ lines are interleaved in the order they happened to reach the file, so a line saying “the board moved” cannot be matched with the “reading the board” line before it.</p>
+<p>This chapter is about the records a program leaves behind so that people can answer such questions later, often on another machine and after the processes are gone. There are three kinds, called <em>logs</em>, <em>traces</em> and <em>metrics</em>, and we will add each of them to the board program. The ideas are general, and nearly every service you run in production will need all three.</p>
+<h2 id="three-ways-to-see-inside-a-running-program"><a class="header" href="#three-ways-to-see-inside-a-running-program">Three ways to see inside a running program</a></h2>
+<p>The three kinds of record answer different questions, and a system usually needs all of them.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Record</th><th>Question it answers</th><th>Example from our program</th></tr>
+</thead>
+<tbody>
+<tr><td>Log</td><td>What happened, and with what details?</td><td>“command refused” for <code>claim c5 ed 600</code>, with the reason</td></tr>
+<tr><td>Trace</td><td>Which events belong to one piece of work, and how long did each part take?</td><td>every line written while one agent tried to claim one card</td></tr>
+<tr><td>Metric</td><td>How often, how many and how fast, over many pieces of work?</td><td>how many claims succeeded in the last hour, and how long they took</td></tr>
+</tbody>
+</table>
+</div>
+<p>A <em>log</em> is a sequence of events, each written when it happens. A <em>trace</em> ties events together. It gives every piece of work an id and records the work as a tree of timed steps, called <em>spans</em>. A <em>metric</em> is a number that the program keeps updating, such as a count of commands or a summary of how long they took. Metrics are cheap to keep and to store because they summarise many events, which makes them the usual basis for dashboards and alerts, while logs and traces keep the detail needed to explain a single case.</p>
+<h2 id="logging-with-levels-and-sources"><a class="header" href="#logging-with-levels-and-sources">Logging with levels and sources</a></h2>
+<p>OCaml’s standard library has no logging module, and most programs use the Logs library by Daniel Bünzli. Its main idea is to separate the code that <em>writes</em> a message from the code that decides <em>where messages go</em>. Library code calls functions such as <code>Logs.info</code>, and the program’s edge installs a <em>reporter</em> that formats the messages and sends them somewhere. This is the same division that Chapter 22 drew for the clock, where decisions use time and only the edge reads it.</p>
+<p>In the toplevel, after <code>#require "logs"</code> and <code>#require "logs.fmt"</code>, we can install the library’s plain-text reporter and choose which levels to show.</p>
+<pre><code class="language-ocaml"># Logs.set_reporter (Logs_fmt.reporter ());;
+- : unit = ()
+# Logs.set_level (Some Logs.Info);;
+- : unit = ()
+# Logs.info (fun m -&gt; m "claimed %s for %s" "c1" "ana");;
+ocaml: [INFO] claimed c1 for ana
+- : unit = ()
+# Logs.warn (fun m -&gt; m "the board moved; retrying");;
+ocaml: [WARNING] the board moved; retrying
+- : unit = ()
+# Logs.debug (fun m -&gt; m "read %d cards" 8);;
+- : unit = ()
+</code></pre>
+<p>The levels, from most to least severe, are <code>App</code>, <code>Error</code>, <code>Warning</code>, <code>Info</code> and <code>Debug</code>. We set the level to <code>Info</code>, so the debug message was dropped. Notice that every logging call takes a function, <code>fun m -&gt; m "..." ...</code>, instead of a formatted string. Logs calls that function only if the message will be reported, so a program can leave expensive debug messages in place and pay almost nothing for them while debugging is off.</p>
+<pre><code class="language-ocaml"># Logs.debug (fun m -&gt; print_endline "building the message"; m "read %d cards" 8);;
+- : unit = ()
+</code></pre>
+<p>Nothing was printed, because the function was never called.</p>
+<p>A <em>source</em> names the part of a program that a message comes from, and each source can have its own level. This lets you turn on debug messages for one module without drowning in messages from all the others.</p>
+<pre><code class="language-ocaml"># let store = Logs.Src.create "bb.store" ~doc:"Reading and writing the board";;
+val store : Logs.src = &lt;abstr&gt;
+# Logs.Src.set_level store (Some Logs.Debug);;
+- : unit = ()
+# Logs.debug ~src:store (fun m -&gt; m "read %d cards" 8);;
+ocaml: [DEBUG] read 8 cards
+- : unit = ()
+# Logs.warn_count ();;
+- : int = 1
+</code></pre>
+<p>Logs also counts the errors and warnings it has reported, which is handy for a program that should finish with a failing exit code if anything went wrong along the way.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Logs</strong> (0.10.0 as of December 2026) is the library used here and the most common choice, partly because so many other libraries already log through it.</li>
+<li><strong>logs-syslog</strong> (0.5.0) is a reporter for Logs that sends messages to a syslog server over UDP, TCP or TLS.</li>
+<li><strong>dolog</strong> (6.0.0) describes itself as “the dumb OCaml logging library”, a minimal logger with levels and little else.</li>
+<li><strong>easy_logging</strong> (0.8.2) follows the design of Python’s logging module, with named loggers and handlers.</li>
+</ul>
+</div>
+
+<h2 id="writing-log-lines-that-other-programs-can-read"><a class="header" href="#writing-log-lines-that-other-programs-can-read">Writing log lines that other programs can read</a></h2>
+<p>Plain text is written for a person reading a terminal. Once several processes write to one place, and once someone wants to ask questions such as “show me everything about card c5”, the reader is usually another program, and that program needs structure. The common answer is to write each event as one JSON object on its own line, a format often called <em>JSON Lines</em>. Tools such as <code>jq</code>, and the log stores that collect logs from many machines, can then select and group lines by their fields.</p>
+<p>Logs carries structured values in <em>tags</em>, which are typed values attached to a message. A tag is declared once with <code>Logs.Tag.def</code>, given a name and a printer, and then added to a set of tags that travels with the message. The reporter decides what to do with them. The plain-text reporter we used above ignores tags altogether, which is why the opening log had no ids in it.</p>
+<p>For the board program we wrote a small library called <code>obs</code>, for <em>observability</em>, which is the usual name for this whole subject. Its <code>Log</code> module declares three tags, for the trace id, the span id and a list of named JSON values, and provides a reporter that writes each message as one line of JSON.</p>
+<p class="source-path">Source: <code>ch35/obs/log.ml</code></p>
+
+<pre><code class="language-ocaml">let trace_tag : Trace.id Logs.Tag.def =
+  Logs.Tag.def "trace" ~doc:"Trace id" (fun ppf (id : Trace.id) -&gt;
+      Format.pp_print_string ppf (id :&gt; string))
+
+let span_tag : string Logs.Tag.def = Logs.Tag.def "span" ~doc:"Span id" Format.pp_print_string
+
+let fields_tag : (string * Yojson.Safe.t) list Logs.Tag.def =
+  Logs.Tag.def "fields" ~doc:"Named values" (fun ppf fields -&gt;
+      Format.pp_print_string ppf (Yojson.Safe.to_string (`Assoc fields)))
+
+let tags ~trace ?span ?(fields = []) () =
+  let set = Logs.Tag.(empty |&gt; add trace_tag trace |&gt; add fields_tag fields) in
+  match span with Some id -&gt; Logs.Tag.add span_tag id set | None -&gt; set
+
+let level_name = function
+  | Logs.App -&gt; "app"
+  | Logs.Error -&gt; "error"
+  | Logs.Warning -&gt; "warning"
+  | Logs.Info -&gt; "info"
+  | Logs.Debug -&gt; "debug"
+
+let line ~time ~level ~src ~tags message =
+  let find def = Logs.Tag.find def tags in
+  let opt name = function Some v -&gt; [ (name, `String v) ] | None -&gt; [] in
+  `Assoc
+    ([ ("ts", `Float (Float.round (time *. 1000.) /. 1000.)); ("level", `String (level_name level)); ("src", `String src) ]
+    @ opt "trace" (Option.map (fun (id : Trace.id) -&gt; (id :&gt; string)) (find trace_tag))
+    @ opt "span" (find span_tag)
+    @ [ ("msg", `String message) ]
+    @ Option.value (find fields_tag) ~default:[])
+
+let reporter ~clock out =
+  let report src level ~over k msgf =
+    msgf (fun ?header:_ ?(tags = Logs.Tag.empty) fmt -&gt;
+        Format.kasprintf
+          (fun message -&gt;
+            let json = line ~time:(clock ()) ~level ~src:(Logs.Src.name src) ~tags message in
+            Out_channel.output_string out (Yojson.Safe.to_string json ^ "\n");
+            Out_channel.flush out;
+            over ();
+            k ())
+          fmt)
+  in
+  { Logs.report }
+</code></pre>
+<p>The reporter takes the clock as an argument, so that a test can fix the time on every line, in the same way that Chapter 22 fixed it for <code>step</code>. The shape of the <code>report</code> function comes from the Logs library. It receives the message as a function, <code>msgf</code>, and calls it with a continuation that formats the text, writes the line, and then calls <code>over</code> and <code>k</code>, which tell Logs that the message has been dealt with.</p>
+<p>Two choices in this reporter matter more than the code that implements them. Every line carries the same few keys in the same place, <code>ts</code>, <code>level</code>, <code>src</code>, <code>trace</code>, <code>span</code> and <code>msg</code>, so that a reader can rely on them. The message text stays short and fixed, such as “command refused”, and anything that varies, such as the card or the reason, goes into a field of its own. A fixed message is easy to search for, and a field is easy to filter on.</p>
+<h2 id="following-one-piece-of-work-with-a-trace-id"><a class="header" href="#following-one-piece-of-work-with-a-trace-id">Following one piece of work with a trace id</a></h2>
+<p>A <em>trace id</em> is a random identifier created once, where a piece of work enters the system, and then passed along to every function and process that works on it. Every record written on its behalf carries the id. To see everything that happened to one request, you select the lines with that id, whatever process or machine wrote them.</p>
+<p>The common format comes from the W3C Trace Context recommendation, which is what most tracing tools expect. A trace id is 32 lowercase hexadecimal digits, a span id is 16, and an id made only of zeros is invalid. A trace id can be made from the generator that Chapter 22 taught us to pass in, and a private type, as in Chapter 12, makes sure that every id in the program has been either made or checked.</p>
+<pre><code class="language-ocaml"># let hex rng n = String.init n (fun _ -&gt; "0123456789abcdef".[Random.State.int rng 16]);;
+val hex : Random.State.t -&gt; int -&gt; string = &lt;fun&gt;
+# let rng = Random.State.make [| 7 |];;
+val rng : Random.State.t = &lt;abstr&gt;
+# hex rng 32;;
+- : string = "b3cb141cb5676d17381550466b2523ed"
+# Trace.of_string "4bf92f3577b34da6a3ce929d0e0e4736";;
+- : Trace.id option = Some "4bf92f3577b34da6a3ce929d0e0e4736"
+# Trace.of_string "4BF92F35";;
+- : Trace.id option = None
+# let id : Trace.id = "4bf92f3577b34da6a3ce929d0e0e4736";;
+Error: This constant has type string but an expression was expected of type
+         Trace.id
+</code></pre>
+<p>Here <code>Trace</code> is the module from <code>ch35/obs/trace.ml</code>, typed into the toplevel together with its interface, which declares <code>type id = private string</code>, <code>fresh</code> and <code>of_string</code>. A string cannot pose as a trace id, but a trace id can be used wherever a string is needed with the coercion <code>(id :&gt; string)</code>.</p>
+<p>Passing the id along is a design decision of its own. A program could keep the current trace id in a global variable, and some logging libraries do exactly that. It is convenient, and it breaks as soon as one process works on several things at once, as the programs in Part V did, because the global can only hold one id at a time. In our program the id travels in an ordinary record, the context, which every function that logs receives as an argument. That costs a parameter here and there, and in return each function’s type says that it takes part in a trace.</p>
+<h2 id="timing-the-work-with-spans"><a class="header" href="#timing-the-work-with-spans">Timing the work with spans</a></h2>
+<p>A trace becomes much more useful when it records how long each part of the work took. A <em>span</em> is one named, timed piece of work. It has an id of its own, the id of the trace it belongs to and, if it was started inside another span, the id of that <em>parent</em>. The spans of a trace form a tree. In our program a batch of commands is one span, and each command in it is a child span.</p>
+<p>Durations should be measured with the monotonic clock from Chapter 22, because the wall clock can jump while a program runs. Our <code>Span.run</code> takes the clock as a function, <code>elapsed</code>, along with everything else it needs.</p>
+<p class="source-path">Source: <code>ch35/obs/span.ml</code></p>
+
+<pre><code class="language-ocaml">type t = { trace : Trace.id; id : string; parent : string option; name : string }
+
+let finish ~src ~elapsed span start outcome =
+  let ms = Float.round ((elapsed () -. start) *. 10000.) /. 10. in
+  let parent = match span.parent with Some p -&gt; [ ("parent", `String p) ] | None -&gt; [] in
+  let fields = [ ("name", `String span.name); ("outcome", `String outcome); ("ms", `Float ms) ] in
+  Logs.info ~src (fun m -&gt;
+      m ~tags:(Log.tags ~trace:span.trace ~span:span.id ~fields:(fields @ parent) ()) "span ended")
+
+let run ~src ~rng ~elapsed ~trace ?parent ~ok name f =
+  let span =
+    { trace; id = Trace.span_id rng; parent = Option.map (fun p -&gt; p.id) parent; name }
+  in
+  let start = elapsed () in
+  match f span with
+  | result -&gt;
+      finish ~src ~elapsed span start (if ok result then "ok" else "error");
+      result
+  | exception e -&gt;
+      finish ~src ~elapsed span start "exception";
+      raise e
+</code></pre>
+<p><code>run</code> gives the work its span, so that the work can attach the span’s id to its own log lines, and when the work ends it writes one line with the span’s name, its parent, how long it took and how it ended. The caller supplies <code>ok</code>, which decides whether a result counts as a success, because only the caller knows whether an <code>Error</code> from this piece of work is a failure. If the work raises an exception, <code>run</code> records the span as ended by an exception and raises it again, so that the exception reaches the edge as Chapter 18 recommended.</p>
+<p>Tracing systems store spans in a dedicated format. Our spans are log lines with a duration and a parent, which is a simpler version of the same information, and it is enough to rebuild the tree with <code>jq</code>. Our span module is temporary. It keeps the idea visible in a few lines, and a service of your own should record spans with a tracing library, so that they reach the same tools as every other service’s spans.</p>
+<h2 id="counting-with-metrics"><a class="header" href="#counting-with-metrics">Counting with metrics</a></h2>
+<p>A metric is a number with a name, kept up to date while the program runs. The two most common kinds are a <em>counter</em>, which only goes up, such as the number of commands applied, and a <em>histogram</em>, which sorts observations such as durations into ranges called <em>buckets</em>, so that one can later ask how many commands took less than 25 milliseconds. A third kind, a <em>gauge</em>, is a value that goes up and down, such as the number of open cards.</p>
+<p>A metric can have <em>labels</em>, such as <code>kind="claim"</code> and <code>outcome="refused"</code>. Each combination of label values is a separate <em>series</em> with its own number. The widely used text format from the Prometheus monitoring system writes one series per line, with a <code>HELP</code> and a <code>TYPE</code> line for each metric. In that format, each bucket of a histogram counts every observation up to its bound, so the counts grow from one bucket to the next.</p>
+<p>The <code>Metrics</code> module of our <code>obs</code> library keeps its series in a hash table that only the module can see, the kind of hidden mutable state that Chapter 17 discussed. Its interface is small.</p>
+<p class="source-path">Source: <code>ch35/obs/metrics.mli</code></p>
+
+<pre><code class="language-ocaml">(** Counters and histograms kept in this process, printed in the Prometheus text format. *)
+
+type counter
+type histogram
+
+val counter : string -&gt; help:string -&gt; (string * string) list -&gt; counter
+(** [counter name ~help labels] is the series of [name] with these labels, created at zero the
+    first time it is asked for. *)
+
+val incr : counter -&gt; unit
+
+val histogram : string -&gt; help:string -&gt; buckets:float list -&gt; histogram
+val observe : histogram -&gt; float -&gt; unit
+
+val render : unit -&gt; string
+(** Every series, sorted by name and labels. *)
+</code></pre>
+<p>Like the span module, this one is temporary. It shows what a counter and a histogram are, and a long-running service should use a metrics library that already writes the format correctly and serves it over HTTP.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>opentelemetry</strong> (0.92) is the OCaml library for OpenTelemetry, with spans, metrics and logs in its data model, and <strong>opentelemetry-client-ocurl</strong> sends them to a collector over HTTP.</li>
+<li><strong>trace</strong> (0.12) is a small interface for spans and counters that libraries can call without choosing a backend, and a program connects it to one at its edge, in the same way as Logs.</li>
+<li><strong>prometheus</strong> and <strong>prometheus-app</strong> (2.0) keep counters, gauges and histograms and serve them in the Prometheus text format.</li>
+<li><strong>A collector</strong>, such as the OpenTelemetry Collector, receives data from many programs and forwards it to whichever storage and dashboards a team uses.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch35/</code>. Its board rules and its file and Git stores are Chapter 19’s, the retry loop follows Chapter 34, and the new parts are the <code>obs</code> library and the way <code>bin/bb.ml</code> uses it. The program defines its source, a context record and two logging helpers that attach the trace and span to every line.</p>
+<p class="source-path">Source excerpt: <code>ch35/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">type ctx = { trace : Obs.Trace.id; rng : Random.State.t; now : int; git : bool }
+
+let info ctx span ?(fields = []) text =
+  Logs.info ~src (fun m -&gt; m ~tags:(Obs.Log.tags ~trace:ctx.trace ~span ~fields ()) "%s" text)
+
+let warn ctx span ?(fields = []) text =
+  Logs.warn ~src (fun m -&gt; m ~tags:(Obs.Log.tags ~trace:ctx.trace ~span ~fields ()) "%s" text)
+
+let commands kind outcome =
+  Obs.Metrics.counter "bb_commands_total" ~help:"Commands applied, by kind and outcome."
+    [ ("kind", kind); ("outcome", outcome) ]
+
+let attempts =
+  Obs.Metrics.counter "bb_attempts_total"
+    ~help:"Times we read, changed and tried to write the board." []
+
+let command_ms =
+  Obs.Metrics.histogram "bb_command_ms" ~help:"Time to apply one command, in milliseconds."
+    ~buckets:[ 1.; 5.; 25.; 100.; 500. ]
+</code></pre>
+<p>The retry loop counts each attempt and logs both the attempt and the reason for trying again. In our program a writer gives up after five attempts and waits between 5 and 25 milliseconds before each retry. Those numbers are our choice for this chapter, and as we are about to see, they are not good enough.</p>
+<p class="source-path">Source excerpt: <code>ch35/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">let max_attempts = 5
+
+(* Read, step and write, retrying when another writer moved the ref first (Chapter 34). *)
+let rec in_git ctx span attempt command =
+  Obs.Metrics.incr attempts;
+  info ctx span.Obs.Span.id ~fields:[ ("attempt", `Int attempt) ] "reading the board";
+  let ( let* ) = Result.bind in
+  let result =
+    let* found = from_git (Board_store.Git_store.read ()) in
+    let* commit, board = Option.to_result ~none:`No_board found in
+    let* board = from_board (Board.step ~now:ctx.now board command) in
+    from_git (Board_store.Git_store.write ~expected:(Some commit) board)
+  in
+  match result with
+  | Error (`Moved _) when attempt &lt; max_attempts -&gt;
+      warn ctx span.id ~fields:[ ("attempt", `Int attempt) ] "the board moved; retrying";
+      Unix.sleepf (0.005 +. Random.State.float ctx.rng 0.02);
+      in_git ctx span (attempt + 1) command
+  | Ok commit -&gt; Ok (Some commit)
+  | Error e -&gt; Error e
+</code></pre>
+<p><code>apply</code> runs one command inside a span, logs when it arrives and how it ended, and updates two metrics.</p>
+<p class="source-path">Source excerpt: <code>ch35/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">let apply ctx ?parent words =
+  let elapsed = Observe.elapsed in
+  let started = elapsed () in
+  let ok = Result.is_ok in
+  Obs.Span.run ~src ~rng:ctx.rng ~elapsed ~trace:ctx.trace ?parent ~ok "command" (fun span -&gt;
+      let text = String.concat " " words in
+      info ctx span.id ~fields:[ ("command", `String text) ] "command received";
+      let result =
+        Result.bind (parse words) (fun command -&gt;
+            let result = if ctx.git then in_git ctx span 1 command else in_file ctx command in
+            Obs.Metrics.incr (commands (kind command) (if ok result then "ok" else "refused"));
+            Result.map ignore result)
+      in
+      (match result with
+      | Ok () -&gt; info ctx span.id ~fields:[ ("command", `String text) ] "command applied"
+      | Error e -&gt;
+          let _, reason = explain e in
+          warn ctx span.id ~fields:[ ("command", `String text); ("reason", `String reason) ]
+            "command refused");
+      Obs.Metrics.observe command_ms ((elapsed () -. started) *. 1000.);
+      result)
+</code></pre>
+<p>The edge of the program, in <code>bin/observe.ml</code>, reads the clock, the seed and the trace id. A caller can hand its own trace id to <code>bb</code> in the environment variable <code>BB_TRACE</code>, which <code>observe.ml</code> checks with <code>Trace.of_string</code>. A missing id means <code>bb</code> starts a new trace, and a malformed one is logged as a warning and replaced. Log lines go to standard error, or to the file named by <code>BB_LOG</code>, and the flag <code>--metrics</code> prints every metric when the run ends.</p>
+<p>Now we can repeat the experiment from the start of the chapter. Eight agents each claim a different card at once, and all of them append their log lines to one file.</p>
+<pre><code>$ agents=(ana bo cy di ed fay gus hal)
+$ for i in 1 2 3 4 5 6 7 8; do BB_LOG=bb.log bb --git claim c$i ${agents[$i]} 600 &amp; done; wait
+$ wc -l &lt; bb.log
+      76
+$ jq -c 'select(.msg == "command refused") | {trace: .trace[0:8], command}' bb.log
+{"trace":"11f56129","command":"claim c7 gus 600"}
+{"trace":"e1d4e0ee","command":"claim c1 ana 600"}
+{"trace":"b8722006","command":"claim c3 cy 600"}
+</code></pre>
+<p>We can now name the three agents that gave up, and each of them has a trace id. Following the first one shows its whole story, from any number of interleaved lines.</p>
+<pre><code>$ jq -r 'select(.trace == "11f56129756bb0f957836ef6fb8d1834")
+         | [.ts, .level, .msg, (.attempt // "" | tostring)] | @tsv' bb.log
+1797715421.534  info     command received
+1797715421.534  info     reading the board           1
+1797715421.65   warning  the board moved; retrying   1
+1797715421.675  info     reading the board           2
+1797715421.771  warning  the board moved; retrying   2
+1797715421.787  info     reading the board           3
+1797715421.869  warning  the board moved; retrying   3
+1797715421.895  info     reading the board           4
+1797715421.962  warning  the board moved; retrying   4
+1797715421.969  info     reading the board           5
+1797715422.029  warning  command refused
+1797715422.029  info     span ended
+</code></pre>
+<p>The span lines give the duration of every agent’s command, and sorting them by duration shows the pattern behind the failures.</p>
+<pre><code>$ jq -r 'select(.msg == "span ended") | [.trace[0:8], .outcome, .ms] | @tsv' bb.log | sort -k3 -n
+a0837964  ok     113.9
+8ecf4850  ok     224.9
+2dab9b15  ok     328.4
+0bb44937  ok     421.5
+266c76d0  ok     486.4
+11f56129  error  495.8
+e1d4e0ee  error  520.2
+b8722006  error  523.8
+</code></pre>
+<p>The successful claims finished roughly 100 milliseconds apart, because each write to the ref has to wait for the one before it. On this Apple M4 laptop, one read, step and write takes about that long while eight processes compete for Git. Our losers used up all five attempts in about half a second, before their turn came. We repeated the experiment three times, and each time it gave 76 lines, 30 attempts and three agents who gave up. The fix belongs to Chapter 34’s retry policy, which should keep trying for longer, with a backoff that grows. Without the logs we could only have guessed at it.</p>
+<p>Metrics summarise a whole run instead of telling one story. To see them, one agent ran a batch of six commands with <code>--metrics</code>.</p>
+<pre><code>$ BB_LOG=/dev/null bb --git --metrics batch work
+bb: 1 command was refused
+# HELP bb_attempts_total Times we read, changed and tried to write the board.
+# TYPE bb_attempts_total counter
+bb_attempts_total 6
+# HELP bb_command_ms Time to apply one command, in milliseconds.
+# TYPE bb_command_ms histogram
+bb_command_ms_bucket{le="1"} 0
+bb_command_ms_bucket{le="5"} 0
+bb_command_ms_bucket{le="25"} 1
+bb_command_ms_bucket{le="100"} 6
+bb_command_ms_bucket{le="500"} 6
+bb_command_ms_bucket{le="+Inf"} 6
+bb_command_ms_sum 321.78
+bb_command_ms_count 6
+# HELP bb_commands_total Commands applied, by kind and outcome.
+# TYPE bb_commands_total counter
+bb_commands_total{kind="claim",outcome="ok"} 3
+bb_commands_total{kind="claim",outcome="refused"} 1
+bb_commands_total{kind="finish",outcome="ok"} 1
+bb_commands_total{kind="release",outcome="ok"} 1
+</code></pre>
+<p>One command finished in under 25 milliseconds. That was the refused claim, which never reached the write, and the other five each took between 25 and 100 milliseconds.</p>
+<p>The test in <code>ch35/test/logs.t</code> fixes the time with <code>BB_NOW</code> and the seed with <code>BB_SEED</code>, as Chapter 22 did, so that the trace ids and timestamps are the same on every run. Durations come from the monotonic clock and differ from run to run, so the test replaces them with <code>N</code> before comparing. It checks that a given trace id appears on every line, that a malformed one is replaced, that the commands of a batch are children of the batch’s span, and which counters a batch produces.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Labels make metrics easy to slice, and it is tempting to add a label for whatever question comes up most often. Suppose we wanted to know how many times each card had been claimed, and labelled the claim counter with the card’s id. Each card then gets a series of its own. We measured what that costs with the <code>obs</code> library, counting one claim for each of a growing number of cards and printing the metrics once, with the median of three runs on the same laptop.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Cards</th><th>Label</th><th>Series</th><th>Text printed</th><th>Memory held</th><th>Time to print</th></tr>
+</thead>
+<tbody>
+<tr><td>100,000</td><td><code>kind</code> only</td><td>1</td><td>99 bytes</td><td>under 0.1 MB</td><td>under 1 ms</td></tr>
+<tr><td>1,000</td><td><code>kind</code> and <code>card</code></td><td>1,000</td><td>44 KB</td><td>0.2 MB</td><td>1 ms</td></tr>
+<tr><td>100,000</td><td><code>kind</code> and <code>card</code></td><td>100,000</td><td>4.6 MB</td><td>18.9 MB</td><td>117 ms</td></tr>
+</tbody>
+</table>
+</div>
+<p>The counts are the same in both versions of the program. Only the label changed, and with it the number of series, which now grows with every new card. The cost in our process is the smaller half of the problem. A monitoring system stores every series separately and reads all of them every few seconds, so a label whose values grow without limit, such as a card id, a user id or a trace id, makes every part of it slower and larger. This is usually called a <em>cardinality</em> problem.</p>
+<p>The general rule is to keep metric labels to small, fixed sets of values, such as the kind of command and its outcome, and to put anything that identifies one particular thing into logs and traces, which are built to hold that detail.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>Once the work crosses a process boundary, the trace id has to cross with it. Our program reads it from an environment variable, which is how a parent process can pass it to a child. Over HTTP, the W3C Trace Context recommendation defines a header called <code>traceparent</code>, whose value looks like <code>00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01</code>. It holds a version, the trace id, the id of the caller’s span and some flags. A server such as Chapter 29’s would read that header at its edge, check it as carefully as any other input from outside, and pass the trace id in as an argument, so that its spans become children of the caller’s span.</p>
+<p>Records from different machines also carry different clocks. Each machine measures its own durations reliably with its monotonic clock, but start times written by two machines may disagree by a few milliseconds or more, as Chapter 22 explained. Tools that draw traces therefore lean on the parent links between spans more than on the timestamps.</p>
+<p>Volume grows with the number of callers. A busy service may handle thousands of requests a second, and keeping every span of every request is expensive. Most tracing systems keep only a <em>sample</em> of traces, chosen when the trace starts, and keep every trace that ends in an error. Metrics are unaffected by this, which is one more reason to have them.</p>
+<p>A short-lived program such as <code>bb</code> keeps its metrics in memory, so they vanish when it exits, and in our program <code>--metrics</code> prints them at the end. A long-running service usually lets a monitoring system read its metrics over HTTP every few seconds, or sends them to a <em>collector</em>. OpenTelemetry, a project of the Cloud Native Computing Foundation, defines a common data model for traces, metrics and logs and a protocol called OTLP for sending them to a collector, and it has libraries for many languages. Our JSON lines and the Prometheus text format are simpler relatives of the same ideas, and a program written this way can move to OpenTelemetry without changing where its trace ids come from.</p>
+<p>Part VI ends here. We started with a function and have wrapped it in the layers a service needs, from generated code and authentication to durable state, retries, workflows and records of what happened. Part VII turns to the work of putting such programs onto real machines.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Write logs as structured lines with a fixed message and named fields. Create a trace id where work enters the system, pass it along as an argument and across every boundary, and record timed spans with a monotonic clock. Keep metrics for counts and durations, with labels drawn from small fixed sets, and leave the details of individual cases to logs and traces.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>The library uses no logging library. <code>lib/dune</code> lists only <code>unix</code> and <code>yojson</code>.</li>
+<li>Its record of what happened is the board’s Git history. <code>Store.commit</code> in <code>lib/git/store.ml</code> writes an <code>event.json</code> file beside <code>state.json</code> in every commit, and <code>mutate</code> in <code>lib/client/client.ml</code> fills it with the <code>format</code>, the <code>operation_id</code>, the <code>expected_board</code> commit, the time as <code>observed_at</code> and the original <code>request</code>.</li>
+<li>The operation id plays the part of a trace id across retries. When a write cannot be confirmed, the error tells the user to “retry with –operation” and the same id, and a receipt stored under that id lets the board recognise the retry.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>runtime/trace.ml</code> sends one span for each operation, as OTLP JSON over HTTP, to the endpoint named by the environment variable <code>UF_OTLP_URL</code>, such as an OpenTelemetry collector. Without the variable it sends nothing. <code>Trace.span</code> wraps the call in <code>runtime/invoke.ml</code> and the worker’s call in <code>runtime/jobs.ml</code>.</li>
+<li>The span records the operation’s name with a <code>uf.</code> prefix, its execution mode as the attribute <code>uf.execution</code>, and a status of 1 for success or 2 for failure. Sending is given one second with <code>Lwt_unix.with_timeout 1.</code>, and any failure to send is ignored, so tracing can never break a call.</li>
+<li>Each span gets a fresh random <code>traceId</code> read from <code>/dev/urandom</code>, so a span is not yet linked to the trace of whoever called it. Reading a <code>traceparent</code> header would connect the two.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Give <code>Git_store</code> its own source, <code>bb.store</code>, and log each commit it reads at the debug level. Add an environment variable that turns on debug messages for that source only.</li>
+<li>Write a <code>jq</code> command that prints, for each trace in <code>bb.log</code>, the number of attempts it made and whether it succeeded.</li>
+<li>Let <code>bb</code> accept a whole <code>traceparent</code> value in a variable <code>BB_TRACEPARENT</code>, check its four parts, and make the caller’s span the parent of <code>bb</code>’s first span.</li>
+<li>Add a gauge, <code>bb_open_cards</code>, that <code>bb</code> sets after each command. What does a gauge mean for a program that exits after one command, and how would that change in a long-running service?</li>
+<li>Change the retry loop so that agents keep trying for up to five seconds, with a delay that doubles after each refusal, and run the eight agents again. Use the logs to check that all eight succeed. Then give each agent its own working directory with its own <code>BB_LOG</code> file, as each container would have its own disk, and delete one of the directories when its agent finishes, as replacing a container does. Try to explain afterwards what that agent did. Logs and metrics have to leave the machine that writes them before the machine goes away, and Chapter 39 meets this problem every time a container is replaced.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch34-git-ref-coordination.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch36-building-and-packaging.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch34-git-ref-coordination.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch36-building-and-packaging.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

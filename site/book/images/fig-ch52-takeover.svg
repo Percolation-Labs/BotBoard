@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-size="14" fill="#2a2520">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a2520"/></marker><marker id="arrow-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a4a1f"/></marker></defs>
+<text x="20" y="74" font-size="13" text-anchor="start" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">worker A</text>
+<text x="20" y="154" font-size="13" text-anchor="start" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">worker B</text>
+<text x="20" y="234" font-size="13" text-anchor="start" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">database</text>
+<line x1="120" y1="70" x2="720" y2="70" stroke="#d9ccb6" stroke-width="1.4"/>
+<line x1="120" y1="150" x2="720" y2="150" stroke="#d9ccb6" stroke-width="1.4"/>
+<line x1="120" y1="230" x2="720" y2="230" stroke="#d9ccb6" stroke-width="1.4"/>
+<text x="120.0" y="268" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">0 s</text>
+<text x="270.0" y="268" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">1 s</text>
+<text x="420.0" y="268" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">2 s</text>
+<text x="570.0" y="268" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">3 s</text>
+<text x="720.0" y="268" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">4 s</text>
+<rect x="120.0" y="54" width="40.5" height="32" rx="8" fill="#efe4d2" stroke="#c4862b" stroke-width="1.4"/>
+<text x="140.25" y="74" font-size="10.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">claim</text>
+<rect x="160.5" y="54" width="45.0" height="32" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="183.0" y="74" font-size="10.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">steps</text>
+<rect x="205.5" y="54" width="409.5" height="32" rx="8" fill="none" stroke="#d9ccb6" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="405.0" y="74" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">paused</text>
+<rect x="615.0" y="54" width="45.0" height="32" rx="8" fill="#efe4d2" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="637.5" y="74" font-size="10.5" text-anchor="middle" fill="#9a4a1f" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">finish</text>
+<rect x="120.0" y="214" width="300.0" height="32" rx="8" fill="#efe4d2" stroke="#c4862b" stroke-width="1.4"/>
+<text x="270.0" y="234" font-size="11.5" text-anchor="middle" fill="#7a4f10" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">lease of attempt 1</text>
+<rect x="495.0" y="214" width="225.0" height="32" rx="8" fill="#efe4d2" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="607.5" y="234" font-size="11.5" text-anchor="middle" fill="#2f6b5e" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">lease of attempt 2</text>
+<rect x="495.0" y="134" width="40.5" height="32" rx="8" fill="#efe4d2" stroke="#c4862b" stroke-width="1.4"/>
+<text x="515.25" y="154" font-size="10.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">claim</text>
+<rect x="535.5" y="134" width="49.5" height="32" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="560.25" y="154" font-size="10.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">replay</text>
+<rect x="585.0" y="134" width="45.0" height="32" rx="8" fill="#efe4d2" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="607.5" y="154" font-size="10.5" text-anchor="middle" fill="#2f6b5e" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">finish</text>
+<line x1="607.5" y1="166" x2="607.5" y2="212" stroke="#2f6b5e" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="601.5" y="196" font-size="11" text-anchor="end" fill="#2f6b5e" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">attempt 2 matches: succeeded</text>
+<path d="M637.5,86 C637.5,110 705.0,110 705.0,212" fill="none" stroke="#9a4a1f" stroke-width="1.4" marker-end="url(#arrow-rust)" stroke-dasharray="4 3"/>
+<text x="712.5" y="140" font-size="11" text-anchor="start" fill="#9a4a1f" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">attempt 1</text>
+<text x="712.5" y="154" font-size="11" text-anchor="start" fill="#9a4a1f" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">refused</text>
+</svg>

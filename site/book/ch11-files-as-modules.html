@@ -1,0 +1,608 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>How files become modules - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-11-how-files-become-modules"><a class="header" href="#chapter-11-how-files-become-modules"><span class="chapter-number">Chapter 11</span> How files become modules</a></h1>
+<p class="companion-path">Companion programs: <code>ch11/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>At the end of Chapter 10 the whole board lived in one file, <code>lib/board.ml</code>. It held the lease record, the card and its statuses, the commands, the errors and the <code>step</code> function that decides what each command does. Seventy lines is still a comfortable size, but the file was about to grow in several directions at once, and the exercises at the end of that chapter showed how quickly a history of commands would crowd in beside everything else.</p>
+<p>Suppose two people want to work on the program at the same time, one on the lease rules and one on the commands. With a single file they would be editing the same text, and each would have to read the other’s changes to know whether anything had moved under them. It would be much easier if the lease rules lived in one place, the commands in another, and each place had a name that the rest of the program used to reach it.</p>
+<p>Recall the modules we used in Chapters 1 and 5: a module groups related definitions under a name. OCaml already gives every file such a name. Each <code>.ml</code> file is a <em>module</em>, and the code in other files reaches its contents through the module’s name. This chapter looks at what a module is, how to refer to the things inside one, how <code>open</code> and <code>include</code> change what is in scope, and how dune turns a directory of files into a library of modules. Then we split <code>board.ml</code> into four files and see what the split does and does not protect.</p>
+<h2 id="a-file-is-a-module"><a class="header" href="#a-file-is-a-module">A file is a module</a></h2>
+<p>A module is a named collection of definitions, such as types, values and functions. The simplest way to see one is to write it in the toplevel with <code>module ... = struct ... end</code>, which wraps a group of definitions and gives them a name.</p>
+<pre><code class="language-ocaml"># module Lease = struct
+    type t = { seconds : int; expires_at : int }
+    let start ~now ~seconds = { seconds; expires_at = now + seconds }
+    let expired ~now lease = now &gt;= lease.expires_at
+  end;;
+module Lease :
+  sig
+    type t = { seconds : int; expires_at : int; }
+    val start : now:int -&gt; seconds:int -&gt; t
+    val expired : now:int -&gt; t -&gt; bool
+  end
+</code></pre>
+<p>The toplevel answers with the module’s <em>signature</em>, which lists the types it defines and the type of each value. Chapter 12 writes signatures by hand. For now, notice that the main type of the module is called <code>t</code>. That is a common convention in OCaml, because from outside the module the type is written <code>Lease.t</code>, and the module name already says what it is.</p>
+<p>To use something inside a module, you write the module’s name, a dot, and the name of the thing. This is called a <em>dotted path</em>, or a qualified name.</p>
+<pre><code class="language-ocaml"># let l = Lease.start ~now:100 ~seconds:60;;
+val l : Lease.t = {Lease.seconds = 60; expires_at = 160}
+# Lease.expired ~now:200 l;;
+- : bool = true
+# l.Lease.expires_at;;
+- : int = 160
+# expired ~now:200 l;;
+Error: Unbound value expired
+Hint:   Did you mean pred?
+</code></pre>
+<p>The last line fails because <code>expired</code> is only defined inside <code>Lease</code>. Outside the module, it has to be reached through the module’s name.</p>
+<p>A file does the same job as <code>struct ... end</code>. If a file called <code>lease.ml</code> contains the three definitions above, without the <code>module</code> line around them, the rest of the program sees a module called <code>Lease</code> with exactly that signature. The module’s name is the file’s name without the <code>.ml</code>, with its first letter in capitals. So <code>lease.ml</code> defines <code>Lease</code>, and a file called <code>board_codec.ml</code> defines <code>Board_codec</code>. Every program we have written so far has been a module of this kind, even though we never had to say so.</p>
+<h2 id="using-names-from-another-module"><a class="header" href="#using-names-from-another-module">Using names from another module</a></h2>
+<p>Writing <code>Lease.</code> in front of every name is clear, but it becomes heavy in a function that uses a module a great deal. OCaml has three ways to bring a module’s names into scope, and they differ in how far the effect reaches.</p>
+<p>A <em>local open</em> applies to a single expression. You write the module’s name, a dot, and the expression in brackets. Inside the brackets, the names of <code>Lease</code> can be used without the prefix. The second form, <code>let open ... in</code>, does the same for everything up to the end of the expression that follows it.</p>
+<pre><code class="language-ocaml"># Lease.(expired ~now:200 (start ~now:100 ~seconds:60));;
+- : bool = true
+# let check now = let open Lease in expired ~now (start ~now:100 ~seconds:60);;
+val check : int -&gt; bool = &lt;fun&gt;
+</code></pre>
+<p>The third form, <code>open Lease</code> on a line of its own, brings the names into scope for the rest of the file. It is the most convenient of the three, and also the one that can cause the most confusion, because of what happens when two opened modules use the same name.</p>
+<h2 id="when-open-hides-a-name"><a class="header" href="#when-open-hides-a-name">When open hides a name</a></h2>
+<p>Suppose another module in the same program measures how long things take, and it also has a function called <code>start</code>. If a file opens both modules, the one opened last wins.</p>
+<pre><code class="language-ocaml"># module Timer = struct
+    let start () = Sys.time ()
+  end;;
+module Timer : sig val start : unit -&gt; float end
+# open Lease;;
+# open Timer;;
+# start ~now:100 ~seconds:60;;
+Error: The function applied to this argument has type unit -&gt; float
+This argument cannot be applied with label ~now
+</code></pre>
+<p><code>Timer.start</code> has <em>shadowed</em> <code>Lease.start</code>, so the name <code>start</code> now means the timer’s function. The error message says what went wrong, but it describes the symptom, a label that does not fit, and the reader has to work out that the wrong <code>start</code> was chosen. In a long file with several <code>open</code> lines at the top, that can take a while.</p>
+<p>A sensible rule is to open a whole module at the top of a file only when the file uses it constantly and the module was written to be opened, and to prefer the local forms everywhere else. In the programs in this book, the executables open <code>Board</code>, the library we are about to build, because every line of them uses it. Everything else is reached by its dotted name or through a local open.</p>
+<h2 id="extending-a-module-with-include"><a class="header" href="#extending-a-module-with-include">Extending a module with include</a></h2>
+<p><code>include</code> copies every definition from one module into another. The usual reason to do this is to build a new module that has everything an existing one has, plus a few additions. For example, the standard library’s <code>List</code> has no function that counts the elements satisfying a condition. We can make our own <code>List</code> that has everything the standard one has, and <code>count</code> as well.</p>
+<pre><code class="language-ocaml"># module List = struct
+    include List
+    let count p xs = fold_left (fun n x -&gt; if p x then n + 1 else n) 0 xs
+  end;;
+module List :
+  sig
+    type 'a t = 'a list = [] | (::) of 'a * 'a list
+    val length : 'a list -&gt; int
+    ...
+    val count : ('a -&gt; bool) -&gt; 'a list -&gt; int
+  end
+# List.count (fun x -&gt; x &gt; 2) [1; 2; 3; 4];;
+- : int = 2
+# List.length [1; 2];;
+- : int = 2
+</code></pre>
+<p>The toplevel printed the whole of the standard <code>List</code>’s signature, which we have cut down to its first and last lines. Inside the new module, <code>fold_left</code> needs no prefix, because <code>include List</code> has already copied it in. After the definition, the name <code>List</code> refers to our module, so <code>List.length</code> still works and <code>List.count</code> works as well. The standard module has not changed, and it can still be reached by its full name, <code>Stdlib.List</code>.</p>
+<pre><code class="language-ocaml"># module L = Stdlib.List;;
+module L = Stdlib.List
+# L.count;;
+Error: Unbound value L.count
+Hint:   Did you mean L.cons?
+</code></pre>
+<p>The first line of that example is a <em>module alias</em>. It gives an existing module a second, usually shorter, name, and it does not copy anything.</p>
+<h2 id="modules-inside-modules"><a class="header" href="#modules-inside-modules">Modules inside modules</a></h2>
+<p>A module can contain other modules, and a dotted path can go through several of them.</p>
+<pre><code class="language-ocaml"># module Board = struct
+    module Lease = struct
+      type t = { seconds : int; expires_at : int }
+    end
+    module Card = struct
+      type t = { id : string; lease : Lease.t option }
+    end
+  end;;
+module Board :
+  sig
+    module Lease : sig type t = { seconds : int; expires_at : int; } end
+    module Card : sig type t = { id : string; lease : Lease.t option; } end
+  end
+# let c = { Board.Card.id = "c1"; lease = None };;
+val c : Board.Card.t = {Board.Card.id = "c1"; lease = None}
+</code></pre>
+<p>Inside <code>Board</code>, the card can refer to <code>Lease.t</code> by its short name, because both modules are defined inside the same outer module. From outside, the full path is <code>Board.Card.t</code>. This nesting is exactly what dune builds for us when a library has several files, as the next section shows.</p>
+<h2 id="how-dune-turns-a-directory-into-a-library"><a class="header" href="#how-dune-turns-a-directory-into-a-library">How dune turns a directory into a library</a></h2>
+<p>In Chapter 5 the <code>lib/</code> directory held one file, and dune built it into a library called <code>board</code>. When a library’s directory holds several files, dune makes each file a module and wraps them all inside one module named after the library. For our board, that means four files in <code>lib/</code> become <code>Board.Lease</code>, <code>Board.Card</code>, <code>Board.Command</code> and <code>Board.Step</code>.</p>
+<p>The project for this chapter is in <code>ch11/</code>. Its <code>lib/dune</code> is the same as Chapter 10’s, and the directory now holds four files.</p>
+<pre><code class="language-text">ch11/
+├── dune-project
+├── board.json
+├── lib/
+│   ├── dune
+│   ├── lease.ml
+│   ├── card.ml
+│   ├── command.ml
+│   └── step.ml
+├── bin/
+│   ├── dune
+│   ├── bb.ml
+│   ├── board_codec.ml
+│   └── grab.ml
+└── test/
+    ├── dune
+    └── replay.ml
+</code></pre>
+<p>Dune does the wrapping by writing a small module of its own, which you can find in <code>_build/default/lib/board.ml-gen</code> after a build.</p>
+<pre><code class="language-ocaml">(* generated by dune *)
+
+(** @canonical Board.Card *)
+module Card = Board__Card
+
+(** @canonical Board.Command *)
+module Command = Board__Command
+
+(** @canonical Board.Lease *)
+module Lease = Board__Lease
+
+(** @canonical Board.Step *)
+module Step = Board__Step
+</code></pre>
+<p>Each file is compiled under a longer name, such as <code>Board__Card</code>, so that two libraries can both have a module called <code>Card</code> without clashing. The generated <code>Board</code> module then gives each of them its short name with a module alias. You will see the long names in <code>_build</code>, and occasionally in error messages, and they always mean the module you would write as <code>Board.Card</code>.</p>
+<p>Inside the library, the files refer to each other by their short names, so <code>card.ml</code> writes <code>Lease.t</code>. Outside it, in <code>bin/</code> and <code>test/</code>, the modules have to be reached through <code>Board</code>. If we forget, the compiler cannot find them.</p>
+<pre><code class="language-text">$ dune build
+File "bin/bb.ml", line 7, characters 29-36:
+Error: Unbound module Command
+</code></pre>
+<p>That build was of a copy of <code>bb.ml</code> with its first line, <code>open Board</code>, removed. Putting the line back makes <code>Command</code> refer to <code>Board.Command</code> again.</p>
+<p>Because module names come from file names, a file name has to be something that can become a module name. A name with a hyphen in it cannot.</p>
+<pre><code class="language-text">$ dune build
+Error: board__Card-store corresponds to an invalid module name
+-&gt; required by _build/default/lib/board.ml-gen
+-&gt; required by alias lib/all
+-&gt; required by alias default
+</code></pre>
+<p>That is why the files in this book use underscores, as in <code>board_codec.ml</code>.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter does what Chapter 10’s did, with the library split into four modules. Each file holds one part of the board, and the order of the files no longer matters to us, because dune works out from the code that <code>Card</code> uses <code>Lease</code> and that <code>Step</code> uses both.</p>
+<p><code>lease.ml</code> holds the lease record and the small decisions about it. The functions that read or change a lease now live beside its type, where Chapter 10 had them spread through <code>step</code>.</p>
+<p class="source-path">Source: <code>ch11/lib/lease.ml</code></p>
+
+<pre><code class="language-ocaml">type t = { seconds : int; expires_at : int }
+
+let start ~now ~seconds = { seconds; expires_at = now + seconds }
+let expired ~now lease = now &gt;= lease.expires_at
+let renew ~now lease = { lease with expires_at = now + lease.seconds }
+let remaining ~now lease = lease.expires_at - now
+</code></pre>
+<p><code>card.ml</code> holds the statuses and the card, with the two functions that find a card on the board and put a changed card back. <code>command.ml</code> holds only a type.</p>
+<p class="source-path">Source: <code>ch11/lib/card.ml</code></p>
+
+<pre><code class="language-ocaml">type status =
+  | Open
+  | Doing of { agent : string; lease : Lease.t }
+  | Done
+  | Blocked of { reason : string }
+
+type t = { id : string; title : string; status : status }
+
+let find id cards =
+  match List.find_opt (fun c -&gt; c.id = id) cards with
+  | Some card -&gt; Ok card
+  | None -&gt; Error (`No_such_card id)
+
+let replace card cards = List.map (fun c -&gt; if c.id = card.id then card else c) cards
+</code></pre>
+<p class="source-path">Source: <code>ch11/lib/command.ml</code></p>
+
+<pre><code class="language-ocaml">type t =
+  | Claim of { card : string; agent : string; seconds : int }
+  | Renew of { card : string; agent : string }
+  | Release of { card : string; agent : string }
+  | Finish of { card : string; agent : string }
+</code></pre>
+<p><code>step.ml</code> holds the errors and the decisions. We have also added one rule to our board while moving the code. A claim must ask for a lease of between one second and one hour, which we check with a guard before looking at the card’s status. The limit is our own choice, and its purpose is to stop an agent from holding a card for so long that nobody else could ever reclaim it. Chapter 10’s <code>step</code> is now called <code>Step.apply</code>, because <code>Step.step</code> would say the same word twice.</p>
+<p class="source-path">Source: <code>ch11/lib/step.ml</code></p>
+
+<pre><code class="language-ocaml">type error =
+  [ `No_such_card of string
+  | `Not_open of string
+  | `Held_by of string * int
+  | `Not_holder of string
+  | `Bad_lease of int ]
+
+let ( let* ) = Result.bind
+
+let longest_lease = 3600
+
+let claim ~now ~agent ~seconds (card : Card.t) =
+  let doing = Card.Doing { agent; lease = Lease.start ~now ~seconds } in
+  match card.status with
+  | _ when seconds &lt; 1 || seconds &gt; longest_lease -&gt; Error (`Bad_lease seconds)
+  | Open -&gt; Ok { card with status = doing }
+  | Doing { lease; _ } when Lease.expired ~now lease -&gt; Ok { card with status = doing }
+  | Doing { agent = holder; lease } -&gt; Error (`Held_by (holder, lease.expires_at))
+  | Done | Blocked _ -&gt; Error (`Not_open card.id)
+
+let held_by agent (card : Card.t) =
+  match card.status with
+  | Doing { agent = holder; lease } when holder = agent -&gt; Ok lease
+  | _ -&gt; Error (`Not_holder card.id)
+
+let apply ~now cards (command : Command.t) : (Card.t list, error) result =
+  let update id change =
+    let* card = Card.find id cards in
+    let* card = change card in
+    Ok (Card.replace card cards)
+  in
+  match command with
+  | Claim { card; agent; seconds } -&gt; update card (claim ~now ~agent ~seconds)
+  | Renew { card; agent } -&gt;
+      update card (fun c -&gt;
+          let* lease = held_by agent c in
+          Ok { c with status = Doing { agent; lease = Lease.renew ~now lease } })
+  | Release { card; agent } -&gt;
+      update card (fun c -&gt;
+          let* _ = held_by agent c in
+          Ok { c with status = Open })
+  | Finish { card; agent } -&gt;
+      update card (fun c -&gt;
+          let* _ = held_by agent c in
+          Ok { c with status = Done })
+
+let replay cards events =
+  List.fold_left
+    (fun result (now, command) -&gt; Result.bind result (fun cs -&gt; apply ~now cs command))
+    (Ok cards) events
+</code></pre>
+<p>The executable opens <code>Board</code> at the top, because it uses the library on nearly every line, and then refers to each module by its short name.</p>
+<p class="source-path">Source: <code>ch11/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">open Board
+
+let usage () =
+  prerr_endline "usage: bb show | bb claim CARD AGENT SECONDS | bb (renew|release|finish) CARD AGENT";
+  exit 2
+
+let command : string list -&gt; Command.t = function
+  | [ "claim"; card; agent; seconds ] -&gt; Claim { card; agent; seconds = int_of_string seconds }
+  | [ "renew"; card; agent ] -&gt; Renew { card; agent }
+  | [ "release"; card; agent ] -&gt; Release { card; agent }
+  | [ "finish"; card; agent ] -&gt; Finish { card; agent }
+  | _ -&gt; usage ()
+
+let explain : Step.error -&gt; string = function
+  | `No_such_card id -&gt; "no card with id " ^ id
+  | `Not_open id -&gt; "card " ^ id ^ " is not open"
+  | `Held_by (agent, until) -&gt; Printf.sprintf "%s holds this card until %d" agent until
+  | `Not_holder id -&gt; "you do not hold card " ^ id
+  | `Bad_lease seconds -&gt; Printf.sprintf "a lease must last 1 to %d seconds, not %d" Step.longest_lease seconds
+
+let show ~now (card : Card.t) =
+  let state =
+    match card.status with
+    | Open -&gt; "open"
+    | Done -&gt; "done"
+    | Blocked { reason } -&gt; "blocked (" ^ reason ^ ")"
+    | Doing { agent; lease } when Lease.expired ~now lease -&gt; "doing (" ^ agent ^ ", lease expired)"
+    | Doing { agent; lease } -&gt; Printf.sprintf "doing (%s, %ds left)" agent (Lease.remaining ~now lease)
+  in
+  Printf.printf "%-3s %-11s %s\n" card.id card.title state
+
+let () =
+  let now = int_of_float (Unix.time ()) in
+  let cards = Board_codec.of_json (Yojson.Safe.from_file "board.json") in
+  match List.tl (Array.to_list Sys.argv) with
+  | [ "show" ] -&gt; List.iter (show ~now) cards
+  | args -&gt; (
+      match Step.apply ~now cards (command args) with
+      | Ok cards -&gt; Yojson.Safe.to_file "board.json" (Board_codec.to_json cards)
+      | Error e -&gt;
+          prerr_endline ("bb: " ^ explain e);
+          exit 3)
+</code></pre>
+<p>It behaves as before, and it refuses a lease that is too long.</p>
+<pre><code class="language-text">$ bb show
+c1  split-core  open
+c2  split-cli   open
+c3  docs        done
+c4  jobs-table  blocked (waiting for Postgres)
+$ bb claim c1 ana 60
+$ bb show
+c1  split-core  doing (ana, 60s left)
+...
+$ bb claim c1 bo 86400
+bb: a lease must last 1 to 3600 seconds, not 86400
+</code></pre>
+<p>The test from Chapter 10 now builds its commands as <code>Command.Claim</code> and replays them with <code>Step.replay</code>. It has one new row for the lease limit, and all nine cases pass.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Splitting the code into modules has made it easier to find things, but it has not hidden anything. Every type and every function in every module can be used by any code that can see the library. The rules in <code>Step</code> are only rules for code that chooses to go through <code>Step</code>.</p>
+<p>To see what that means, the <code>bin/</code> directory of this chapter has a second, short program called <code>grab</code>. It reads the board, builds a lease of its own, gives the card to whichever agent it is told to, and writes the board back. The <code>bin/dune</code> file now uses the <code>executables</code> stanza, which builds several programs from one directory.</p>
+<p class="source-path">Source: <code>ch11/bin/grab.ml</code></p>
+
+<pre><code class="language-ocaml">open Board
+
+let year = 365 * 24 * 3600
+
+let () =
+  let id = Sys.argv.(1) and agent = Sys.argv.(2) in
+  let now = int_of_float (Unix.time ()) in
+  let cards = Board_codec.of_json (Yojson.Safe.from_file "board.json") in
+  let lease = { Lease.seconds = year; expires_at = now + year } in
+  let grab (c : Card.t) = if c.id = id then { c with status = Doing { agent; lease } } else c in
+  Yojson.Safe.to_file "board.json" (Board_codec.to_json (List.map grab cards))
+</code></pre>
+<p>It compiles without a warning, and it works.</p>
+<pre><code class="language-text">$ bb claim c1 ana 60
+$ bb claim c1 bo 86400
+bb: a lease must last 1 to 3600 seconds, not 86400
+$ grab c1 bo
+$ bb show
+c1  split-core  doing (bo, 31536000s left)
+c2  split-cli   open
+c3  docs        done
+c4  jobs-table  blocked (waiting for Postgres)
+$ bb finish c1 ana
+bb: you do not hold card c1
+</code></pre>
+<p><code>ana</code> held the card with a live lease, <code>bo</code> was refused a day-long lease, and then <code>grab</code> gave <code>bo</code> the card for a year. Both of the rules that <code>Step</code> enforces, that a live lease cannot be taken over and that a lease lasts at most an hour, were skipped, because <code>grab</code> built the record itself and never asked <code>Step</code>.</p>
+<p>Nothing in the language stopped this, because the types <code>Lease.t</code> and <code>Card.t</code> are fully visible, and anyone who can see a record type can build a value of it. <code>grab</code> is a small program written to make the point, but the same thing happens by accident in a larger one, when someone in a hurry writes <code>{ card with status = Done }</code> in the wrong place. Chapter 12 gives each module a signature that decides which parts of it the rest of the program may use.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>A module boundary inside a program is a convenience for the people reading and writing the code. As we have seen, it does not stop other code from reaching past it. A boundary between two programs on different machines works the other way around. A caller on another machine can only do what the server chooses to offer, such as the operations of an HTTP interface. It cannot build a lease record in the server’s memory, however the server’s own code is organised.</p>
+<p>That difference is worth keeping in mind as the program grows. The operations a server offers are a promise to every caller it has, and they tend to be planned with care. The modules inside the server are often divided more casually, because the compiler will report any caller that a change breaks. Part VI and Part IX of the book connect the two, by generating the remote operations from a module’s signature, so that the boundary the compiler checks and the boundary the network enforces are the same one.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Each file is a module named after it, and a library is a module that contains its files. Reach other modules by their dotted names, keep <code>open</code> for modules that are used everywhere in a file, and remember that splitting code into modules organises it without hiding any of it.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>lib/dune</code> starts with <code>(include_subdirs unqualified)</code>. This tells dune to treat the files in <code>lib/protocol/</code>, <code>lib/client/</code>, <code>lib/git/</code> and <code>lib/workspace/</code> as modules of the one library <code>botboard</code>, with short names such as <code>Lease</code> and <code>Transition</code> that do not mention the subdirectory.</li>
+<li>The library has its own main module, <code>lib/botboard.ml</code>. When a library contains a module with the library’s own name, dune uses that module as the library’s interface, in place of the one it would otherwise generate. <code>botboard.ml</code> lists eleven modules with aliases such as <code>module Client = Client</code> and <code>module Fault = Fault</code>, out of the twenty-three in the library. The executable reaches them as <code>Botboard.Process</code> and <code>Botboard.Fault</code>, and modules that are not listed, such as <code>Transition</code> and <code>Lease</code>, are not part of what the library offers.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>runtime/dune</code> puts several kinds of module in one directory and says which belongs where with the <code>modules</code> field. A library of syntax extensions has <code>(modules ppx_uf ppx_types ppx_workflow)</code>, and the executable takes every other file with <code>(modules (:standard \ ppx_uf ppx_types ppx_workflow))</code>.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Move the <code>show</code> function from <code>bin/bb.ml</code> into a module of its own, <code>bin/view.ml</code>, and call it as <code>View.show</code>. Does <code>view.ml</code> need <code>open Board</code>?</li>
+<li>Rewrite <code>Lease.expired</code> and <code>Lease.renew</code> in <code>bb.ml</code>’s <code>show</code> function using a single local open, <code>Lease.( ... )</code>. Which version is easier to read?</li>
+<li>Write a module <code>Cards</code> that includes <code>List</code> and adds <code>find_by_title : string -&gt; Card.t list -&gt; Card.t option</code>. Where should the module live, in <code>lib/</code> or in <code>bin/</code>, and why?</li>
+<li>Add <code>open Lease</code> to the top of <code>step.ml</code> and write <code>start</code> and <code>expired</code> without the <code>Lease.</code> prefix in <code>claim</code>. Then add a function <code>start : string -&gt; t</code> to <code>Card</code>, and put <code>open Card</code> on the line after <code>open Lease</code>. Which error do you get, and how long does it take to see from the message that the wrong <code>start</code> was chosen?</li>
+<li>Change <code>Lease.t</code> so that it stores <code>started_at</code> and <code>seconds</code> instead of <code>seconds</code> and <code>expires_at</code>, and update <code>Lease</code>’s functions to match. Then build the whole project and count the places outside <code>lease.ml</code> that the compiler asks you to change. Every one of them is code that knew how a lease is stored, and Chapter 12 makes the lease’s representation private to <code>Lease</code>, so that a change like this one stays inside the file.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch10-pure-state-changes.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch12-signatures.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch10-pure-state-changes.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch12-signatures.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

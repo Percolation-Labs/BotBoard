@@ -1,0 +1,531 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Building and packaging - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-36-building-and-packaging"><a class="header" href="#chapter-36-building-and-packaging"><span class="chapter-number">Chapter 36</span> Building and packaging</a></h1>
+<p class="companion-path">Companion programs: <code>ch36/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Every program in this book so far has run from inside its own project directory, through <code>dune exec</code> or <code>dune test</code>. That is a comfortable way to develop, but nobody else can use a program that only works in the directory where it was written. Suppose a colleague asks for a copy of <code>bb</code> so that they can try it on their own laptop. They do not want our source tree or our <code>_build</code> directory, and they may not have OCaml installed at all. They want one file called <code>bb</code> somewhere on their path, and they want to be able to tell us which version they have when something goes wrong.</p>
+<p>This chapter turns the board program into something that can be handed over. We look at what changes when dune builds for release, describe the program as a package that opam understands, record the exact versions of everything it was built from, install it into a directory of our choosing, and put the version inside the binary. Part VII as a whole is about the work that happens after a program is written and before it runs somewhere else, and building it carefully is the first step.</p>
+<h2 id="what-dune-changes-when-it-builds-for-release"><a class="header" href="#what-dune-changes-when-it-builds-for-release">What dune changes when it builds for release</a></h2>
+<p>Dune always builds under a <em>profile</em>. The default profile is called <code>dev</code>, and you choose another with <code>--profile release</code>, or by setting <code>DUNE_PROFILE</code>. We can ask dune which compiler flags each profile uses. Run inside any project, <code>dune printenv</code> prints the settings for the current profile, and these are the first lines for <code>dev</code>.</p>
+<pre><code>(flags
+ (-w
+  @1..3@5..28@30..39@43@46..47@49..57@61..62-40
+  -strict-sequence
+  -strict-formats
+  -short-paths
+  -keep-locs))
+(ocamlc_flags (-g))
+(ocamlopt_flags (-g))
+</code></pre>
+<p>With <code>--profile release</code>, the same command prints far less.</p>
+<pre><code>(flags
+ (-w -40))
+(ocamlc_flags (-g))
+(ocamlopt_flags (-g))
+</code></pre>
+<p>The long <code>-w</code> option in the <code>dev</code> profile turns many warnings on and, through the <code>@</code> signs, makes each of them an error. The release profile keeps the compiler’s default warnings and leaves them as warnings. Both profiles pass <code>-g</code>, which keeps debugging information so that a backtrace can name the file and line where an exception was raised.</p>
+<p>We can see the difference with a three-line program that binds a variable and never uses it.</p>
+<pre><code class="language-ocaml">let () =
+  let unused = 42 in
+  print_endline "built"
+</code></pre>
+<p>In the <code>dev</code> profile the build fails.</p>
+<pre><code>$ dune build
+File "main.ml", line 2, characters 6-12:
+Error (warning 26 [unused-var]): unused variable unused.
+</code></pre>
+<p>In the release profile the same file builds, and the compiler prints the same message as a warning.</p>
+<pre><code>$ dune build --profile release
+File "main.ml", line 2, characters 6-12:
+Warning 26 [unused-var]: unused variable unused.
+$ dune exec --profile release ./main.exe
+built
+</code></pre>
+<p>The release profile relaxes the warnings because a release build is often made by someone who did not write the code, such as a person installing the package with a newer compiler that has learned a new warning. Failing their build over a warning would help nobody, so the strict checking belongs in the <code>dev</code> profile, where the authors see it.</p>
+<p>It is natural to expect a release build to be faster as well, but in OCaml the profile does not change how the code is optimised. We built the board program both ways on an Apple M4 laptop, and the two executables were both 1,936,280 bytes long and differed only in a few bytes near the start of the file, which hold an identifier that changes with every link. The native compiler, <code>ocamlopt</code>, accepts options such as <code>-O3</code>, and its help text describes <code>-O3</code> as “aggressive optimization for speed”. Those options only do something when the compiler was built with <em>flambda</em>, an optional optimiser. The compiler in this book reports <code>flambda: false</code> in the output of <code>ocamlopt -config</code>, and when we compiled a small file with and without <code>-O3</code>, the assembly it produced was identical. If you want flambda, you install a separate compiler variant with opam, and you should measure whether it helps your program before relying on it.</p>
+<h2 id="describing-the-program-as-a-package"><a class="header" href="#describing-the-program-as-a-package">Describing the program as a package</a></h2>
+<p>opam is OCaml’s package manager, and it installs packages described by files ending in <code>.opam</code>. Those files list a package’s dependencies and the commands that build it. We could write one by hand, but dune can generate it from information we keep in <code>dune-project</code>, so there is one place to edit. The board program’s <code>dune-project</code> now looks like this.</p>
+<p class="source-path">Source: <code>ch36/dune-project</code></p>
+
+<pre><code class="language-lisp">(lang dune 3.0)
+
+(name bb)
+
+(version 0.36.0)
+
+(generate_opam_files true)
+
+(license ISC)
+
+(authors "The Learning OCaml readers")
+
+(package
+ (name bb)
+ (synopsis "A command-line board for sharing cards of work between agents")
+ (depends
+  (ocaml
+   (&gt;= 5.1))
+  (yojson
+   (and
+    (&gt;= 2.0)
+    (&lt; 4.0)))))
+</code></pre>
+<p>The <code>(version 0.36.0)</code> line gives the project a version, and <code>(generate_opam_files true)</code> asks dune to write <code>bb.opam</code> beside <code>dune-project</code> on every build. The <code>package</code> stanza names the package and lists what it needs. Each dependency can carry a constraint. We ask for OCaml 5.1 or later because the code uses functions that arrived in recent versions of the standard library, and we ask for yojson from version 2.0 up to but not including 4.0.</p>
+<p>That upper bound is a promise about the future that we cannot check today. Libraries that follow <em>semantic versioning</em> raise their first number when they make a change that can break callers, so <code>&lt; "4.0"</code> says we have tested against version 3 and expect version 4 to need attention. Some projects leave upper bounds off and fix things when they break, and others add them and relax them as new versions are tested. Either is reasonable, as long as the choice is made on purpose.</p>
+<p>After a build, the generated file begins like this.</p>
+<pre><code># This file is generated by dune, edit dune-project instead
+opam-version: "2.0"
+version: "0.36.0"
+synopsis: "A command-line board for sharing cards of work between agents"
+authors: ["The Learning OCaml readers"]
+license: "ISC"
+depends: [
+  "dune" {&gt;= "3.0"}
+  "ocaml" {&gt;= "5.1"}
+  "yojson" {&gt;= "2.0" &amp; &lt; "4.0"}
+  "odoc" {with-doc}
+]
+</code></pre>
+<p>Dune added two dependencies of its own. It needs itself, at the version named in <code>(lang dune 3.0)</code>, and it needs odoc only when someone asks opam to build the documentation. The file goes on to say that opam should build the package with <code>dune build -p bb @install</code>, which is the same command we will run by hand shortly.</p>
+<h2 id="recording-the-exact-versions-with-a-lock-file"><a class="header" href="#recording-the-exact-versions-with-a-lock-file">Recording the exact versions with a lock file</a></h2>
+<p>A range such as <code>&gt;= "2.0" &amp; &lt; "4.0"</code> is the right thing to publish, because it lets opam choose versions that fit with everything else a user has installed. For our own builds we usually want the opposite. When a release is built on a laptop today and rebuilt on a build server next month, both builds should use the same compiler and the same libraries, or a bug report against one may not apply to the other. A build that gives the same result from the same inputs is called <em>reproducible</em>, and pinning every version is the first step towards it.</p>
+<p><code>opam lock</code> writes a second file that records the exact versions installed in the current switch. We ran it in the project directory.</p>
+<pre><code>$ opam lock .
+Not all dependencies of bb.0.36.0 are satisfied, not including these: odoc
+Generated lock files for:
+  - bb.0.36.0: /Users/sirsh/code/learning-ocaml/ch36/bb.opam.locked
+</code></pre>
+<p>The new <code>bb.opam.locked</code> has the same shape as <code>bb.opam</code>, but every constraint is now an equality.</p>
+<pre><code>depends: [
+  "base-bigarray" {= "base"}
+  "base-domains" {= "base"}
+  "base-effects" {= "base"}
+  "base-nnp" {= "base"}
+  "base-threads" {= "base"}
+  "base-unix" {= "base"}
+  "dune" {= "3.25.0"}
+  "ocaml" {= "5.4.1"}
+  "ocaml-base-compiler" {= "5.4.1"}
+  "ocaml-compiler" {= "5.4.1"}
+  "ocaml-config" {= "3"}
+  "ocaml-options-vanilla" {= "1"}
+  "yojson" {= "3.0.0"}
+]
+</code></pre>
+<p>It lists everything the build used, including packages we never named, such as the parts of the compiler and the <code>base-</code> packages that stand for libraries shipped with it. odoc is missing because it is not installed in this switch, which is what the first line of the output warned about. Another machine can recreate the same set of packages with <code>opam install . --locked</code>. A related command, <code>opam switch export</code>, records every package in a whole switch rather than those one project needs, and it is useful for recreating a development machine.</p>
+<p>A lock file only pins opam packages. The system’s C compiler and libraries, and the operating system itself, are outside it, so two builds from the same lock file can still differ. Containers, which Chapter 39 introduces, are one common way to pin those as well.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong><code>opam switch export</code></strong> records every package in a switch, which suits recreating a whole development machine more than pinning one project.</li>
+<li><strong><code>dune pkg lock</code></strong> is dune’s own package management, which resolves and builds dependencies without a separate opam switch. Dune 3.25 still labels it experimental.</li>
+<li><strong>Nix</strong>, with the opam-nix project, pins the compiler, the OCaml packages and the system libraries together, at the price of learning Nix.</li>
+<li><strong>A container image</strong> built from a pinned base image fixes the operating system and C libraries that a lock file leaves out, as Chapter 39 shows.</li>
+</ul>
+</div>
+
+<h2 id="installing-what-the-build-produced"><a class="header" href="#installing-what-the-build-produced">Installing what the build produced</a></h2>
+<p>So far each executable in a project has had a <code>name</code>, which is how dune refers to it inside the project. Giving it a <code>public_name</code> as well asks dune to install it under that name, and the <code>package</code> field says which package it belongs to. The board program’s <code>bin/dune</code> starts with this stanza.</p>
+<p class="source-path">Source excerpt: <code>ch36/bin/dune</code></p>
+
+<pre><code class="language-lisp">(executable
+ (name bb)
+ (public_name bb)
+ (package bb)
+ (libraries board_core board_store unix))
+</code></pre>
+<p>The libraries <code>board_core</code> and <code>board_store</code> have no public names, so they are private to the project. Dune links them into the executable and does not install them, which is what we want, since nobody else is meant to build on them.</p>
+<p>Dune collects everything a package installs under an alias called <code>@install</code>, and records the list in a file named after the package.</p>
+<pre><code>$ dune build @install --profile release
+$ cat _build/default/bb.install
+lib: [
+  "_build/install/default/lib/bb/META"
+  "_build/install/default/lib/bb/dune-package"
+  "_build/install/default/lib/bb/opam"
+]
+bin: [
+  "_build/install/default/bin/bb"
+]
+</code></pre>
+<p>The <code>bin</code> section holds our executable. The <code>lib</code> section holds a few small files that describe the package to other tools, even though the package has no public library. <code>dune install</code> copies these files into place, under opam’s current switch by default or under any directory we name with <code>--prefix</code>.</p>
+<pre><code>$ dune install --prefix stage
+$ find stage -type f
+stage/bin/bb
+stage/lib/bb/opam
+stage/lib/bb/META
+stage/lib/bb/dune-package
+$ stage/bin/bb --version
+bb 0.36.0 (73b3655)
+</code></pre>
+<p>The installed program runs from anywhere, because nothing in it refers back to the project directory.</p>
+<h2 id="putting-the-version-inside-the-binary"><a class="header" href="#putting-the-version-inside-the-binary">Putting the version inside the binary</a></h2>
+<p>The last line above shows the version that <code>bb --version</code> printed. When a colleague reports a problem, this is the first thing we ask for, so it has to be correct, and the safest way to keep it correct is to generate it during the build instead of typing it into the code.</p>
+<p>Dune can write source files with a <code>rule</code>. A rule names a target file and an action that produces it, and dune runs the action whenever the file is needed. The rest of <code>bin/dune</code> is a rule that writes <code>version.ml</code>.</p>
+<p class="source-path">Source excerpt: <code>ch36/bin/dune</code></p>
+
+<pre><code class="language-lisp">; Writes version.ml from the version in dune-project and the Git commit.
+; It depends on (universe) so that it runs again on every build.
+
+(rule
+ (target version.ml)
+ (deps
+  (universe))
+ (action
+  (with-stdout-to
+   %{target}
+   (progn
+    (echo "let number = \"%{version:bb}\"\n")
+    (echo "let commit = \"")
+    (system
+     "(git describe --always --dirty 2&gt;/dev/null || echo unknown) | tr -d '\\n'")
+    (echo "\"\n")))))
+</code></pre>
+<p>The action prints two lines of OCaml. In the first, dune replaces <code>%{version:bb}</code> with the version from <code>dune-project</code>. The second runs <code>git describe</code>, which names the commit the source was built from, and adds <code>-dirty</code> when tracked files have changed since that commit. When the source is not in a Git repository, for example when it was unpacked from an archive, the command prints <code>unknown</code>. The generated file is an ordinary module.</p>
+<pre><code class="language-ocaml">let number = "0.36.0"
+let commit = "73b3655"
+</code></pre>
+<p>The program refers to <code>Version.number</code> and <code>Version.commit</code> as if we had written the module ourselves.</p>
+<p>The <code>(deps (universe))</code> line deserves a comment. A rule normally runs again only when one of its dependencies changes, and dune cannot know when Git’s state has changed. Depending on <code>universe</code> tells dune to run the rule on every build. The cost is one call to <code>git</code> per build, which is small, and in exchange the commit is never stale.</p>
+<p>We wrote this rule by hand because it shows how dune generates code during a build, which later chapters rely on. A program that only needs its version can use the <code>dune-build-info</code> library instead, which reads the version dune records at build time and saves writing and maintaining a rule.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>dune-build-info</strong> (3.25.0 as of December 2026) gives a program its own version through <code>Build_info.V1.version</code>, with no rule to write.</li>
+<li><strong><code>dune subst</code></strong> replaces <code>%%VERSION%%</code> placeholders in the source with the version from the package’s Git tag. dune-release runs it when it makes a release archive, and the opam file dune generates runs it when someone pins the development version.</li>
+<li><strong>dune-release</strong> (2.3.0) tags a release, builds the source archive, runs the tests and opens a pull request against the opam repository.</li>
+<li><strong>opam-publish</strong> (3.0.1) does only the last step, submitting a package description to the opam repository.</li>
+</ul>
+</div>
+
+<h2 id="what-the-binary-needs-when-it-runs"><a class="header" href="#what-the-binary-needs-when-it-runs">What the binary needs when it runs</a></h2>
+<p>A program that runs on our laptop may still fail on another machine if it depends on shared libraries that the other machine lacks. On macOS, <code>otool -L</code> lists the libraries an executable loads at startup.</p>
+<pre><code>$ otool -L _build/default/bin/bb.exe
+_build/default/bin/bb.exe:
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+</code></pre>
+<p>The only library is the system library that every macOS program loads. The OCaml runtime, yojson and the C part of the <code>unix</code> library were all linked into the executable itself, which is the usual arrangement for OCaml programs. macOS does not support fully static executables, so <code>libSystem</code> always remains. On Linux the equivalent command is <code>ldd</code>, and an OCaml program there usually depends on the C library and a few others. Linux can produce fully static executables, usually by building against musl, a small C library, and passing <code>-ccopt -static</code> to the linker. We did not build a Linux binary for this chapter, so we only mention the option here.</p>
+<p>The binary is about 1.9 MB. Most of that is the symbol table and debugging information, which <code>strip</code> removes.</p>
+<pre><code>$ ls -l bb
+-rwxr-xr-x  1936280  bb
+$ strip bb
+$ ls -l bb
+-rwxr-xr-x  1479968  bb
+$ ./bb --version
+bb 0.36.0 (73b3655)
+</code></pre>
+<p>Stripping saved about 450 KB, a quarter of the file. It also removes the names that make a crash report readable, so many projects keep an unstripped copy of every release they ship, to read crash reports against later.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The board program for this chapter is the familiar file-based <code>bb</code>, with the <code>--version</code> flag and the packaging described above. It is in <code>ch36/</code>, together with the generated <code>bb.opam</code> and the lock file. The test in <code>ch36/test/release.t</code> runs the built program through <code>%{bin:bb}</code>, which is the name the package installs, and checks the version line, replacing the commit with a fixed word because it changes with every commit.</p>
+<p class="source-path">Source excerpt: <code>ch36/test/release.t/run.t</code></p>
+
+<pre><code>The version line names the release from dune-project and a commit.
+
+  $ bb --version | sed -E 's/\(.*\)/(COMMIT)/'
+  bb 0.36.0 (COMMIT)
+</code></pre>
+<p>The program reads three settings from the environment, each in the function that needs it. <code>BB_BOARD</code> names the board file and defaults to <code>board.json</code>, <code>BB_NOW</code> replaces the clock, as in Chapter 22, and <code>BB_LEASE_SECONDS</code> sets the length of a lease when <code>claim</code> is given no length.</p>
+<p class="source-path">Source excerpt: <code>ch36/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">(* Settings are read from the environment where they are needed, with defaults in the code.
+   Chapter 37 gathers them into one checked record. *)
+let board_path () = Option.value (Sys.getenv_opt "BB_BOARD") ~default:"board.json"
+
+let now () =
+  match Option.bind (Sys.getenv_opt "BB_NOW") int_of_string_opt with
+  | Some n -&gt; n
+  | None -&gt; int_of_float (Unix.time ())
+
+let default_lease () =
+  match Option.bind (Sys.getenv_opt "BB_LEASE_SECONDS") int_of_string_opt with
+  | Some n -&gt; n
+  | None -&gt; 600
+</code></pre>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Each of those three functions looks reasonable on its own. The trouble shows up when someone gets a name slightly wrong. The rest of the test sets a lease of one minute, but spells the variable <code>BB_LEASE_SECOND</code>, without the final <code>S</code>.</p>
+<p class="source-path">Source excerpt: <code>ch36/test/release.t/run.t</code></p>
+
+<pre><code>A misspelt setting is ignored without a word, and the default lease is used.
+
+  $ BB_LEASE_SECOND=60 bb claim c2 ed
+  $ bb show | grep c2
+  c2  split-cli   doing (ed, 600s left)
+</code></pre>
+<p>The program did what it was told, which was to look for <code>BB_LEASE_SECONDS</code>, find nothing, and use the default of 600 seconds. Nothing told the person who set the variable that it had been ignored. The same happens when <code>BB_NOW</code> holds <code>12:00</code> instead of a number, because <code>int_of_string_opt</code> returns <code>None</code> and the code falls back to the real clock. With three settings this is annoying. A service that reads thirty settings in thirty places, each with its own default, is hard to configure correctly and hard to check, and Chapter 37 gathers them into one checked record.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>A binary built on our laptop runs only on machines like it. <code>file</code> describes what we built.</p>
+<pre><code>$ file bb
+bb: Mach-O 64-bit executable arm64
+</code></pre>
+<p>That is a macOS executable for Apple’s ARM processors. A colleague with an Intel Mac, or a Linux server, needs a different binary, built for their system. Projects that ship binaries usually build one for each platform they support, often on separate machines in CI, which Chapter 45 discusses, and publish them together with a checksum of each file, such as the output of <code>shasum -a 256</code>. A person downloading a binary can then check that they received the file that was built.</p>
+<p>The alternative is to publish only the source, as opam does. Each user then builds the program with their own compiler, which works on any platform OCaml supports, but needs a compiler and takes time. Many projects offer both, binaries for the common platforms and source for everyone else.</p>
+<p>When the person running the program is far away, the version printed by <code>bb --version</code> matters more. A report saying “bb 0.36.0 (73b3655)” names exactly which source the binary came from, which lets us rebuild the same program and look at the same bug.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>A release build keeps the program’s behaviour and relaxes the checks that only help its authors. Describe the package once and let the tools generate the files that repeat it. Publish version ranges, and build your own releases from exact, recorded versions. Generate the version inside the binary from the source it was built from, so that every report names what it is about.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>dune-project</code> sets <code>(generate_opam_files true)</code> and declares one package, <code>botboard</code>, which depends on <code>ocaml (&gt;= 5.4)</code>, <code>yojson</code> with no bounds, <code>mcp-kit (&gt;= 0.2.0)</code> and a few others.</li>
+<li>The version lives in a file called <code>VERSION</code>, which held <code>0.0.15</code> when this chapter was written. A rule in <code>lib/dune</code> writes <code>version.ml</code> from it with <code>%{read:../VERSION}</code>, so the version is typed in one place, and <code>bb --version</code> prints it.</li>
+<li><code>ci/release.sh pack</code> builds a release from an exact copy of the source. It snapshots an allowlist of files into a private Git index, writes them out with <code>git archive</code>, and runs <code>dune build --profile release</code> there, so that local edits outside the list cannot leak into the build. <code>ci/release-contract.md</code> asks that each target’s runtime library needs be checked rather than assumed.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>The version is a literal, <code>let version = "0.5.0"</code>, in <code>cli/bootstrap.ml</code>, and <code>uf --version</code> prints it. The Homebrew formula in <code>Formula/uf.rb</code> repeats <code>version "0.5.0"</code>, and its test checks that the installed program prints <code>uf 0.5.0</code>, which catches the two drifting apart.</li>
+<li>The formula compiles <code>cli/bootstrap.ml</code> with <code>ocamlopt</code> directly instead of through dune, and installs the rest of the source beside it. The runtime and the command-line driver have separate <code>dune-project</code> files, named <code>uf</code> and <code>uf_driver</code>.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Change the version in <code>dune-project</code> to <code>0.36.1</code>, rebuild, and run <code>bb --version</code>. Then look at <code>bb.opam</code>. Which files changed, and which did you edit?</li>
+<li>Make a change to <code>bin/bb.ml</code> without committing it and run <code>bb --version</code>. Then create a new file without adding it to Git. Does <code>-dirty</code> appear in each case, and why?</li>
+<li>Lower the yojson bound to <code>&lt; "3.0"</code> and run <code>opam install . --deps-only --dry-run</code>. What does opam say, and what would a user with yojson 3 installed see?</li>
+<li>Add a <code>bb.opam.template</code> file with a <code>homepage</code> line and rebuild. How does dune combine the template with the generated file?</li>
+<li>Add a fourth setting, <code>BB_AGENT</code>, which supplies the agent’s name when <code>claim</code>, <code>renew</code>, <code>release</code> and <code>finish</code> are given no agent. Read it with <code>Sys.getenv_opt</code> in each of the four places that need it. Then set <code>BB_AGNET=ana</code> by mistake and run <code>bb claim c2</code>. Count how many places would need to change to report the mistake, and keep the count for Chapter 37.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch35-logs-traces-metrics.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch37-typed-configuration.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch35-logs-traces-metrics.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch37-typed-configuration.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

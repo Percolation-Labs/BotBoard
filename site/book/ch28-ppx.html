@@ -1,0 +1,625 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Generating code with PPX - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-28-generating-code-with-ppx"><a class="header" href="#chapter-28-generating-code-with-ppx"><span class="chapter-number">Chapter 28</span> Generating code with PPX</a></h1>
+<p class="companion-path">Companion programs: <code>ch28/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Part V ended with callers who are far away and whom we do not control. Part VI is about the code that has to stand between those callers and our functions, and it starts with a practical problem. Suppose we want every operation on our board to be callable from outside the program, by name, with its arguments sent as a JSON object. For each function we need code that finds its arguments in the JSON, checks that each one has the right type, reports a clear error when one is missing, and then calls the function. We also need a list of the functions that can be called, so that a caller can ask what is available.</p>
+<p>None of that code is hard to write, and that is part of the trouble. It has the same shape for every function, it has to change whenever a function gains an argument, and a mistake in it does not show up until a caller sends a request. The information it needs is already in the function’s definition, which names each argument and gives its type. This chapter shows how OCaml programs generate such code from the definition at compile time, using a <em>preprocessor extension</em>, usually called a PPX. Before we meet one, it is worth writing the code by hand once and watching it go wrong, so that we can see exactly what the PPX takes away.</p>
+<h2 id="writing-the-glue-by-hand"><a class="header" href="#writing-the-glue-by-hand">Writing the glue by hand</a></h2>
+<p>Suppose a small service offers one function to callers over the network. The function sets a reminder, and it takes the reminder’s text and a delay. Callers send a JSON object such as <code>{"text": "stretch", "delay": 5}</code>, and a caller who asks what is available gets a listing of each function with its arguments and their types. Without any help from the compiler, that takes three pieces of code. There is the function itself, a decoder that finds each argument in the JSON and calls the function, and the listing. The file <code>ch28/without/hand.ml</code> has all three. The last two look like this.</p>
+<p class="source-path">Source excerpt: <code>ch28/without/hand.ml</code></p>
+
+<pre><code class="language-ocaml">(* The listing that tells callers what to send. *)
+let listing = [ ("remind", [ ("text", "string"); ("delay", "int") ]) ]
+
+(* The decoder. The compiler made us change [~delay] to [~delay_ms] in the
+   call, and nothing made us change the name we look up in the JSON. *)
+let call_remind json =
+  Result.bind (string json "text") (fun text -&gt;
+      Result.bind (int json "delay") (fun delay -&gt;
+          Ok (remind ~text ~delay_ms:delay)))
+</code></pre>
+<p>The comment in the decoder tells the story of a change. The function used to take <code>~delay</code> in seconds. Later its author changed it to take <code>~delay_ms</code> in milliseconds, because another part of the program needed finer timing. The decoder at that point still read <code>int json "delay"</code> and called <code>remind ~text ~delay</code>. The compiler noticed the old label in the call and refused to build it.</p>
+<pre><code>File "without/hand.ml", line 31, characters 28-33:
+Error: The function applied to this argument has type delay_ms:int -&gt; string
+This argument cannot be applied with label ~delay
+</code></pre>
+<p>The author fixed the line the compiler pointed at, by writing <code>~delay_ms:delay</code>, and the program built again. Nothing pointed at the string <code>"delay"</code> one line above, or at the listing, because to the compiler those are only strings. An existing caller still sends a delay of 5, meaning five seconds, and this is what happens.</p>
+<pre><code>$ ./hand.exe '{"text": "stretch", "delay": 5}'
+remind  text : string, delay : int
+remind "stretch" in 5 ms
+</code></pre>
+<p>The listing still advertises <code>delay</code>, the decoder still accepts it, and the reminder fires a thousand times sooner than the caller asked. No error appears anywhere. The program has three descriptions of one argument, the compiler checks only one of them, and the other two drifted away from it.</p>
+<div class="definition">
+<p class="definition-label">Definition: a single source of truth</p>
+
+<p>Andy Hunt and Dave Thomas stated the idea in <em>The Pragmatic Programmer</em> (1999) as the DRY principle, “Don’t Repeat Yourself”: every piece of knowledge must have a single, unambiguous, authoritative representation within a system. When the same fact is written down in several places, the copies can disagree, and the program does whatever the copy it happens to read says. Their principle covers more than code, including schemas, documentation and build files.</p>
+</div>
+
+<figure>
+<img src="images/fig-ch28-copies.svg" alt="Two panels. On the left, glue written by hand: three separate boxes for the function, the decoder and the listing. The function says remind ~text ~delay_ms, while the decoder still reads the JSON key delay and the listing still says delay, both highlighted as out of date. On the right, one definition, let%export remind ~(delay_ms : int), with arrows to a generated decoder and a generated listing that both say delay_ms.">
+<figcaption>By hand, three places name each argument. With a PPX, one place does, and the other two are generated from it.</figcaption>
+</figure>
+<p>Writing the glue for a second function doubles the problem, and every function after that adds another decoder and another line of the listing to keep in step. Code that has to be written again for every definition, following a pattern that the definition already determines, is the situation that compile-time code generation is for. The rest of the chapter builds a generator for exactly this glue, and the end of the next section shows what it does with the same change.</p>
+<h2 id="what-a-ppx-does"><a class="header" href="#what-a-ppx-does">What a PPX does</a></h2>
+<p>The OCaml compiler works in stages. It first parses the source text into an <em>abstract syntax tree</em>, which is a data structure that describes the program’s expressions, patterns, types and definitions. It then checks the types of that tree and compiles it. A PPX is a program that runs between those two stages. It receives the syntax tree, returns a new one, and the compiler type checks whatever comes back as if you had written it yourself.</p>
+<div class="definition">
+<p class="definition-label">Definition: metaprogramming</p>
+
+<p>A metaprogram is a program whose input or output is another program. A compiler is one, and so is a tool that generates code from a schema. <em>Compile-time</em> metaprogramming runs while the program is being built, so the code it produces is type checked like any other code and costs nothing when the program runs. OCaml’s form of it works on the syntax tree, which is why its extensions are called <em>syntax extensions</em> or, after the compiler flag that runs them, preprocessors.</p>
+</div>
+
+<figure>
+<img src="images/fig-ch28-pipeline.svg" alt="A pipeline of six stages from left to right: source text, parser, syntax tree containing let%export, PPX rewriters (highlighted), syntax tree in plain OCaml, and type checker with code generation. The command ocamlc -dparsetree shows the first syntax tree, and dune describe pp shows the second. A dashed arrow from the PPX stage back to the source text says that an error raised there points at the user&#39;s source location.">
+<figcaption>A PPX runs between the parser and the type checker, at compile time. Two commands let you look at the tree on either side of it.</figcaption>
+</figure>
+<p>A PPX could in principle change any part of the program, but in practice each one looks for particular markers that the parser accepts and leaves alone. <em>Extension nodes</em> look like <code>[%name ...]</code> in an expression, <code>[%%name ...]</code> for a whole definition, or <code>let%name</code> as a shorthand for an extension wrapped around a <code>let</code>. <em>Attributes</em> look like <code>[@name ...]</code> or <code>[@@name ...]</code> and attach information to the code they follow. If no PPX claims an extension node, the compiler refuses to compile it, while an attribute that nobody reads is ignored.</p>
+<p>You can see the tree the parser builds with <code>ocamlc -dparsetree</code>. Suppose a file holds one line, <code>let%export double ~(n : int) = n * 2</code>. The start of the output shows the extension node wrapped around an ordinary definition, and the labelled argument with its type.</p>
+<pre><code>$ ocamlc -dparsetree -stop-after parsing tiny.ml
+[
+  structure_item (tiny.ml[1,0+0]..[1,0+36]) ghost
+    Pstr_extension "export"
+    [
+      structure_item (tiny.ml[1,0+0]..[1,0+36])
+        Pstr_value Nonrec
+        [
+          &lt;def&gt;
+            pattern (tiny.ml[1,0+11]..[1,0+17])
+              Ppat_var "double" (tiny.ml[1,0+11]..[1,0+17])
+            expression (tiny.ml[1,0+18]..[1,0+36]) ghost
+              Pexp_function
+              [
+                Pparam_val (tiny.ml[1,0+18]..[1,0+28])
+                  Labelled "n"
+                  None
+                  pattern (tiny.ml[1,0+20]..[1,0+27])
+                    Ppat_constraint
+                    pattern (tiny.ml[1,0+20]..[1,0+21])
+                      Ppat_var "n" (tiny.ml[1,0+20]..[1,0+21])
+                    core_type (tiny.ml[1,0+24]..[1,0+27])
+                      Ptyp_constr "int" (tiny.ml[1,0+24]..[1,0+27])
+                      []
+              ]
+</code></pre>
+<p>Every node carries its location in the source file, such as <code>tiny.ml[1,0+20]..[1,0+21]</code> for the <code>n</code> in <code>~(n : int)</code>. A PPX keeps those locations on the code it generates, which is how the compiler can point at the right place in your file when generated code goes wrong.</p>
+<h2 id="using-a-deriver"><a class="header" href="#using-a-deriver">Using a deriver</a></h2>
+<p>The most common kind of PPX is a <em>deriver</em>, which reads a type declaration and writes functions for that type. Chapter 20 used <code>ppx_deriving_yojson</code> to write JSON converters. The file <code>ch28/examples/derive.ml</code> uses it on a lease record.</p>
+<p class="source-path">Source: <code>ch28/examples/derive.ml</code></p>
+
+<pre><code class="language-ocaml">(* A deriver writes conversion functions from a type declaration. *)
+type lease = { seconds : int; expires_at : int } [@@deriving yojson]
+
+let () =
+  let l = { seconds = 600; expires_at = 1797716219 } in
+  print_endline (Yojson.Safe.to_string (lease_to_yojson l));
+  match lease_of_yojson (`Assoc [ ("seconds", `Int 600) ]) with
+  | Ok _ -&gt; print_endline "decoded"
+  | Error msg -&gt; print_endline ("refused: " ^ msg)
+</code></pre>
+<p>The <code>dune</code> file for the example names the PPX in a <code>preprocess</code> field, which tells dune to run it over every file in that directory before compiling.</p>
+<pre><code>(executable
+ (name derive)
+ (libraries yojson)
+ (preprocess
+  (pps ppx_deriving_yojson)))
+</code></pre>
+<p>The program prints the lease as JSON and then refuses an object that has no <code>expires_at</code>.</p>
+<pre><code>$ ./derive.exe
+{"seconds":600,"expires_at":1797716219}
+refused: Derive.lease.expires_at
+</code></pre>
+<p>To see what the deriver wrote, run <code>dune describe pp</code> on the file. The output is the program after every PPX has run, and part of the decoder it generated looks like this.</p>
+<pre><code class="language-ocaml">    and (lease_of_yojson :
+          Yojson.Safe.t -&gt; lease Ppx_deriving_yojson_runtime.error_or)
+      =
+      ((let open! Ppx_deriving_yojson_runtime in
+          function
+          | `Assoc xs -&gt;
+              let rec loop xs ((arg0, arg1) as _state) =
+                match xs with
+                | ("seconds", x)::xs -&gt;
+                    loop xs
+                      (((function
+                         | `Int x -&gt; Ok x
+                         | _ -&gt; Error "Derive.lease.seconds") x), arg1)
+</code></pre>
+<p>The generated code is ordinary OCaml, of the kind you would write by hand if you had the patience. That is worth checking whenever a PPX behaves in a way you did not expect, because <code>dune describe pp</code> shows exactly what the compiler saw.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>ppx_deriving_yojson</strong> (3.10.0 as of December 2026) is the deriver used here, written with <code>ppx_deriving</code> and working on any type that has the attribute.</li>
+<li><strong>ppx_yojson_conv</strong> (v0.17.1) is Jane Street’s deriver for the same job, with its own conventions for options and variant names.</li>
+<li><strong>atdgen</strong> (4.2.0) works the other way round, generating OCaml types and JSON code from a separate <code>.atd</code> schema file, which suits a format shared with other languages.</li>
+<li><strong>ppx_deriving</strong> (6.2.0) supplies general derivers such as <code>show</code>, <code>eq</code> and <code>ord</code>, and a base for writing new ones.</li>
+</ul>
+</div>
+
+<h2 id="writing-a-rewriter-with-ppxlib"><a class="header" href="#writing-a-rewriter-with-ppxlib">Writing a rewriter with ppxlib</a></h2>
+<p>We write our own rewriter here because seeing how one works is the point of the chapter. In a project of your own, it is worth checking first whether an existing deriver over a record of arguments does the job, because a hand-written PPX is code that has to be kept working as the syntax tree changes between compiler versions.</p>
+<p>The library <code>ppxlib</code> provides the parts that every PPX needs, including the types of the syntax tree, functions for building new nodes, and a driver that runs several PPXs in one pass. A PPX is an ordinary dune library whose <code>kind</code> is <code>ppx_rewriter</code>.</p>
+<pre><code>(library
+ (name ppx_export)
+ (kind ppx_rewriter)
+ (libraries ppxlib)
+ (preprocess
+  (pps ppxlib.metaquot)))
+</code></pre>
+<p>The last line runs a PPX over the PPX itself. <code>ppxlib.metaquot</code> lets us write the code we want to generate as OCaml inside <code>[%expr ...]</code> or <code>[%stri ...]</code>, instead of building each node of the tree by hand. Inside those brackets, <code>[%e x]</code> inserts an expression we have already built and <code>[%p x]</code> inserts a pattern.</p>
+<p>For this chapter we have written our own extension, <code>let%export</code>, which is not part of any library. It accepts a function whose arguments are all labelled and annotated with one of three types, such as <code>let%export claim ~(card : string) ~(agent : string) ~(seconds : int) = ...</code>. For each such function it keeps the original definition and adds an entry that can decode the arguments from JSON and call the function. At the end of the file it adds a list called <code>exports</code> that holds every entry.</p>
+<p>The entry’s type lives in a small runtime library, <code>ch28/export</code>, so that the generated code and the program that uses it agree on it.</p>
+<p class="source-path">Source: <code>ch28/export/export.mli</code></p>
+
+<pre><code class="language-ocaml">(** What [let%export] produces: one entry for each exported function. *)
+
+type 'a entry = {
+  name : string;  (** the function's name, as callers write it *)
+  args : (string * string) list;  (** each labelled argument and its type *)
+  call : Yojson.Safe.t -&gt; ('a, string) result;
+      (** decodes the arguments from a JSON object and calls the function *)
+}
+
+(** Decoders for the argument types that [let%export] supports. Each takes the
+    JSON object of arguments and the name of one argument. *)
+module Decode : sig
+  val string : Yojson.Safe.t -&gt; string -&gt; (string, string) result
+  val int : Yojson.Safe.t -&gt; string -&gt; (int, string) result
+  val bool : Yojson.Safe.t -&gt; string -&gt; (bool, string) result
+end
+</code></pre>
+<p>The rewriter, <code>ch28/ppx/ppx_export.ml</code>, first reads each argument from the syntax tree. It matches the same shape that <code>-dparsetree</code> printed above, a labelled parameter whose pattern is a variable with a type constraint, and rejects anything else.</p>
+<p class="source-path">Source excerpt: <code>ch28/ppx/ppx_export.ml</code></p>
+
+<pre><code class="language-ocaml">(* One labelled argument, such as ~(card : string), as its name and type name. *)
+let argument (p : function_param) =
+  match p.pparam_desc with
+  | Pparam_val
+      ( Labelled label,
+        None,
+        { ppat_desc = Ppat_constraint ({ ppat_desc = Ppat_var v; _ }, ty); _ } )
+    when String.equal label v.txt -&gt; (
+      match ty.ptyp_desc with
+      | Ptyp_constr ({ txt = Lident t; _ }, []) when List.mem t supported -&gt; (label, t)
+      | _ -&gt;
+          Location.raise_errorf ~loc:ty.ptyp_loc
+            "let%%export supports arguments of type string, int and bool, not %s"
+            (string_of_core_type ty))
+  | _ -&gt; expected ~loc:p.pparam_loc
+
+(* Decode one argument, then carry on with [rest]. *)
+let decode ~loc (label, ty) rest =
+  let decoder = pexp_ident ~loc { txt = Ldot (Ldot (Lident "Export", "Decode"), ty); loc } in
+  [%expr
+    Stdlib.Result.bind
+      ([%e decoder] json [%e estring ~loc label])
+      (fun [%p pvar ~loc label] -&gt; [%e rest])]
+
+let entry ~loc name args =
+  let call = pexp_apply ~loc (evar ~loc name) (List.map (fun (l, _) -&gt; (Labelled l, evar ~loc l)) args) in
+  let body = List.fold_right (decode ~loc) args [%expr Ok [%e call]] in
+  let pairs = List.map (fun (l, t) -&gt; [%expr [%e estring ~loc l], [%e estring ~loc t]]) args in
+  [%expr
+    { Export.name = [%e estring ~loc name];
+      args = [%e elist ~loc pairs];
+      call = (fun json -&gt; [%e body]) }]
+</code></pre>
+<p><code>decode</code> builds one step of the decoder, which decodes a single argument and then continues with the rest. <code>entry</code> folds it over the arguments from right to left, so that the first argument is decoded first and the innermost expression is the call to the function itself. The rest of the file finds every <code>let%export</code> in the file, replaces it with the plain definition and its entry, and appends the <code>exports</code> list. The last line registers the rewriter with ppxlib’s driver.</p>
+<p class="source-path">Source excerpt: <code>ch28/ppx/ppx_export.ml</code></p>
+
+<pre><code class="language-ocaml">let expand items =
+  let entries = ref [] in
+  let rewrite item =
+    match item.pstr_desc with
+    | Pstr_extension
+        (({ txt = "export"; loc }, PStr [ { pstr_desc = Pstr_value (Nonrecursive, [ vb ]); _ } ]), _)
+      -&gt;
+        let plain, name, value = export ~loc vb in
+        if List.mem_assoc name !entries then
+          Location.raise_errorf ~loc "%s is exported twice" name;
+        let label = "export__" ^ name in
+        entries := (name, label) :: !entries;
+        [ plain; [%stri let [%p pvar ~loc label] = [%e value]] ]
+    | _ -&gt; [ item ]
+  in
+  let items' = List.concat_map rewrite items in
+  match (!entries, items) with
+  | [], _ | _, [] -&gt; items'
+  | entries, first :: _ -&gt;
+      let loc = first.pstr_loc in
+      let all = elist ~loc (List.rev_map (fun (_, label) -&gt; evar ~loc label) entries) in
+      items' @ [ [%stri let exports = [%e all]] ]
+
+let () = Driver.register_transformation "export" ~impl:expand
+</code></pre>
+<h2 id="reporting-errors-where-the-code-was-written"><a class="header" href="#reporting-errors-where-the-code-was-written">Reporting errors where the code was written</a></h2>
+<p>A PPX that rejects its input should say why and point at the code that caused the problem. <code>Location.raise_errorf ~loc</code> raises an error at the location <code>loc</code>, and the compiler reports it like any other error. Because our rewriter passes the location of the argument or type it is looking at, each of these errors points at the right word. We added each bad definition to a scratch copy of <code>bin/functions.ml</code> and built it.</p>
+<pre><code>$ dune build
+File "bin/functions.ml", line 12, characters 17-21:
+Error: let%export expects labelled arguments with a type, such as ~(card : string)
+</code></pre>
+<p>That definition was <code>let%export block card reason = ...</code>, and characters 17 to 21 are the unlabelled <code>card</code>. A labelled argument of a type the rewriter does not know points at the type instead, and a second function with the same name points at its name.</p>
+<pre><code>Error: let%export supports arguments of type string, int and bool, not card
+Error: claim is exported twice
+</code></pre>
+<p>If the <code>preprocess</code> field is left out of the <code>dune</code> file, no PPX claims the extension, and the compiler stops at the first one it finds.</p>
+<pre><code>File "bin/functions.ml", line 5, characters 4-10:
+Error: Uninterpreted extension 'export'.
+</code></pre>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>ppxlib</strong> (0.39.0) is the standard base for rewriters and the one used here. It hides most differences between compiler versions behind its own copy of the syntax tree.</li>
+<li><strong>A dune rule that runs a generator</strong> writes ordinary <code>.ml</code> files before compilation, from a schema or a script. The generated code is easy to read and needs no PPX at all.</li>
+<li><strong>atdgen</strong> and similar schema compilers are that approach packaged for one job.</li>
+<li><strong>BER MetaOCaml</strong> is a separate compiler that builds and runs code at run time with typed quotations. It is a research tool rather than something to add to a service.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program in <code>ch28/</code> has the board’s rules and file store from Chapter 19, the runtime library <code>export</code>, the rewriter <code>ppx_export</code> and an executable. The functions our board offers to callers are in <code>bin/functions.ml</code>. Each one builds a command, and the edge of the program decides what that command does to the board.</p>
+<p class="source-path">Source: <code>ch28/bin/functions.ml</code></p>
+
+<pre><code class="language-ocaml">(* The functions our board offers to callers. Each one builds a command, and
+   the program decides what the command does to the board. *)
+open Board_core.Board
+
+let%export claim ~(card : string) ~(agent : string) ~(seconds : int) =
+  Claim { card; agent; seconds }
+
+let%export renew ~(card : string) ~(agent : string) = Renew { card; agent }
+let%export release ~(card : string) ~(agent : string) = Release { card; agent }
+let%export finish ~(card : string) ~(agent : string) = Finish { card; agent }
+</code></pre>
+<p><code>dune describe pp bin/functions.ml</code> shows what the rewriter made of the first function.</p>
+<pre><code class="language-ocaml">let claim ~card:(card : string) ~agent:(agent : string)
+  ~seconds:(seconds : int) = Claim { card; agent; seconds }
+let export__claim =
+  {
+    Export.name = "claim";
+    args = [("card", "string"); ("agent", "string"); ("seconds", "int")];
+    call =
+      (fun json -&gt;
+         Stdlib.Result.bind (Export.Decode.string json "card")
+           (fun card -&gt;
+              Stdlib.Result.bind (Export.Decode.string json "agent")
+                (fun agent -&gt;
+                   Stdlib.Result.bind (Export.Decode.int json "seconds")
+                     (fun seconds -&gt; Ok (claim ~card ~agent ~seconds)))))
+  }
+</code></pre>
+<p>The file ends with <code>let exports = [export__claim; export__renew; export__release; export__finish]</code>. The type checker infers that <code>exports</code> has the type <code>Board.command Export.entry list</code>, because every exported function returns a command. The executable looks a function up by name in that list, decodes its arguments, reads the clock once, and applies the command with <code>step</code> from Chapter 10.</p>
+<p class="source-path">Source excerpt: <code>ch28/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">let find name =
+  List.find_opt (fun (e : Board.command Export.entry) -&gt; e.name = name) Functions.exports
+
+let list () =
+  List.iter
+    (fun (e : Board.command Export.entry) -&gt;
+      let args = List.map (fun (a, t) -&gt; a ^ " : " ^ t) e.args in
+      Printf.printf "%-8s %s\n" e.name (String.concat ", " args))
+    Functions.exports
+
+let call name text =
+  match find name with
+  | None -&gt; Error ("no function called " ^ name)
+  | Some entry -&gt; (
+      match Yojson.Safe.from_string text with
+      | exception Yojson.Json_error msg -&gt; Error msg
+      | json -&gt; (
+          match entry.call json with
+          | Error msg -&gt; Error msg
+          | Ok command -&gt; (
+              let now = int_of_float (Unix.time ()) in
+              match Board.step ~now (Board_store.File_store.read board) command with
+              | Error e -&gt; Error (explain e)
+              | Ok cards -&gt; Ok (Board_store.File_store.write board cards))))
+</code></pre>
+<p>The runs below start from the four-card board of Chapter 19.</p>
+<pre><code>$ bb list
+claim    card : string, agent : string, seconds : int
+renew    card : string, agent : string
+release  card : string, agent : string
+finish   card : string, agent : string
+$ bb call claim '{"card": "c1", "agent": "ana", "seconds": 600}'
+ok
+$ bb call claim '{"card": "c1", "agent": "bo", "seconds": 600}'
+held by ana
+$ bb call claim '{"card": "c2", "agent": "bo"}'
+missing argument seconds
+$ bb call claim '{"card": "c2", "agent": "bo", "seconds": "600"}'
+argument seconds must be an integer
+$ bb call delete '{"card": "c2"}'
+no function called delete
+</code></pre>
+<p>Each refused call exits with status 2. Adding a function that callers can use now takes one definition in <code>bin/functions.ml</code>, and its decoder, its entry in <code>bb list</code> and its error messages all follow from that definition.</p>
+<p>The same holds for the reminder from the start of the chapter. <code>ch28/without/remind.ml</code> defines it with <code>let%export remind ~(text : string) ~(delay_ms : int)</code>, and the old caller’s request now meets a decoder that was generated from the current definition.</p>
+<pre><code>$ ./generated.exe '{"text": "stretch", "delay": 5}'
+remind  text : string, delay_ms : int
+refused: missing argument delay_ms
+$ ./generated.exe '{"text": "stretch", "delay_ms": 5000}'
+remind "stretch" in 5000 ms
+</code></pre>
+<p>This is what the PPX adds, measured against the hand-written version. The listing tells callers the truth, and a caller who sends the old name gets an error instead of a reminder at the wrong time. The PPX does not make the change safe for that caller, whose request is still refused. Renaming an argument that callers depend on is still a breaking change, and the generated code only makes the break loud and immediate. Chapter 38 looks at how to change an interface without breaking its callers at all.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Every exported function can be called by anyone who can run the program, and every caller is believed about who they are. The <code>agent</code> argument is the only thing that says who is acting, and a caller can write any name in it. Suppose <code>ana</code> holds <code>c1</code>, and <code>bo</code> wants it. Nothing stops <code>bo</code> from releasing the card in <code>ana</code>’s name and then claiming it.</p>
+<pre><code>$ bb call claim '{"card": "c1", "agent": "ana", "seconds": 600}'
+ok
+$ bb call release '{"card": "c1", "agent": "ana"}'
+ok
+$ bb call claim '{"card": "c1", "agent": "bo", "seconds": 600}'
+ok
+</code></pre>
+<p>The board now shows <code>c1</code> in progress with <code>"agent": "bo"</code>. The rules in <code>step</code> checked that the release came from the holder, and it did, as far as <code>step</code> could tell. The rules are correct, but they rely on an argument that the caller controls. The generated code made it very easy to offer functions to callers, and it offers all of them, to everyone, on the caller’s word. Chapter 29 adds a way to establish who is calling and to decide what each caller may do.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>Once a function is exported, its name and the names of its arguments become part of a contract with callers. In the program they look like ordinary OCaml identifiers, and renaming <code>seconds</code> to <code>lease</code> is a small change that the compiler handles. For a caller who sends <code>{"seconds": 600}</code>, the same rename turns every request into a “missing argument” error. Generated code makes such changes easy to make without noticing, so an exported function deserves the same care as a published interface, which Chapter 38 discusses.</p>
+<p>The same entry can also serve more than one kind of caller. The list of names and argument types that <code>bb list</code> prints is enough to describe each function in other formats. It could become a route for each function in an HTTP server, a JSON Schema for its arguments, or a tool description for an AI agent. Part IX builds those adapters, all generated from the one definition.</p>
+<p>A PPX runs when the program is compiled, so it can only use information that is in the source code. Anything that varies from one deployment to another, such as which functions a particular caller may use or how often, has to be decided while the program runs. Generated code can prepare the places where those decisions are made, but it cannot make them.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>When the same code has to be written for every function or type, and everything it needs is in the definition, generate it at compile time with a PPX. Keep the generated code ordinary, read it with <code>dune describe pp</code>, and report errors at the location the user wrote.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<p>BotBoard uses no PPX. None of its <code>dune</code> files has a <code>preprocess</code> field, and its JSON conversions in <code>lib/protocol/codec.ml</code> and <code>lib/protocol/json.ml</code> are written by hand. A protocol whose stored format must not change by accident is one place where hand-written conversions are a reasonable choice, because every change to the format is visible in the diff.</p>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>let%universal</code> is the full version of this chapter’s <code>let%export</code>. In <code>examples/functions.ml</code>, <code>let%universal split : request -&gt; (receipt, string) result = fun q -&gt; ...</code> declares a function, and attributes such as <code>[@@description "Split whole credits evenly and report the remainder."]</code> and <code>[@@scope "quote:read"]</code> add its description and the permission a caller needs.</li>
+<li>The rewriter is <code>runtime/ppx_uf.ml</code>, built as a library with <code>(kind ppx_rewriter)</code> and <code>(preprocess (pps ppxlib.metaquot))</code> in <code>runtime/dune</code>. It ends with <code>let () = Driver.register_transformation "uf" ~preprocess_impl:expand</code>, and it appends <code>let uf_exports = Stdlib.List.concat [...]</code> to the file, which <code>runtime/registry.ml</code> reads as <code>Functions.uf_exports</code>.</li>
+<li>It reports mistakes at the definition, for example <code>Location.raise_errorf ~loc "Expected let%%universal name : input -&gt; (output, error) result = handler"</code> and <code>"Duplicate function %s"</code>.</li>
+<li><code>runtime/ppx_types.ml</code> adds <code>[@@deriving yojson, jsonschema]</code> to the types a function uses, so that one PPX arranges for another to write the converters and the schema.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Run <code>ocamlc -dparsetree -stop-after parsing</code> on a file holding <code>let%export double n = n * 2</code>, and find the part of the tree that our rewriter rejects.</li>
+<li>Add <code>float</code> to the argument types <code>let%export</code> supports. Which files did you change, and what did the compiler tell you about the ones you missed?</li>
+<li>Make <code>let%export</code> accept an attribute <code>[@@description "..."]</code> and store the text in the entry, so that <code>bb list</code> prints it.</li>
+<li>Change the rewriter so that an optional argument, such as <code>?(seconds = 600)</code>, becomes an optional field in the JSON.</li>
+<li>Rename the <code>seconds</code> argument of <code>claim</code> to <code>lease</code>. Which tests fail, and which callers would break without any test failing?</li>
+<li>Make <code>bb call</code> read the caller’s name from an environment variable, <code>BB_AGENT</code>, and refuse a call whose <code>agent</code> argument differs from it. Then set <code>BB_AGENT=ana</code> yourself while running as <code>bo</code>. The check stops honest mistakes and nothing else, because the caller still says who they are. Chapter 29 replaces the caller’s word with a token that only a trusted party can issue.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch27-streams-backpressure.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch29-auth.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch27-streams-backpressure.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch29-auth.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

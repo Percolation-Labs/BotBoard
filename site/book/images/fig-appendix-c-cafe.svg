@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-size="14" fill="#2a2520">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a2520"/></marker><marker id="arrow-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a4a1f"/></marker></defs>
+<text x="20" y="26" font-size="14" text-anchor="start" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">"café" written with é as one code point (5 bytes)</text>
+<text x="20" y="62" font-size="12.5" text-anchor="start" fill="#9a4a1f" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">bytes</text>
+<rect x="150" y="38" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="179.0" y="55" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">63</text>
+<text x="179.0" y="70" font-size="10" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">c</text>
+<rect x="214" y="38" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="243.0" y="55" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">61</text>
+<text x="243.0" y="70" font-size="10" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">a</text>
+<rect x="278" y="38" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="307.0" y="55" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">66</text>
+<text x="307.0" y="70" font-size="10" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">f</text>
+<rect x="342" y="38" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="371.0" y="55" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">C3</text>
+<rect x="406" y="38" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="435.0" y="55" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">A9</text>
+<text x="20" y="108" font-size="12.5" text-anchor="start" fill="#2f6b5e" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">code points</text>
+<rect x="150" y="84" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="179.0" y="101" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">U+63</text>
+<rect x="214" y="84" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="243.0" y="101" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">U+61</text>
+<rect x="278" y="84" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="307.0" y="101" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">U+66</text>
+<rect x="342" y="84" width="122" height="38" rx="6" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="403.0" y="101" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">U+E9</text>
+<text x="403.0" y="116" font-size="10" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">é</text>
+<text x="20" y="154" font-size="12.5" text-anchor="start" fill="#c4862b" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">graphemes</text>
+<rect x="150" y="130" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#c4862b" stroke-width="1.4"/>
+<text x="179.0" y="147" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">c</text>
+<rect x="214" y="130" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#c4862b" stroke-width="1.4"/>
+<text x="243.0" y="147" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">a</text>
+<rect x="278" y="130" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#c4862b" stroke-width="1.4"/>
+<text x="307.0" y="147" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">f</text>
+<rect x="342" y="130" width="122" height="38" rx="6" fill="#fbf6ec" stroke="#c4862b" stroke-width="1.4"/>
+<text x="403.0" y="147" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">é</text>
+<text x="20" y="196" font-size="14" text-anchor="start" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">"café" written as e plus a combining accent (6 bytes)</text>
+<text x="20" y="232" font-size="12.5" text-anchor="start" fill="#9a4a1f" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">bytes</text>
+<rect x="150" y="208" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="179.0" y="225" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">63</text>
+<text x="179.0" y="240" font-size="10" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">c</text>
+<rect x="214" y="208" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="243.0" y="225" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">61</text>
+<text x="243.0" y="240" font-size="10" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">a</text>
+<rect x="278" y="208" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="307.0" y="225" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">66</text>
+<text x="307.0" y="240" font-size="10" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">f</text>
+<rect x="342" y="208" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="371.0" y="225" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">65</text>
+<text x="371.0" y="240" font-size="10" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">e</text>
+<rect x="406" y="208" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="435.0" y="225" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">CC</text>
+<rect x="470" y="208" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="499.0" y="225" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">81</text>
+<text x="20" y="278" font-size="12.5" text-anchor="start" fill="#2f6b5e" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">code points</text>
+<rect x="150" y="254" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="179.0" y="271" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">U+63</text>
+<rect x="214" y="254" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="243.0" y="271" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">U+61</text>
+<rect x="278" y="254" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="307.0" y="271" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">U+66</text>
+<rect x="342" y="254" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="371.0" y="271" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">U+65</text>
+<rect x="406" y="254" width="122" height="38" rx="6" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="467.0" y="271" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">U+301</text>
+<text x="467.0" y="286" font-size="10" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">◌́</text>
+<text x="20" y="324" font-size="12.5" text-anchor="start" fill="#c4862b" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">graphemes</text>
+<rect x="150" y="300" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#c4862b" stroke-width="1.4"/>
+<text x="179.0" y="317" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">c</text>
+<rect x="214" y="300" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#c4862b" stroke-width="1.4"/>
+<text x="243.0" y="317" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">a</text>
+<rect x="278" y="300" width="58" height="38" rx="6" fill="#fbf6ec" stroke="#c4862b" stroke-width="1.4"/>
+<text x="307.0" y="317" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">f</text>
+<rect x="342" y="300" width="186" height="38" rx="6" fill="#fbf6ec" stroke="#c4862b" stroke-width="1.4"/>
+<text x="435.0" y="317" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">é</text>
+<text x="380" y="365" font-size="12.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">String.length counts the top row. A reader counts the bottom row.</text>
+</svg>

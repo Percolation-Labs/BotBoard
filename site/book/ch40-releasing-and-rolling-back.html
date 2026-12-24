@@ -1,0 +1,531 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Releasing, rolling out and rolling back - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-40-releasing-rolling-out-and-rolling-back"><a class="header" href="#chapter-40-releasing-rolling-out-and-rolling-back"><span class="chapter-number">Chapter 40</span> Releasing, rolling out and rolling back</a></h1>
+<p class="companion-path">Companion programs: <code>ch40/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Chapter 39 ended with a bad version of the board service replacing every running copy at once. Each copy started, reported itself ready and began failing requests, and because the old copies had already been stopped, there was nothing healthy left to send traffic to. The service was down until someone noticed, found the previous build and started it again.</p>
+<p>Suppose instead that the new version had first been given one request in a hundred, while the old version kept serving the rest. The bad version would still have failed some requests, but only a few, and a program watching the error rate could have sent all traffic back to the old version within a minute. This chapter is about that way of shipping software. It covers what a release is, how a new version can take over from an old one a step at a time, and how to go back when the new version turns out to be wrong. Going back is easy for code and much harder for data, and most of the chapter’s care goes into that difference.</p>
+<h2 id="what-a-release-is"><a class="header" href="#what-a-release-is">What a release is</a></h2>
+<p>A <em>release</em> is a version of a program that someone has decided to ship. In practice it is three things that have to stay tied together. There is the exact source, usually marked with a Git tag. There is the built artefact, such as a binary or a container image, made from that source. And there is a record of the checks the artefact passed. If any one of the three can change without the others, nobody can say for certain what is running.</p>
+<p>A tag gives the source a name. We made a small repository from this chapter’s program, tagged its first commit <code>v0.1.0</code>, and added two more commits. <code>git describe</code> names any commit by the nearest tag before it, the number of commits since, and a short commit id, so a build made between releases can say exactly where it came from.</p>
+<pre><code>$ git tag -a v0.1.0 -m "bb 0.1.0"
+$ git describe
+v0.1.0-2-gd22f410
+$ git tag -a v0.2.1 -m "bb 0.2.1"
+$ git describe
+v0.2.1
+</code></pre>
+<p>The commits between two tags are the raw material for a <em>changelog</em>, the list of changes a release brings. Commit messages written as plain statements of what changed make this list useful with very little editing.</p>
+<pre><code>$ git log --format='- %s' v0.1.0..v0.2.1
+- Keep writing the agent field until holder_only is set
+- Record when each claim was made
+</code></pre>
+<p>The artefact gets its own name, a checksum. A SHA-256 checksum of the file identifies those exact bytes, so an installer or a deployment can refuse anything that does not match what was tested.</p>
+<pre><code>$ dune build --profile release
+$ shasum -a 256 _build/default/bin/bb_v2x.exe
+e6e6e869b8165fc462433fefadaf6ddc9b2ed3b1200813831a332bc50c69e9b7  _build/default/bin/bb_v2x.exe
+</code></pre>
+<p>It is tempting to treat the tag as enough, on the theory that the same source always builds into the same binary. We tested that on this Apple M4 laptop by building the tagged source ten times from a clean <code>_build</code> directory. Six builds produced one checksum and four produced another. The two files had the same size and the same code, and the symbol tables we compared listed the same symbols in a different order, so something in the link step is not fully deterministic. Builds whose bytes always match are called <em>reproducible builds</em>, and getting there takes deliberate work on the toolchain. Until a project has done that work, the checksum of the artefact that passed the checks is the identity of the release, and the tag only says which source it came from.</p>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<p>The release contract in <code>ci/release-contract.md</code> makes the same point. It marks a candidate’s source with a tag <code>v&lt;version&gt;</code> and its acceptance with a second tag <code>accepted/v&lt;version&gt;</code>, and it says that “acceptance must also bind artefact checksums; a source tag alone cannot identify a binary”.</p>
+</div>
+
+<h2 id="ways-to-roll-a-new-version-out"><a class="header" href="#ways-to-roll-a-new-version-out">Ways to roll a new version out</a></h2>
+<p>Once a release exists, it has to replace the version that is running. A service usually runs as several copies, called <em>replicas</em>, behind something that spreads requests between them. The simplest way to switch is the one Chapter 39 used, which is to stop the old copies and start new ones. Nothing in that approach limits the harm a bad version can do, because the first evidence that it is bad arrives after it is already serving everyone.</p>
+<div class="definition">
+<p class="definition-label">Definition: blast radius</p>
+
+<p>The <em>blast radius</em> of a change is the share of users, requests or data that a fault in it can reach before someone stops it. It is a product of two things, how much of the system runs the change and how long the fault goes unnoticed. Rollout strategies reduce the first, and monitoring with automatic decisions reduces the second.</p>
+</div>
+
+<p>Three common ways of moving from the old version to the new one differ in how much of the traffic the new version receives before anyone has evidence that it works, which is to say in their blast radius.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Strategy</th><th>How it works</th><th>What a bad version costs</th></tr>
+</thead>
+<tbody>
+<tr><td>Rolling update</td><td>Replace replicas one or a few at a time, waiting for each new one to report ready</td><td>Every request sent to a new replica, until someone stops the update</td></tr>
+<tr><td>Blue and green</td><td>Start a full set of new replicas beside the old set, then switch all traffic at once</td><td>Every request after the switch, until someone switches back</td></tr>
+<tr><td>Canary</td><td>Send a small share of traffic to the new version, watch it, and raise the share in steps</td><td>Only the requests in the small share, if the watching works</td></tr>
+</tbody>
+</table>
+</div>
+<p>Kubernetes uses a rolling update by default. A rolling update protects against a version that fails to start, because a replica that never becomes ready stops the update. It does not protect against a version that starts cleanly and then gives wrong answers. Blue and green makes going back fast, since the old set is still running, but at the moment of the switch the new version receives everything. A canary is the only one of the three that limits the damage from a version that looks healthy and is not.</p>
+<div class="definition">
+<p class="definition-label">Definition: canary release</p>
+
+<p>A <em>canary release</em> sends a small share of real traffic to a new version while the old version serves the rest, compares the two, and widens the share in steps only while the new version does as well as the old. If it does worse, all traffic goes back to the old version. The name comes from the canaries that miners once carried underground, which fell ill from bad air before the miners did. Martin Fowler’s website describes the technique under this name in an article from 2014.</p>
+</div>
+
+<p>A canary needs one extra ingredient, which is a decision about when the canary is doing well enough to receive more traffic.</p>
+<h2 id="deciding-from-what-the-canary-shows"><a class="header" href="#deciding-from-what-the-canary-shows">Deciding from what the canary shows</a></h2>
+<p>The decision compares what the new version has served with what the old version served over the same period. Both come from the metrics that Chapter 35 taught us to keep. For each version we count the requests, the failures, and the requests that were slower than some target. Our module <code>Canary</code> keeps those three counts in a record, and its <code>decide</code> function is a pure function of the two samples and a set of limits, in the style that Chapter 10 used for the board’s rules.</p>
+<p class="source-path">Source excerpt: <code>ch40/release/canary.ml</code></p>
+
+<pre><code class="language-ocaml">let decide limits ~baseline ~canary =
+  if canary.requests &lt; limits.min_requests then
+    Wait (Printf.sprintf "only %d requests so far" canary.requests)
+  else
+    let errors =
+      worse "error rate" ~limit:limits.max_extra_errors
+        ~base:(rate baseline.errors baseline)
+        ~canary:(rate canary.errors canary)
+    and slow =
+      worse "slow requests" ~limit:limits.max_extra_slow
+        ~base:(rate baseline.slow baseline)
+        ~canary:(rate canary.slow canary)
+    in
+    match (errors, slow) with
+    | Some why, _ | None, Some why -&gt; Roll_back why
+    | None, None -&gt; Promote
+</code></pre>
+<p><code>decide</code> waits while the canary has served fewer than <code>min_requests</code>, because a handful of requests tells us almost nothing. After that, it rolls back if the canary’s error rate or its share of slow requests is higher than the old version’s by more than a fixed margin, and otherwise it promotes the canary to the next step. The margins are our own choice for this chapter, two percentage points for errors and five for slow requests. A real service would choose them from its own history.</p>
+<p>Because <code>decide</code> touches nothing outside its arguments, its test is a table of samples and expected answers. The baseline in the test is 1,000 requests with 5 failures and 10 slow ones, so the error limit for the canary is 2.5 per cent.</p>
+<p class="source-path">Source excerpt: <code>ch40/test/decisions.ml</code></p>
+
+<pre><code class="language-ocaml">(* What the canary served, and what we expect the decision to be. *)
+let table =
+  [
+    ("too few requests to judge", s 49 9 9, "wait");
+    ("as good as the old version", s 50 0 0, "promote");
+    ("errors at the limit", s 100 2 0, "promote");
+    ("errors just over the limit", s 100 3 0, "roll back");
+    ("slow but no errors", s 100 0 7, "roll back");
+  ]
+</code></pre>
+<p>The table runs as part of <code>dune test</code>, together with the other checks in the file.</p>
+<pre><code>$ dune test
+ok    too few requests to judge
+ok    as good as the old version
+ok    errors at the limit
+ok    errors just over the limit
+ok    slow but no errors
+...
+</code></pre>
+<p>A decision made from a sample can be wrong in either direction, and <code>min_requests</code> sets the balance. To see how often, we wrote a small simulator, <code>ch40/release/traffic.ml</code>. It sends windows of 1,000 requests, gives the new version 1, 10, 50 and then 100 per cent of each window, and lets each request fail or be slow at random with the version’s own probabilities, using a generator passed in as Chapter 22 recommended. The old version fails 0.5 per cent of requests. We ran 1,000 rollouts of a new version that is exactly as good as the old one, and of one that fails 8 per cent of requests.</p>
+<pre><code>$ rollout trials good 50 1000
+good, min_requests 50: rolled back 57 of 1000, 7.8 windows on average
+$ rollout trials broken 50 1000
+broken, min_requests 50: rolled back 1000 of 1000, 5.1 windows on average
+$ rollout trials good 200 1000
+good, min_requests 200: rolled back 7 of 1000, 24.0 windows on average
+</code></pre>
+<p>With a minimum of 50 requests, every bad rollout was stopped, and so were 57 good ones, which would have been false alarms. Raising the minimum to 200 cut the false alarms to 7, and the rollouts took three times as long, because at 1 per cent of traffic it takes 20 windows to collect 200 requests. Waiting longer and being wrong less often are the same trade, and no choice of numbers avoids it.</p>
+<p>Writing <code>decide</code> ourselves is justified because the comparison is the lesson, and it is small enough to test with a table. In production the same decision is usually made by a rollout controller that reads the metrics system directly and moves traffic for you.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Argo Rollouts</strong> replaces a Kubernetes Deployment with one that shifts traffic in steps and promotes or aborts from metric queries.</li>
+<li><strong>Flagger</strong> automates canary, blue and green, and A/B rollouts on Kubernetes using a service mesh or ingress to move traffic.</li>
+<li><strong>Spinnaker</strong> with <strong>Kayenta</strong> runs automated canary analysis, comparing many metrics between the old and new versions statistically.</li>
+<li><strong>AWS CodeDeploy</strong> and similar cloud services shift traffic between versions with alarms that trigger a rollback.</li>
+</ul>
+</div>
+
+<h2 id="rolling-back-code-and-rolling-back-data"><a class="header" href="#rolling-back-code-and-rolling-back-data">Rolling back code and rolling back data</a></h2>
+<p>Rolling back code means running the previous artefact again. If the release process kept the old artefact and its checksum, that is quick and safe, because the old version is a program we have already run in production.</p>
+<p>Data is different. While the new version ran, it wrote records, and those records stay behind when the old version returns. If the old version cannot read them correctly, rolling back the code does not restore the old behaviour. Chapter 38 gave the general answer, which is to change a stored format in two releases. The first release <em>expands</em> the format, writing both the old and the new shape, so that both versions can read anything the other wrote. Only when no old version is running anywhere does a later release <em>contract</em> the format and stop writing the old shape.</p>
+<p>This chapter’s program has three releases of the board client that share one command line and differ only in how they store a card’s holder. Release 0.1 stores the holder as a plain <code>"agent"</code> string, and its reader treats a card with no <code>"agent"</code> field as open. Release 0.2 changes the holder to an object that also records when the claim was made. The new reader, in <code>ch40/cards/v2.ml</code>, accepts both shapes, so either release 0.2 can read a board written by 0.1.</p>
+<p class="source-path">Source excerpt: <code>ch40/cards/v2.ml</code></p>
+
+<pre><code class="language-ocaml">let read json =
+  let ( let* ) = Result.bind in
+  let* id = Codec.string "id" json in
+  let* title = Codec.string "title" json in
+  let holder =
+    match (Codec.field "holder" json, Codec.field "agent" json) with
+    | (`Assoc _ as h), _ -&gt; (
+        match (Codec.field "agent" h, Codec.field "since" h) with
+        | `String agent, `Int since -&gt; Some { Card.agent; since }
+        | _ -&gt; None)
+    | _, `String agent -&gt; Some { Card.agent; since = 0 }
+    | _ -&gt; None
+  in
+  Ok { Card.id; title; holder }
+</code></pre>
+<p>The two releases called 0.2 differ in what they write. Release 0.2.0 writes only the new <code>"holder"</code> object. Release 0.2.1 is the expand step, and it keeps writing the old <code>"agent"</code> field beside the new one until a flag tells it to stop.</p>
+<p class="source-path">Source excerpt: <code>ch40/cards/v2.ml</code></p>
+
+<pre><code class="language-ocaml">(* Writes both shapes until [holder_only] is turned on. *)
+module Expand (F : sig
+  val holder_only : bool
+end) =
+struct
+  let version = "0.2.1"
+  let of_json = read
+
+  let to_json (c : Card.t) =
+    let holder, agent =
+      match c.holder with
+      | Some h -&gt; (holder_json h, `String h.agent)
+      | None -&gt; (`Null, `Null)
+    in
+    let old = if F.holder_only then [] else [ ("agent", agent) ] in
+    `Assoc
+      ([ ("id", `String c.id); ("title", `String c.title); ("holder", holder) ]
+      @ old)
+end
+</code></pre>
+<h2 id="feature-flags-as-typed-settings"><a class="header" href="#feature-flags-as-typed-settings">Feature flags as typed settings</a></h2>
+<p>A <em>feature flag</em> is a setting that turns a piece of behaviour on or off in a running program without a new release. The contract step above is a good use for one. Release 0.2.1 ships with <code>holder_only</code> off, and once every copy of 0.1 has gone, an operator turns it on. If something goes wrong, turning it off again is a change of setting, which is quicker and less risky than a rollout.</p>
+<p>A flag is configuration, so it gets the treatment Chapter 37 gave every other setting. It is parsed at startup into a typed record, and a name the program does not know is an error, so a misspelt flag cannot be silently ignored.</p>
+<p class="source-path">Source: <code>ch40/release/flags.mli</code></p>
+
+<pre><code class="language-ocaml">(** Feature flags, checked at startup like any other setting. *)
+
+type t = { holder_only : bool }
+(** [holder_only]: stop writing the old [agent] field (the contract step). *)
+
+val default : t
+
+val parse : string -&gt; (t, string list) result
+(** [parse "holder_only"]. An empty string gives [default]. Unknown names are
+    errors, so a misspelt flag cannot be silently ignored. *)
+</code></pre>
+<pre><code>$ BB_FLAGS=holder_onyl bb-0.2.1 show
+bb: unknown flag "holder_onyl"
+$ echo $?
+2
+</code></pre>
+<p>Flags have a cost of their own. Each one doubles the number of ways the program can behave, and a flag that stays in the code long after its feature is finished is a setting nobody dares to change. A flag used for a rollout should be removed in a later release, once its old branch is no longer needed.</p>
+<p>Our <code>Flags</code> module is justified while the flags are few and fixed at startup. A service that needs to change flags while it runs, or to turn a feature on for some callers and not others, is better served by a flag service.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>OpenFeature</strong> is a vendor-neutral API for evaluating flags, with SDKs for many languages and pluggable providers behind it.</li>
+<li><strong>flagd</strong> is an open-source flag daemon that serves flags defined in files to OpenFeature clients.</li>
+<li><strong>Unleash</strong> is an open-source flag service with gradual rollouts, targeting rules and a web interface.</li>
+<li><strong>LaunchDarkly</strong> is a commercial flag service that changes flags in running programs within seconds.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch40/</code>. The library <code>release</code> holds <code>Canary</code>, <code>Traffic</code> and <code>Flags</code>, the library <code>cards</code> holds the three storage formats and a shared command line, and <code>bin/</code> builds the three client releases and the rollout simulator. <code>dune test</code> runs the decision table, the flag checks and four compatibility checks between the formats.</p>
+<p>We can now replay Chapter 39’s mistake in the simulator, with the version that fails 8 per cent of requests. First it goes to everyone at once.</p>
+<pre><code>$ rollout broken all-at-once
+window  1  100%  1000 served   91 failed  roll back: error rate 9.1% against 0.2%
+rolled back; the new version served 1000 requests and failed 91
+</code></pre>
+<p>The same version, rolled out as a canary with the same seed, never gets past its first step.</p>
+<pre><code>$ rollout broken canary
+window  1    1%    10 served    1 failed  wait: only 10 requests so far
+window  2    1%    20 served    2 failed  wait: only 20 requests so far
+window  3    1%    30 served    4 failed  wait: only 30 requests so far
+window  4    1%    40 served    5 failed  wait: only 40 requests so far
+window  5    1%    50 served    7 failed  roll back: error rate 14.0% against 0.3%
+rolled back; the new version served 50 requests and failed 7
+</code></pre>
+<figure>
+<img src="images/fig-ch40-rollout.svg" alt="Line chart of failed requests so far against the window number, from 0 to 6. The release to everyone rises steeply to 91 failed requests in the first window and is then rolled back. The canary rises slowly through 1, 2, 4, 5 and 7 failed requests over five windows at 1 per cent of traffic, and is then rolled back.">
+<figcaption>The same broken version, released to everyone at once and as a canary, with the same random seed.</figcaption>
+</figure>
+<p>The canary version failed 7 requests where the release to everyone failed 91. The canary took five windows to reach its decision, and a version that slowed requests down without failing them was caught the same way, also after five windows. A good version passed through all four steps in eight windows, against one window for a release to everyone at once, and that extra time is what the canary costs when nothing is wrong.</p>
+<p>The data side of the program is the three clients. We copied the executables <code>bb_v1.exe</code>, <code>bb_v2.exe</code> and <code>bb_v2x.exe</code> to <code>bb-0.1</code>, <code>bb-0.2</code> and <code>bb-0.2.1</code>, so that each command below names the release that ran it. Here 0.1 makes a board and claims a card, then 0.2.1 claims a second card, and then we roll back to 0.1.</p>
+<pre><code>$ bb-0.1 add c1 split-core
+$ bb-0.1 add c2 write-docs
+$ bb-0.1 claim c1 ana
+$ bb-0.2.1 claim c2 bo
+$ cat board.json
+[{"id":"c1","title":"split-core","holder":{"agent":"ana","since":0},"agent":"ana"},{"id":"c2","title":"write-docs","holder":{"agent":"bo","since":1797800000},"agent":"bo"}]
+$ bb-0.1 show
+c1  held by ana      split-core
+c2  held by bo       write-docs
+$ bb-0.1 claim c2 cy
+bb: c2 is held by bo
+</code></pre>
+<p>The rolled-back client ignores the <code>"holder"</code> field it does not know, reads <code>"agent"</code>, and still refuses to give away a card that is held. The claim on <code>c1</code> was made before 0.2 existed, so it has no time, and the new reader records it as 0. A real migration would need to decide what to do with such records.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Release 0.2.0 skipped the expand step. Its reader was careful and accepted the old format, so upgrading looked perfectly safe. The trouble only shows when we go back.</p>
+<pre><code>$ bb-0.1 add c1 split-core
+$ bb-0.1 claim c1 ana
+$ bb-0.2 show
+c1  held by ana      split-core
+$ bb-0.2 add c2 write-docs
+$ cat board.json
+[{"id":"c1","title":"split-core","holder":{"agent":"ana","since":0}},{"id":"c2","title":"write-docs","holder":null}]
+$ bb-0.1 show
+c1  open             split-core
+c2  open             write-docs
+</code></pre>
+<p>Nothing in this run touched card <code>c1</code> after the claim. Adding <code>c2</code> made release 0.2.0 save the board, and saving rewrote every card in the new format. After the rollback, 0.1 looks for <code>"agent"</code>, finds nothing, and reports that <code>c1</code> is open, so the next agent to ask will be given a card that <code>ana</code> is still working on. No command failed and no error was printed. The tolerant reader from Chapter 38 ignores fields it does not know, and that tolerance is why the failure makes no noise.</p>
+<p>Two of the checks in <code>ch40/test/decisions.ml</code> record this behaviour, one for 0.2.0 and one for 0.2.1 with <code>holder_only</code> turned on. Turning the flag on is safe only after the last copy of 0.1 has stopped, and the test makes that rule visible to whoever reads it next.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>During any rollout, two versions run at the same time, and both read and write the same data. A canary makes this period longer on purpose. So every release has to work beside the one before it and the one after it, in both directions, for as long as the rollout lasts and for as long as a rollback might be needed.</p>
+<p>Clients that run on other people’s machines make this period much longer. We can roll back a service in a minute, but we cannot roll back a command-line tool that someone installed last month, and they may keep running it for a year. A server that talks to such clients has to keep accepting their old requests, and a format change has to wait until the old clients have gone, which for software we do not control may mean never. Many projects publish how long they will support an old version so that this wait has an end.</p>
+<p>Work that outlives a process needs the same care. A durable workflow from Chapter 33 records the results of its steps so that it can resume after a crash. If a new release changes the steps, a workflow started by the old release may not make sense to the new code. One answer is to record which build started each workflow and to keep a worker of that build running until its workflows have finished.</p>
+<p>Part VII ends here. One programmer has built, configured, changed, run and shipped one program. Part VIII asks what changes when many agents write that program together, each in its own session, on one codebase.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Treat a release as a tagged source, a built artefact identified by its checksum, and a record of the checks it passed. Roll new versions out in steps, and let a pure, tested decision compare the new version’s errors and latency with the old version’s before each step. Rolling back code is easy, but rolling back data is only possible when every release can read what its neighbours write, so change stored formats in an expand step and a later contract step, and keep the contract step behind a flag until the old readers have gone.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>ci/release.sh pack</code> builds from an exact source tree captured with <code>git write-tree</code>, checks that the packed binary prints <code>bb &lt;version&gt;</code> for the version in <code>VERSION</code>, writes a <code>BUILD</code> file naming the source tree and compiler, and writes a <code>.sha256</code> file beside the archive. It refuses to replace a package that already exists.</li>
+<li>The release contract asks for an accepted version to be the default install, never “an arbitrary latest candidate”, and says that “an older delayed promotion must not move the default version backwards”. Hosted publication and promotion are not implemented yet.</li>
+<li><code>bb</code> is a command-line client, so it has no canary. Its board format is shared by every installed copy, which puts it in the position described in “What changes when the caller is far away”.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>Every durable run records the <code>build</code> that created it. Workers claim work through <code>api.uf_claim(version)</code> in <code>examples/platform/platform.sql</code>, which only selects runs <code>where build=version</code>, so a new build never resumes a run started by an old one.</li>
+<li><code>design.md</code> tells the operator to “keep the original worker available to drain older jobs”, and a resubmission with the same idempotency key but a different build is rejected.</li>
+<li><code>docs/execution.md</code> says that <code>uf build</code> does not migrate an existing database, so a schema change is the operator’s step to plan.</li>
+<li><code>Formula/uf.rb</code> pins the release to one Git revision and tests the installed <code>uf --version</code>.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Run <code>rollout trials slow 50 1000</code> and <code>rollout trials slow 200 1000</code>. How many windows does each take to stop the slow version? Change <code>trials</code> to also report how many requests were slow before the rollback, and compare the two.</li>
+<li>Change <code>decide</code> so that a canary with no failures at all is promoted after 20 requests, and run the trials again. What happens to the false alarms, and why?</li>
+<li>Add a blue and green plan to the simulator, where the new version receives nothing for one window and then everything. What does it measure that the canary does not?</li>
+<li>Write release 0.3, which turns <code>holder_only</code> on by default. Write the test that says when it is safe to ship, and the one that shows why it is not safe while 0.1 is still in use.</li>
+<li>Suppose two people each add a new flag to <code>ch40/release/flags.ml</code> on the same afternoon. Copy the <code>ch40</code> directory twice, add a flag called <code>fair_queue</code> in one copy and one called <code>trace_all</code> in the other, each with its own branch in <code>set</code> and its own field in the record, and then combine the two copies by hand. Count how many places in the file both of you changed. Chapter 41 looks at what happens when many writers, people or agents, change one codebase at the same time.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch39-running-services.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch41-sharing-a-codebase.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch39-running-services.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch41-sharing-a-codebase.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,504 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Changing an interface without breaking its callers - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-38-changing-an-interface-without-breaking-its-callers"><a class="header" href="#chapter-38-changing-an-interface-without-breaking-its-callers"><span class="chapter-number">Chapter 38</span> Changing an interface without breaking its callers</a></h1>
+<p class="companion-path">Companion programs: <code>ch38/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Chapter 37 ended with a small upgrade that went badly. A new version of the program added a required setting, and every configuration file written for the older version stopped working the moment the new program started. Nothing was wrong with the new setting itself. The trouble was that something written for one version of an interface met another version, and the change left it no way to keep working.</p>
+<p>Suppose we now want to give cards a priority and a new status, <code>review</code>, for work that an agent has finished but someone still has to check. In the program’s own source this is a quick edit. Outside the source it touches three kinds of caller at once. Other code calls the board library and builds cards with it. Other programs, including older copies of <code>bb</code>, read the board files that this one writes. And boards written last month already sit on disk and in Postgres, in the old shape, waiting to be read.</p>
+<p>This chapter is about changing each of these interfaces in steps that the callers can survive. The ideas apply to any program that lives long enough to have a second version.</p>
+<h2 id="who-depends-on-an-interface-and-in-which-direction"><a class="header" href="#who-depends-on-an-interface-and-in-which-direction">Who depends on an interface, and in which direction</a></h2>
+<p>A change is <em>compatible</em> when the callers that existed before it keep working after it. It helps to separate two directions, because they fail in different ways.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Direction</th><th>Question</th><th>Example</th></tr>
+</thead>
+<tbody>
+<tr><td>Backward compatible</td><td>Can the new version work with things made for the old one?</td><td>the new <code>bb</code> reads a board written last month</td></tr>
+<tr><td>Forward compatible</td><td>Can the old version work with things made by the new one?</td><td>an older <code>bb</code>, still installed on another machine, reads a board the new one wrote</td></tr>
+</tbody>
+</table>
+</div>
+<p>Backward compatibility is the easier of the two, because the new version is written knowing what came before. Forward compatibility asks old code to cope with something it has never seen, so it only works if the old code was written to expect change. Most of this chapter is about making that expectation part of the design from the start.</p>
+<p>Without either kind, every change to an interface needs every caller to change at the same moment. A library change breaks the build of each program that uses it until that program is edited. A file format change makes every older reader fail on the first new file, and every newer reader fail on the files already on disk. A database change breaks whichever version of the program is not the one the schema now expects. The only way through is to stop everything, change it all together and start again.</p>
+<div class="definition">
+<p class="definition-label">Definition: flag day</p>
+
+<p>A <em>flag day</em> is a change that cannot be made gradually, so that every producer and consumer of an interface has to switch from the old form to the new one at the same moment. Flag days are possible when one team controls every caller and can stop them all. They become impossible once callers run on machines, in processes or on schedules that the team does not control.</p>
+</div>
+
+<p>The rest of the chapter replaces the flag day with a sequence of smaller changes, each of which every caller running at that moment can survive.</p>
+<h2 id="changing-an-ocaml-librarys-interface"><a class="header" href="#changing-an-ocaml-librarys-interface">Changing an OCaml library’s interface</a></h2>
+<p>The type checker is the first caller to notice a change to a library. Suppose a small library called <code>Cards</code> defines a record for a card and a status with two cases, and an application builds a card and prints its status.</p>
+<pre><code class="language-ocaml">type status = Open | Done
+type card = { id : string; title : string; status : status }
+</code></pre>
+<p>If we add a field, <code>priority : int</code>, to the record, every place in another library that builds a card with record syntax stops compiling.</p>
+<pre><code>File "app/app.ml", line 2, characters 8-52:
+2 | let c = { id = "c1"; title = "docs"; status = Open }
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error: Some record fields are undefined: priority
+</code></pre>
+<p>If instead we add a case, <code>Review</code>, to the status, every exhaustive <code>match</code> on the status in the calling code becomes incomplete. In a dune project’s default development profile that warning is an error, so the caller’s build fails again.</p>
+<pre><code>File "app/app.ml", line 3, characters 12-52:
+3 | let label = function Open -&gt; "open" | Done -&gt; "done"
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error (warning 8 [partial-match]): this pattern-matching is not exhaustive.
+  Here is an example of a case that is not matched: Review
+</code></pre>
+<p>Both errors are useful, since they point at exactly the code that has to think about the new field or case. They are still breaking changes for anyone who depends on the library, because those people have to edit their code before it builds again.</p>
+<p>A library can leave itself room to grow by not exposing the parts it expects to change. A record declared <code>private</code> in the interface can still be read and matched by callers, but only the library can build one, through a function it provides.</p>
+<pre><code class="language-ocaml"># module Cards : sig
+    type card = private { id : string; title : string }
+    val card : id:string -&gt; title:string -&gt; card
+  end = struct
+    type card = { id : string; title : string }
+    let card ~id ~title = { id; title }
+  end;;
+# let c = Cards.card ~id:"c1" ~title:"docs";;
+val c : Cards.card = {Cards.id = "c1"; title = "docs"}
+# c.title;;
+- : string = "docs"
+# let d = { Cards.id = "c2"; title = "tests" };;
+Error: Cannot create values of the private type Cards.card
+</code></pre>
+<p>When a priority arrives later, the function <code>card</code> can gain an optional argument, <code>?priority</code>, with a sensible default. Calls written before the change still compile, because an optional argument that is left out takes its default.</p>
+<p>Optional arguments are compatible in most places, but there is one place where they are not. When a function is passed where the expected type is known, as in <code>List.map finish cards</code>, the compiler fills in the missing optional argument with its default. When a module is checked against a signature, nothing is filled in. Suppose some caller wrote a module type that expects <code>finish : card -&gt; card</code>, and we add <code>?note</code> to <code>finish</code>.</p>
+<pre><code>Error: Signature mismatch:
+       ...
+       Values do not match:
+         val finish : ?note:string -&gt; card -&gt; card
+       is not included in
+         val finish : Cards.card -&gt; Cards.card
+       The type ?note:string -&gt; card -&gt; card is not compatible with the type
+         Cards.card -&gt; Cards.card
+       The first argument is labeled ?note,
+       but an unlabeled argument was expected
+</code></pre>
+<p>Callers who pass a library to a functor, as in Chapter 13, or pack it as a first-class module, as in Chapter 14, are matching it against a signature in this way, so even an optional argument can break them.</p>
+<h2 id="retiring-a-function-with-a-deprecation-alert"><a class="header" href="#retiring-a-function-with-a-deprecation-alert">Retiring a function with a deprecation alert</a></h2>
+<p>Sometimes a function has to go, perhaps because a better one replaces it. Removing it at once breaks every caller. The gentler path is to keep it for a while as a thin wrapper around its replacement and mark it as deprecated in the interface file.</p>
+<pre><code class="language-ocaml">val finish : ?note:string -&gt; card -&gt; card
+val close : card -&gt; card
+[@@ocaml.deprecated "use Cards.finish, which does the same thing"]
+</code></pre>
+<p>The attribute belongs on the <code>val</code> in the <code>.mli</code>. When we first put it on the <code>let</code> in the <code>.ml</code> file instead, the compiler reported warning 53, “the ocaml.deprecated attribute cannot appear in this context”, and nobody was warned. With the attribute in the right place, a caller that still uses <code>close</code> sees an <em>alert</em> that names the replacement.</p>
+<pre><code>File "app/app.ml", line 5, characters 31-36:
+5 | let () = print_endline (label (close c).status)
+                                   ^^^^^
+Error (alert deprecated): Cards.close
+use Cards.finish, which does the same thing
+</code></pre>
+<p>Look carefully at the word “Error”. In dune’s development profile, alerts are errors, so a deprecation breaks the caller’s development build. In the release profile, <code>dune build --profile release</code>, the same message appears as <code>Alert deprecated:</code> and the build succeeds. A library author should therefore expect deprecation to be noticed quickly, and a caller who needs time can silence that one alert with <code>[@alert "-deprecated"]</code> on the expression while they migrate.</p>
+<h2 id="saying-what-a-version-number-promises"><a class="header" href="#saying-what-a-version-number-promises">Saying what a version number promises</a></h2>
+<p><em>Semantic versioning</em> is the common way to tell callers what kind of change a release contains. A version has three numbers, MAJOR.MINOR.PATCH. A patch release fixes bugs without changing the interface, a minor release adds things in a backward compatible way, and a major release may break callers.</p>
+<p>In OCaml, fewer changes are purely additive than it first appears. We have seen that adding a record field or a variant case breaks callers, and that an optional argument can break a caller who matches against a signature. Even adding a new function can break a caller. Suppose the caller has its own function <code>label</code> and writes <code>Cards.(finish (label c))</code>. If a later version of <code>Cards</code> adds a function called <code>label</code>, the local open now finds the library’s <code>label</code> instead of the caller’s, and the code either stops compiling or, worse, compiles and does something else. So a version number is a promise made by people about what they meant to keep stable, and it is worth writing down which types are meant to be matched exhaustively and which may grow.</p>
+<p>Callers also come to depend on things nobody promised at all, such as the order in which a function returns results, the exact text of an error message, or how long a call takes.</p>
+<div class="definition">
+<p class="definition-label">Definition: Hyrum's law</p>
+
+<p>“With a sufficient number of users of an API, it does not matter what you promise in the contract: all observable behaviors of your system will be depended on by somebody.” The observation is named after Hyrum Wright, a software engineer at Google, who states it on hyrumslaw.com. It became widely known through the book <em>Software Engineering at Google</em> (2020) by Titus Winters, Tom Manshreck and Hyrum Wright. It means that a change can break a caller while keeping every documented promise, so the safe size of a change depends on how many callers there are as well as on what the interface says.</p>
+</div>
+
+<h2 id="changing-a-data-format-that-other-programs-read"><a class="header" href="#changing-a-data-format-that-other-programs-read">Changing a data format that other programs read</a></h2>
+<p>A file format or a network message is an interface too, but no compiler checks it. The reader finds out about a change when it reads the data.</p>
+<p>Our board file in Chapter 35’s format has no version field, no priorities and four statuses. The reader from that chapter decides between statuses with a match whose last case is a wildcard, so any status it does not recognise is treated as <code>doing</code>. We kept a copy of that program, unchanged, as <code>bb_v1</code>, and gave it a board written in the new format with a card in review.</p>
+<pre><code>$ bb_v1 board-v2.json
+Fatal error: exception Yojson__Safe.Util.Type_error("Expected int, got null", 870828711)
+</code></pre>
+<p>The old reader treated <code>review</code> as <code>doing</code>, looked for a lease that the card does not have, and crashed. The same old reader read the priorities in the new file without complaint, because Yojson’s <code>member</code> ignores fields that nobody asks for. So adding an optional field was forward compatible by accident, and adding a status was not.</p>
+<p>A careful format makes these behaviours a choice instead of an accident. The idea behind most of the usual rules is older than JSON.</p>
+<div class="definition">
+<p class="definition-label">Definition: the robustness principle</p>
+
+<p>“Be conservative in what you do, be liberal in what you accept from others.” Jon Postel wrote this in the specification of TCP, RFC 793 (1981), and an earlier form appears in RFC 760. It is also known as <em>Postel’s law</em>. It asks writers to follow a format strictly and readers to cope with anything they can make sense of, so that two programs written at different times can still talk. Later experience showed a cost. Readers that accept mistakes let the mistakes spread, until every reader has to accept them. RFC 9413, “Maintaining Robust Protocols” (2023), argues that a protocol stays healthy through active maintenance, with faulty peers fixed instead of tolerated, and with room for change designed into the format.</p>
+</div>
+
+<p>The usual rules for a data format apply that principle with the cost in mind.</p>
+<ul>
+<li>Readers ignore fields they do not know. Writers may add optional fields, and readers fill in a default when a field is missing. This is often called being a <em>tolerant reader</em>.</li>
+<li>A change that old readers cannot safely ignore, such as a new status or a field whose meaning changes, gets a new format number in the document.</li>
+<li>A reader refuses a format number newer than the ones it knows, with a message that says so, instead of guessing.</li>
+</ul>
+<p>The new codec writes <code>"format": 2</code>, treats a document without the field as format 1, gives a missing priority the default <code>Normal</code>, and returns a <code>result</code> instead of raising an exception, as Chapter 20 taught. Run on all three kinds of document, it gives the following.</p>
+<pre><code>$ bb show board-v1.json
+c1   split-core           open
+c2   split-cli            doing (ana)
+c4   jobs-table           blocked: waiting for Postgres
+$ bb show board-v2.json
+c1   split-core   urgent  open
+c2   split-cli            review (ana)
+c3   docs         low     done
+$ bb show board-v3.json
+bb: board-v3.json: this board uses format 3; this program reads formats up to 2
+</code></pre>
+<p>Refusing format 3 does not make the old program useful, but it fails with a clear reason and an exit code, before it can misread anything or write a damaged board back.</p>
+<p>We wrote this codec by hand on top of Yojson, which is justified here because the lesson is seeing each compatibility rule as a line of code. A format with many record types is easier to keep compatible when it is described once in a schema language whose generated readers already follow these rules.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>atdgen</strong> (4.2.0 as of December 2026) generates JSON readers and writers from a type definition file, with optional fields, defaults and tolerance of unknown fields declared in the schema.</li>
+<li><strong>ppx_deriving_yojson</strong> (3.10.0) derives the codec from the OCaml type itself, with <code>[@default]</code> for fields that may be missing.</li>
+<li><strong>ocaml-protoc</strong> (4.1) compiles Protocol Buffers definitions. Protobuf numbers every field, so old readers skip new fields by design.</li>
+<li><strong>capnp</strong> (3.6.0) generates OCaml code for Cap’n Proto, a binary format with similar rules for adding fields.</li>
+<li><strong>JSON Schema</strong> describes a JSON format in a language-neutral way, so programs in other languages can check the same documents.</li>
+</ul>
+</div>
+
+<h2 id="changing-stored-data-in-two-steps"><a class="header" href="#changing-stored-data-in-two-steps">Changing stored data in two steps</a></h2>
+<p>Data already in a database is the slowest caller to move, because it is read by every version of the program that is running at the time. During an upgrade there is usually a period when the old and the new version run side by side, so every change to a table has to suit both.</p>
+<p>We tried two changes on a table of cards in a throwaway Postgres 17 container. Adding a required column with no default fails as soon as the table has rows.</p>
+<pre><code>alter table cards add column priority text not null;
+ERROR:  column "priority" of relation "cards" contains null values
+</code></pre>
+<p>With <code>default 'normal'</code>, the column is added, existing rows get the default, and the old version’s <code>insert into cards (id, title) ...</code> keeps working because it does not need to know about the new column. Renaming a column in one step is worse. As soon as <code>title</code> becomes <code>summary</code>, the old version’s query fails.</p>
+<pre><code>select id, title from cards;
+ERROR:  column "title" does not exist
+</code></pre>
+<p>The safe way to rename is called <em>expand and contract</em>. In the first release, we <em>expand</em> by adding <code>summary</code> beside <code>title</code>, copying the old values across, and teaching the new version to write both columns and read <code>summary</code>. The old version still uses <code>title</code> and keeps working. When we ran this, the old version inserted a card during the change, and that row had <code>title</code> set and <code>summary</code> empty, because the old code knows nothing about <code>summary</code>. A small trigger that fills whichever column is missing from the other closes that gap until the old version is gone. In a later release, once no running version reads or writes <code>title</code>, we <em>contract</em> by dropping the trigger and the old column and making <code>summary</code> required.</p>
+<figure>
+<img src="images/fig-ch38-expand-contract.svg" alt="Two rows. The top row, in one step, shows a table with columns id and title, then the same table after renaming title to summary while the old and new releases both run; a dashed box beside it shows the old release&#39;s query select id, title failing with column title does not exist. The bottom row, expand then contract, shows three stages: before, with id and title and the old release running; expand, with id, title and summary while old and new releases both run, the new one writing both columns and a trigger filling the gap; and contract, with id and summary and only the new release running, done only once no old release runs.">
+<figcaption>Renaming a column in one step breaks the release that is still running. Expand and contract spreads the change over two releases so that every running version can use the table.</figcaption>
+</figure>
+<p>The same two steps work for the file format. A release first learns to read the new format, and only a later release starts writing it, so that every reader is ready before any writer changes.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>pgroll</strong> runs expand and contract migrations on Postgres for you, keeping old and new versions of the schema available through views while both releases run.</li>
+<li><strong>A migration tool</strong> such as dbmate, sqitch or Flyway applies each step as a numbered script and records it, which Chapter 31 discusses.</li>
+<li><strong>Online schema change tools</strong> such as gh-ost and pt-online-schema-change do the same job for MySQL, where changing a large table can lock it for a long time.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>This chapter’s program adds the priority and the <code>review</code> status. The board core in <code>ch38/core/board.mli</code> makes the card record private and builds cards through a function with an optional priority.</p>
+<p class="source-path">Source excerpt: <code>ch38/core/board.mli</code></p>
+
+<pre><code class="language-ocaml">
+type card = private { id : string; title : string; priority : priority; status : status }
+
+val card : ?priority:priority -&gt; id:string -&gt; title:string -&gt; status -&gt; card
+(** Builds a card. Leaving out [priority] gives [Normal], so callers written
+    before priorities existed keep compiling. *)
+</code></pre>
+<p>The codec’s interface states the compatibility rules in its documentation comment, so a reader of the <code>.mli</code> learns them without opening the implementation.</p>
+<p class="source-path">Source: <code>ch38/wire/codec.mli</code></p>
+
+<pre><code class="language-ocaml">(** Reads and writes boards as JSON, in format 2.
+
+    A document without a ["format"] field is format 1, which had no
+    priorities and no review status. A card without a ["priority"] field
+    has priority [Normal]. Fields this program does not know are ignored.
+    A document whose format is newer than [current_format] is refused. *)
+
+val current_format : int
+val to_string : Board_core.Board.card list -&gt; string
+val of_string : string -&gt; (Board_core.Board.card list, string) result
+</code></pre>
+<p>The decision about the format number happens once, at the top of the document, before any card is read.</p>
+<p class="source-path">Source excerpt: <code>ch38/wire/codec.ml</code></p>
+
+<pre><code class="language-ocaml">let of_json json =
+  let* format =
+    match field "format" json with
+    | None -&gt; Ok 1
+    | Some (`Int n) -&gt; Ok n
+    | Some _ -&gt; Error "format must be an integer"
+  in
+  if format &gt; current_format then
+    Error (Printf.sprintf "this board uses format %d; this program reads formats up to %d" format current_format)
+  else
+    match field "cards" json with
+    | Some (`List cards) -&gt; all (List.map card_of_json cards)
+    | _ -&gt; Error "expected a list of cards"
+</code></pre>
+<p>A compatibility test keeps the promise honest. It keeps one board in each format the program has ever written as a fixture under <code>test/</code>, and <code>dune test</code> checks that each still decodes to the board we expect, that format 3 is refused, and that writing and reading again gives the same board.</p>
+<pre><code>ok   board-v1.json
+ok   board-v2.json
+ok   board-v3.json is refused
+ok   round trip
+</code></pre>
+<p>When a future change breaks one of these fixtures, the failure arrives in the change that caused it and not months later on someone else’s machine.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The tolerant reader ignores fields it does not know, and that rule has a cost when the reader also writes. Suppose a newer program adds an <code>estimate_hours</code> field to a card, which it is allowed to do without changing the format number because the field is optional. Our program reads the board, changes nothing, and writes it back.</p>
+<pre><code>$ bb rewrite estimate.json
+$ cat estimate.json
+{
+  "format": 2,
+  "cards": [ { "id": "c1", "title": "split-core", "status": "open" } ]
+}
+</code></pre>
+<p>The estimate has gone, because our program never stored what it did not understand. One fix is to keep the unknown fields of each card as raw JSON and write them back unchanged. Another is to let only one version write the data at a time. The second is often how services are run, and the next chapter looks at how that happens during a deployment.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>When the caller is a program on another machine, you cannot upgrade it at the same moment as yours, and sometimes you cannot upgrade it at all. A server therefore has to keep accepting the requests that old clients send for as long as those clients exist, and it often has to say which versions it speaks, in a field of the message or in a header.</p>
+<p>The order of deployment matters too. Readers are upgraded before writers, servers learn a new request shape before clients start sending it, and the old behaviour is removed only after measurements show that nobody uses it any more. Each of these is the expand and contract idea again, spread over the machines that run the code.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Every interface has callers you cannot change at the same moment as the interface. Add things in ways that old callers can ignore, give every stored or transmitted document a version, and refuse versions you do not understand. Change shared data in two steps, expanding first and contracting only when nothing still depends on the old shape. Keep examples of every old format in the tests.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>The board state carries a format number. <code>encode</code> in <code>lib/protocol/codec.ml</code> writes <code>"format": 0</code>, and <code>decode</code> refuses any other value with the message “Unsupported board format”.</li>
+<li><code>protocol/records.md</code> states that “Unknown protocol major versions are rejected for mutation”, and lists the additive compatibility rules as something still to be fixed in versioned schemas.</li>
+<li><code>bin/board_contracts.ml</code> reads <code>surfaces.json</code> as a strict reader. It rejects any top-level field other than <code>format</code> and <code>modules</code> with “Unknown surfaces.json field”, and any format other than 1.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>uf diff</code> compares a saved copy of the published contract with a new build, and <code>docs/contracts.md</code> lists what it reports as a potential break: removed operations, removed input fields, newly required fields, narrowed enums and changed output or error schemas. It exits with code 1 when it finds one.</li>
+<li>Each queued run records the build that created it. In <code>runtime/jobs.ml</code> a worker claims work with its own <code>Page.build</code>, and <code>api.uf_claim</code> in <code>examples/platform/platform.sql</code> selects only runs <code>where build=version</code>, so a worker never picks up work created by a different build during an upgrade.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Make the tolerant reader keep the fields it does not know. Store them with each card as a list of names and JSON values, write them back unchanged, and add a fixture to the compatibility test that proves <code>estimate_hours</code> survives a rewrite.</li>
+<li>Change <code>bb_v1</code> so that an unknown status produces a clear error instead of a crash, without teaching it about <code>review</code>. Which of the three rules in this chapter does your change follow?</li>
+<li>Add <code>?note</code> to <code>Board.card</code> and find a caller that stops compiling. Then find a way to add the note that does not break that caller.</li>
+<li>Write the expand and contract steps that would turn the card’s <code>priority</code> from text into an integer between 1 and 3, as numbered SQL migrations in the style of Chapter 31. Say which release ships each one.</li>
+<li>Put the board behind Chapter 29’s server, start a client that sends a slow request, and restart the server while the request is still running, as a deployment would. Watch what the client receives. A deployment replaces running processes, and Chapter 39 makes that replacement gentle.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch37-typed-configuration.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch39-running-services.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch37-typed-configuration.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch39-running-services.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

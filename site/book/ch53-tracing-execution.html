@@ -1,0 +1,407 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Following requests with OpenTelemetry - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-53-following-requests-with-opentelemetry"><a class="header" href="#chapter-53-following-requests-with-opentelemetry"><span class="chapter-number">Chapter 53</span> Following requests with OpenTelemetry</a></h1>
+<p>Suppose a caller submits a report and gets a receipt back immediately. The report maps over several inputs, waits for workers, reduces their answers and eventually publishes a result. The caller says it was slow. The database can tell us which steps finished, but a row marked <code>succeeded</code> does not explain how the request moved between processes or where the time went.</p>
+<p>We could print a message at the beginning and end of each function. Once two requests overlap, those messages interleave. Adding the run ID helps with a durable job, but an ordinary call has no run ID, and a topic delivery can start another job with a different one. We need a way to connect observations across these boundaries while keeping each piece of work recognisable.</p>
+<p>This chapter follows the same functions through immediate calls, durable jobs, workflow DAGs and topic deliveries. OpenTelemetry, usually shortened to <strong>OTel</strong>, supplies a common representation for these observations. UF already knows when it admits an invocation, claims an attempt and records its outcome, so it can instrument those boundaries without adding tracing code to every handler.</p>
+<h2 id="traces-connect-observations-across-processes"><a class="header" href="#traces-connect-observations-across-processes">Traces connect observations across processes</a></h2>
+<div class="definition">
+<p class="definition-label">Definition: trace and span</p>
+
+<p>A <strong>span</strong> records one operation, with a start time, an end time, a name and attributes describing it. A <strong>trace</strong> connects related spans under one trace ID. Each span has its own span ID and may identify a parent span. A <strong>span link</strong> records another causal relationship, such as a continuation depending on several completed tasks.</p>
+</div>
+
+<p>An ordinary call might need only one invocation span. A durable request also has a short submission span and a later worker-attempt span. The submission can finish before the worker starts. The parent relationship records why the worker ran; it does not require their time intervals to overlap.</p>
+<p><strong>Trace context</strong> is the small piece of information passed across a boundary so the receiving process can join the trace. The W3C <code>traceparent</code> format carries a version, a trace ID, a parent span ID and flags. Here is a valid example, written on one line:</p>
+<pre><code class="language-text">00-1234567890abcdef1234567890abcdef-0123456789abcdef-01
+</code></pre>
+<p>The final <code>01</code> has the sampled flag set. Sampling decides which observations to retain; it never decides whether to execute the request. UF accepts version <code>00</code>, checks the identifier lengths and rejects all-zero identifiers. Invalid context starts a new trace when tracing is enabled. A valid context whose sampled flag is clear still propagates, but UF does not export its spans.</p>
+<p>OpenTelemetry calls the name/value details on a span <strong>attributes</strong>. UF includes identifiers such as <code>uf.operation</code>, <code>uf.run_id</code>, <code>uf.queue</code> and <code>uf.attempt</code>. These let us ask for a particular run or compare attempts without putting the input record into the trace. The <a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry trace model</a> describes these relationships independently of any storage or viewing product.</p>
+<figure>
+<img src="images/fig-ch53-traces.svg" alt="Three execution paths. An immediate invocation is one span. A durable submission is the parent of a later worker attempt, separated by a queue wait. A topic publication parents a delivery attempt, which emits another event and parents the next delivery. Each path keeps its own trace ID across its spans.">
+<figcaption>Spans describe the work that ran. Stored trace context joins the observations even when a queue separates their lifetimes.</figcaption>
+</figure>
+<h2 id="sending-observations-to-a-collector"><a class="header" href="#sending-observations-to-a-collector">Sending observations to a collector</a></h2>
+<p>An <strong>exporter</strong> sends observations out of the application. A <strong>collector</strong> receives them and can process or forward them to storage and a trace viewer. The protocol used here is <strong>OTLP</strong>, the OpenTelemetry Protocol, with JSON over HTTP. The collector is a separate process; the functions do not depend on a particular viewer.</p>
+<p>The complete example is in <code>ch53/</code>. With Docker and UF installed, run it from the companion repository root:</p>
+<pre><code class="language-sh">UF_BIN=/path/to/uf/uf python3 ch53/demo.py
+</code></pre>
+<p>The script creates a temporary UF application, builds <code>ch53/functions.ml</code>, starts the database and collector, and exercises all four execution paths. It checks their results and saves the collector’s observations to <code>ch53-traces.log</code> before removing the temporary containers. The collector image is pinned to version <code>0.145.0</code>. The functions are compiled with UF’s PPX, so these listings belong in the application file rather than an ordinary OCaml REPL.</p>
+<p>The beginning of <code>ch53/collector.yaml</code> declares an OTLP HTTP receiver and a debug exporter. The latter prints spans, which keeps this example usable without installing a trace viewer:</p>
+<pre><code class="language-yaml">receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+exporters:
+  debug:
+    verbosity: detailed
+</code></pre>
+<p>The service connects that receiver to the exporter through a traces pipeline:</p>
+<pre><code class="language-yaml">service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [debug]
+</code></pre>
+<p>This configuration is for a local demonstration. For a deployed application, the collector can forward observations to the trace store you use and apply its access and retention policy. The application-side configuration stays small:</p>
+<pre><code class="language-sh">export OTEL_SERVICE_NAME=reports
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318
+uf serve
+</code></pre>
+<p>Set the same variables in every worker process. UF appends <code>/v1/traces</code> to that base URL. <code>OTEL_EXPORTER_OTLP_TRACES_ENDPOINT</code> instead supplies a complete traces URL. With no endpoint configured, UF exports nothing. <code>OTEL_SDK_DISABLED=true</code> also disables export.</p>
+<p>UF uses a small OTLP exporter at its existing execution boundaries. It implements the subset described here, rather than every SDK setting or automatic library instrumentation. The collector handles forwarding and backend-specific configuration. Calls to a database client or HTTP library inside your own handler need their own instrumentation if you want their timings as separate spans.</p>
+<h2 id="watching-an-ordinary-invocation"><a class="header" href="#watching-an-ordinary-invocation">Watching an ordinary invocation</a></h2>
+<p>The program starts with the records used by its functions. The topic declarations will matter later; they do not make every use of a record durable:</p>
+<pre><code class="language-ocaml">[@@@policy (Policy.security (Security.require [ "traces:run" ]))]
+
+type request = { value : int } [@@topic "requests"] [@@version 1]
+type answer = { answer : int } [@@topic "answers"] [@@version 1]
+type batch = { values : int list }
+type answers = { answers : answer list }
+</code></pre>
+<p>The module policy requires the <code>traces:run</code> scope. The demonstration grants it explicitly to its caller. Trace context carries no authority and does not replace this check.</p>
+<p>The first function returns its input immediately:</p>
+<pre><code class="language-ocaml">let%universal echo : request -&gt; (request, string) result =
+ fun q -&gt; Ok q
+[@@description "Return a value immediately."]
+</code></pre>
+<p>Calling <code>echo</code> produces an invocation span named <code>uf.echo</code>, with its execution mode and outcome. The same runtime boundary is used by the local CLI, HTTP, MCP and gRPC. The function body contains no span setup or cleanup.</p>
+<p>When there is no incoming context, an enabled exporter causes UF to start a new trace. When an HTTP caller supplies a valid <code>traceparent</code> header, the invocation becomes a child of that caller’s span. The trace viewer can then put the caller’s observations beside the server’s observations.</p>
+<h2 id="following-a-durable-job-after-the-caller-leaves"><a class="header" href="#following-a-durable-job-after-the-caller-leaves">Following a durable job after the caller leaves</a></h2>
+<p>The next function uses the same small input, but accepts it as a durable request. It is also available as a topic consumer:</p>
+<pre><code class="language-ocaml">let%universal calculate : request -&gt; (answer, string) result =
+ fun q -&gt; Ok { answer = q.value * 2 }
+[@@description "Double a value, directly or from a topic."]
+[@@execution Durable] [@@queue "cpu"]
+[@@subscribe request_topic] [@@subscription "requests.calculate"]
+[@@emit answer_topic]
+</code></pre>
+<p>A direct <code>calculate</code> call first produces a submission span. UF stores its trace context with the run when accepting the request. A later worker reads that context and creates a <code>uf.job calculate [cpu] attempt 1</code> span, with a nested <code>uf.calculate execute</code> span for the handler. The stored <code>uf.run_id</code> connects these observations to the receipt from Chapter 52.</p>
+<p>The <code>cpu</code> queue selects which workers may claim the request. It does not reserve processors on its own. A worker started with <code>uf worker --queue cpu</code> executes this job; deployment configuration decides what resources that process has. The sample uses one-shot workers so the hand-off is easy to inspect.</p>
+<p>An attempt span covers execution and recording its outcome. Queue waiting happens before that attempt starts. To investigate latency, compare the submission and attempt timestamps as well as the attempt’s duration. A short handler can still belong to a request that spent a long time waiting.</p>
+<p>On retry, the run keeps its identity and trace ID, while the new attempt gets its own span ID and attempt number. This lets us distinguish a slow attempt from repeated attempts. A worker that crashes may never export its final span. The lease and durable state still decide whether another worker can recover the job.</p>
+<p>Submitting an existing idempotency key returns the original receipt, as Chapter 52 showed. The extra submission has its own invocation span with the same run ID. It does not replace the trace context already stored with the accepted request. Looking up a run ID can therefore find more than one submission trace without implying that the job ran twice.</p>
+<h2 id="following-a-dag-through-several-workers"><a class="header" href="#following-a-dag-through-several-workers">Following a DAG through several workers</a></h2>
+<p>Chapter 52’s <a href="ch52-durable-workflow.html#from-a-workflow-expression-to-worker-processes">worker-process lab</a> followed saved tasks through real competing processes. Here we observe that machinery with traces. Recall that a <strong>DAG</strong>, a directed acyclic graph, records which tasks depend on earlier tasks. A map can make several tasks available together, while its reduction must wait for their results. A trace needs to preserve that relationship even when each task runs in a different process.</p>
+<p>The sample declares a private task on the <code>cpu</code> queue:</p>
+<pre><code class="language-ocaml">let%universal double : request -&gt; (answer, string) result =
+ fun q -&gt; Ok { answer = q.value * 2 }
+[@@description "A private workflow task."]
+[@@exposure Internal] [@@queue "cpu"]
+</code></pre>
+<p>Its reduction belongs to the <code>archive</code> queue:</p>
+<pre><code class="language-ocaml">let%universal total : answers -&gt; (answer, string) result =
+ fun batch -&gt;
+  Ok { answer = List.fold_left (fun n a -&gt; n + a.answer) 0 batch.answers }
+[@@description "Reduce completed answers."]
+[@@exposure Internal] [@@queue "archive"]
+</code></pre>
+<p>The workflow coordinator uses a third queue. The binding operator <code>let*</code>, introduced in Chapter 7 and applied to workflows in Chapter 52, waits for the map’s results before constructing the reduction:</p>
+<pre><code class="language-ocaml">let%workflow report : batch -&gt; answer Workflow.t =
+ fun b -&gt;
+  let requests = List.map (fun value -&gt; { value }) b.values in
+  let* answers = Workflow.map ~concurrency:2 double requests in
+  total { answers }
+[@@description "Trace a map and its reduction across workers."]
+[@@queue "control"]
+</code></pre>
+<p>The coordinator records task inputs and returns its worker slot while prerequisites run. Each task retains the context of the planner attempt that scheduled it. On completion, UF records the task attempt’s context alongside its result. When the planner resumes, its span links to recorded completed task attempts. The implementation links the completed history available to that planner pass; these links are not a minimal dependency graph.</p>
+<p>A span has one parent, so choosing just one mapped task as the continuation’s parent would hide the other dependencies. Links let the continuation refer to several completed attempts. The DAG remains the authoritative description of the workflow; the trace adds timing and execution context to it. A viewer’s support for displaying links determines how clearly it draws this fan-in.</p>
+<p>You can run the queues in separate terminals or deployments, using the same application build and database:</p>
+<pre><code class="language-sh">uf worker --queue control
+uf worker --queue cpu
+uf worker --queue archive
+</code></pre>
+<p>Each line starts a continuous worker. Changing their placement does not change the workflow expression, and the persisted context keeps their spans connected. The map’s concurrency limit still applies across workers. Resource requests and scaling are deployment concerns covered in <a href="appendix-g-kind-kubernetes.html#scaling-ufs-named-queues">Appendix G</a>.</p>
+<h3 id="reading-the-example-in-jaeger"><a class="header" href="#reading-the-example-in-jaeger">Reading the example in Jaeger</a></h3>
+<p>The screenshot below comes from running this chapter’s <code>report</code> workflow with <code>values = [1; 2; 3]</code>. The map calls <code>double</code> for each value, then <code>total</code> adds the answers to produce 12. The collector forwarded the observations to Jaeger, a trace viewer, without changing the functions.</p>
+<figure>
+<img src="images/ch53-jaeger-workflow.png" alt="Jaeger timeline for the chapter&#39;s report workflow, showing fourteen spans: the report submission, coordinator and worker attempts, three double calls and the final total call. Gaps separate the short execution spans.">
+<figcaption>The actual <code>ch53/demo.py</code> map/reduce run in Jaeger. The demo invokes one-shot workers in sequence, so this capture shows asynchronous hand-offs rather than parallel overlap.</figcaption>
+</figure>
+<p>Read down the left-hand side to find three <code>task double [cpu]</code> attempts and the later <code>task total [archive]</code> attempt. The <code>coordinate report [control]</code> rows show the planner resuming between tasks. Each label includes the attempt number; nested <code>execute</code> spans time the handler itself. The gaps include waiting between the demo’s worker invocations. The short <code>report submit</code> span ends before the rest of the workflow finishes. UF prefixes these names with <code>uf.</code>.</p>
+<p>The trace contains fourteen spans for one workflow, not fourteen submitted reports. Selecting a job reveals its queue and run ID. The coordinator pass that schedules the reduction links to all three completed map attempts. The full-resolution capture, that expanded join view and the exported trace data are in <code>ch53/screenshots/</code>.</p>
+<h2 id="following-publications-through-topic-consumers"><a class="header" href="#following-publications-through-topic-consumers">Following publications through topic consumers</a></h2>
+<p>The <code>calculate</code> subscription consumes <code>requests</code> and emits <code>answers</code>. The second consumer acknowledges each answer on its own queue:</p>
+<pre><code class="language-ocaml">let%universal acknowledge : answer -&gt; (answer, string) result =
+ fun a -&gt; Ok a
+[@@description "Acknowledge a published answer."]
+[@@execution Durable] [@@queue "archive"]
+[@@subscribe answer_topic] [@@subscription "answers.acknowledge"]
+</code></pre>
+<p>Publishing to <code>requests</code> creates a producer invocation span and stores its context with the retained event. A delivery job takes that event’s context as its parent. Its attributes include the topic, event ID and subscription name, so independent subscribers remain distinguishable within the trace.</p>
+<p>When <code>calculate</code> finishes a topic delivery, its emitted <code>answers</code> event stores the current attempt’s context. The <code>acknowledge</code> delivery therefore follows that attempt in the same trace, even if another process handles it much later. The event and checkpoint are committed together, as in Chapter 52. Exporting a span is outside that transaction.</p>
+<p>The direct durable call from the earlier section does not emit an event: <code>[@@emit]</code> applies to subscription delivery. This distinction is visible in the trace. The direct request ends with its job, while the topic path continues through the second consumer. Repeating a publication key retains the original event and its original context, just as repeating a job key retains the original run.</p>
+<p>In the collected output, follow these attributes as well as the span names:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Attribute</th><th>What it identifies</th></tr>
+</thead>
+<tbody>
+<tr><td><code>uf.run_id</code></td><td>The durable request or delivery job.</td></tr>
+<tr><td><code>uf.attempt</code></td><td>The attempt within that run or workflow task.</td></tr>
+<tr><td><code>uf.node</code></td><td>A workflow task’s node key.</td></tr>
+<tr><td><code>uf.event_id</code></td><td>The retained publication being delivered.</td></tr>
+<tr><td><code>uf.subscription</code></td><td>The consumer receiving that publication.</td></tr>
+<tr><td><code>uf.queue</code></td><td>The worker placement selected for this attempt.</td></tr>
+</tbody>
+</table>
+</div>
+<p>These identifiers answer different questions. An event can have several delivery jobs, and each job can have several attempts. Keeping those identities separate lets a trace show fan-out and retries without mistaking either for a duplicate publication.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Sending telemetry synchronously before accepting or completing work would make the collector part of the application’s availability. UF instead bounds export to eight in-flight requests per process, each with a 500 ms timeout. When that capacity is full, observations are dropped. Collector errors do not change the function result, and UF does not retry the telemetry request. Graceful shutdown flushes pending exports within their timeouts.</p>
+<p>This keeps the runtime small, but it also means a trace can be incomplete. Process termination, sampling and a collector outage can all remove observations. Use the saved run and task records for recovery and audit decisions. Use traces to investigate how execution unfolded.</p>
+<p>The runtime does not export arguments, results, tokens or exception messages. Operational identifiers can still disclose useful information about an application, so give the collector appropriate access and retention rules. High-cardinality identifiers such as run IDs are useful in traces; they are poor labels for a metric series because each new value creates another series.</p>
+<p>A <strong>metric</strong> aggregates observations over work, while a trace follows particular work. Optional <code>uf observe --queue cpu</code> exports queue gauges every fifteen seconds; it does not execute jobs. Run one observer per application build and queue if you use this option. Queue metrics can be useful alongside a trace investigation, but the tracing setup does not require a scaler.<sup class="footnote-reference" id="fr-scaling-1"><a href="#footnote-scaling">1</a></sup></p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>HTTP and MCP-over-HTTP propagate the <code>traceparent</code> header. gRPC uses the same key in request metadata. A caller should use its tracing library to construct that value, so a server invocation joins the caller’s active span. The literal shown near the start of this chapter is for understanding the format, not a trace ID to reuse for every request.</p>
+<p>UF persists context across its own durable submissions, tasks and publications. It does not automatically propagate context into arbitrary outgoing requests made by user code. It also does not persist W3C <code>baggage</code> or <code>tracestate</code>. Those are extensions for carrying additional cross-service information, and adding them would need an explicit policy for what may cross each boundary.</p>
+<p>Automatic spans cover admitted invocations, so they are not a complete access log of authentication failures or unknown routes. For streamed responses, the invocation span covers setup rather than the lifetime of the stream. These boundaries matter when interpreting the result: an absent span cannot prove that no request reached a server.</p>
+<p>Keep host clocks synchronised. If timestamps suggest an impossible ordering, compare parent relationships and durable state before trusting the timeline.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<p>A single execution boundary can carry tracing through several surfaces. An ordinary call gets an invocation span. A durable request stores the context needed by a later attempt. A workflow records task context and links its continuation to completed work. A topic carries context into each delivery and on through emitted events.</p>
+<p>The runnable application and collector setup are in <code>ch53/</code>. UF’s <code>test/telemetry.py</code> also checks retries, protocol propagation, sampling, redaction and collector failure.</p>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-scaling">
+<p>KEDA can read UF’s queue demand directly from PostgreSQL, without OTel. Its ScaledObject and deployment guidance belong in <a href="appendix-g-kind-kubernetes.html#scaling-ufs-named-queues">Appendix G</a>. <a href="#fr-scaling-1">↩</a></p>
+</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch52-durable-workflow.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="appendix-a-objects.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch52-durable-workflow.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="appendix-a-objects.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

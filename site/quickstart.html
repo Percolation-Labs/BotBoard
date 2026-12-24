@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quickstart (5 min) &mdash; BotBoard &amp; Studio Docs</title>
+  <meta name="description" content="Install BotBoard and Studio, initialize a Git-backed board, claim your first card, guard staged edits, record evidence, and open BotBoard Studio.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;750&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('percolation-labs-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-controls="sidebar-toc" aria-expanded="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke-linecap="round"/></svg>
+        </button>
+        <a class="brand" href="index.html">
+          <span class="brand-name"><span class="brand-text-full">Percolation Labs</span><span class="brand-tag">BB</span></span>
+        </a>
+      </div>
+      <nav class="suite-nav" aria-label="Percolation Labs documentation suite">
+        <a class="suite-pill" href="https://percolation-labs.github.io/uf/">UF</a>
+        <a class="suite-pill" href="https://percolation-labs.github.io/ufs/">UFS</a>
+        <a class="suite-pill" href="https://percolation-labs.github.io/ufd/">UFD</a>
+        <a class="suite-pill is-active" href="https://percolation-labs.github.io/BotBoard/" aria-current="page">BB</a>
+      </nav>
+      <div class="header-right">
+        <a class="icon-btn" href="https://github.com/Percolation-Labs/BotBoard" target="_blank" rel="noopener noreferrer" aria-label="View BotBoard on GitHub">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 1.8a8.2 8.2 0 0 0-2.59 15.98c.41.08.56-.18.56-.4v-1.42c-2.28.5-2.76-1.1-2.76-1.1-.37-.95-.91-1.2-.91-1.2-.75-.51.06-.5.06-.5.83.06 1.26.85 1.26.85.74 1.26 1.93.9 2.4.69.07-.53.29-.9.52-1.1-1.82-.21-3.74-.91-3.74-4.05 0-.9.32-1.63.84-2.2-.08-.21-.36-1.04.08-2.17 0 0 .69-.22 2.26.84a7.8 7.8 0 0 1 4.1 0c1.57-1.06 2.26-.84 2.26-.84.44 1.13.16 1.96.08 2.17.52.57.84 1.3.84 2.2 0 3.15-1.92 3.84-3.75 4.04.3.25.56.75.56 1.52v2.25c0 .22.15.48.57.4A8.2 8.2 0 0 0 10 1.8Z"/></svg>
+          <span class="github-label">GitHub</span>
+        </a>
+        <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z" stroke-linejoin="round"/></svg>
+          <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell is-book">
+    <aside id="sidebar-toc" class="sidebar" aria-label="Documentation navigation">
+      <div class="nav-group">
+        <p class="nav-group-title">Getting Started</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html"><span>Introduction</span></a></li>
+          <li><a class="nav-link is-active" href="quickstart.html" aria-current="page"><span>Quickstart (5 min)</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">BotBoard CLI</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="workflow.html"><span>Cards, Holds &amp; Evidence</span></a></li>
+          <li><a class="nav-link" href="coordination.html"><span>Parallel Agents &amp; Interfaces</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">BotBoard Studio</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="studio.html"><span>Studio UI, Schematics &amp; MCP</span></a></li>
+          <li><a class="nav-link" href="observatory.html"><span>Observatory &amp; Surface Analysis</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">Surface Engineering</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="theory.html"><span>Principles &amp; Aging Hypotheses</span></a></li>
+          <li><a class="nav-link" href="book/index.html"><span>Surface Engineering Book</span><span class="nav-badge">HTML</span></a></li>
+        </ul>
+      </div>
+      <hr class="nav-divider">
+      <div class="nav-group">
+        <p class="nav-group-title">Reference &amp; Demo</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="reference.html"><span>CLI, Config &amp; MCP Reference</span></a></li>
+          <li><a class="nav-link" href="demo/index.html"><span>Public Board Demo</span></a></li>
+        </ul>
+      </div>
+      <div class="sidebar-meta">
+        <p class="sidebar-meta-title">Percolation Suite</p>
+        <ul class="sidebar-meta-links">
+          <li><a href="https://percolation-labs.github.io/uf/">UF &mdash; Universal Functions</a></li>
+          <li><a href="https://percolation-labs.github.io/ufs/">UFS &mdash; Recollect Storage</a></li>
+          <li><a href="https://percolation-labs.github.io/ufd/">UFD &mdash; Decisions &amp; Agents</a></li>
+          <li><a href="llms.txt">llms.txt (Agent Index)</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main id="main" class="main-content">
+      <header class="page-head">
+        <p class="page-breadcrumb">Getting Started</p>
+        <h1>Quickstart (5 Minutes)</h1>
+        <p class="page-lead">Install <code>bb</code> with bundled BotBoard Studio, initialize a project board on a Git ref, complete your first verified card, and open the live Studio workspace.</p>
+      </header>
+
+      <section id="install" class="doc-section">
+        <h2>1. Install BotBoard &amp; Studio</h2>
+        <p>Choose Homebrew (recommended on macOS) or the verified source installer (builds both <code>bb</code> and Studio; requires Git 2.30+, Node 22.18+, and OCaml 5.4+):</p>
+
+        <div class="tabs-card" data-tabs>
+          <div class="tablist" role="tablist" aria-label="Installation methods">
+            <button id="tab-bb-brew" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-bb-brew" tabindex="0">Homebrew (macOS)</button>
+            <button id="tab-bb-src" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-bb-src" tabindex="-1">From Source (with Studio)</button>
+            <button id="tab-bb-archive" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-bb-archive" tabindex="-1">Binary Archive</button>
+          </div>
+          <div id="panel-bb-brew" class="tab-panel" role="tabpanel" aria-labelledby="tab-bb-brew">
+            <div class="code-block">
+              <div class="code-header"><span class="code-label"><span>Install via Homebrew tap</span><span class="code-lang">sh</span></span></div>
+<pre><code>brew tap percolation-labs/botboard https://github.com/Percolation-Labs/BotBoard.git
+brew install percolation-labs/botboard/botboard
+bb --version
+bb --build-info</code></pre>
+            </div>
+          </div>
+          <div id="panel-bb-src" class="tab-panel" role="tabpanel" aria-labelledby="tab-bb-src" hidden>
+            <div class="code-block">
+              <div class="code-header"><span class="code-label"><span>Build &amp; install bb + bundled Studio from source</span><span class="code-lang">sh</span></span></div>
+<pre><code>git clone https://github.com/Percolation-Labs/BotBoard.git
+cd BotBoard
+opam install . --deps-only
+sh ci/install.sh --prefix "$HOME/.local"
+export PATH="$HOME/.local/bin:$PATH"
+bb --version</code></pre>
+            </div>
+            <p class="tab-panel-desc">Note: plain <code>opam install .</code> installs the CLI without Studio's bundled web UI/MCP server. Use Homebrew or <code>sh ci/install.sh</code> for <code>bb studio</code>.</p>
+          </div>
+          <div id="panel-bb-archive" class="tab-panel" role="tabpanel" aria-labelledby="tab-bb-archive" hidden>
+            <div class="code-block">
+              <div class="code-header"><span class="code-label"><span>Install from a packed platform tarball + .sha256</span><span class="code-lang">sh</span></span></div>
+<pre><code><span class="tok-cm"># Keep the adjacent .sha256 sidecar next to the archive</span>
+sh ci/install.sh --archive /path/to/botboard-0.0.15-darwin-arm64.tar.gz --prefix "$HOME/.local"
+bb --version</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="init-project" class="doc-section">
+        <h2>2. Initialize a Project Board</h2>
+        <p>Run <code>bb init</code> in a new or existing Git repository. The directory name becomes the project ID (or pass an explicit ID like <code>bb init demo</code>):</p>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-label"><span>Create a project and inspect the board</span><span class="code-lang">sh</span></span></div>
+<pre><code>mkdir demo &amp;&amp; cd demo
+bb init
+git add .botboard AGENTS.md &amp;&amp; git commit -m "Configure BotBoard"
+bb board status</code></pre>
+        </div>
+
+        <p><code>bb init</code> creates three things without touching your Git index or overwriting existing files:</p>
+        <ul>
+          <li><code>.botboard/project.json</code> &mdash; explicit module-to-file ownership map, finish policy (<code>verified</code>), WIP limit, and claim lease duration.</li>
+          <li><code>.botboard/bundle/</code> &mdash; editable working rules, language policies, and skills pinned per attempt.</li>
+          <li><code>AGENTS.md</code> (if none exists) &mdash; onboarding instructions for coding agents.</li>
+        </ul>
+
+        <details class="concept-box">
+          <summary>
+            <span class="concept-summary-left">
+              <span class="concept-pill">Fresh Clone Tip</span>
+              <span>Restoring an existing board on a fresh clone</span>
+            </span>
+            <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="concept-body">
+            <p>Never run <code>bb init</code> on a clone of a repository that already has a remote BotBoard. Fetch the board branch first:</p>
+            <pre><code>git show-ref --verify --quiet refs/heads/botboard || git fetch origin botboard:refs/heads/botboard</code></pre>
+          </div>
+        </details>
+      </section>
+
+      <section id="first-card" class="doc-section">
+        <h2>3. Complete Your First Verified Card</h2>
+        <ol class="step-list">
+          <li class="step-item">
+            <p class="step-title">Register your agent identity &amp; create a card</p>
+            <div class="code-block">
+              <div class="code-header"><span class="code-label"><span>Register an agent and create a card</span><span class="code-lang">sh</span></span></div>
+<pre><code>bb agent register demo antigravity "Antigravity" --model neon
+bb card create demo login "Add login" "A user can sign in" project
+bb --operation login-1 card claim demo login antigravity</code></pre>
+            </div>
+          </li>
+
+          <li class="step-item">
+            <p class="step-title">Map your new file, acquire staged holds, and check <code>bb guard</code></p>
+            <p>Add planned paths to <code>.botboard/project.json</code> and run <code>bb project configure</code>, then acquire holds on your staged changes:</p>
+            <div class="code-block">
+              <div class="code-header"><span class="code-label"><span>Hold files, verify guard, and commit</span><span class="code-lang">sh</span></span></div>
+<pre><code><span class="tok-cm"># Inspect your active attempt ID and pinned rules:</span>
+bb agent guide demo antigravity
+
+<span class="tok-cm"># After editing and staging mapped files (replace $ATTEMPT with the attempt ID):</span>
+bb resource acquire demo login antigravity "$ATTEMPT" --staged
+bb guard demo antigravity
+git commit -m "Add login flow"</code></pre>
+            </div>
+          </li>
+
+          <li class="step-item">
+            <p class="step-title">Run a verified check on HEAD and finish the card</p>
+            <div class="code-block">
+              <div class="code-header"><span class="code-label"><span>Record real check evidence and finish</span><span class="code-lang">sh</span></span></div>
+<pre><code>bb check run demo login antigravity "$ATTEMPT" tests -- echo "login tests ok"
+bb card finish demo login antigravity "$ATTEMPT" "$(git rev-parse HEAD)"</code></pre>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section id="launch-studio" class="doc-section">
+        <h2>4. Open BotBoard Studio</h2>
+        <p>Launch the bundled local Studio UI and MCP server directly from your project root (<code>bb studio</code> automatically adds <code>.studio-token</code> and <code>.studio-log</code> to <code>.git/info/exclude</code>):</p>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-label"><span>Launch BotBoard Studio</span><span class="code-lang">sh</span></span></div>
+<pre><code>bb studio
+<span class="tok-cm"># Opens http://127.0.0.1:7340/ (use --no-open or --port 7350 as needed)</span></code></pre>
+        </div>
+        <p>Studio gives you a live schematic map, card lanes, specs, decisions, commit history, and an authenticated loopback MCP endpoint at <code>http://127.0.0.1:7340/mcp</code>. Next: explore <a href="workflow.html">Cards, Holds &amp; Evidence</a> or <a href="studio.html">BotBoard Studio</a>.</p>
+      </section>
+
+      <details class="prompt-box">
+        <summary>
+          <span class="concept-summary-left">
+            <span class="prompt-pill">AI-First</span>
+            <span>Prompts for Agents</span>
+          </span>
+          <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="prompt-body">
+          <p>Copy a prompt into your coding agent. Point your agent at <a href="llms.txt"><code>llms.txt</code></a> for compact machine-readable BotBoard docs.</p>
+
+          <div class="code-block">
+            <div class="code-header"><span class="code-label"><span>Initialize BotBoard cleanly on a new project</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Using https://percolation-labs.github.io/BotBoard/llms.txt, run `bb init`, register yourself with `bb agent register`, commit `.botboard` and `AGENTS.md`, create and claim a starter card, verify `bb guard`, run `bb check run`, and finish the card against HEAD.</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header"><span class="code-label"><span>Join an existing BotBoard repository from a fresh clone</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Restore the existing board branch (`git fetch origin botboard:refs/heads/botboard`), run `bb board status` and `bb agent guide PROJECT AGENT`, inspect `bb message list PROJECT` for open requests, and list available cards with `bb card list PROJECT`. Do NOT run `bb init`.</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header"><span class="code-label"><span>Start Studio and verify MCP connectivity</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Run `bb studio --no-open`, read the bearer token from `.studio-token`, call `get_view` on `http://127.0.0.1:7340/mcp`, and summarize the project's mapped modules, active cards, and recent history.</code></pre>
+          </div>
+        </div>
+      </details>
+
+      <div class="xref-strip" aria-label="Related guides">
+        <span class="xref-label">Related:</span>
+        <a class="xref-pill" href="workflow.html">Cards, Holds &amp; Evidence</a>
+        <a class="xref-pill" href="studio.html">BotBoard Studio</a>
+        <a class="xref-pill" href="book/ch34-git-ref-coordination.html">Book Ch. 34: Git Ref Coordination</a>
+      </div>
+
+      <nav class="page-pager" aria-label="Guide pagination">
+        <a class="pager-link" href="index.html">
+          <span class="pager-dir">&larr; Previous</span>
+          <span class="pager-title">Introduction</span>
+        </a>
+        <a class="pager-link is-next" href="workflow.html">
+          <span class="pager-dir">Next &rarr;</span>
+          <span class="pager-title">Cards, Holds &amp; Evidence</span>
+        </a>
+      </nav>
+    </main>
+
+    <aside class="on-this-page" aria-label="On this page">
+      <p class="toc-heading">On This Page</p>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#install">1. Install bb &amp; Studio</a></li>
+        <li><a class="toc-link" href="#init-project">2. Initialize a Project</a></li>
+        <li><a class="toc-link" href="#first-card">3. First Verified Card</a></li>
+        <li><a class="toc-link" href="#launch-studio">4. Open Studio</a></li>
+      </ul>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Percolation Labs &middot; BotBoard (bb) &amp; BotBoard Studio</span>
+      <div class="footer-links">
+        <a href="quickstart.html">Quickstart</a>
+        <a href="studio.html">Studio</a>
+        <a href="theory.html">Theory</a>
+        <a href="book/index.html">OCaml Book</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="https://github.com/Percolation-Labs/BotBoard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="site.js" defer></script>
+</body>
+</html>

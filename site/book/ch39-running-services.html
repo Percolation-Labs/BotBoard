@@ -1,0 +1,531 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Running services in processes, containers and clusters - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-39-running-services-in-processes-containers-and-clusters"><a class="header" href="#chapter-39-running-services-in-processes-containers-and-clusters"><span class="chapter-number">Chapter 39</span> Running services in processes, containers and clusters</a></h1>
+<p class="companion-path">Companion programs: <code>ch39/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Chapter 38 ended by restarting a server while a client was still waiting for an answer. Deployments do this all the time, because putting a new version in place means stopping the old process. Suppose a client asks our board server to claim a card, the claim takes two seconds, and 0.3 seconds in, the machine sends the server the usual request to stop. With a server that does nothing special about that request, this is what the client saw in our run.</p>
+<pre><code>slow: status 000 after 0.290497s
+slow curl exit 52
+server exit 143
+</code></pre>
+<p>Exit code 52 is curl’s way of saying “Empty reply from server”. The process vanished with the request half done, and the client cannot tell whether the claim happened. Two further requests, sent a moment later, failed with curl’s exit code 7, “Failed to connect”, because nothing was listening any more.</p>
+<p>This chapter is about writing a program that expects to be started and stopped by something else, and then running it as a plain process, inside a container and in a cluster. The ideas apply to any service, in any language, that runs for longer than one command.</p>
+<h2 id="the-stages-in-a-services-life"><a class="header" href="#the-stages-in-a-services-life">The stages in a service’s life</a></h2>
+<p>A command such as <code>bb claim</code> starts, does one thing and exits. A service starts and then waits for work, often for weeks, until something tells it to stop. Between those two moments it passes through a few stages, and the people and programs around it need to know which stage it is in.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Stage</th><th>New work</th><th>Work already running</th><th>What the outside world should do</th></tr>
+</thead>
+<tbody>
+<tr><td>Starting</td><td>refused</td><td>none yet</td><td>wait before sending work</td></tr>
+<tr><td>Ready</td><td>accepted</td><td>runs</td><td>send work</td></tr>
+<tr><td>Draining</td><td>refused</td><td>allowed to finish</td><td>send work to another copy</td></tr>
+<tr><td>Stopped</td><td>refused</td><td>gone</td><td>replace the process if needed</td></tr>
+</tbody>
+</table>
+</div>
+<p><em>Draining</em> is the stage that the server in the opening skipped. A draining service stops taking new work, lets the work in hand finish, and exits once it has finished or once a time limit, the <em>grace period</em>, has passed.</p>
+<h2 id="how-a-process-is-asked-to-stop"><a class="header" href="#how-a-process-is-asked-to-stop">How a process is asked to stop</a></h2>
+<p>On Unix systems, one process asks another to stop by sending it a <em>signal</em>. Two signals matter most here. <code>SIGTERM</code>, number 15, is a polite request, and a program may catch it and tidy up before exiting. <code>SIGKILL</code>, number 9, cannot be caught, and the kernel ends the process at once. Pressing Ctrl-C in a terminal sends a third signal, <code>SIGINT</code>, number 2, which programs usually treat like <code>SIGTERM</code>.</p>
+<p>A program that does not catch <code>SIGTERM</code> is ended by it, and a shell reports the exit status as 128 plus the signal’s number. The 143 in the opening is 128 plus 15. Service managers, container runtimes and cluster schedulers all follow the same pattern when they stop something. They send <code>SIGTERM</code>, wait for a while, and send <code>SIGKILL</code> if the process is still there.</p>
+<p>OCaml’s <code>Sys.set_signal</code> installs a handler for a signal. OCaml does not run the handler at the instant the signal arrives. It notes the signal and runs the handler at the next point where it is safe to run OCaml code. Even so, the safest handler does as little as possible, so ours only sets a flag that the main loop reads.</p>
+<p class="source-path">Source excerpt: <code>ch39/bin/server.ml</code></p>
+
+<pre><code class="language-ocaml">let on_stop_signal _ = Atomic.set stop_requested true
+</code></pre>
+<h2 id="deciding-what-to-do-in-each-stage"><a class="header" href="#deciding-what-to-do-in-each-stage">Deciding what to do in each stage</a></h2>
+<p>The decisions about stages can be written as pure functions, in the same way that Chapter 10 wrote the board’s rules. The server observes the clock, the signals and the number of requests in progress, and passes them in. The module’s interface says what each decision means.</p>
+<p class="source-path">Source: <code>ch39/service/phase.mli</code></p>
+
+<pre><code class="language-ocaml">(** The stages in the life of a service, and the decisions that depend on them.
+
+    Every function here is pure. The server reads the clock and the signals
+    and passes what it saw in as arguments. *)
+
+type t =
+  | Starting
+  | Ready
+  | Draining of { deadline : float }
+  | Stopped
+
+val ready : t -&gt; t
+(** The service has finished starting and can take work. *)
+
+val terminate : now:float -&gt; grace:float -&gt; t -&gt; t
+(** A request to stop has arrived. New work is refused from now on, and
+    work already running has until [now +. grace] to finish. *)
+
+val admits_work : t -&gt; bool
+(** Whether a new piece of work should be accepted. *)
+
+val is_ready : t -&gt; bool
+(** The answer for a readiness probe: send me new work. *)
+
+val is_live : t -&gt; bool
+(** The answer for a liveness probe: I am not stuck, do not restart me. *)
+
+val finished : now:float -&gt; in_flight:int -&gt; t -&gt; bool
+(** Whether the process may exit: it is draining, and either nothing is
+    running any more or the grace period is over. *)
+</code></pre>
+<p>Because these are pure functions, their tests are a table of cases, with no sockets and no waiting. Running <code>dune test</code> prints the following.</p>
+<pre><code>11 of 11 cases pass
+</code></pre>
+<p>Two cases deserve a mention. A second <code>SIGTERM</code> during draining keeps the original deadline, so someone pressing Ctrl-C twice cannot extend the grace period. And a service exits at the deadline even if work is still running, because whatever stops it will send <code>SIGKILL</code> soon afterwards anyway, and exiting on our own terms at least lets us log what was abandoned.</p>
+<h2 id="telling-the-outside-world-how-the-service-is-doing"><a class="header" href="#telling-the-outside-world-how-the-service-is-doing">Telling the outside world how the service is doing</a></h2>
+<p>A service usually offers two small endpoints that other programs check every few seconds. They are called <em>probes</em>, and they answer different questions.</p>
+<p>A <em>liveness</em> probe asks whether the process is working at all. If it stops answering, whatever runs the service should restart it, because a stuck process will not fix itself. A <em>readiness</em> probe asks whether the service wants new work right now. A service that is starting or draining is alive but not ready, so the answer is “no” without anything being wrong. Mixing the two up causes real trouble. A draining service that failed its liveness probe would be killed in the middle of finishing its work, which is the very thing draining exists to prevent.</p>
+<p>Our server answers <code>/healthz</code> for liveness and <code>/readyz</code> for readiness, and their answers come straight from <code>is_live</code> and <code>is_ready</code>.</p>
+<h2 id="writing-logs-to-standard-output"><a class="header" href="#writing-logs-to-standard-output">Writing logs to standard output</a></h2>
+<p>A program run by a service manager or a container runtime should write its logs to standard output, one line per event, and leave the collecting to whatever runs it. Chapter 35’s last exercise showed why. A container’s own disk disappears when the container is replaced, so log files written inside it disappear too, while standard output is captured by the runtime and can be sent somewhere that outlives the container. Our server writes one JSON object per line, like Chapter 35’s reporter, and flushes after each line so that nothing waits in a buffer when the process ends.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The server lives in <code>ch39/</code>. To keep the container’s build stage down to the compiler and dune, it speaks a small subset of HTTP itself, in <code>service/http.ml</code>, using only the <code>unix</code> and <code>threads</code> libraries, with one thread per connection. This hand-written HTTP is temporary. It exists only because the build image we had offered the compiler and dune without opam’s libraries, and once the build stage installs packages from opam, a library such as Dream from Chapter 29 should replace it. It also reads its three settings straight from environment variables, where a fuller version would use Chapter 37’s typed configuration.</p>
+<p>A request for work first counts itself as being in flight, and only then asks whether the service admits work. Doing it in this order means the main loop can never see zero requests in flight while one of them is about to start.</p>
+<p class="source-path">Source excerpt: <code>ch39/bin/server.ml</code></p>
+
+<pre><code class="language-ocaml">let work fd query =
+  Atomic.incr in_flight;
+  Fun.protect ~finally:(fun () -&gt; Atomic.decr in_flight) @@ fun () -&gt;
+  if not (with_lock (fun () -&gt; Service.Phase.admits_work !phase)) then
+    Service.Http.respond fd ~headers:[ ("Retry-After", "1") ] 503 "draining\n"
+  else
+    let arg k d = Option.value (List.assoc_opt k query) ~default:d in
+    let seconds = float_of_string (arg "work" "0") in
+    Unix.sleepf seconds;
+    match claim ~card:(arg "card" "c1") ~agent:(arg "agent" "anon") with
+    | Ok _ -&gt; Service.Http.respond fd 200 (Printf.sprintf "claimed %s\n" (arg "card" "c1"))
+    | Error card -&gt; Service.Http.respond fd 409 (Printf.sprintf "%s is not open\n" card)
+</code></pre>
+<p>The main loop alternates between checking for a stop request and waiting up to a tenth of a second for a new connection. When a stop has been requested, it moves the stage to <code>Draining</code>, logs that once, and exits when <code>finished</code> says it may.</p>
+<p class="source-path">Source excerpt: <code>ch39/bin/server.ml</code></p>
+
+<pre><code class="language-ocaml">let check_stop cfg =
+  if Atomic.get stop_requested then begin
+    let now = Unix.gettimeofday () in
+    let before = !phase in
+    with_lock (fun () -&gt; phase := Service.Phase.terminate ~now ~grace:cfg.grace !phase);
+    if before &lt;&gt; !phase then log "draining" [ ("in_flight", string_of_int (Atomic.get in_flight)) ];
+    let n = Atomic.get in_flight in
+    if Service.Phase.finished ~now ~in_flight:n !phase then begin
+      log "stopped" [ ("abandoned", string_of_int n) ];
+      exit 0
+    end
+  end
+</code></pre>
+<p>We repeated the opening experiment with this server and a grace period of ten seconds. The slow claim started, <code>SIGTERM</code> arrived 0.3 seconds later, and a second claim and a readiness check were sent while the first claim was still running.</p>
+<pre><code>new:  status 503
+ready status 503
+slow: status 200 after 2.005443s
+server exit 0
+</code></pre>
+<p>The server’s own log shows the same story from the inside.</p>
+<pre><code>{"ts":1797759622.791,"msg":"ready","port":55439,"pid":27989}
+{"ts":1797759623.338,"msg":"draining","in_flight":1}
+{"ts":1797759625.129,"msg":"stopped","abandoned":0}
+</code></pre>
+<p>The claim in progress finished and its client got its answer. The new claim was refused with status 503 and a <code>Retry-After</code> header, which tells the client to try again, probably on another copy of the service.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Dream</strong> (1.0.0 as of December 2026) is a complete web framework on Lwt, with routing, sessions and TLS, and is the one Chapter 29 used.</li>
+<li><strong>cohttp-eio</strong> and <strong>cohttp-lwt-unix</strong> (6.3.0) provide HTTP clients and servers for Eio and Lwt with less built in than Dream.</li>
+<li><strong>httpun-eio</strong> (0.2.0) is a lower-level, fast HTTP/1.1 implementation that frameworks build on.</li>
+<li><strong>piaf</strong> (0.2.0) is an HTTP client and server with HTTP/2 support, written entirely in OCaml.</li>
+</ul>
+</div>
+
+<h2 id="packaging-the-service-in-a-container"><a class="header" href="#packaging-the-service-in-a-container">Packaging the service in a container</a></h2>
+<p>A <em>container image</em> bundles a program with the files it needs to run, so that it runs the same way on any machine with a container runtime. The usual way to build one for a compiled language is a <em>multi-stage</em> build. The first stage has the compiler and the libraries and builds the program. The second stage starts from a small base image and copies in only the finished binary.</p>
+<p class="source-path">Source: <code>ch39/deploy/Dockerfile</code></p>
+
+<pre><code class="language-dockerfile"># Build stage: compile the server with OCaml and dune.
+# This uses an image that was already on the author's machine, with OCaml 4.14
+# and dune from Ubuntu's packages. A public choice would be an ocaml/opam image.
+FROM p8-trial-ocaml:local AS build
+WORKDIR /src
+COPY dune-project ./
+COPY core core
+COPY service service
+COPY bin bin
+RUN dune build --profile release bin/server.exe
+
+# Runtime stage: the same Ubuntu release, without the compiler.
+FROM ubuntu:24.04
+RUN useradd --system --no-create-home bb
+COPY --from=build /src/_build/default/bin/server.exe /usr/local/bin/bb-server
+USER bb
+ENV BB_PORT=8080 BB_GRACE=20
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/bb-server"]
+</code></pre>
+<p>The build stage here is an image that was already on the machine we used, with OCaml 4.14 and dune installed from Ubuntu’s packages. Locally we use OCaml 5.4.1, and the server compiles with both. The runtime stage is the same Ubuntu release as the build stage, because the binary links dynamically to the system’s C library, and a binary built against one version of that library may not run against an older one.</p>
+<p>The two stages differ a great deal in size. In our build, the build stage’s image was 1.42 GB, and the finished image was 142 MB, of which the server binary was about 2 MB. The rest is the Ubuntu base, which a smaller base image would shrink.</p>
+<p>When we ran the container and stopped it with <code>docker stop</code> while a two-second claim was running, the claim finished, the server logged <code>stopped</code> with nothing abandoned, and the container exited with code 0 after 1.92 seconds. The Docker Desktop we used gave new containers a stop timeout of one second, so we passed <code>docker stop -t 30</code>, and you may want to check <code>docker inspect</code> on your own machine. Docker’s documented default is ten seconds.</p>
+<p>The container also showed a surprise. We ran the version without a signal handler, which a moment ago on the laptop was ended at once by <code>SIGTERM</code>, and stopped it with a five-second timeout.</p>
+<pre><code>real 5.19
+exit code 137
+</code></pre>
+<p>The process ignored <code>SIGTERM</code> altogether, Docker waited the full five seconds, and then it sent <code>SIGKILL</code>, giving exit code 137, which is 128 plus 9. Inside a container our program is process number 1, and the Linux kernel does not apply a signal’s default action to process 1. A signal that process 1 does not explicitly handle is ignored. Starting the container with <code>--init</code> puts a tiny init program in front as process 1, which passes the signal on, and then the same unhandled server stopped in 0.17 seconds with exit code 143. Handling <code>SIGTERM</code> in the program itself is the better fix, because then the program decides how to stop instead of being ended mid-request.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Distroless images</strong> contain only a program’s runtime libraries, with no shell or package manager, which shrinks the image and what an attacker could use.</li>
+<li><strong>Alpine Linux</strong> uses the musl C library, and OCaml programs linked statically against musl can run from an image that holds nothing but the binary.</li>
+<li><strong>tini</strong> and <strong>dumb-init</strong> are small init programs that forward signals to the real program. Docker’s <code>--init</code> flag starts tini.</li>
+<li><strong>Podman</strong> builds and runs the same images without a background daemon.</li>
+</ul>
+</div>
+
+<h2 id="running-many-copies-in-a-cluster"><a class="header" href="#running-many-copies-in-a-cluster">Running many copies in a cluster</a></h2>
+<p>A cluster scheduler such as Kubernetes runs many copies of a container across many machines, restarts them when they fail, and sends traffic only to the copies that are ready. It is configured with files that describe the state you want. Appendix G sets up a real local cluster with Kind, so here we read the files without applying them.</p>
+<p class="source-path">Source: <code>ch39/deploy/deployment.yaml</code></p>
+
+<pre><code class="language-yaml">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bb-server
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: bb-server }
+  template:
+    metadata:
+      labels: { app: bb-server }
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: server
+          image: lo-ch39:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - { name: BB_GRACE, value: "20" }
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8080 }
+            periodSeconds: 2
+            failureThreshold: 1
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec: { command: ["sleep", "5"] }
+          resources:
+            requests: { cpu: 100m, memory: 32Mi }
+            limits: { memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bb-server
+spec:
+  selector: { app: bb-server }
+  ports:
+    - port: 80
+      targetPort: 8080
+</code></pre>
+<p>A <em>Deployment</em> asks for three copies, called <em>pods</em>, of the container. The readiness probe calls <code>/readyz</code> every two seconds, and a pod that fails it is taken out of the <em>Service</em>, which is the stable address that spreads requests across the ready pods. The liveness probe calls <code>/healthz</code> every ten seconds, and three failures in a row make Kubernetes restart the container. The resource request tells the scheduler how much CPU and memory to reserve for each pod. Our server used about 2.5 MB of resident memory on the laptop when idle, so 32 MiB leaves a lot of room.</p>
+<p>When Kubernetes stops a pod, it runs the <code>preStop</code> hook first, then sends <code>SIGTERM</code> to process 1 of each container, and sends <code>SIGKILL</code> if the pod is still running when <code>terminationGracePeriodSeconds</code> have passed since the stop began. Our grace period of twenty seconds fits inside that limit of thirty, along with the five seconds of the hook. The next section explains why the hook is there.</p>
+<p>On a single machine without containers, a service manager does the same job. On Linux that is usually systemd, and a unit file such as <code>ch39/deploy/bb-server.service</code> names the program, the signal to stop it with and how long to wait.</p>
+<p class="source-path">Source excerpt: <code>ch39/deploy/bb-server.service</code></p>
+
+<pre><code class="language-ini">[Service]
+ExecStart=/usr/local/bin/bb-server
+Environment=BB_PORT=8080 BB_GRACE=20
+KillSignal=SIGTERM
+TimeoutStopSec=30
+Restart=on-failure
+</code></pre>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Docker Compose</strong> runs a few containers together on one machine from a single file, which suits development and small deployments.</li>
+<li><strong>Nomad</strong> schedules containers and plain binaries across machines with a smaller set of concepts than Kubernetes.</li>
+<li><strong>launchd</strong> is macOS’s service manager, configured with property list files instead of unit files.</li>
+<li><strong>supervisord</strong> and <strong>s6</strong> supervise processes on systems where systemd is not available, such as inside some containers.</li>
+</ul>
+</div>
+
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The server begins refusing work the moment it receives <code>SIGTERM</code>. In a cluster, the decision to stop a pod and the decision to stop sending it traffic are made by different parts of the system at about the same time, and the second one takes a moment to reach every machine that routes requests. For a short while after <code>SIGTERM</code>, requests can still arrive at the pod, and our server answers each of them with 503. A client that does not retry sees an error during every deployment. The <code>preStop</code> hook in the manifest covers this gap by sleeping for five seconds before <code>SIGTERM</code> is sent, so that the pod keeps serving normally while the routing catches up.</p>
+<p>The grace period has a cost too. We gave the server a three-second grace period and a claim that takes thirty seconds.</p>
+<pre><code>{"ts":1797759631.570,"msg":"draining","in_flight":1}
+{"ts":1797759634.668,"msg":"stopped","abandoned":1}
+slow: status 000 after 3.393987s
+</code></pre>
+<p>The server stopped on time and said in its log that it abandoned one request, and the client got an empty reply. No grace period can be long enough for every piece of work. Long jobs belong in a queue that survives the worker, as Chapter 33 arranged, so that stopping a worker only delays them.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>Every deployment refuses or drops some requests, however carefully the service drains. A client on another machine therefore has to treat 503 and a dropped connection as ordinary events. It retries after the delay in <code>Retry-After</code>, and it sends an idempotency key, as in Chapter 32, so that a retry of a request whose answer was lost does not do the work twice.</p>
+<p>Remote clients also make the length of the grace period a shared decision. A request that takes longer than the grace period will be cut off during every deployment, so the time limits that clients use, the grace period of the service and the scheduler’s own limit have to be chosen together, with each one a little longer than the one before it.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>A service is started, stopped and replaced by something else, so it should report its stage and stop politely when asked. Catch the stop signal, refuse new work, let the work in hand finish within a grace period, and log what was abandoned. Answer liveness and readiness as separate questions, write logs to standard output, and remember that the process given the first number in a container has to handle its signals itself.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>bb</code> is a command that runs and exits, so it has no server to drain. It is installed as an ordinary program through the Homebrew formula described in <code>Formula/README.md</code>, which builds the pinned source and installs <code>bb</code>, BotBoard Studio and the examples.</li>
+<li>Claims are leases. <code>protocol/v0.md</code> sets the project policy <code>claim_lease_seconds</code>, 900 seconds by default, so an agent process that is stopped in the middle of a card does not hold it for ever, and another agent can claim the card once the lease has expired.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>The worker loop in <code>runtime/poll.ml</code> catches <code>SIGINT</code> and <code>SIGTERM</code> with <code>Lwt_unix.on_signal</code>. A signal ends the wait between jobs but not the job in hand, so the worker finishes its current job and then stops claiming new ones.</li>
+<li>Its work lives in a Postgres queue with leases, so a worker that is killed before finishing leaves a job that another worker can claim once the lease runs out.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add a <code>ready</code> delay to the server: let it stay in <code>Starting</code> for two seconds after it begins listening, as a real service might while it loads data, and check that <code>/readyz</code> and <code>/claim</code> refuse during that time while <code>/healthz</code> answers.</li>
+<li>Make the server keep accepting work for a configurable number of seconds after <code>SIGTERM</code> before it starts draining, and remove the <code>preStop</code> hook. Which stage in <code>Phase.t</code> would you add, and what do its tests look like?</li>
+<li>Build the image again from a <code>debian:stable-slim</code> runtime stage instead of Ubuntu and compare the sizes. Then try running the binary from the Ubuntu build stage on <code>alpine:edge</code> and explain the error.</li>
+<li>Write a script that starts three copies of the server on three ports, sends a steady stream of claims to them in turn, and restarts them one at a time. Count the failed requests with and without retries on 503.</li>
+<li>Change the server so that <code>/claim</code> answers every request with status 500, as a bad release might, and restart all three copies at once with the new version. Every copy now fails in the same way, and nothing is left running the old one. Chapter 40 rolls out new versions a few copies at a time and watches them before going further.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch38-interface-evolution.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch40-releasing-and-rolling-back.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch38-interface-evolution.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch40-releasing-and-rolling-back.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

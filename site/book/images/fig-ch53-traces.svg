@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 240" width="740" height="240" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-size="14" fill="#2a2520">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a2520"/></marker><marker id="arrow-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a4a1f"/></marker></defs>
+<text x="18" y="31" font-size="12" text-anchor="start" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Immediate</text>
+<rect x="135" y="8" width="165" height="48" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="217.5" y="28" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">invocation</text>
+<text x="217.5" y="45" font-size="11" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">one span</text>
+<text x="18" y="111" font-size="12" text-anchor="start" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Durable</text>
+<rect x="135" y="88" width="165" height="48" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="217.5" y="108" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">submission</text>
+<text x="217.5" y="125" font-size="11" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">context saved with run</text>
+<rect x="470" y="88" width="190" height="48" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="565.0" y="108" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">worker attempt</text>
+<text x="565.0" y="125" font-size="11" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">context restored</text>
+<line x1="302" y1="112" x2="468" y2="112" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)" stroke-dasharray="4 3"/>
+<text x="385" y="101" font-size="11" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">queue wait</text>
+<text x="18" y="201" font-size="12" text-anchor="start" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Topics</text>
+<rect x="135" y="178" width="165" height="48" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="217.5" y="198" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">publication</text>
+<text x="217.5" y="215" font-size="11" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">context saved with event</text>
+<rect x="345" y="178" width="160" height="48" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="425.0" y="198" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">delivery attempt</text>
+<text x="425.0" y="215" font-size="11" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">emits another event</text>
+<rect x="550" y="178" width="160" height="48" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="630.0" y="198" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">next delivery</text>
+<text x="630.0" y="215" font-size="11" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">another worker</text>
+<line x1="302" y1="202" x2="343" y2="202" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="507" y1="202" x2="548" y2="202" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+</svg>

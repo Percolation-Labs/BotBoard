@@ -1,0 +1,599 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Other ways to call a function remotely - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-51-other-ways-to-call-a-function-remotely"><a class="header" href="#chapter-51-other-ways-to-call-a-function-remotely"><span class="chapter-number">Chapter 51</span> Other ways to call a function remotely</a></h1>
+<p class="companion-path">Companion programs: <code>ch51/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Suppose the quote calculation from Chapter 47 already answers over HTTP, through an MCP tool and through PostgREST, and three new callers arrive. A desktop application wants to start the program as a child process and talk to it through pipes. A batch job on the same machine wants to send twenty thousand quotes as fast as it can. A billing system wants to drop requests in a queue at night and collect the answers in the morning. Each of these could be squeezed into HTTP, but each has a shape that HTTP does not fit well, and each brings back a problem that HTTP had been solving for us without our noticing.</p>
+<p>This chapter builds two more transports for the same operation, one over standard input and output and one over a Unix domain socket. It uses them to look at what every transport has to settle: where one message ends and the next begins, how many messages can be in flight at once, and which guarantees belong to the transport and which belong to the two ends.</p>
+<h2 id="one-operation-many-ways-in"><a class="header" href="#one-operation-many-ways-in">One operation, many ways in</a></h2>
+<p>Chapter 47 put the rule in one function and gave each caller an adapter. The adapter decodes the caller’s message, runs the function and encodes the answer. For this chapter we move the decoding and encoding into one more shared piece, a dispatcher that turns one request message into one response message. Every transport in the chapter calls it, so a new transport only has to move messages around.</p>
+<p class="source-path">Source: <code>ch51/op/dispatch.mli</code></p>
+
+<pre><code class="language-ocaml">(** Turns one request message into one response message. Every transport shares it, so
+    the rule and the error shapes exist in one place. *)
+
+val handle : string -&gt; string
+(** [handle line] decodes a request such as
+    [{"id":7,"op":"quote","input":{"units":3,"price":4}}] and returns the response, such
+    as [{"id":7,"result":{"amount":12}}]. It never raises: a malformed request gets an
+    ["error"] response. *)
+</code></pre>
+<p>The operation is the quote calculation, with its input and output records decoded by <code>ppx_deriving_yojson</code> instead of by hand.</p>
+<p class="source-path">Source: <code>ch51/op/quote.mli</code></p>
+
+<pre><code class="language-ocaml">(** The one operation every transport in this chapter serves. *)
+
+type order = { units : int; price : int } [@@deriving yojson]
+type total = { amount : int } [@@deriving yojson]
+type error = Invalid_order of string
+
+val calculate : order -&gt; (total, error) result
+</code></pre>
+<figure>
+<img src="images/fig-ch51-adapters.svg" alt="A box labelled dispatch, containing Quote.calculate, in the centre. Six transports point at it: stdio with a line on a pipe, a Unix socket with a line on a connection, HTTP with a request body, an MCP tool call with JSON-RPC parameters, gRPC with a protobuf message, and a queue with a message delivered later.">
+<figcaption>Every transport frames and decodes its own messages, and all of them call the same operation.</figcaption>
+</figure>
+<h2 id="where-one-message-ends"><a class="header" href="#where-one-message-ends">Where one message ends</a></h2>
+<p>HTTP gave every request a clear beginning and end. The server read a request line, some headers and a body whose length the headers stated, and our handler received one complete request. A pipe or a socket gives us much less. A stream socket delivers the bytes the other side wrote, in the order it wrote them, and says nothing about how those bytes were grouped. Two writes may arrive in one read, and one write may arrive in several.</p>
+<p>Suppose we write the simplest reader we can think of, which reads from the socket once and treats whatever arrives as one request. The program <code>ch51/without/naive.ml</code> does this with a pair of connected sockets. It first writes two requests back to back, and then writes one request and reads it with a buffer of 32 bytes.</p>
+<p class="source-path">Source excerpt: <code>ch51/without/naive.ml</code></p>
+
+<pre><code class="language-ocaml">let request i = Printf.sprintf {|{"id":%d,"op":"quote","input":{"units":3,"price":4}}|} i
+
+let read_once fd size =
+  let buffer = Bytes.create size in
+  let n = Unix.read fd buffer 0 size in
+  Bytes.sub_string buffer 0 n
+
+let show label message = Printf.printf "%s\n  read %d bytes -&gt; %s\n" label (String.length message) (Op.Dispatch.handle message)
+
+let () =
+  let writer, reader = Unix.socketpair Unix.PF_UNIX Unix.SOCK_STREAM 0 in
+  (* Two messages written quickly arrive together. *)
+  let both = request 1 ^ request 2 in
+  ignore (Unix.write_substring writer both 0 (String.length both));
+  show "two messages, one read:" (read_once reader 4096);
+  (* One message larger than the reader's buffer arrives in pieces. *)
+  let one = request 3 in
+  ignore (Unix.write_substring writer one 0 (String.length one));
+  show "one message, first read of 32 bytes:" (read_once reader 32);
+  show "one message, second read:" (read_once reader 4096)
+</code></pre>
+<pre><code class="language-console">$ dune exec without/naive.exe
+two messages, one read:
+  read 102 bytes -&gt; {"id":null,"error":{"code":"Bad_message","detail":"Line 1, bytes 51-84:\nJunk after end of JSON value: '{\"id\":2,\"op\":\"quote\",\"input\":{\"u'"}}
+one message, first read of 32 bytes:
+  read 32 bytes -&gt; {"id":null,"error":{"code":"Bad_message","detail":"Line 1, bytes 31-32:\nUnexpected end of input"}}
+one message, second read:
+  read 19 bytes -&gt; {"id":null,"error":{"code":"Bad_message","detail":"Line 1, bytes 0-19:\nInvalid token 'nits\":3,\"price\":4}}'"}}
+</code></pre>
+<p>Every request was valid, and every answer is an error. The first read joined two requests together, so the parser found a second JSON value where it expected the end of the input. The second request was cut in two, so neither half was valid JSON. Between two machines this is ordinary, because the network and the operating system are free to split and join the bytes as they please. On a quiet laptop with small messages the naive reader often works, which is what makes the bug dangerous.</p>
+<figure>
+<img src="images/fig-ch51-framing.svg" alt="Three rows. The writer sent message 1 and message 2 as separate boxes. One read returned a single box containing both, so the boundary was lost. A third message longer than the reader&#39;s buffer came back as two pieces, a first read and a second read.">
+<figcaption>A stream socket keeps the order of the bytes and loses the boundaries between messages.</figcaption>
+</figure>
+<div class="definition">
+<p class="definition-label">Definition: message framing</p>
+
+<p>Framing is the rule two programs agree on for finding where each message starts and ends in a stream of bytes. The two common rules are a delimiter and a length prefix. With a delimiter, such as a newline, every message ends with a character that cannot appear inside a message. Newline-delimited JSON works this way, because a JSON encoder writes a newline inside a string as the two characters <code>\n</code>. With a length prefix, every message starts with its size, so the reader knows how many bytes to collect. The Language Server Protocol puts a <code>Content-Length</code> header before each JSON message. The MCP specification’s stdio transport uses the delimiter rule instead. Its messages are delimited by newlines and must not contain embedded newlines.</p>
+</div>
+
+<p>What framing adds is a reader that collects bytes until it has a whole message, however the bytes arrive. What it does not add is any check on the content. A reader that finds a complete line still has to decode it, and a line can still be much longer than the program is prepared to hold, which the section on failures comes back to.</p>
+<h2 id="a-buffered-reader-instead-of-a-loop-of-our-own"><a class="header" href="#a-buffered-reader-instead-of-a-loop-of-our-own">A buffered reader instead of a loop of our own</a></h2>
+<p>We could write the collecting loop ourselves: keep a buffer, append each read to it, look for a newline, hand over everything before it, and keep the rest for next time. That loop is short, and it is also easy to get subtly wrong, for example by dropping the bytes after the newline or by letting the buffer grow without limit. Eio already provides it as <code>Eio.Buf_read</code>, so we use the library. Its <code>line</code> function returns the next complete line however the bytes arrived, and its <code>max_size</code> argument puts a ceiling on how much it will hold.</p>
+<p class="source-path">Source excerpt: <code>ch51/bin/sock.ml</code></p>
+
+<pre><code class="language-ocaml">let serve_connection flow =
+  let input = Eio.Buf_read.of_flow flow ~max_size:65536 in
+  Eio.Buf_write.with_flow flow (fun output -&gt;
+      try
+        while true do
+          let line = Eio.Buf_read.line input in
+          Eio.Buf_write.string output (Op.Dispatch.handle line);
+          Eio.Buf_write.char output '\n'
+        done
+      with End_of_file -&gt; ())
+
+let serve env path =
+  (try Unix.unlink path with Unix.Unix_error _ -&gt; ());
+  Eio.Switch.run @@ fun sw -&gt;
+  let socket = Eio.Net.listen ~sw ~backlog:16 (Eio.Stdenv.net env) (`Unix path) in
+  Printf.printf "listening on %s\n%!" path;
+  Eio.Net.run_server socket
+    (fun flow _addr -&gt; serve_connection flow)
+    ~on_error:(fun e -&gt; Printf.eprintf "connection failed: %s\n%!" (Printexc.to_string e))
+</code></pre>
+<p>Each connection gets a buffered reader and a buffered writer. The loop reads a line, passes it to the dispatcher and writes the answer with a newline after it. <code>Eio.Net.run_server</code> accepts connections and runs each one in its own fiber, inside a switch as in Chapter 25, so a client that hangs up ends only its own fiber.</p>
+<p>The stdio transport is smaller still, because the standard library’s <code>input_line</code> already frames by newline.</p>
+<p class="source-path">Source: <code>ch51/bin/stdio.ml</code></p>
+
+<pre><code class="language-ocaml">(* The stdio transport: one request per line on standard input, one response per line on
+   standard output. A parent process that starts this program talks to it through pipes. *)
+let () =
+  try
+    while true do
+      print_endline (Op.Dispatch.handle (input_line stdin));
+      flush stdout
+    done
+  with End_of_file -&gt; ()
+</code></pre>
+<p>A parent process starts this program, writes one request per line to its standard input and reads one answer per line from its standard output. The cram test drives it exactly that way.</p>
+<p class="source-path">Source: <code>ch51/test/stdio.t</code></p>
+
+<pre><code class="language-console">The stdio transport answers each line with one line, in order.
+
+  $ printf '%s\n' '{"id":1,"op":"quote","input":{"units":3,"price":4}}' '{"id":2,"op":"quote","input":{"units":-1,"price":4}}' | ../bin/stdio.exe
+  {"id":1,"result":{"amount":12}}
+  {"id":2,"error":{"code":"Invalid_order","detail":"units must be positive"}}
+</code></pre>
+<p>One rule matters for this transport more than for any other. Standard output now carries the protocol, so nothing else may be printed there. A stray <code>print_endline</code> left in for debugging becomes a malformed message that the parent has to cope with. Diagnostics belong on standard error, which is why the socket server writes its connection errors to <code>stderr</code>.</p>
+<h2 id="round-trips-and-pipelining"><a class="header" href="#round-trips-and-pipelining">Round trips and pipelining</a></h2>
+<p>A request and its answer make a <em>round trip</em>. The batch job from the opening could wait for each answer before sending the next request, or it could write many requests and read the answers as they come back. The <code>bench</code> mode of <code>ch51/bin/sock.ml</code> does both over the Unix socket with twenty thousand requests. One request in nine asks for zero units and gets an <code>Invalid_order</code> answer, which the benchmark counts as an error.</p>
+<pre><code class="language-console">$ dune exec bin/sock.exe serve /tmp/q.sock &amp;
+listening on /tmp/q.sock
+$ dune exec bin/sock.exe bench /tmp/q.sock 20000 serial
+20000 requests, one at a time: 1.297 s, 2222 errors
+$ dune exec bin/sock.exe bench /tmp/q.sock 20000 pipelined
+20000 requests, pipelined: 0.024 s, 2222 errors
+</code></pre>
+<p>These are medians of three runs on the Apple M4 laptop. Waiting for every answer cost about 65 microseconds per request, spent handing control back and forth between the two processes. Writing the requests ahead of the answers did the same work more than fifty times faster. The calculation is a multiplication and two comparisons, so the waiting decides the speed.</p>
+<div class="definition">
+<p class="definition-label">Definition: pipelining and head-of-line blocking</p>
+
+<p>Pipelining means sending further requests on a connection before the answers to the earlier ones have arrived. It removes the wait for each round trip. When the server answers in the order the requests arrived, a slow request holds up every answer queued behind it, even answers that are ready. This is called head-of-line blocking. Protocols that allow answers out of order, such as HTTP/2 and gRPC, tag each answer with the stream it belongs to, which is the job our <code>id</code> field would do if the server ever answered out of order.</p>
+</div>
+
+<p>Our server answers in order, so the <code>id</code> is not needed for matching answers on one connection. It still earns its place, because a client that reconnects after a failure has to know which of its requests were answered, and an <code>id</code> it chose itself is the only name it can ask about.</p>
+<h2 id="choosing-a-transport-from-the-shape-of-the-call"><a class="header" href="#choosing-a-transport-from-the-shape-of-the-call">Choosing a transport from the shape of the call</a></h2>
+<p>With framing settled, the remaining choice is about what the caller needs to know and when.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Transport</th><th>The caller learns</th><th>It fits when</th><th>The main concern</th></tr>
+</thead>
+<tbody>
+<tr><td>HTTP request</td><td>One answer, or a timeout</td><td>The answer is needed now</td><td>A timeout leaves the outcome unknown</td></tr>
+<tr><td>MCP tool call</td><td>A tool result inside an agent’s conversation</td><td>An agent needs named, described operations</td><td>Descriptions and scopes have to guide a model’s choice</td></tr>
+<tr><td>stdio</td><td>One answer per line from a child process</td><td>A desktop app or editor starts the program itself</td><td>Nothing else may be written to standard output</td></tr>
+<tr><td>Unix socket</td><td>One answer per line on a long connection</td><td>Two programs share one machine</td><td>The socket file’s permissions decide who may connect</td></tr>
+<tr><td>gRPC</td><td>A typed protobuf answer, or a stream of them</td><td>Both sides can share a schema and generated code</td><td>Binary messages are harder to inspect by hand</td></tr>
+<tr><td>Queue</td><td>Usually only that the work was accepted</td><td>The work may finish after the caller moves on</td><td>Delivery may repeat, so the consumer must be idempotent</td></tr>
+<tr><td>Stream</td><td>A sequence of records over time</td><td>The caller processes output as it arrives</td><td>Backpressure, and resuming after a disconnect</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each row adds code, configuration, monitoring and failure cases to the service. A transport earns its place when a real caller needs what it offers, such as the child-process start of stdio or the deferred delivery of a queue. Two transports that offer the same thing double the work of operating the service without helping any caller.</p>
+<div class="definition">
+<p class="definition-label">Definition: the end-to-end argument</p>
+
+<p>J. H. Saltzer, D. P. Reed and D. D. Clark argued in “End-to-End Arguments in System Design” (ACM Transactions on Computer Systems, 1984) that a function such as confirming delivery, suppressing duplicates or securing data can be implemented completely only by the two ends of a communication, with knowledge of the application. A lower layer can provide part of it as a performance improvement, but the ends still have to check. Their running example is a careful file transfer, where a reliable network does not remove the need for the receiver to check the file it wrote.</p>
+</div>
+
+<p>For our operation, the argument says that no choice of transport removes the work of Chapters 29 to 32. A queue that promises reliable delivery can still deliver a message twice, a socket that never drops bytes can still be cut off halfway through a request, and an authenticated connection does not decide whether this caller may run this operation. Idempotency keys, the authorisation check and the typed errors belong to the ends, so they live in the dispatcher and the operation, where every transport shares them.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>gRPC</strong> (<code>grpc</code>, <code>grpc-lwt</code> and <code>grpc-eio</code> 0.2.0 on opam, as of December 2026) carries protobuf messages over HTTP/2, with streams in both directions. <strong>ocaml-protoc</strong> (4.1) generates the OCaml types and codecs from <code>.proto</code> files.</li>
+<li><strong>Cap’n Proto RPC</strong> (<code>capnp-rpc</code> 2.1.2) is capability-based RPC with promise pipelining, so one call can use the result of another before it has returned.</li>
+<li><strong>jsonrpc</strong> (1.26.1), from the OCaml language server project, implements the JSON-RPC message types that MCP and the Language Server Protocol use.</li>
+<li><strong>websocket</strong> (2.18) gives a browser a long two-way connection, framed by the WebSocket protocol.</li>
+<li><strong>Message brokers</strong> hold messages for consumers that read later: NATS (<code>nats-client</code> 0.0.10, an early release), RabbitMQ (<code>amqp-client</code> 2.3.0) and Kafka (<code>kafka</code> 0.5 bindings). <strong>ZeroMQ</strong> (<code>zmq</code> 6.0.0) offers messaging patterns over sockets without a broker.</li>
+</ul>
+</div>
+
+<p>Our two transports are justified as they stand. The line framing comes from the standard library and from Eio, and the dispatcher is the shared adapter Chapter 47 called for. A service that needs typed binary messages, or streams in both directions, should use gRPC or Cap’n Proto instead of growing this format.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The project <code>ch51/</code> has three parts.</p>
+<ul>
+<li><code>op/</code> holds the operation (<code>quote.ml</code>) and the dispatcher (<code>dispatch.ml</code>), with no input or output of their own.</li>
+<li><code>bin/stdio.ml</code> and <code>bin/sock.ml</code> are the two transports. <code>sock</code> also has the <code>bench</code> mode used above.</li>
+<li><code>test/dispatch.ml</code> checks the dispatcher against a table of requests and the exact answers expected, and <code>test/stdio.t</code> drives the stdio transport through a pipe.</li>
+</ul>
+<pre><code class="language-console">$ dune test
+4 of 4 dispatch cases pass
+</code></pre>
+<p>The dispatcher never raises. A message that is not JSON, a missing field, an unknown operation and a domain error each produce an <code>error</code> answer with a code, so a client can tell “your message was malformed” from “your order was invalid”.</p>
+<pre><code class="language-console">$ printf '%s\n' '{"id":3,"op":"quote","input":{"units":"three"}}' '{"id":4,"op":"refund","input":{}}' | dune exec bin/stdio.exe
+{"id":3,"error":{"code":"Bad_input","detail":"Quote.order.price"}}
+{"id":4,"error":{"code":"Unknown_operation","detail":"refund"}}
+</code></pre>
+<p>The first answer shows a limit of the generated decoder. The input had the wrong type for <code>units</code> and no <code>price</code> at all, and the decoder reported only the missing price. A caller fixing the request one error at a time needs two attempts, the problem Chapter 37 solved for configuration by reporting every error at once.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The reader’s ceiling of 65,536 bytes is there to stop one client from making the server hold an unlimited amount of memory. The script <code>ch51/without/big.py</code> sends a valid request with a 70,000-byte note attached, and then opens a second connection and sends an ordinary request.</p>
+<pre><code class="language-console">$ python3 without/big.py /tmp/q.sock
+reply: b''
+next client: b'{"id":2,"result":{"amount":12}}\n'
+</code></pre>
+<p>The server’s log explains the empty reply.</p>
+<pre><code class="language-console">connection failed: Eio__Buf_read.Buffer_limit_exceeded
+</code></pre>
+<p>The limit worked, and the second client was unaffected, because the failure ended only the first connection’s fiber. The first client learned nothing. Its connection closed without an answer, so it cannot tell a message that was too large from a server that crashed, and a client written to retry would send the same oversized message again and again. A better server catches <code>Buffer_limit_exceeded</code>, writes an error answer with a code such as <code>Too_large</code>, and then closes the connection, because after an oversized line it can no longer be sure where the next message starts. The exercises ask for that change.</p>
+<p>The second weakness is the ordering. Our dispatcher is fast, so answering in order costs nothing. An operation that took a second would hold up every pipelined answer behind it on that connection, which is the head-of-line blocking described above. Fixing that means running requests concurrently and letting answers leave out of order, matched by <code>id</code>.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>On one machine, the socket file’s permissions decide who may connect, and a pipe is private to the parent that created it. Across a network neither protection exists. The connection needs encryption, and each request, or at least each connection, needs the token check from Chapter 29. Checking once per connection is cheaper, but a connection can outlive the token’s expiry, so a long-lived connection has to check again or be closed when the token expires.</p>
+<p>Distance also makes disconnects ordinary. A client that loses its connection halfway through a pipelined batch knows which answers it received and nothing about the rest. Some of those requests ran and some did not. Resending them is safe only for operations that are idempotent or carry an idempotency key, which is the end-to-end argument at work. A queue makes the same point from the other side. RabbitMQ with acknowledgements and Kafka with its default settings both deliver a message at least once, so a consumer has to treat a repeated message as the same work.</p>
+<h2 id="calling-the-generated-grpc-service"><a class="header" href="#calling-the-generated-grpc-service">Calling the generated gRPC service</a></h2>
+<p>Suppose a quotation should sometimes return immediately and sometimes wait for
+a worker. The example in <code>ch51/grpc/functions.ml</code> declares both operations over
+the same calculation. The durable declaration changes when execution happens,
+while the input, result and declared refusal remain typed OCaml values:</p>
+<p class="source-path">Source: <code>ch51/grpc/functions.ml</code></p>
+
+<pre><code class="language-ocaml">type order = { units : int; price : int }
+type total = { amount : int }
+type quote_error = Invalid_order of string
+
+let calculate q =
+  if q.units &lt;= 0 || q.price &lt; 0 || q.price &gt; max_int / q.units then
+    Error (Invalid_order "Invalid order")
+  else Ok { amount = q.units * q.price }
+
+let%universal quote : order -&gt; (total, quote_error) result = calculate
+[@@description "Calculate a quote now."]
+[@@scope "quote:read"]
+
+let%universal estimate : order -&gt; (total, quote_error) result = calculate
+[@@description "Persist a quote calculation for a worker."]
+[@@scope "quote:read"]
+[@@execution Durable]
+[@@idempotent]
+[@@retry 2]
+</code></pre>
+<p>Use the UF source build from Chapter 47, and start Docker. From the book
+repository root, create a disposable platform project and replace its functions
+with this example. Keep the book path so commands in the new directory can find
+the client:</p>
+<pre><code class="language-sh">export BOOK_ROOT="$PWD"
+uf init --platform /tmp/uf-grpc-ch51
+cd /tmp/uf-grpc-ch51
+cp "$BOOK_ROOT/ch51/grpc/functions.ml" functions.ml
+rm checks.json  # Remove the platform checks for operations replaced above.
+uf key
+docker compose up -d --wait
+uf build
+export UF_TOKEN="$(uf token sam)"
+uf serve
+</code></pre>
+<p>Leave that terminal running. The server binds HTTP/MCP to <code>127.0.0.1:8787</code> and
+gRPC to <code>127.0.0.1:8788</code>. In a second terminal, set <code>BOOK_ROOT</code> to the book
+checkout, enter <code>/tmp/uf-grpc-ch51</code> and create a token there. Generate a Python
+client with the protobuf compiler supplied by <code>grpcio-tools</code>:</p>
+<pre><code class="language-sh">export BOOK_ROOT=/path/to/learning-ocaml
+cd /tmp/uf-grpc-ch51
+export UF_TOKEN="$(uf token sam)"
+uv run --with grpcio-tools python -m grpc_tools.protoc \
+  -I .uf --python_out=.uf --grpc_python_out=.uf .uf/uf.proto
+uv run "$BOOK_ROOT/ch51/grpc/client.py" quote
+</code></pre>
+<p>The observed response is below. Protobuf’s JSON representation prints <code>int64</code>
+values as strings, so <code>amount</code> appears as <code>"12"</code>, although its generated Python
+field is an integer:</p>
+<pre><code class="language-json">{"completed": {"amount": "12"}}
+</code></pre>
+<p>Chapter 49 explains how <code>Policy.protocols</code> selects which functions enter this
+service. Its separate <code>uf.discovery.v1.Discovery/List</code> endpoint lists those
+functions, filtered by user grants unless anonymous discovery is explicitly
+enabled and the request has no credentials.</p>
+<p>The client uses the generated <code>FunctionsStub</code> and request classes. Its <code>call</code>
+function shows all three actions without hand-written protobuf encoding:</p>
+<p class="source-path">Source excerpt: <code>ch51/grpc/client.py</code></p>
+
+<pre><code class="language-python">def call(stub, args, metadata):
+    if args.action == "quote":
+        request = messages.QuoteRequest(submit=messages.SubmitQuote(
+            input=messages.QuoteInput(units=args.units, price=4)))
+        return stub.Quote(request, metadata=metadata, timeout=5)
+    if args.action == "submit":
+        request = messages.EstimateRequest(submit=messages.SubmitEstimate(
+            input=messages.EstimateInput(units=args.units, price=4),
+            idempotency_key=args.key))
+    else:
+        request = messages.EstimateRequest(
+            resume=messages.ResumeEstimate(run_id=args.run_id))
+    return stub.Estimate(request, metadata=metadata, timeout=5)
+</code></pre>
+<p>Each call sends <code>authorization: Bearer ...</code> as gRPC metadata and has a five
+second deadline. The demonstration channel is plaintext on loopback. A remote
+deployment needs TLS and deployment configuration; this example does not
+publish a service on the network.</p>
+<p>Submit a durable estimate with a key that you can retain if the response is
+lost:</p>
+<pre><code class="language-sh">uv run "$BOOK_ROOT/ch51/grpc/client.py" submit --key chapter-51
+</code></pre>
+<p>The response selects <code>pending</code> and contains a <code>run_id</code> and <code>state: "queued"</code>.
+Copy the actual run ID into <code>RUN_ID</code>. With no worker running, resume remains
+pending. Starting a worker and resuming again returns the typed result:</p>
+<pre><code class="language-sh">export RUN_ID=the-run-id-from-the-response
+uv run "$BOOK_ROOT/ch51/grpc/client.py" resume --run-id "$RUN_ID"
+uf worker --once
+uv run "$BOOK_ROOT/ch51/grpc/client.py" resume --run-id "$RUN_ID"
+</code></pre>
+<p>The final response is <code>{"completed": {"amount": "12"}}</code>. Submit with a new
+key and <code>--units 0</code>, run the worker, and resume that run to observe the declared
+error:</p>
+<pre><code class="language-json">{"invalid_order": {"details": "Invalid order"}}
+</code></pre>
+<p>These are alternatives in the generated response’s <code>oneof</code>, protobuf’s way of
+allowing one named case at a time. The request has a separate <code>oneof</code> selecting
+<code>submit</code> or <code>resume</code>. A declared error therefore arrives as a typed response,
+while missing authentication produces gRPC <code>UNAUTHENTICATED</code>. Reusing
+<code>chapter-51</code> with different input produces <code>ALREADY_EXISTS</code>. After a deadline
+or a lost connection, inspect the existing run or retry the same
+key and input, because the first request might already have been accepted.</p>
+<p>Stop the server with Ctrl-C. <code>docker compose stop</code> keeps this demonstration’s
+containers for a later <code>docker compose start</code>. The companion test creates its
+own temporary project and containers and removes only those when it finishes.
+From the book root, run it with:</p>
+<pre><code class="language-sh">UF_BIN=/absolute/path/to/uf/uf uv run ch51/grpc/check.py
+</code></pre>
+<p>It checks the immediate result, pending resume, replay of the same key, a
+conflicting submission, completion, the typed error and invalid authentication.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>A stream of bytes has no message boundaries, so every transport needs a framing rule, and the reader should come from a library that collects whole messages and limits their size. Keep decoding, the rule and the errors in one shared dispatcher so that a new transport only moves messages. Measure round trips before choosing a transport, because waiting usually costs more than the work. Whatever the transport promises, checks such as idempotency and authorisation still belong to the two ends.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>UF serves one operation over several transports from one registry. The table in <code>design.md</code> gives HTTP, MCP and gRPC each a submit and a resume form for the same durable operation, with gRPC using a protobuf <code>oneof</code> for pending, completed and rejected answers.</li>
+<li>The gRPC server in <code>runtime/grpc_server.ml</code> uses <code>grpc-lwt</code> over HTTP/2 and checks the <code>authorization</code> header on each request before looking up the operations the caller may see.</li>
+<li>Functions marked <code>[@@execution Stream]</code> send one JSON record per line over HTTP with the content type <code>application/x-ndjson</code> (<code>runtime/main.ml</code>). The design document says a disconnect ends the stream, and that streams are not buffered into MCP responses.</li>
+<li>The desktop bridge <code>runtime/desktop.cjs</code> is a stdio transport. Its first comment says “Keep stdio exclusively for MCP frames”, and it reads standard input line by line and forwards each message to the local server’s <code>/mcp</code> endpoint.</li>
+</ul>
+</div>
+
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>BotBoard has no server to call. Agents reach each other through Git refs, and the <code>bb</code> client is started as a process. Its help text says “Terminal output is readable by default; pipes retain JSON”, so a script that runs <code>bb</code> through a pipe gets machine-readable output, which is the same idea as keeping standard output for the protocol.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Change <code>serve_connection</code> to catch <code>Eio.Buf_read.Buffer_limit_exceeded</code>, write an answer with the code <code>Too_large</code> and then close the connection. Run <code>big.py</code> again and check that the first client now receives an answer.</li>
+<li>Replace newline framing with a length prefix: each message starts with its size as four bytes, most significant first. Write the reader with <code>Eio.Buf_read.take</code> and run the benchmark again. Does the framing change the time?</li>
+<li>Add an operation <code>slow_quote</code> that sleeps for 100 milliseconds with <code>Eio.Time.sleep</code>, and run each request in its own fiber so that answers can leave out of order. Measure a pipelined batch that mixes slow and fast requests, before and after.</li>
+<li>Make the stdio transport print a debugging line to standard output for each request, and see what the cram test reports. Then move the line to standard error.</li>
+<li>Add an operation <code>reserve</code> that appends the order to a file and returns the line number. Write a client that sends ten pipelined <code>reserve</code> requests, closes the connection after reading five answers, reconnects and resends the five it never heard about. Count the lines in the file. The next chapter records each submission durably, under a key, so that resending accepted work finds the existing run instead of doing the work twice.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch50-postgrest.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch52-durable-workflow.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch50-postgrest.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch52-durable-workflow.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

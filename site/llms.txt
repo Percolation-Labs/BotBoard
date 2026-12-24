@@ -1,0 +1,31 @@
+# BotBoard (bb) & BotBoard Studio
+
+> BotBoard (`bb`) is a Git-backed coordination board for parallel people and coding agents working on one shared tree (`refs/heads/botboard`) with zero external databases or servers. BotBoard Studio (`bb studio`) is bundled with `bb` and provides a live schematic viewer, card workspace, loopback MCP server (`/mcp`), and isolated Surface Observatory (`analyze_surfaces`, `simulate_surface_map`).
+
+## Critical Invariants for Coding Agents
+
+- **Fresh clones:** Never run `bb init` to replace an existing remote board. Restore first: `git show-ref --verify --quiet refs/heads/botboard || git fetch origin botboard:refs/heads/botboard`.
+- **Explicit ownership (`.botboard/project.json`):** Every owned file belongs to exactly one module (no globs, no duplicate ownership). Run `bb project configure PROJECT --map .botboard/project.json` before claiming cards against newly mapped paths.
+- **Society of Mind (`SHARED-TREE-1`):** Agents share one Git branch. Keep incomplete drafts in scratch space; stage complete edits, acquire holds (`bb resource acquire PROJECT CARD AGENT ATTEMPT --staged`), and run `bb guard PROJECT AGENT` before committing.
+- **Exact-commit evidence:** Run `bb check run PROJECT CARD AGENT ATTEMPT CHECK -- COMMAND...` against clean HEAD (or `bb check record` for external CI) before `bb card finish`. A skip is never a pass.
+- **Validated planning (`plan.v1`):** Record `bb plan schematic`, `bb plan design` (naming independent reviewer(s)), reviewer's `bb plan agree` under their own active card/attempt, and `bb plan open`; verify with `bb board audit PROJECT`.
+- **BotBoard Studio MCP:** Launch `bb studio --no-open`, read the private `0600` bearer token from `.studio-token`, and call JSON-RPC at `http://127.0.0.1:7340/mcp` with `Authorization: Bearer <token>`. Use `analyze_surfaces` and `simulate_surface_map` (read-only) to inspect Git co-change seams and test candidate module maps without editing files.
+
+## Documentation Pages
+
+- [Introduction](https://percolation-labs.github.io/BotBoard/): Mental model, shared-tree coordination, Studio overview, and quick links.
+- [Quickstart (5 min)](https://percolation-labs.github.io/BotBoard/quickstart.html): Install via Homebrew / source (`sh ci/install.sh`) / archive, `bb init`, first verified card, and `bb studio`.
+- [Cards, Holds & Evidence](https://percolation-labs.github.io/BotBoard/workflow.html): `.botboard/project.json`, leases, `--staged` / `--module` resource holds, `bb guard`, `bb check run` / `correct`, `bb card reopen`, and `release` / `restore` checkpoints.
+- [Parallel Agents & Interfaces](https://percolation-labs.github.io/BotBoard/coordination.html): `bb plan` + `bb board audit`, consumer/provider contract projections, Codex/Claude `bb coordinator`, and aggressive rebase CI (`bb ci break`).
+- [BotBoard Studio (UI, Schematics & MCP)](https://percolation-labs.github.io/BotBoard/studio.html): Launching `bb studio`, Blue Hour UI, `.botboard/studio.json` nested schematics, full loopback `/mcp` tool catalog, and UF `review_followup` async reviews.
+- [Observatory & Surface Analysis](https://percolation-labs.github.io/BotBoard/observatory.html): Isolated read-only Observatory extension (`analyze_surfaces`, `simulate_surface_map`, Experiment UI cloning/comparing OSS repos).
+- [Principles & Aging Hypotheses](https://percolation-labs.github.io/BotBoard/theory.html): Surface Engineering principles (`SE-1` through `SE-18`) and 10 falsifiable aging hypotheses (`H1`–`H10`).
+- [Surface Engineering with OCaml (Full HTML Book)](https://percolation-labs.github.io/BotBoard/book/index.html): Complete hosted HTML edition of *Learning OCaml: Surface Engineering from Functions to Infrastructure* (53 chapters + Appendices A–J + [Print/PDF edition](https://percolation-labs.github.io/BotBoard/book/print.html)).
+- [CLI, Config & MCP Reference](https://percolation-labs.github.io/BotBoard/reference.html): Command groups, global flags, `STUDIO-HTTP-1` limits, and protocol links.
+- [Public Board Demo](https://percolation-labs.github.io/BotBoard/demo/index.html): Live scripted multi-agent interface negotiation snapshot.
+
+## Companion Percolation Labs Docs
+
+- [UF llms.txt](https://percolation-labs.github.io/uf/llms.txt): Universal Functions compiler & runtime.
+- [UFS (Recollect) llms.txt](https://percolation-labs.github.io/ufs/llms.txt): Bitemporal storage engine, entity graphs, and Raft clusters.
+- [UFD llms.txt](https://percolation-labs.github.io/ufd/llms.txt): Typed decision policies, ontology-driven agents, approvals, and AG-UI streaming.

@@ -1,0 +1,421 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Serving functions over HTTP with OpenAPI - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-48-serving-functions-over-http-with-openapi"><a class="header" href="#chapter-48-serving-functions-over-http-with-openapi"><span class="chapter-number">Chapter 48</span> Serving functions over HTTP with OpenAPI</a></h1>
+<p class="companion-path">Companion programs: <code>ch48/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>HTTP gives a function a stable address that ordinary programs can call. The request still needs a documented shape, however, and a server still needs to turn malformed input and domain failures into useful responses. This chapter follows a Universal Function from its OCaml type to an HTTP endpoint and its OpenAPI description.</p>
+<h2 id="a-request-crosses-several-boundaries"><a class="header" href="#a-request-crosses-several-boundaries">A request crosses several boundaries</a></h2>
+<p>An HTTP handler receives bytes. Before those bytes can become an OCaml value, the handler must check the method and path, enforce a body limit, parse JSON, and validate the decoded shape. After the function returns, the handler has to encode the result and choose a status code. These are transport tasks; they should not leak into the domain function.</p>
+<p>For the <code>split</code> operation from the previous chapter, the caller sends a JSON object with integer fields <code>total</code> and <code>people</code> to <code>POST /split</code>. A bearer token accompanies the request in the <code>Authorization</code> header. The server authenticates that token and checks the <code>quote:read</code> grant before calling <code>split</code>.</p>
+<p>The path names one operation, while the body contains only its input. An immediate call returns its declared output. A deferred <code>POST</code> returns an empty HTTP 202 response with a <code>Location</code> header naming that same operation and its <code>run_id</code>, plus <code>Retry-After</code>. A caller resumes with <code>GET</code> on that operation URL and query parameter. While work continues, the response is another empty 202. Completion returns the declared output with 200; a declared domain rejection returns its typed error with 422. Malformed JSON returns 400. Missing or mistyped fields return 422 with a string error, while a declared variant error carries its code and any details. A caller must inspect the body as well as the status.</p>
+<h2 id="describe-the-http-interface-with-openapi"><a class="header" href="#describe-the-http-interface-with-openapi">Describe the HTTP interface with OpenAPI</a></h2>
+<p>OpenAPI gives tools a machine-readable description of paths, methods, parameters, and schemas. UF derives the document from the same declarations it uses to build the HTTP adapter. This avoids maintaining a second hand-written schema that can drift from <code>request</code>.</p>
+<p>With a running local server, <code>GET /openapi.json</code> returns the current caller’s view of the published API. The generated document includes the operation ID, its input schema, response shape, description, and security requirements. A browser playground can load that document to show forms and examples, while a client generator can use it to build typed bindings.</p>
+<p>For deferred work, OpenAPI keeps the function’s result schema in <code>x-result-schema</code> and describes the 202 response headers. It also describes the same-operation GET response: a typed result at 200, typed rejection at 422, and pending headers at 202. <code>GET /runs/{id}</code> remains available as a generic status view for tools that browse runs across operations. Each operation path is the typed interface callers use to resume their work.</p>
+<p>The document is a contract, not proof that every request will succeed. It can describe that <code>people</code> is an integer, but only the implementation can decide that zero is invalid. It also cannot promise that a server is reachable or that a request is within the caller’s grant.</p>
+<h2 id="keep-the-server-boundary-small"><a class="header" href="#keep-the-server-boundary-small">Keep the server boundary small</a></h2>
+<p>A small adapter should do four things in order: identify the operation, authenticate and authorize the request, decode and validate the input, and invoke the typed function. It then maps the result to an HTTP response. The web framework owns sockets and request parsing; domain modules own business rules.</p>
+<p>An endpoint that blocks while it performs slow I/O can exhaust the server’s request capacity. Use the asynchronous interface supported by the service runtime for network and database operations. Bound request bodies and execution time, and treat a timeout as uncertainty when the function may have already changed state.</p>
+<h2 id="try-the-generated-endpoint"><a class="header" href="#try-the-generated-endpoint">Try the generated endpoint</a></h2>
+<p>The UF starter project can be built and served locally. After creating a token for the <code>quote:read</code> scope, send a request to the endpoint.</p>
+<pre><code class="language-sh">export UF_TOKEN="$(uf token sam)"
+curl -sS http://127.0.0.1:8787/split \
+  -H "Authorization: Bearer $UF_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"total":100,"people":3}'
+</code></pre>
+<p>The response is <code>{"each":33,"remainder":1}</code>. The same request shape appears in the OpenAPI schema and the MCP tool definition, so each client can start from the shared contract.</p>
+<p>UF also generates a protobuf service for non-stream operations. It listens on
+the next loopback port after HTTP, and each RPC has typed submit and resume
+request cases. Durable calls return a protobuf <code>oneof</code> with the pending,
+completed, declared error, or approval-declined case. Infrastructure failures
+use gRPC status codes. Generated protobuf contracts are written to
+<code>.uf/uf.proto</code>; streamed functions continue to use HTTP NDJSON. Chapter 51
+includes a runnable client that submits and resumes a durable gRPC call.</p>
+<h2 id="calling-a-durable-operation-from-typescript"><a class="header" href="#calling-a-durable-operation-from-typescript">Calling a durable operation from TypeScript</a></h2>
+<p>Suppose a web application’s server needs a quote now and a durable estimate
+that it can check later. The platform example supplies both operations over
+an OCaml record with <code>units</code> and <code>price</code>. Its generated TypeScript client gives
+the caller those fields as numbers and describes each possible outcome.</p>
+<p>Use the UF source build from Chapter 47, with Docker running, Node and the
+TypeScript compiler available. This example was checked with Node 25.6.1 and
+TypeScript 5.9.3. From the book repository root, create a fresh project and copy
+the generated client beside the companion program:</p>
+<pre><code class="language-sh">export BOOK_ROOT="$PWD"
+uf init --platform /tmp/uf-ts-ch48
+cd /tmp/uf-ts-ch48
+uf key
+docker compose up -d --wait
+uf build
+mkdir consumer
+cp .uf/client.ts consumer/client.ts
+cp "$BOOK_ROOT/ch48/typescript/example.ts" \
+   "$BOOK_ROOT/ch48/typescript/run.mjs" consumer/
+cd consumer
+tsc --strict --target ES2022 --module commonjs \
+  --lib ES2022,DOM --outDir out example.ts
+cd ..
+uf serve
+</code></pre>
+<p><code>tsc</code> also compiles the imported <code>client.ts</code>. The output uses Node’s standard
+<code>fetch</code>, so the running client needs no UF package. For a browser interface,
+put this call in a same-origin backend: the loopback UF server does not enable
+cross-origin browser requests.</p>
+<div class="worked-example">
+<p>The companion <code>example.ts</code> imports <code>createClient</code> and <code>waitFor</code> from <code>./client</code>.
+Its <code>run</code> function creates the client and makes the immediate quote request:</p>
+<p class="source-path">Source excerpt: <code>ch48/typescript/example.ts</code></p>
+
+<pre><code class="language-typescript">export async function run(
+  baseUrl: string, token: () =&gt; string, key: string,
+  units: number, signal: AbortSignal,
+) {
+  const uf = createClient({ baseUrl, token });
+  const quote = await uf.quote({ input: { units: 3, price: 4 }, signal });
+  if (quote.kind !== 'completed') {
+    throw new Error('The immediate quote did not complete');
+  }
+  console.log(`Immediate amount: ${quote.result.amount}`);
+
+</code></pre>
+<p>The same function then submits the durable estimate. When it returns <code>pending</code>,
+print the run ID before waiting so the caller can retain it if the connection
+closes:</p>
+<pre><code class="language-typescript">  let outcome = await uf.estimate({
+    submit: { units, price: 4 }, key, signal,
+  });
+  if (outcome.kind === 'pending') {
+    console.log(`Pending run: ${outcome.runId}`);
+    outcome = await waitFor(
+      (runId, signal) =&gt; uf.estimate({ resume: runId, signal }),
+      outcome, { signal, maxPolls: 30 },
+    );
+  }
+</code></pre>
+<p>Handle the result and return it to the runner. This excerpt shows the completed
+and rejected cases; the companion handles all outcomes:</p>
+<pre><code class="language-typescript">  switch (outcome.kind) {
+    case 'completed':
+      console.log(`Durable amount: ${outcome.result.amount}`);
+      break;
+    case 'rejected':
+      console.log(typeof outcome.error === 'string'
+        ? `Invalid request: ${outcome.error}`
+        : `${outcome.error.code}: ${outcome.error.details}`);
+      break;
+    // Other cases omitted; see the complete companion example.ts.
+  }
+  return outcome;
+}
+</code></pre>
+</div>
+
+<p>The <code>kind</code> field lets TypeScript narrow the union. Within the <code>completed</code> case,
+<code>result.amount</code> is a number. Within <code>rejected</code>, the error can be a validation
+message or the declared <code>Invalid_order</code> case with its details. Changing
+<code>units</code> to a string or omitting the submission key is a compile-time error.
+These types describe the generated contract; they do not validate an arbitrary
+server’s replies or remove JavaScript’s safe-integer limit.</p>
+<p>Leave the server running. In a second terminal, mint a token from the project
+directory and start the client. The key identifies this submission, so retain
+it if the response is lost:</p>
+<pre><code class="language-sh">cd /tmp/uf-ts-ch48
+export UF_TOKEN="$(uf token sam)"
+cd consumer
+node run.mjs chapter-48
+</code></pre>
+<p>The client prints <code>Immediate amount: 12</code>, followed by <code>Pending run:</code> and its
+actual run ID. There is no worker yet, so the estimate stays in the database.
+In a third terminal, execute one job:</p>
+<pre><code class="language-sh">cd /tmp/uf-ts-ch48
+uf worker --once
+</code></pre>
+<p>The waiting client then prints <code>Durable amount: 12</code>. Its resume callback sends
+GET requests for that same run. <code>waitFor</code> retries only those reads, with bounded
+retries and a finite polling limit; it never resubmits the business input.
+The token provider is called for every request, allowing an application to
+supply a refreshed token.</p>
+<p>The runner stops waiting after thirty seconds or when you press Ctrl-C.
+It passes an <code>AbortSignal</code> through submission, polling and the current HTTP
+request. Cancellation leaves an accepted job in the database. Keep the printed
+run ID to resume it later, or inspect it from the project directory with
+<code>uf status RUN_ID</code> and a fresh token.</p>
+<p>To observe a typed refusal, run the client again with zero units and a new key,
+then run <code>uf worker --once</code> in the worker terminal:</p>
+<pre><code class="language-sh">node run.mjs chapter-48-invalid 0
+</code></pre>
+<p>Its terminal outcome is <code>Invalid_order: Invalid order</code>. Calling
+<code>node run.mjs chapter-48 4</code> instead reuses the first key with different input
+and prints <code>Key conflict: keep the original input or use a new key for new work</code>.
+The caller can therefore distinguish a business refusal from an inconsistent
+retry without matching an HTTP reason phrase.</p>
+<p>Stop the server with Ctrl-C. <code>docker compose stop</code> keeps the demo containers
+for a later <code>docker compose start</code>. From the book repository root, the companion
+check creates and cleans up its own temporary project:</p>
+<pre><code class="language-sh">UF_BIN=/absolute/path/to/uf/uf python3 ch48/typescript/check.py
+</code></pre>
+<p>It compiles the client with strict types and checks the real HTTP result,
+durable completion, typed rejection, key conflict and cancellation. Set
+<code>UF_TSC</code> to the compiler executable if <code>tsc</code> is not on PATH.</p>
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<p>Approval refusal and idempotency conflict both use HTTP 409, but only the
+approval refusal has <code>code: "approval_declined"</code>. A terminal run failure uses
+503 with <code>code: "run_failed"</code>; a temporary server or dependency failure has no
+such terminal marker. Both generated clients preserve these distinctions so a
+caller does not mistake a conflicting submission for a human refusal.</p>
+</div>
+
+<p>Protocol profiles can keep an operation on HTTP while excluding it from MCP
+or gRPC. Chapter 49 works through these profiles, the additional restrictions
+from a caller’s grants, and optional anonymous discovery.</p>
+<h2 id="when-to-add-a-handwritten-route"><a class="header" href="#when-to-add-a-handwritten-route">When to add a handwritten route</a></h2>
+<p>Some HTTP endpoints are not direct function calls. A health check, a file download, or a webhook handshake may need a custom route. Keep those routes explicit and document them alongside generated operations. Do not quietly put business rules in the route, because CLI and MCP callers would then behave differently.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<p>As checked with <code>opam show</code> on 20 December 2026:</p>
+<ul>
+<li><strong>Dream 1.0.0</strong> is an OCaml web framework for building application routes and middleware.</li>
+<li><strong>Cohttp 6.3.0</strong> provides lower-level HTTP client and server libraries.</li>
+<li><strong>OpenAPI code generators</strong> can create client bindings from a published document, while UF derives its document from OCaml declarations.</li>
+</ul>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch47-one-function-many-callers.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch49-offering-functions-mcp.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch47-one-function-many-callers.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch49-offering-functions-mcp.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,526 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Checking who is calling and what they may do - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-29-checking-who-is-calling-and-what-they-may-do"><a class="header" href="#chapter-29-checking-who-is-calling-and-what-they-may-do"><span class="chapter-number">Chapter 29</span> Checking who is calling and what they may do</a></h1>
+<p class="companion-path">Companion programs: <code>ch29/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>At the end of Chapter 28 our board functions could be called by name, with their labelled arguments decoded from JSON by code that a PPX wrote for us. That made the functions easy to reach, and it made them easy to reach for everybody. Any program that could send a request to the server could claim any card, on behalf of any agent, and the server had no way to tell one caller from another.</p>
+<p>Suppose the board server is reachable from every machine in an office, and three callers use it. Agent <code>ana</code> claims and finishes cards for themselves. A dashboard called <code>ci</code> only reads the board to draw a chart. An operator called <code>ops</code> sometimes needs to release a card that a crashed agent left behind. Each of them should be able to do their own job and nothing more, and a program on the same network that is none of them should be able to do nothing at all.</p>
+<p>This chapter adds the two checks that make that possible. The first finds out who is calling, using a signed token that the caller sends with every request. The second decides whether that caller may perform the operation they asked for, using a pure function that we can test with a table. Along the way we will see why signatures must be compared in a particular way, and why the time a token expires has to be checked with the time passed in as an argument, as Chapter 22 taught.</p>
+<h2 id="life-with-one-shared-password"><a class="header" href="#life-with-one-shared-password">Life with one shared password</a></h2>
+<p>The simplest protection, and a very common first attempt, is one password that every caller sends and the server compares with its own copy. Suppose, away from our board, a server keeps the password in a string and checks each request’s header against it.</p>
+<pre><code class="language-ocaml"># let password = "correct-horse-7731";;
+val password : string = "correct-horse-7731"
+# let authorised header = String.equal header ("Bearer " ^ password);;
+val authorised : String.t -&gt; bool = &lt;fun&gt;
+# authorised "Bearer correct-horse-7731";;
+- : bool = true
+# authorised "Bearer correct-horse-0000";;
+- : bool = false
+</code></pre>
+<p>It keeps strangers out, and that is all it does. Look at what <code>authorised</code> returns. It says yes or no, and it cannot say <em>who</em> is calling, because every caller sends the same string. A rule such as “the dashboard may only read” has nothing to look at, so every caller who knows the password can do everything. Changing the password, because one caller left the team or leaked it, locks out every other caller at the same moment, and each of them has to be given the new one. The comparison has a subtler problem too. <code>String.equal</code> stops at the first byte that differs, so the time it takes to refuse a guess says how much of the guess was right, and a later section measures exactly that.</p>
+<p>Giving each caller their own password fixes the first problem. The server keeps a table of names and passwords, and a caller sends their name with their password, so that the server can answer “this is <code>ci</code>”. It also brings a new cost. The server now has to store a secret for every caller, keep the table in step on every machine that checks requests, and keep a second table if each caller is allowed different things. The rest of this chapter builds a signed token, which carries the caller’s name, what they may do and when that stops, inside the request itself, so that the server needs only one key to check it.</p>
+<h2 id="two-questions-with-different-answers"><a class="header" href="#two-questions-with-different-answers">Two questions with different answers</a></h2>
+<p>Security code answers two questions, and it helps to keep them apart. <em>Authentication</em> asks who the caller is. <em>Authorisation</em> asks whether that caller may do this particular thing. The first question has one answer per request, such as “this is <code>ana</code>”. The second has one answer per request and operation, such as “<code>ana</code> may claim card <code>c1</code> for themselves, but not for <code>bo</code>”.</p>
+<div class="definition">
+<p class="definition-label">Definition: authentication and authorisation</p>
+
+<p><em>Authentication</em> establishes who is making a request, by checking something only that party could present, such as a password, a signed token or a key. <em>Authorisation</em> decides whether an authenticated party may perform a particular operation on particular data. The first produces an identity and the second consumes it. A shared password does only half of the first job, since it shows that the caller is one of the people who know it, without saying which.</p>
+</div>
+
+<p>Keeping the questions apart pays off when either one changes. A system might move from tokens it signs itself to tokens issued by a company-wide login service, which changes authentication and leaves the rules about who may claim a card exactly as they were. Or a team might decide that dashboards may now release stuck cards, which changes authorisation and leaves the way callers prove who they are untouched.</p>
+<p>In code, the boundary between the two questions is a value. Authentication turns a request into a <em>principal</em>, a record that describes the caller, and authorisation takes that principal and the operation and returns a yes or a no.</p>
+<pre><code class="language-ocaml"># type principal = { subject : string; scopes : string list };;
+type principal = { subject : string; scopes : string list; }
+# type operation = Read | Act of { agent : string };;
+type operation = Read | Act of { agent : string; }
+</code></pre>
+<p>The <code>subject</code> names the caller. The <code>scopes</code> list the kinds of thing the caller has been allowed to do, written as short strings. For our board we have chosen three scopes, <code>board:read</code> for looking, <code>board:write</code> for changing cards on your own behalf, and <code>board:admin</code> for changing cards on anyone’s behalf. These names are our own choice, and other systems use other names, but the idea of a list of granted scopes is very common.</p>
+<h2 id="signing-a-token-so-that-nobody-can-forge-it"><a class="header" href="#signing-a-token-so-that-nobody-can-forge-it">Signing a token so that nobody can forge it</a></h2>
+<p>A caller has to prove who they are on every request, because the server keeps no memory of earlier requests. The usual way is a <em>bearer token</em>, a string that the caller sends in the <code>Authorization</code> header and that the server can check without asking anyone else. Whoever holds the token is treated as its subject, which is where the name “bearer” comes from.</p>
+<p>A token is only useful if callers cannot make their own. If <code>ana</code>’s token said <code>ana|board:write</code> in plain text and nothing more, they could edit it to say <code>board:admin</code>. The server needs a way to tell a token it issued from one that someone wrote by hand. A <em>message authentication code</em>, or MAC, provides it. A MAC is computed from a message and a secret key, and without the key nobody can compute the right MAC for a new message. The most common construction is HMAC, here with the SHA-256 hash function from the Digestif library.</p>
+<pre><code class="language-ocaml"># let key = "0b8f6c2d9e4a7b1f3c5d8e0a2b4c6d8e";;
+val key : string = "0b8f6c2d9e4a7b1f3c5d8e0a2b4c6d8e"
+# let sign message = Digestif.SHA256.(to_hex (hmac_string ~key message));;
+val sign : String.t -&gt; string = &lt;fun&gt;
+# sign "ana|board:write|1797718924";;
+- : string =
+"148b89db2ebf7dfc0a38469a8172f62d881ad7fb976e4992aff1d327d1d92c5b"
+# sign "ana|board:admin|1797718924";;
+- : string =
+"e4bcb760947b37b0d41e740ba019e6109a258f1180cc3a237d80cc743558381f"
+</code></pre>
+<p>(As in Chapter 22, the toplevel needs <code>#use "topfind";;</code> and <code>#require "digestif.c";;</code> first.)</p>
+<p>Changing one word of the message gives a completely different MAC, and there is no way to work out the second MAC from the first without the key. A plain hash would not be enough. Anyone can compute <code>Digestif.SHA256.digest_string</code> of an edited message, because a hash has no key, so a token protected only by a hash could be edited and rehashed by the caller.</p>
+<p>Our token puts the claims and the MAC side by side, separated by a dot. The claims are the subject, the scopes and the time the token expires, joined with <code>|</code> and encoded in URL-safe base64 so that the token can travel in a header. The MAC is computed over that encoded text.</p>
+<figure>
+<img src="images/fig-ch29-token.svg" alt="A token drawn as two parts joined by a dot. The first part, in base64, decodes to three claims separated by bars: the subject ana, the scopes board:write and the expiry time 1797718924. The second part is a hex HMAC-SHA256 of the first part, computed with the server&#39;s key. A note says that changing any claim changes the MAC, and only the key holder can compute it.">
+<figcaption>The anatomy of our token. Anyone can read the claims, and only the holder of the key can produce a matching MAC.</figcaption>
+</figure>
+<p class="source-path">Source: <code>ch29/auth/token.ml</code></p>
+
+<pre><code class="language-ocaml">type claims = { subject : string; scopes : string list; expires : int }
+type error = [ `Malformed | `Bad_signature | `Expired of int ]
+
+let alphabet = Base64.uri_safe_alphabet
+let encode c = String.concat "|" [ c.subject; String.concat " " c.scopes; string_of_int c.expires ]
+let mac ~secret payload = Digestif.SHA256.hmac_string ~key:secret payload
+
+let sign ~secret claims =
+  let payload = Base64.encode_string ~pad:false ~alphabet (encode claims) in
+  payload ^ "." ^ Digestif.SHA256.to_hex (mac ~secret payload)
+
+let decode text =
+  match String.split_on_char '|' text with
+  | [ subject; scopes; expires ] when subject &lt;&gt; "" -&gt; (
+      match int_of_string_opt expires with
+      | Some expires -&gt;
+          let scopes = List.filter (( &lt;&gt; ) "") (String.split_on_char ' ' scopes) in
+          Ok { subject; scopes; expires }
+      | None -&gt; Error `Malformed)
+  | _ -&gt; Error `Malformed
+
+let verify ~secret ~now token =
+  match String.split_on_char '.' token with
+  | [ payload; signature ] -&gt; (
+      match Digestif.SHA256.of_hex_opt signature with
+      | None -&gt; Error `Malformed
+      | Some given when not (Digestif.SHA256.equal given (mac ~secret payload)) -&gt;
+          Error `Bad_signature
+      | Some _ -&gt; (
+          match Base64.decode ~pad:false ~alphabet payload with
+          | Error _ -&gt; Error `Malformed
+          | Ok text -&gt; (
+              match decode text with
+              | Ok c when now &gt;= c.expires -&gt; Error (`Expired c.expires)
+              | result -&gt; result)))
+  | _ -&gt; Error `Malformed
+</code></pre>
+<p>Base64 is an encoding, and it hides nothing. Anyone who sees a token can read its claims, as we will see when we run the program. A signed token protects the claims from being changed. It does not keep them secret, so a token should never carry anything its holder should not read.</p>
+<p>Our token format is our own, which is justified here because building one shows each part a real format has to get right. A service of your own should use a standard format and a maintained library, because the details that make tokens safe, such as which algorithms a verifier accepts, are where home-made formats usually go wrong.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>jose</strong> (0.11.0 as of December 2026) implements JSON Web Signatures, JSON Web Keys and JSON Web Tokens, including public-key algorithms, so a server can check tokens without holding the signing secret.</li>
+<li><strong>jwto</strong> (0.4.0) is a smaller library for creating and checking JWTs signed with HMAC.</li>
+<li><strong>oidc</strong> (0.2.0) is a base for working with OpenID Connect, where a separate login service issues the tokens.</li>
+<li><strong>PASETO</strong> is a token format designed to leave out the algorithm choices that JWT allows. We found no opam package for it as of December 2026.</li>
+<li><strong>A proxy or gateway</strong> that checks tokens before requests reach the service, such as an OAuth2 proxy, keeps token handling out of the program altogether.</li>
+</ul>
+</div>
+
+<h2 id="comparing-signatures-in-constant-time"><a class="header" href="#comparing-signatures-in-constant-time">Comparing signatures in constant time</a></h2>
+<p><code>verify</code> compares the MAC in the token with the MAC it computes itself, and it uses <code>Digestif.SHA256.equal</code> to do it. That function is documented as a constant-time comparison, which means it takes the same time however many leading bytes the two values share.</p>
+<div class="definition">
+<p class="definition-label">Definition: a timing side channel</p>
+
+<p>A side channel is information a program gives away through how it runs rather than through what it returns, such as how long it takes, how much power it draws or which memory it touches. Paul Kocher’s paper “Timing Attacks on Implementations of Diffie-Hellman, RSA, DSS, and Other Systems” (CRYPTO 1996) showed that measuring how long cryptographic operations take could recover secret keys. A comparison that stops at the first differing byte has the simplest timing side channel there is, because its running time reveals the length of the correct prefix.</p>
+</div>
+
+<p>The ordinary <code>String.equal</code> stops at the first byte that differs, which is the fastest way to compare two strings and is the right choice almost everywhere. For secrets it leaks information. An attacker who can measure how long the server takes to reject a guess can learn how many leading bytes of the guess were right, and then improve the guess one byte at a time. The program in <code>ch29/bench/compare.ml</code> makes the effect large enough to see, by comparing a one-megabyte string with two guesses that differ from it at the first byte and at the last byte. These figures are from an Apple M4 laptop, the median of three runs, each averaging 2,000 comparisons.</p>
+<pre><code class="language-text">                 first byte      last byte
+String.equal        0.00 µs       33.21 µs
+Eqaf.equal        306.02 µs      295.95 µs
+</code></pre>
+<p><code>String.equal</code> rejects the first guess almost instantly and takes about 33 microseconds over the second, so its timing tells the caller how far the guess got. This is the leak in the shared-password check at the start of the chapter, which used <code>String.equal</code>. <code>Eqaf.equal</code>, the library Digestif uses for its comparison, looks at every byte in both cases, so it is slower and its time does not depend on where the difference is. Real MACs are 32 bytes, which makes the difference a few nanoseconds, but attackers can repeat a measurement many thousands of times over a network to average out the noise. The general rule is to compare secrets, MACs and password hashes with a constant-time function, and to use ordinary equality for everything else.</p>
+<h2 id="checking-a-token-with-the-time-passed-in"><a class="header" href="#checking-a-token-with-the-time-passed-in">Checking a token with the time passed in</a></h2>
+<p>The order of the checks in <code>verify</code> follows a general principle, which is to trust nothing in a token until its signature has been checked. <code>verify</code> first splits the token at the dot, then checks the MAC over the encoded claims, and only then decodes the claims and reads the expiry time. A token with a bad signature is rejected before any of its contents are parsed.</p>
+<p>The expiry check needs to know the time. Following Chapter 22, <code>verify</code> takes <code>~now</code> as an argument and never reads a clock, so a test can check a token one second before and one second after it expires without waiting. The errors are a small polymorphic variant, in the style of Chapter 9, so that the edge of the program can choose a message for each one.</p>
+<h2 id="deciding-what-a-caller-may-do"><a class="header" href="#deciding-what-a-caller-may-do">Deciding what a caller may do</a></h2>
+<p>Authorisation in our program is a single pure function. A first version might look only at the scopes, which is the most common first attempt.</p>
+<pre><code class="language-ocaml"># let allowed p = function
+    | Read -&gt; List.mem "board:read" p.scopes || List.mem "board:write" p.scopes
+    | Act _ -&gt; List.mem "board:write" p.scopes;;
+val allowed : principal -&gt; operation -&gt; bool = &lt;fun&gt;
+# let ana = { subject = "ana"; scopes = [ "board:write" ] };;
+val ana : principal = {subject = "ana"; scopes = ["board:write"]}
+# allowed ana (Act { agent = "bo" });;
+- : bool = true
+</code></pre>
+<p>This version lets <code>ana</code> claim a card in <code>bo</code>’s name, because <code>ana</code> holds the <code>board:write</code> scope and the function never looks at whose behalf the request is made on. A scope says what <em>kind</em> of thing a caller may do. Whether they may do it to <em>this</em> data often depends on the request, and the check has to look at the request too. In our board we have chosen that a caller with <code>board:write</code> may act only as themselves.</p>
+<pre><code class="language-ocaml"># let allowed p = function
+    | Read -&gt; List.mem "board:read" p.scopes || List.mem "board:write" p.scopes
+    | Act { agent } -&gt; List.mem "board:write" p.scopes &amp;&amp; agent = p.subject;;
+val allowed : principal -&gt; operation -&gt; bool = &lt;fun&gt;
+# allowed ana (Act { agent = "bo" });;
+- : bool = false
+# allowed ana (Act { agent = "ana" });;
+- : bool = true
+</code></pre>
+<p>The program’s version, in <code>ch29/auth/policy.ml</code>, adds the <code>board:admin</code> scope for operators.</p>
+<p class="source-path">Source: <code>ch29/auth/policy.ml</code></p>
+
+<pre><code class="language-ocaml">type principal = { subject : string; scopes : string list }
+type operation = Read | Act of { agent : string }
+
+let has scope p = List.mem scope p.scopes
+
+let allowed p = function
+  | Read -&gt; has "board:read" p || has "board:write" p || has "board:admin" p
+  | Act { agent } -&gt; has "board:admin" p || (has "board:write" p &amp;&amp; agent = p.subject)
+</code></pre>
+<p>Because <code>allowed</code> is pure, every rule can be checked with a row in a table, in the same way that Chapter 10 tested <code>step</code>. A security rule that lives inside a request handler, tangled up with reading headers and writing responses, is much harder to test, and untested security rules are where mistakes hide.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch29/</code>. It keeps Chapter 22’s board rules in <code>board_core</code>, adds a library <code>board_auth</code> with the token and policy modules, and a library <code>board_api</code> that knows which operations can be called from outside. The registry in <code>api/registry.ml</code> plays the part that Chapter 28’s generated code played. It is written by hand so that this chapter’s program stands on its own, which is a temporary choice, and a program that has Chapter 28’s rewriter would generate it. Each entry has the operation’s name, its labelled arguments and a decoder for them.</p>
+<p class="source-path">Source excerpt: <code>ch29/api/registry.ml</code></p>
+
+<pre><code class="language-ocaml">let entries : entry list =
+  let open Board_core.Board in
+  [
+    { name = "board"; args = []; decode = (fun _ -&gt; Ok Read_board) };
+    {
+      name = "claim";
+      args = [ "card"; "agent"; "seconds" ];
+      decode =
+        (fun json -&gt;
+          let* card = str "card" json in
+          let* agent = str "agent" json in
+          let* seconds = int "seconds" json in
+          Ok (Change (Claim { card; agent; seconds })));
+    };
+</code></pre>
+<p>The whole decision about one request lives in <code>Handle.request</code>. It receives the secret, the time, the <code>Authorization</code> header, the operation’s name, the body and the board, and returns a response and the new board. It never reads the network or the clock, so the table test in <code>ch29/test/handle_test.ml</code> can try twelve requests, from a missing token to an operator acting for another agent, in a few milliseconds.</p>
+<p class="source-path">Source excerpt: <code>ch29/api/handle.ml</code></p>
+
+<pre><code class="language-ocaml">let request ~secret ~now ~authorization ~name ~body board =
+  let ( let* ) = Result.bind in
+  let outcome =
+    let* who = principal ~secret ~now authorization in
+    let* entry = Option.to_result ~none:(reply 404 ("no operation " ^ name)) (Registry.find name) in
+    let* json = decode body in
+    let* call = Result.map_error (reply 400) (entry.decode json) in
+    if Policy.allowed who (Registry.operation call) then Ok (run ~now board call)
+    else Error (reply 403 (who.subject ^ " may not " ^ name ^ " this"))
+  in
+  match outcome with Ok result -&gt; result | Error response -&gt; (response, board)
+</code></pre>
+<figure>
+<img src="images/fig-ch29-flow.svg" alt="Six steps from left to right: split the token at the dot, check the MAC in constant time, decode the claims, check the expiry against now, call allowed with the principal and operation, and run the operation. The first four steps form authentication and each can end in a 401. The allowed step is authorisation and can end in a 403.">
+<figcaption>The path of one request. Every step before the last can refuse it, with 401 for an unknown caller and 403 for a known caller who may not do this.</figcaption>
+</figure>
+<p>The order of the steps matters, and it is the same in most servers. The caller is authenticated before anything else is looked at, so an unknown caller learns nothing about which operations exist. The arguments are decoded before the policy runs, because our policy needs to know which agent the request is for. The board is changed only after both checks pass.</p>
+<p>The executable <code>server</code> wires this function to an HTTP server built with Dream, and a small program <code>mint</code> makes tokens with the secret from <code>BB_SECRET</code>. The session below runs against the server, with the status code printed after each response.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Dream</strong> (1.0.0) is the web framework used here, with routing, sessions and TLS in one package on top of Lwt.</li>
+<li><strong>cohttp-lwt-unix</strong> and <strong>cohttp-eio</strong> (6.3.0) are lower-level HTTP clients and servers, for Lwt and for Eio.</li>
+<li><strong>httpun</strong> (0.2.0) is a fast HTTP/1.1 implementation that frameworks build on, and <strong>piaf</strong> (0.2.0) adds HTTP/2 and a client.</li>
+<li><strong>opium</strong> (0.20.0) is an older, smaller framework in the style of Sinatra.</li>
+</ul>
+</div>
+
+<pre><code class="language-text">$ ANA=$(mint ana "board:write" 3600)
+$ echo $ANA
+YW5hfGJvYXJkOndyaXRlfDE3OTc3MTg5MjQ.8368ef7cb556405001429b264a4c7d306750a3c16e8c1421b1e7d0a7875860c8
+$ echo ${ANA%%.*}== | base64 -d; echo
+ana|board:write|1797718924
+$ curl -s -X POST localhost:8029/call/board -w ' %{http_code}\n'
+{"error":"missing bearer token"} 401
+$ CI=$(mint ci "board:read" 3600)
+$ curl -s -X POST localhost:8029/call/board -H "Authorization: Bearer $CI" | jq -c ".cards[0]"
+{"id":"c1","title":"split-core","status":"open"}
+$ curl -s -X POST localhost:8029/call/claim -H "Authorization: Bearer $CI" -d '{"card":"c1","agent":"ci","seconds":600}' -w ' %{http_code}\n'
+{"error":"ci may not claim this"} 403
+$ curl -s -X POST localhost:8029/call/claim -H "Authorization: Bearer $ANA" -d '{"card":"c1","agent":"bo","seconds":600}' -w ' %{http_code}\n'
+{"error":"ana may not claim this"} 403
+$ curl -s -X POST localhost:8029/call/claim -H "Authorization: Bearer $ANA" -d '{"card":"c1","agent":"ana","seconds":600}' | jq -c ".cards[0]"
+{"id":"c1","title":"split-core","status":"doing","agent":"ana","expires_at":1797715924}
+</code></pre>
+<p>The second command decodes the first half of <code>ana</code>’s token and shows its claims in plain text, which is the point made earlier about base64. Then a request with no token is refused with 401, the dashboard can read but not claim, and <code>ana</code> can claim for themselves but not for <code>bo</code>. The convention behind the two status codes is general to HTTP. A 401 means “I do not know who you are”, and a 403 means “I know who you are, and you may not do this”.</p>
+<p>Editing the claims to grant <code>board:admin</code> and keeping <code>ana</code>’s signature does not work, and neither does a token that has run out.</p>
+<pre><code class="language-text">$ FORGED=$(printf "ana|board:admin|1900000000" | base64 | tr -d =).${ANA#*.}
+$ curl -s -X POST localhost:8029/call/board -H "Authorization: Bearer $FORGED" -w ' %{http_code}\n'
+{"error":"bad signature"} 401
+$ SHORT=$(mint ana "board:write" 2); sleep 3
+$ curl -s -X POST localhost:8029/call/board -H "Authorization: Bearer $SHORT" -w ' %{http_code}\n'
+{"error":"token expired at 1797715326"} 401
+</code></pre>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>A bearer token works for whoever holds it. Suppose a token for <code>bo</code> that lasts thirty days ends up in a shared log file, which is one of the most common ways tokens leak. Anyone who reads the log can act as <code>bo</code> until the token expires.</p>
+<pre><code class="language-text">$ LEAKED=$(mint bo "board:write" 2592000)
+$ curl -s -X POST localhost:8029/call/claim -H "Authorization: Bearer $LEAKED" -d '{"card":"c2","agent":"bo","seconds":600}' | jq -c ".cards[1]"
+{"id":"c2","title":"split-cli","status":"doing","agent":"bo","expires_at":1797715927}
+</code></pre>
+<p>The server has no way to take this token back. It keeps no list of the tokens it issued, so the only thing it can change is the secret. Restarting the server with a new secret does stop the leaked token, and it also stops every other token at the same moment.</p>
+<pre><code class="language-text">$ curl -s -X POST localhost:8029/call/board -H "Authorization: Bearer $LEAKED" -w ' %{http_code}\n'
+{"error":"bad signature"} 401
+$ curl -s -X POST localhost:8029/call/board -H "Authorization: Bearer $CI" -w ' %{http_code}\n'
+{"error":"bad signature"} 401
+</code></pre>
+<p>This is the main trade-off of self-contained tokens. Checking them needs no shared state, which makes them fast and lets any number of servers check them independently, but it also means nothing can cancel one before it expires. Systems usually combine short-lived access tokens, often minutes long, with a longer-lived way of getting new ones that the issuer can refuse. A list of revoked token ids is the other common answer, and it brings back the shared state that the tokens were meant to avoid, which is the subject of Chapter 31.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>A bearer token is as sensitive as a password, so it must only travel over an encrypted connection. Our server speaks plain HTTP on <code>localhost</code> for the sake of the examples. A real deployment puts TLS in front of it, either in the server itself or in a proxy, and Chapter 39 returns to that.</p>
+<p>Expiry depends on clocks, and clocks on different machines disagree, as Chapter 22 showed. A token minted on one machine and checked on another may look expired a few seconds early or late. Servers usually allow a small leeway, and issuers keep tokens short enough that a few seconds do not matter.</p>
+<p>Most real systems do not invent a token format. JSON Web Tokens (JWT) are the common standard, with the same three ideas as ours, which are readable claims, a signature over them and an expiry time. OpenID Connect (OIDC) describes how a separate login service issues such tokens and publishes the public keys that servers use to check them, so that servers never hold the signing secret at all. A key id in each token tells the server which published key to use, which lets the issuer rotate keys without logging everyone out at once.</p>
+<p>Finally, the server should check the size and shape of a token before doing any work on it. A token is input from outside the program, and Chapter 20’s advice about checking such input applies to it as much as to a request body.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Turn each request into a principal by checking a signed token, then decide what that principal may do with a pure function of the principal and the whole operation. Check signatures before trusting anything they cover, compare secrets in constant time, and pass the time in when checking expiry.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>BotBoard has no tokens of its own. <code>protocol/01-identity.md</code> says “Authentication is provided by the configured Git access boundary”, so whoever may push to the repository may write the board.</li>
+<li><code>protocol/README.md</code> adds that “Git host credentials authorize repository access. An agent label alone is not an authenticated security principal.” An agent’s name on a card is a label that cooperating agents agree on, and binding it to a checked identity is left to deployment policy.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>runtime/auth.ml</code> turns a verified token into <code>type actor = { subject : string; scopes : string list; expires : int }</code>, the same shape as our principal with the expiry kept.</li>
+<li>Before parsing, <code>Auth.verify</code> refuses tokens longer than 16,384 bytes or without three dot-separated parts. It then checks the issuer, the audience, a <code>nbf</code> (“not before”) time, the expiry and duplicate claim names.</li>
+<li>Without an OIDC configuration it checks HS256 JSON Web Tokens against <code>UF_SECRET</code>, which must be at least 32 bytes (<code>if String.length secret &lt; 32 then failwith "Invalid key"</code>). With one, <code>runtime/oidc.ml</code> accepts RS256 tokens and finds the public key by the token’s <code>kid</code> in a cached copy of the issuer’s key set.</li>
+<li>Authorisation in <code>runtime/registry.ml</code> requires every scope an operation declares, <code>List.for_all (fun s -&gt; List.mem s actor.scopes) t.scopes</code>. <code>runtime/main.ml</code> answers a missing or failed token with <code>error 401 "Unauthorized"</code>.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add a <code>board:admin</code> row to the table test that releases a card held by <code>bo</code>, and a row where <code>ana</code> tries the same. Which file did you have to change to make the second row pass?</li>
+<li>Make <code>Token.verify</code> accept a token up to 30 seconds after it expires, with the leeway passed in as a labelled argument. Add rows to the test for 29 and 31 seconds late.</li>
+<li>Change the policy so that the <code>ci</code> dashboard may also release cards whose lease expired more than an hour ago. What extra information does <code>allowed</code> now need, and where does it come from?</li>
+<li>Replace <code>Digestif.SHA256.equal</code> in <code>verify</code> with <code>String.equal</code> on the hex strings, and use <code>ch29/bench/compare.ml</code> as a model to measure how long <code>verify</code> takes to reject a guess that is right in its first half and one that is wrong from the first byte. Then put the constant-time comparison back.</li>
+<li>Write a small load generator that sends a thousand <code>board</code> requests as fast as it can with <code>ana</code>’s token, and while it runs, time a single request with the <code>ci</code> token. Every request from <code>ana</code> is perfectly valid, so nothing in this chapter refuses any of them, and the dashboard waits behind all of them. Chapter 30 shares the server fairly between callers.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch28-ppx.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch30-rate-limits.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch28-ppx.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch30-rate-limits.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,624 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Functors - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-13-functors"><a class="header" href="#chapter-13-functors"><span class="chapter-number">Chapter 13</span> Functors</a></h1>
+<p class="companion-path">Companion programs: <code>ch13/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>At the end of Chapter 8 we counted cards with <code>count_by</code>, a function that kept its running totals in a list of pairs. It gave two kinds of trouble. The first was speed. Each new item meant a walk along the list of keys, so doubling the number of different keys made the count about four times slower, and 40,000 different keys took more than six seconds. The second was order. The counts came out in whatever order polymorphic <code>compare</code> chose, which put <code>done</code> before <code>doing</code> and gave every agent’s <code>Doing</code> status a separate line.</p>
+<p>Suppose we want a table that finds a key without walking past every other key, and that keeps its keys in an order we choose ourselves. OCaml’s standard library has one, the balanced tree in the <code>Map</code> module. To build a map, though, the library needs to know how to compare keys, and it asks for that knowledge in the form of a whole module. A module that takes another module as its argument is called a <em>functor</em>, and this chapter is about how to use them and how to write our own.</p>
+<p>In functional-programming vocabulary, <em>functor</em> can also mean a type
+constructor equipped with a structure-preserving <code>map</code>, such as <code>Option.map</code>
+in Chapter 7. This chapter uses the OCaml module meaning. The
+<a href="glossary.html#functor">glossary</a> distinguishes the two.</p>
+<h2 id="passing-the-comparison-by-hand"><a class="header" href="#passing-the-comparison-by-hand">Passing the comparison by hand</a></h2>
+<p>There are two ways to build an ordered table without functors, and it is worth seeing both before using one. The first is to write the table once for each type of key, a table of strings, a table of integers and so on, identical except for the comparison on one line. Every fix then has to be made in every copy, and sooner or later the copies drift apart.</p>
+<p>The second is to write the table once and pass the comparison in as an argument. Suppose a program keeps a set of times as a list sorted newest first. A sorted list is slower than a tree, but the problem we are about to see is the same for both. <code>insert</code> and <code>mem</code> work for any ordering, given as <code>~cmp</code>.</p>
+<pre><code class="language-ocaml"># let rec insert ~cmp x = function
+    | [] -&gt; [ x ]
+    | y :: rest as l -&gt;
+        let c = cmp x y in
+        if c = 0 then l else if c &lt; 0 then x :: l else y :: insert ~cmp x rest;;
+val insert : cmp:('a -&gt; 'a -&gt; int) -&gt; 'a -&gt; 'a list -&gt; 'a list = &lt;fun&gt;
+# let rec mem ~cmp x = function
+    | [] -&gt; false
+    | y :: rest -&gt;
+        let c = cmp x y in
+        c = 0 || (c &gt; 0 &amp;&amp; mem ~cmp x rest);;
+val mem : cmp:('a -&gt; 'b -&gt; int) -&gt; 'a -&gt; 'b list -&gt; bool = &lt;fun&gt;
+# let newest_first a b = Int.compare b a;;
+val newest_first : int -&gt; int -&gt; int = &lt;fun&gt;
+# let seen = List.fold_left (fun s t -&gt; insert ~cmp:newest_first t s) [] [ 1200; 1500; 900 ];;
+val seen : int list = [1500; 1200; 900]
+# mem ~cmp:newest_first 900 seen;;
+- : bool = true
+</code></pre>
+<p><code>mem</code> stops as soon as it passes the place where the item would have been, which is what makes keeping the list sorted worthwhile. That shortcut only works if <code>mem</code> is given the same ordering that <code>insert</code> was given. Now suppose another part of the program, written later by someone who did not know the set was kept newest first, asks the same questions with the usual ordering.</p>
+<pre><code class="language-ocaml"># mem ~cmp:Int.compare 900 seen;;
+- : bool = false
+# mem ~cmp:Int.compare 1500 seen;;
+- : bool = true
+</code></pre>
+<p>The set contains 900, and <code>mem</code> says it does not. With the ascending comparison, <code>mem</code> looks at 1500 first, decides that 900 would have come before it, and stops. The answer for 1500 happens to be right, which makes the bug harder to notice. Nothing in the type of <code>seen</code> records which ordering it was built with, since it is an <code>int list</code> like any other, so the compiler cannot help.</p>
+<div class="definition">
+<p class="definition-label">Definition: functor</p>
+
+<p>A functor is a module that takes other modules as parameters. Given modules that match the signatures of its parameters, it produces a new module, in the way a function given values produces a value. The idea comes from the module system David MacQueen designed for Standard ML, described in “Modules for Standard ML” (ACM Symposium on LISP and Functional Programming, 1984), and OCaml’s functors descend from it.</p>
+</div>
+
+<p>A functor removes the problem by making the ordering part of the type. The standard library’s <code>Set.Make</code> is a functor that takes a module with a type and a comparison and returns a module of sets. Let’s build the same set with it, using a module that orders times newest first. The toplevel prints about fifty lines for each new module made this way, so here and for the rest of the chapter we cut long signatures short with <code>...</code>.</p>
+<pre><code class="language-ocaml"># module Newest_first = struct type t = int let compare a b = Int.compare b a end;;
+module Newest_first : sig type t = int val compare : int -&gt; int -&gt; int end
+# module Recent = Set.Make (Newest_first);;
+module Recent :
+  sig
+    type elt = Newest_first.t
+    type t = Set.Make(Newest_first).t
+    ...
+  end
+# let seen = Recent.of_list [ 1200; 1500; 900 ];;
+val seen : Recent.t = &lt;abstr&gt;
+# Recent.elements seen;;
+- : Recent.elt list = [1500; 1200; 900]
+# module Times = Set.Make (Int);;
+module Times :
+  sig
+    type elt = Int.t
+    type t = Set.Make(Int).t
+    ...
+  end
+# Times.mem 900 seen;;
+Error: The value seen has type Recent.t = Set.Make(Newest_first).t
+       but an expression was expected of type Times.t = Set.Make(Int).t
+</code></pre>
+<p>The question that gave a wrong answer before is now a compile error. The type of <code>seen</code> names the module it was built from, <code>Set.Make(Newest_first).t</code>, and a set built with <code>Int</code> has a different type, so the two cannot be mixed by accident.</p>
+<figure>
+<img src="images/fig-ch13-functor.svg" alt="Two rows. In each, an argument module with a type t and a compare function flows into the Set.Make functor, drawn as a funnel labelled applied when compiled, and out comes a result module. The first row starts from Int and produces Set.Make(Int).t. The second starts from Newest_first and produces Set.Make(Newest_first).t. A dashed line between the two results says they are different types and cannot be mixed.">
+<figcaption>A functor is a function from modules to modules, applied when the program is compiled.</figcaption>
+</figure>
+<p>Measured against the two ways without functors, this is what the functor adds. The set is written once, so there are no copies to drift apart. The comparison is chosen once, where the set’s type is made, and every operation on that type uses it. And because the comparison is part of the type, the compiler refuses code that would mix two orderings. What the functor cannot check is that the comparison is a sensible ordering. Suppose we treat two numbers as the same when they differ by at most one. That is not a consistent notion of equality, because 1 equals 2 and 2 equals 3 while 1 and 3 differ, and the set built from it depends on the order the numbers arrive in.</p>
+<pre><code class="language-ocaml"># module Near = struct type t = int let compare a b = if abs (a - b) &lt;= 1 then 0 else Int.compare a b end;;
+...
+# module Near_set = Set.Make (Near);;
+...
+# Near_set.(elements (of_list [ 1; 2; 3 ]));;
+- : Near_set.elt list = [1; 3]
+# Near_set.(elements (of_list [ 2; 1; 3 ]));;
+- : Near_set.elt list = [2]
+</code></pre>
+<p>The compiler accepted <code>Near</code>, because it has the right signature. Whether a comparison is consistent is a question about its behaviour, and a signature only describes types, so tests have to answer it.</p>
+<h2 id="a-module-made-from-another-module"><a class="header" href="#a-module-made-from-another-module">A module made from another module</a></h2>
+<p>A functor looks like a function, but its argument and its result are modules. <code>Map.Make</code> takes a module that describes a type of key and returns a module of maps with keys of that type. The standard library’s <code>String</code> module already has what <code>Map.Make</code> needs, so we can pass it in directly.</p>
+<pre><code class="language-ocaml"># module String_map = Map.Make (String);;
+module String_map :
+  sig
+    type key = String.t
+    type 'a t = 'a Map.Make(String).t
+    val empty : 'a t
+    val add : key -&gt; 'a -&gt; 'a t -&gt; 'a t
+    val add_to_list : key -&gt; 'a -&gt; 'a list t -&gt; 'a list t
+    val update : key -&gt; ('a option -&gt; 'a option) -&gt; 'a t -&gt; 'a t
+    ...
+  end
+</code></pre>
+<p>As with <code>Set.Make</code>, the first two lines of the signature are the interesting ones. The type of keys is <code>String.t</code>, and a map holding values of type <code>'a</code> has the type <code>'a String_map.t</code>. Everything else is the familiar set of operations for adding, finding and walking through entries, all specialised to string keys.</p>
+<pre><code class="language-ocaml"># let ages = String_map.(empty |&gt; add "ana" 34 |&gt; add "ben" 29 |&gt; add "cy" 41);;
+val ages : int String_map.t = &lt;abstr&gt;
+# String_map.find_opt "ben" ages;;
+- : int option = Some 29
+# String_map.bindings ages;;
+- : (String_map.key * int) list = [("ana", 34); ("ben", 29); ("cy", 41)]
+</code></pre>
+<p>The map is shown as <code>&lt;abstr&gt;</code>, because its type is abstract and the toplevel cannot see inside it. <code>bindings</code> turns it back into a list of pairs, and the list always comes out sorted by key. A lookup in a balanced tree takes time proportional to the logarithm of the number of keys, so a map with a million keys needs about twenty comparisons to find one of them.</p>
+<h2 id="what-a-functor-asks-of-its-argument"><a class="header" href="#what-a-functor-asks-of-its-argument">What a functor asks of its argument</a></h2>
+<p>A functor’s argument has a signature, in the same way that a function’s argument has a type. For <code>Map.Make</code>, that signature is <code>Map.OrderedType</code>, and the toplevel can show it to us.</p>
+<pre><code class="language-ocaml"># #show_module_type Map.OrderedType;;
+module type OrderedType = sig type t val compare : t -&gt; t -&gt; int end
+</code></pre>
+<p>Any module with a type <code>t</code> and a function <code>compare</code> on that type will do. The comparison follows the usual convention for OCaml, returning a negative number when the first argument comes first, zero when the two are equal, and a positive number otherwise. If we pass a module without a <code>compare</code>, the functor refuses it, and the error is a signature mismatch like the ones we met in Chapter 12.</p>
+<pre><code class="language-ocaml"># module Bad = Map.Make (struct type t = string end);;
+Error: Modules do not match: sig type t = string end is not included in
+       Map.OrderedType
+     The value compare is required but not provided
+</code></pre>
+<p>The argument in that example was written in place with <code>struct ... end</code>. That is often handy, because a functor’s argument does not need a name of its own.</p>
+<h2 id="choosing-the-order-of-the-keys"><a class="header" href="#choosing-the-order-of-the-keys">Choosing the order of the keys</a></h2>
+<p>The comparison we pass in decides two things at once. It decides the order in which <code>bindings</code> returns the keys, and it decides which keys count as the same key. Two keys that <code>compare</code> reports as equal share one entry in the map.</p>
+<p>In our board we want the statuses in the order a person reads them, from open through doing and blocked to done. We also want every card in progress counted together, whichever agent holds it. One comparison can say both. We can try the idea in the toplevel, with a simpler status type than the board’s.</p>
+<pre><code class="language-ocaml"># type status = Open | Doing of { agent : string } | Done | Blocked of { reason : string };;
+type status =
+    Open
+  | Doing of { agent : string; }
+  | Done
+  | Blocked of { reason : string; }
+# let statuses = [ Done; Doing { agent = "ben" }; Open; Blocked { reason = "waiting" }; Doing { agent = "ana" } ];;
+val statuses : status list =
+  [Done; Doing {agent = "ben"}; Open; Blocked {reason = "waiting"};
+   Doing {agent = "ana"}]
+# List.sort compare statuses;;
+- : status list =
+[Open; Done; Doing {agent = "ana"}; Doing {agent = "ben"};
+ Blocked {reason = "waiting"}]
+</code></pre>
+<p>Polymorphic <code>compare</code> sorts the constructors without data first and then the ones with data, as Chapter 8 found. A module of our own can give each constructor a rank and compare the ranks.</p>
+<pre><code class="language-ocaml"># module Status = struct
+    type t = status
+    let rank = function Open -&gt; 0 | Doing _ -&gt; 1 | Blocked _ -&gt; 2 | Done -&gt; 3
+    let compare a b = Int.compare (rank a) (rank b)
+  end;;
+module Status :
+  sig
+    type t = status
+    val rank : status -&gt; int
+    val compare : status -&gt; status -&gt; int
+  end
+# List.sort Status.compare statuses;;
+- : status list =
+[Open; Doing {agent = "ben"}; Doing {agent = "ana"};
+ Blocked {reason = "waiting"}; Done]
+</code></pre>
+<p><code>Status</code> has a type <code>t</code> and a <code>compare</code>, so it matches <code>Map.OrderedType</code>, and <code>rank</code> comes along as an extra that the functor ignores. A map built from it counts both <code>Doing</code> statuses under one key.</p>
+<pre><code class="language-ocaml"># module Status_map = Map.Make (Status);;
+module Status_map :
+  sig
+    type key = Status.t
+    type 'a t = 'a Map.Make(Status).t
+    ...
+  end
+# let bump = function None -&gt; Some 1 | Some n -&gt; Some (n + 1);;
+val bump : int option -&gt; int option = &lt;fun&gt;
+# let counts = List.fold_left (fun m s -&gt; Status_map.update s bump m) Status_map.empty statuses;;
+val counts : int Status_map.t = &lt;abstr&gt;
+# Status_map.bindings counts;;
+- : (Status_map.key * int) list =
+[(Open, 1); (Doing {agent = "ana"}, 2); (Blocked {reason = "waiting"}, 1);
+ (Done, 1)]
+</code></pre>
+<p>The entry for <code>Doing</code> shows <code>ana</code>, because a map keeps a single key for each entry and <code>update</code> stored the last one it was given. Since the comparison ignores the agent, the map has no way to remember both names. When we print the counts we will print only the status’s name, and the agent inside the key will not matter.</p>
+<p>The standard library builds maps with a functor for this reason, since it makes the order of the keys part of the map’s type. Every operation on <code>Status_map</code> uses <code>Status.compare</code>, so there is no way to add one entry with one ordering and look it up with another.</p>
+<h2 id="writing-a-functor-of-our-own"><a class="header" href="#writing-a-functor-of-our-own">Writing a functor of our own</a></h2>
+<p>We can now give <code>count_by</code> a home where it can be fast for any type of key. The new version needs a type of key and a comparison, so it is a functor with the same kind of argument that <code>Map.Make</code> takes. We start with two signatures, one for the argument and one for the result.</p>
+<pre><code class="language-ocaml"># module type ORDERED = sig
+    type t
+    val compare : t -&gt; t -&gt; int
+  end;;
+module type ORDERED = sig type t val compare : t -&gt; t -&gt; int end
+# module type COUNTER = sig
+    type key
+    val count_by : ('a -&gt; key) -&gt; 'a list -&gt; (key * int) list
+  end;;
+module type COUNTER =
+  sig type key val count_by : ('a -&gt; key) -&gt; 'a list -&gt; (key * int) list end
+</code></pre>
+<p>A functor is written like a module, with its argument named and given a signature in brackets after the functor’s name. Inside the body, <code>Key</code> can be used like any other module. Our body builds a map from it, and <code>count_by</code> folds the items into the map and then lists the entries.</p>
+<pre><code class="language-ocaml"># module Make (Key : ORDERED) : COUNTER = struct
+    type key = Key.t
+    module Counts = Map.Make (Key)
+    let bump = function None -&gt; Some 1 | Some n -&gt; Some (n + 1)
+    let count_by key items =
+      List.fold_left (fun counts item -&gt; Counts.update (key item) bump counts) Counts.empty items
+      |&gt; Counts.bindings
+  end;;
+module Make : (Key : ORDERED) -&gt; COUNTER
+</code></pre>
+<p>The type <code>(Key : ORDERED) -&gt; COUNTER</code> reads like a function type, and it says what the functor does. Give it an ordered type and it returns a counter. Let’s apply it to <code>String</code> and count some names without regard to case.</p>
+<pre><code class="language-ocaml"># module By_name = Make (String);;
+module By_name :
+  sig
+    type key = Make(String).key
+    val count_by : ('a -&gt; key) -&gt; 'a list -&gt; (key * int) list
+  end
+# By_name.count_by String.lowercase_ascii [ "ana"; "Ben"; "ANA"; "cy" ];;
+Error: The value String.lowercase_ascii has type string -&gt; string
+       but an expression was expected of type string -&gt; By_name.key
+       Type string is not compatible with type By_name.key = Make(String).key
+</code></pre>
+<h2 id="keeping-the-key-type-visible-with-with-type"><a class="header" href="#keeping-the-key-type-visible-with-with-type">Keeping the key type visible with with type</a></h2>
+<p>The functor compiled, and yet its result cannot be used. The problem is in the signature we gave the result. <code>COUNTER</code> declares <code>type key</code> without saying what it is, so it is an abstract type, exactly as <code>Lease.t</code> became abstract in Chapter 12. Outside the functor, nobody can tell that <code>By_name.key</code> is a string, and so no function from items to strings is accepted as a key function.</p>
+<p>Chapter 12 hid the lease’s fields on purpose. Here, hiding the key is a mistake, because the caller supplied the key type and needs to go on using it. A <code>with type</code> constraint adds that one fact to the signature, while leaving the rest of <code>COUNTER</code> as it was.</p>
+<pre><code class="language-ocaml"># module Make (Key : ORDERED) : COUNTER with type key = Key.t = struct
+    ...
+  end;;
+module Make :
+  (Key : ORDERED) -&gt;
+    sig
+      type key = Key.t
+      val count_by : ('a -&gt; key) -&gt; 'a list -&gt; (key * int) list
+    end
+# module By_name = Make (String);;
+module By_name :
+  sig
+    type key = String.t
+    val count_by : ('a -&gt; key) -&gt; 'a list -&gt; (key * int) list
+  end
+# By_name.count_by String.lowercase_ascii [ "ana"; "Ben"; "ANA"; "cy" ];;
+- : (By_name.key * int) list = [("ana", 2); ("ben", 1); ("cy", 1)]
+</code></pre>
+<p>The body is the same as before. The toplevel now prints <code>type key = Key.t</code>, and once the functor is applied to <code>String</code>, the key type is <code>String.t</code> for everyone to see. The <code>Counts</code> module and <code>bump</code> are still hidden, because <code>COUNTER</code> does not mention them. Most functors that return a module built around their argument’s type need a <code>with type</code> constraint of this kind, and the standard library’s <code>Map.Make</code> has one too, which is why <code>String_map.key</code> was printed as <code>String.t</code> at the start of the chapter.</p>
+<h2 id="applying-the-same-functor-twice"><a class="header" href="#applying-the-same-functor-twice">Applying the same functor twice</a></h2>
+<p>Applying a functor twice to the same argument gives two modules whose types agree. OCaml treats the type <code>Map.Make(String).t</code> as one type, whichever module name we reach it through. We can see this by writing the type out in full for a map made with <code>String_map</code>, and then reading that map with a second application of the functor.</p>
+<pre><code class="language-ocaml"># let m : int Map.Make(String).t = String_map.singleton "ana" 1;;
+val m : int Map.Make(String).t = &lt;abstr&gt;
+# module Again = Map.Make (String);;
+module Again :
+  sig
+    type key = String.t
+    type 'a t = 'a Map.Make(String).t
+    ...
+  end
+# Again.bindings m;;
+- : (Again.key * int) list = [("ana", 1)]
+</code></pre>
+<p>Functors that behave this way are called <em>applicative</em>, and it is the usual behaviour in OCaml. Here the word concerns the identity of types produced by module application; it is distinct from an <a href="glossary.html#applicative">applicative</a> used to combine computations. Applying a functor to two different modules gives two different types, as <code>Recent</code> and <code>Times</code> showed earlier, even when the modules have the same type <code>t</code>. The standard library also has <code>Hashtbl.Make</code>, which builds hash tables from a module with an equality and a hash function.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch13/</code>. Its library has the four modules from Chapters 11 and 12, <code>Card</code>, <code>Lease</code>, <code>Command</code> and <code>Step</code>, each with an interface. Two things are new. <code>Card</code> gains a <code>Status</code> module with the ordering from earlier in the chapter, and a new module, <code>Count</code>, holds our functor.</p>
+<p class="source-path">Source: <code>ch13/lib/count.mli</code></p>
+
+<pre><code class="language-ocaml">(** What a key type has to provide to be counted. *)
+module type ORDERED = sig
+  type t
+
+  val compare : t -&gt; t -&gt; int
+end
+
+(** A counter for one type of key. *)
+module type COUNTER = sig
+  type key
+
+  val count_by : ('a -&gt; key) -&gt; 'a list -&gt; (key * int) list
+  (** Count the items that share each key, in increasing order of key. *)
+end
+
+module Make (Key : ORDERED) : COUNTER with type key = Key.t
+</code></pre>
+<p>The interface repeats the two signatures, so that callers can name them, and gives <code>Make</code> its type with the <code>with type</code> constraint. The implementation in <code>count.ml</code> is the functor we wrote in the toplevel, without a signature of its own, since the interface file now supplies it.</p>
+<p><code>Card.Status</code> is declared in <code>card.mli</code> with its type and its <code>compare</code>, and with a short comment saying what order it gives, because that order is a decision a reader of the interface needs to know about.</p>
+<p>The executable applies <code>Count.Make</code> twice, once to <code>Card.Status</code> and once to <code>String</code>, and uses the results for a new command, <code>bb count</code>. The new part of <code>bin/bb.ml</code> looks like this.</p>
+<pre><code class="language-ocaml">module By_status = Count.Make (Card.Status)
+module By_agent = Count.Make (String)
+
+let agent (card : Card.t) =
+  match card.status with Doing { agent; _ } -&gt; agent | _ -&gt; "(nobody)"
+
+let count cards = function
+  | "status" -&gt;
+      By_status.count_by (fun (c : Card.t) -&gt; c.status) cards
+      |&gt; List.iter (fun (s, n) -&gt; Printf.printf "%-8s %d\n" (Card.status_name s) n)
+  | "agent" -&gt;
+      By_agent.count_by agent cards |&gt; List.iter (fun (a, n) -&gt; Printf.printf "%-8s %d\n" a n)
+  | _ -&gt; usage ()
+</code></pre>
+<p>The board in <code>ch13/board.json</code> has seven cards, three of them in progress. Counting by status puts the three together and prints the statuses in the order <code>Card.Status</code> defines. Counting by agent uses string order, which puts the brackets of <code>(nobody)</code> before any letter.</p>
+<pre><code class="language-text">$ bb count status
+open     2
+doing    3
+blocked  1
+done     1
+$ bb count agent
+(nobody) 4
+ana      2
+ben      1
+$ bb claim c2 ben 600
+$ bb count agent
+(nobody) 3
+ana      2
+ben      2
+</code></pre>
+<p>The cram test in <code>ch13/test/count.t</code> runs the first two commands, so a change to the ordering shows up as a failing test.</p>
+<p>The standard library has no counting function, so <code>Count.Make</code> is ours. Its main purpose here is to show a functor written from scratch. In a program, a <code>Hashtbl</code> or a <code>Map</code> from the standard library, or a multiset from a library, would usually do the same job in a line or two.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Map.Make</strong>, <strong>Set.Make</strong> and <strong>Hashtbl.Make</strong>, in the standard library, cover most needs for ordered and hashed collections.</li>
+<li><strong>Base.Map</strong> and <strong>Core.Map</strong> carry the comparison inside the map’s type through a value called a comparator, which rules out the mix-up from the start of this chapter without a functor at every use.</li>
+<li><strong>containers</strong> extends the standard library’s collections, with modules such as <strong>CCMap</strong>, and its containers-data package has <strong>CCMultiSet</strong> for counting.</li>
+</ul>
+</div>
+
+<h2 id="measuring-the-map-against-the-list"><a class="header" href="#measuring-the-map-against-the-list">Measuring the map against the list</a></h2>
+<p>The directory <code>ch13/bench/</code> holds a small benchmark. It counts lists of card ids in which every id is different, once with Chapter 8’s list of pairs and once with <code>Count.Make (String)</code>, and prints the median of three runs for each size. These numbers come from an Apple M4.</p>
+<pre><code class="language-text">   keys        list         map
+   2500      0.027s       0.4ms
+   5000      0.106s       0.8ms
+  10000      0.418s       1.9ms
+  20000      1.608s       4.4ms
+  40000      6.542s       9.2ms
+</code></pre>
+<p>The list’s time goes up about four times each time the number of keys doubles, as it did in Chapter 8. The map’s time a little more than doubles, which is what a logarithmic lookup repeated once per item looks like. At 40,000 keys the map is about 700 times faster, and the gap keeps widening as the board grows.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>A functor is applied when the program is compiled. <code>By_status</code> is fixed the moment the compiler reads <code>Count.Make (Card.Status)</code>, and that is what we want for something like a key ordering. Other choices are only known once the program is running.</p>
+<p>Suppose we want to choose where the board is kept from a command-line flag, with <code>--store file</code> for the real file and <code>--store memory</code> for a dry run that changes nothing on disk. We could write the program as a functor over a store, and then apply it to each store in a separate branch. To keep the example short, a board here is a list of card ids, and <code>File_store</code> and <code>Memory_store</code> are two small modules that match the <code>STORE</code> signature, one printing what it would write to <code>board.json</code> and the other keeping the list in a reference.</p>
+<pre><code class="language-ocaml"># module type STORE = sig
+    val load : unit -&gt; string list
+    val save : string list -&gt; unit
+  end;;
+module type STORE =
+  sig val load : unit -&gt; string list val save : string list -&gt; unit end
+# module App (S : STORE) = struct
+    let add id = S.save (id :: S.load ())
+  end;;
+module App : (S : STORE) -&gt; sig val add : string -&gt; unit end
+# let add_card ~store id =
+    match store with
+    | "file" -&gt; let module A = App (File_store) in A.add id
+    | "memory" -&gt; let module A = App (Memory_store) in A.add id
+    | other -&gt; invalid_arg ("unknown store " ^ other);;
+val add_card : store:string -&gt; string -&gt; unit = &lt;fun&gt;
+# add_card ~store:"file" "c2";;
+writing 2 cards to board.json
+- : unit = ()
+</code></pre>
+<p>This compiles and works. <code>let module</code> applies a functor inside an expression, so each branch builds its own copy of the program. The trouble is in the shape. Every operation needs a branch for every store, and a new store means finding and extending every one of those matches. The natural way to write this, a table from names to stores, is refused.</p>
+<pre><code class="language-ocaml"># let stores = [ ("file", File_store); ("memory", Memory_store) ];;
+Error: Unbound constructor File_store
+</code></pre>
+<p>OCaml reads <code>File_store</code> here as a constructor, because a module is not a value and cannot be put in a list. Chapter 14 shows how to turn a module into a value, so that it can be stored in a table, passed to a function and chosen at run time.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>A map’s ordering exists only inside the program. When the counts leave as JSON, they become an array of pairs or an object, and the receiver sees an order without the comparison that produced it. If the order matters to the receiver, it has to be part of the published contract, for example “statuses appear in the order open, doing, blocked, done”, and the program should have a test that checks it. JSON objects are a weak place to keep order in any case, because many JSON libraries do not preserve the order of an object’s keys.</p>
+<p>Equality crosses the boundary in the same way. Our map treats every <code>Doing</code> status as one key. A receiver that counts the same cards itself, by the full status including the agent, will get different numbers, and neither side is wrong. The two programs need to agree on which values count as the same, and that agreement has to be written down where both can see it.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>When a data structure depends on an operation over its elements, such as an ordering, pass that operation in as a module with a functor, so the choice becomes part of the structure’s type. Add <code>with type</code> constraints to keep the argument’s types visible in the result, and keep choices that are only known at run time out of functors.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>BotBoard’s own code does not define or apply any functors. When it needs a lookup table it uses the standard library’s <code>Hashtbl</code> with polymorphic hashing, as in the <code>group</code> function in <code>bin/board_views.ml</code>, which builds an index with <code>Hashtbl.create 64</code> and fills it with <code>Hashtbl.replace</code>. Its tables are small, and the order of their entries never reaches the output, so a hash table is enough.</li>
+<li>Where order does matter, BotBoard passes an explicit comparison to a sorting function instead, as in <code>List.sort_uniq String.compare names</code> in <code>lib/protocol/json.ml</code>.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>The <code>validate</code> function in <code>runtime/registry.ml</code> checks that no two operations share a name by comparing <code>List.sort_uniq compare names</code> with <code>List.sort compare names</code>. A <code>Set.Make (String)</code> would answer the same question, and for the few dozen operations a registry holds, a sorted list is quick enough.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Make a second ordering module for statuses that puts <code>Done</code> first and <code>Open</code> last, apply <code>Count.Make</code> to it, and print the counts. Which line of the program decides the order now?</li>
+<li>Use <code>Set.Make (String)</code> to write <code>agents : Card.t list -&gt; string list</code>, which lists every agent holding a card, once each, in alphabetical order.</li>
+<li>Write a module <code>Case_blind</code> whose <code>compare</code> ignores the case of letters, and use it with <code>Count.Make</code> to count <code>["ana"; "Ana"; "ANA"; "ben"]</code>. Which spelling does each entry keep, and why?</li>
+<li>Remove <code>with type key = Key.t</code> from <code>count.mli</code> and build the program. Read the error and explain which part of <code>bb.ml</code> it points at.</li>
+<li>Change the benchmark to count 1,000,000 different ids with the map only, and work out from your result roughly how many comparisons each insertion made.</li>
+<li>Write the board program as a functor over a <code>STORE</code> signature, with a file store and a memory store, and choose between them with a <code>--store</code> flag as in the last section. Then add a third store that prints every save without writing anything, and count the places you had to change. Chapter 14 replaces the branches with a table of stores.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch12-signatures.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch14-first-class-modules.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch12-signatures.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch14-first-class-modules.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-size="14" fill="#2a2520">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a2520"/></marker><marker id="arrow-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a4a1f"/></marker></defs>
+<rect x="10" y="10" width="360" height="380" rx="12" fill="none" stroke="#d9ccb6" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="190" y="36" font-size="14" text-anchor="middle" fill="#9a4a1f" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Without an agreed interface</text>
+<rect x="90" y="52" width="200" height="40" rx="8" fill="#efe4d2" stroke="#d9ccb6" stroke-width="1.4"/>
+<text x="190" y="77" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">spoken: “a reserve function”</text>
+<text x="28" y="118" font-size="12" text-anchor="start" fill="#6f675b" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">provider</text>
+<text x="352" y="118" font-size="12" text-anchor="end" fill="#6f675b" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">consumer</text>
+<rect x="25" y="128" width="150" height="50" rx="8" fill="#fbf6ec" stroke="#2a2520" stroke-width="1.4"/>
+<text x="100.0" y="149" font-size="12.5" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">inventory.ml</text>
+<text x="100.0" y="167" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">returns bool, raises</text>
+<rect x="205" y="128" width="150" height="50" rx="8" fill="#fbf6ec" stroke="#2a2520" stroke-width="1.4"/>
+<text x="280.0" y="149" font-size="12.5" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">own stand-in</text>
+<text x="280.0" y="167" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">returns a result</text>
+<rect x="25" y="205" width="150" height="50" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="100.0" y="226" font-size="12.5" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">own tests pass</text>
+<text x="100.0" y="244" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">reserve 5 of 5: false</text>
+<rect x="205" y="205" width="150" height="50" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="280.0" y="226" font-size="12.5" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">checkout runs</text>
+<text x="280.0" y="244" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">reserve 5 of 5: Ok</text>
+<line x1="100" y1="92" x2="100" y2="126" stroke="#d9ccb6" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="280" y1="92" x2="280" y2="126" stroke="#d9ccb6" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="100" y1="178" x2="100" y2="203" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="280" y1="178" x2="280" y2="203" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M100,255 C100,290 150,300 170,302" fill="none" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M280,255 C280,290 230,300 210,302" fill="none" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="45" y="304" width="290" height="66" rx="8" fill="#f6e3d9" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="190" y="326" font-size="13" text-anchor="middle" fill="#9a4a1f" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">integration, at the end</text>
+<text x="190" y="345" font-size="11.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">type errors in checkout.ml</text>
+<text x="190" y="361" font-size="11.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">and two different rules</text>
+<rect x="390" y="10" width="360" height="380" rx="12" fill="none" stroke="#d9ccb6" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="570" y="36" font-size="14" text-anchor="middle" fill="#2f6b5e" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">With an agreed interface</text>
+<rect x="480" y="52" width="180" height="40" rx="8" fill="#efe4d2" stroke="#2f6b5e" stroke-width="2"/>
+<text x="570" y="77" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="SF Mono, Menlo, monospace" font-style="normal">inventory.mli</text>
+<text x="408" y="118" font-size="12" text-anchor="start" fill="#6f675b" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">provider</text>
+<text x="732" y="118" font-size="12" text-anchor="end" fill="#6f675b" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">consumer</text>
+<rect x="405" y="128" width="150" height="50" rx="8" fill="#fbf6ec" stroke="#2a2520" stroke-width="1.4"/>
+<text x="480.0" y="149" font-size="12.5" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">inventory.ml</text>
+<text x="480.0" y="167" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">implements it</text>
+<rect x="585" y="128" width="150" height="50" rx="8" fill="#fbf6ec" stroke="#2a2520" stroke-width="1.4"/>
+<text x="660.0" y="149" font-size="12.5" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">checkout.ml</text>
+<text x="660.0" y="167" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">compiles against it</text>
+<line x1="480" y1="126" x2="515" y2="94" stroke="#2f6b5e" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="660" y1="126" x2="625" y2="94" stroke="#2f6b5e" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="445" y="205" width="250" height="50" rx="8" fill="#efe4d2" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="570" y="226" font-size="12.5" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">shared examples</text>
+<text x="570" y="244" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">reserve 5 of 5 leaves 0</text>
+<line x1="480" y1="178" x2="500" y2="203" stroke="#2f6b5e" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="660" y1="178" x2="640" y2="203" stroke="#2f6b5e" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="570" y1="255" x2="570" y2="302" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="425" y="304" width="290" height="66" rx="8" fill="#e3efe9" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="570" y="326" font-size="13" text-anchor="middle" fill="#2f6b5e" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">integration</text>
+<text x="570" y="345" font-size="11.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">builds, and both sides</text>
+<text x="570" y="361" font-size="11.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">already pass the examples</text>
+</svg>

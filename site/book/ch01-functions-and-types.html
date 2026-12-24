@@ -1,0 +1,418 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Functions and the types that describe them - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-1-functions-and-the-types-that-describe-them"><a class="header" href="#chapter-1-functions-and-the-types-that-describe-them"><span class="chapter-number">Chapter 1</span> Functions and the types that describe them</a></h1>
+<p class="companion-path">Companion programs: <code>ch01/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Suppose three people want to share 100 credits between them. If each of them gets 33, there is one credit left over. A child can work that out, and yet a program that does the same sum can still get it wrong in several ways. It might lose the leftover credit without telling anyone, it might crash when nobody turns up to share, or it might answer with decimals even though credits only come in whole numbers.</p>
+<p>In this chapter we will write that sum as an OCaml function and look carefully at what OCaml tells us about it. By the end you will have the toolchain installed, you will have written a function that the compiler has checked, and you will have turned it into a small program that you can run from the terminal.</p>
+<p>You will also meet the idea that the rest of the book builds on. A function’s type describes what the function promises to anyone who calls it. Much of what we later call infrastructure is the work of keeping that promise when the caller is no longer sitting in the same program, but is on another machine, or is an AI agent, or comes back a day later to retry.</p>
+<p>Two systems carry this idea through the book. The first is BotBoard, a protocol that lets many AI agents work on one codebase without getting in each other’s way. The second is Universal Functions, a library that takes one typed OCaml function and makes it available from the terminal, over the web and to AI agents. Along the way you will rebuild small pieces of both.</p>
+<h2 id="setting-up-ocaml"><a class="header" href="#setting-up-ocaml">Setting up OCaml</a></h2>
+<p>OCaml programs are built with a tool called dune, and their libraries come from opam, which is OCaml’s package manager. Start by installing opam with your system’s package manager. Then create a <em>switch</em>, which is a self-contained OCaml installation with its own compiler and libraries. If you have used Python, a switch plays much the same role as a virtual environment.</p>
+<pre><code class="language-sh">brew install opam          # or: apt install opam
+opam init
+opam switch create book 5.4.1
+eval $(opam env)
+opam install dune utop ocaml-lsp-server ocamlformat
+</code></pre>
+<p>The line <code>eval $(opam env)</code> points your shell at the switch’s compiler. You need to run it in each new terminal, unless you let <code>opam init</code> add it to your shell profile for you.</p>
+<p>The last line installs utop, among other things. utop is an interactive <em>toplevel</em>, which is OCaml’s name for a read-evaluate-print loop. You type an expression, end it with two semicolons (<code>;;</code>), and OCaml prints the type and the value of what you typed. Start utop now and keep it open for the rest of the chapter. In the examples below, utop’s prompt is shown as <code>#</code>, and you type whatever follows it.</p>
+<h2 id="every-expression-has-a-type"><a class="header" href="#every-expression-has-a-type">Every expression has a type</a></h2>
+<p>Let’s begin with the sum itself.</p>
+<pre><code class="language-ocaml"># 100 / 3;;
+- : int = 33
+# 100 mod 3;;
+- : int = 1
+</code></pre>
+<p>Each answer that utop prints has three parts. The dash at the start means that the value has no name yet. The type comes after the colon, and here it is <code>int</code>. The value comes after the equals sign. Integer division throws the remainder away, and <code>mod</code> gives you that remainder back, so these two lines already answer the question about the credits.</p>
+<p>Now try the same sum with decimals.</p>
+<pre><code class="language-ocaml"># 100.0 /. 3.0;;
+- : float = 33.3333333333333357
+# 100 / 3.0;;
+Error: The constant 3.0 has type float but an expression was expected of type int
+</code></pre>
+<p>OCaml refuses the second line before it runs anything. (utop also prints the line again with a caret under <code>3.0</code>, and the examples in this book keep only the message.) Floating-point numbers have their own operators, which are <code>+.</code>, <code>-.</code>, <code>*.</code> and <code>/.</code>, and OCaml never converts between <code>int</code> and <code>float</code> without being asked.</p>
+<p>That rule can feel fussy at first. It exists so that a program never mixes the two kinds of number by accident. In our example it did its job, because credits are whole numbers, so the stray <code>3.0</code> was a mistake, and the compiler caught it before it could cost anything. When you really do want a conversion, you write it out yourself, for example <code>float_of_int 3</code> or <code>int_of_float 33.3</code>.</p>
+<p>The other everyday types behave in the same way. <code>"credits"</code> is a <code>string</code>, <code>true</code> is a <code>bool</code>, and <code>'a'</code> is a <code>char</code>. The value <code>()</code> has the type <code>unit</code>, which is a type with exactly one value, and it is used where a function has nothing useful to return. You can join strings together with the <code>^</code> operator.</p>
+<pre><code class="language-ocaml"># "credits: " ^ string_of_int 33;;
+- : string = "credits: 33"
+# print_endline "hello";;
+hello
+- : unit = ()
+</code></pre>
+<p>The function <code>print_endline</code> has the type <code>string -&gt; unit</code>, which means that it takes a string and gives back nothing of interest. We call it because of what it does along the way, which is to print a line. That kind of action is called a <em>side effect</em>.</p>
+<h2 id="naming-values-with-let"><a class="header" href="#naming-values-with-let">Naming values with let</a></h2>
+<p>So far every value has been anonymous. The keyword <code>let</code> gives a value a name.</p>
+<pre><code class="language-ocaml"># let total = 100;;
+val total : int = 100
+# let people = 3;;
+val people : int = 3
+# let each = total / people;;
+val each : int = 33
+</code></pre>
+<p>utop replies with <code>val</code> to confirm each new name, along with its type and value. Once a name is bound to a value, that binding never changes.</p>
+<p>You might expect a second <code>let total = 200</code> to change the first one, but it does something different. It creates a new name <code>total</code> that hides the old one from now on. The old binding still exists for any code that already used it, as you can see here.</p>
+<pre><code class="language-ocaml"># let total = 200;;
+val total : int = 200
+# each;;
+- : int = 33
+</code></pre>
+<p>The value of <code>each</code> was worked out from the first <code>total</code>, so it still holds 33. If you are coming from Python or JavaScript, it helps to read a second <code>let</code> as the introduction of a new name rather than as an assignment. OCaml does have values that change over time, called references, but we will not need them until Chapter 17, and the programs in this book use very few of them.</p>
+<h2 id="writing-a-function"><a class="header" href="#writing-a-function">Writing a function</a></h2>
+<p>A function in OCaml is a <code>let</code> that takes parameters.</p>
+<pre><code class="language-ocaml"># let share total people = total / people;;
+val share : int -&gt; int -&gt; int = &lt;fun&gt;
+# share 100 3;;
+- : int = 33
+</code></pre>
+<p>You can read the type <code>int -&gt; int -&gt; int</code> as “give me an integer, then another integer, and I will give you back an integer”. Notice that we never wrote those types down. OCaml worked them out for itself, which is called <em>type inference</em>. Because the <code>/</code> operator only works on integers, both parameters must be integers, and so must the result.</p>
+<p>When you call a function, the arguments follow its name with spaces between them. There are no brackets and no commas, so <code>share 100 3</code> is the whole call. Each arrow takes one argument and returns a result, which can itself be another function: <code>int -&gt; int -&gt; int</code> means <code>int -&gt; (int -&gt; int)</code>. OCaml functions are curried by default. <a href="appendix-i-syntax-reference.html#read-the-arrows-first">Appendix I</a> works through a longer signature with labelled arguments. Chapter 2 explores partial application: giving <code>share</code> only its first argument and keeping the result for later.</p>
+<p>For these ordinary functions, type inference finds the most general type the code allows. The expression <code>fun x -&gt; x</code> creates an anonymous function: <code>x</code> names its argument, and the expression after <code>-&gt;</code> is its body. This one returns its argument unchanged.</p>
+<pre><code class="language-ocaml"># fun x -&gt; x;;
+- : 'a -&gt; 'a = &lt;fun&gt;
+</code></pre>
+<p>The <code>'a</code> in this type is a <em>type variable</em>, read as “alpha”, and it stands for any type at all. This function will accept an integer, a string or anything else, and its type says that whatever goes in comes back out with the same type. That type makes a promise of its own, and it is a strong one. A function of type <code>'a -&gt; 'a</code> knows nothing about the value it receives, so the only value it can possibly return is the one it was given. Chapter 8 shows how to use type variables like this one as a design tool.</p>
+<h2 id="when-the-type-promises-too-much"><a class="header" href="#when-the-type-promises-too-much">When the type promises too much</a></h2>
+<p>The type of <code>share</code> promises that if you give it two integers, you will get an integer back. Let’s call it the way a careless caller eventually will.</p>
+<pre><code class="language-ocaml"># share 100 0;;
+Exception: Division_by_zero.
+</code></pre>
+<p>The type said that an integer would come back, and none did. Instead, an <em>exception</em> interrupted this computation. The toplevel is still running and accepts the next expression; an uncaught exception in a standalone program would end it. Chapter 18 explains how exceptions can be caught. OCaml’s types do not list the exceptions that a function might raise, so nothing in the type of <code>share</code> warned us about this.</p>
+<p>OCaml itself did nothing wrong here. The trouble is that <code>share</code> promised more than it could deliver. The way to fix that is to change the function’s type until it describes what really happens.</p>
+<pre><code class="language-ocaml"># let split total people =
+    if people &lt;= 0 then Error "nobody to share with"
+    else Ok (total / people, total mod people);;
+val split : int -&gt; int -&gt; (int * int, string) result = &lt;fun&gt;
+# split 100 3;;
+- : (int * int, string) result = Ok (33, 1)
+# split 100 0;;
+- : (int * int, string) result = Error "nobody to share with"
+</code></pre>
+<p>You can read the new type as saying that <code>split</code> returns one of two things. Either it returns <code>Ok</code> with a pair of integers, which are each person’s share and the leftover, or it returns <code>Error</code> with a string that explains why it could not split the credits. A pair is a two-element <em>tuple</em>, a value that groups a fixed number of components. The type <code>int * int</code> describes a pair of integers, and Chapter 7 covers the <code>result</code> type in detail.</p>
+<p>With this version, the leftover credit travels with the answer, so it can no longer disappear. The failure is no longer a crash either. It has become an ordinary value that the caller receives, and a caller that takes the answer apart with <code>match</code>, as the program in the next section does, has to say what should happen in both cases.</p>
+<h2 id="turning-the-function-into-a-program"><a class="header" href="#turning-the-function-into-a-program">Turning the function into a program</a></h2>
+<p>utop is a good place to try things out, but a standalone program lives in files that dune builds. The complete companion is <code>ch01/bin/split.ml</code>, with its build files in <code>ch01/</code>. Run the shell commands below from <code>ch01/</code>, or create your own <code>split/</code> folder with this layout.</p>
+<pre><code class="language-text">split/
+  dune-project
+  bin/
+    dune
+    split.ml
+</code></pre>
+<p>The file <code>dune-project</code> holds a single line, <code>(lang dune 3.0)</code>. The file <code>bin/dune</code> tells dune what to build, which in this case is one executable called <code>split</code>.</p>
+<pre><code class="language-lisp">(executable
+ (name split))
+</code></pre>
+<p>The file <code>bin/split.ml</code> holds our function, followed by some code that reads two numbers from the command line and passes them to it.</p>
+<p class="source-path">Source: <code>ch01/bin/split.ml</code></p>
+
+<pre><code class="language-ocaml">let split total people =
+  if people &lt;= 0 then Error "nobody to share with"
+  else Ok (total / people, total mod people)
+
+let () =
+  let total = int_of_string Sys.argv.(1) in
+  let people = int_of_string Sys.argv.(2) in
+  match split total people with
+  | Ok (each, left) -&gt; Printf.printf "each gets %d, %d left over\n" each left
+  | Error reason -&gt; prerr_endline reason; exit 2
+</code></pre>
+<p>A few pieces of this file are new. The line <code>let () = ...</code> marks the program’s entry point. It is an expression of type <code>unit</code> that runs when the program starts. Inside it, each <code>let ... in</code> names a value for use in the expression that follows.</p>
+<p><code>Sys</code> and <code>Printf</code> are <em>modules</em>, named collections of related definitions. The dot selects a definition from a module: <code>Printf.printf</code> prints formatted text. <code>Sys.argv</code> is the array of arguments the program was given on the command line. The expression <code>Sys.argv.(1)</code> reads its second element, because element 0 holds the program’s own name. In the <code>Error</code> branch, the single semicolon runs <code>prerr_endline</code> first and then <code>exit 2</code>. Finally, <code>match</code> takes the result apart into cases. Each <code>| pattern -&gt; expression</code> branch says which shape to accept and what to do with it. A <em>pattern</em> such as <code>Ok (each, left)</code> both recognises a successful result and names its contents. The compiler warns you if you leave a case out.</p>
+<p>Now build the program and run it.</p>
+<pre><code class="language-sh">$ dune build
+$ dune exec bin/split.exe -- 100 3
+each gets 33, 1 left over
+$ dune exec bin/split.exe -- 100 0
+nobody to share with
+$ echo $?
+2
+</code></pre>
+<p>The command <code>echo $?</code> prints the exit code of the last command that ran. Here it prints 2, which is the code our program chose for a split it refused.</p>
+<p>The file divides its work into two parts. The function <code>split</code> makes the decision, and it touches nothing outside itself. The code under <code>let () =</code> is what we will call the <em>edge</em> of the program. It reads from the outside world, calls the function, and then turns the answer into a line of output and an exit code.</p>
+<p>The edge in this program still contains one promise that is not kept. The function <code>int_of_string</code> has the type <code>string -&gt; int</code>, but if you give it the word <code>three</code> it raises an exception. Exercise 4 asks you to find that for yourself, and Chapter 18 repairs it.</p>
+<p>Reading <code>Sys.argv</code> by hand is fine for a program with two positional numbers, and it keeps this first program free of anything we have not explained. A program with flags, help text and error messages for bad input is better served by a library, and Chapter 37 moves our programs to one.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Arg</strong>, in the standard library, parses flags into references and prints a usage message, with no extra dependency.</li>
+<li><strong>cmdliner</strong> describes a command line as typed terms and generates help pages and man pages from them. opam and dune both use it for their own command lines, and it is the one this book adopts in Chapter 37.</li>
+<li><strong>climate</strong> is a newer declarative parser with a similar style, which also generates shell completion scripts.</li>
+</ul>
+</div>
+
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>So far, the only caller of <code>split</code> has been you, typing at a keyboard into the same process that runs the function. In that situation the compiler checks every call against the function’s type. As the caller moves further away, new questions appear one at a time.</p>
+<p>Suppose the caller reaches <code>split</code> over HTTP (Hypertext Transfer Protocol), the request-and-response protocol used on the web. It sends JSON (JavaScript Object Notation), a text format for exchanging data. Something has to check that <code>people</code> really is an integer before the type can protect anything.</p>
+<p>We also need <em>authentication</em>, which establishes who is calling, and <em>authorisation</em>, which decides what that caller may do. If the operation actually transfers credits, a caller repeating a timed-out request must not transfer them twice. This leads to <em>idempotency</em>: repeating the same operation has the same effect as performing it once. Chapter 32 develops that idea. If splitting the credits turns into an hour-long payout, the caller needs a job it can check on later and a record that survives a restart. And once the function runs on a server, it needs a package, some configuration, and a safe way to change it without breaking whoever depends on it.</p>
+<p>None of these questions changes what <code>split</code> actually computes. Each of them adds a layer around the function, and each layer can be described with a type of its own. Part VI of the book builds those layers from the inside, adding one in each chapter.</p>
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<p>Universal Functions was built to add these layers to a function like <code>split</code>. A syntax extension called <code>let%universal</code> takes the one definition and generates a command-line tool, an HTTP endpoint and a tool for AI agents from it. Before the function runs, each of those checks the caller’s token, which is a credential that says who is calling, and the token’s scope, which is the list of actions that caller is allowed to take.</p>
+</div>
+
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>When a function’s type describes everything the function does, a caller in the same program needs to read nothing else. If the type and the behaviour disagree, change the type until it describes what really happens, and then let the caller deal with what the type now says.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>The file <code>bin/main.ml</code> is an edge like the one in our program. It runs the requested command and turns any failures from the code beneath it into exit codes 2, 3 and 4. Those failures include BotBoard’s own typed faults and errors from the operating system. They travel as exceptions that the types do not mention, which goes against this chapter’s advice. BotBoard accepts that only in <code>bin/main.ml</code>, at the edge of the program, and keeps typed results everywhere beneath it.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>The file <code>examples/functions.ml</code> holds the same <code>split</code> that this chapter began with. There, its input and output are records rather than two integers and a pair. It will be easier to read once you have finished Chapter 4.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Write a function <code>share_up total people</code> that rounds up instead of down, so that 100 credits shared among 3 people gives 34 each. Use only integer operators.</li>
+<li>Predict the type that OCaml will infer for <code>let half x = x /. 2.0</code>, and then check your prediction in utop.</li>
+<li>The call <code>split 100 (-3)</code> returns an error. Should a negative total be refused as well? Change <code>split</code> so that it decides, and choose what the error message should say.</li>
+<li>Run <code>dune exec bin/split.exe -- 100 three</code>. The program dies with an exception that its code never mentions. Find the function that raised it, read that function’s type, and say what the type promised.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="introduction.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch02-higher-order-functions.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="introduction.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch02-higher-order-functions.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,645 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Exceptions and where to catch them - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-18-exceptions-and-where-to-catch-them"><a class="header" href="#chapter-18-exceptions-and-where-to-catch-them"><span class="chapter-number">Chapter 18</span> Exceptions and where to catch them</a></h1>
+<p class="companion-path">Companion programs: <code>ch18/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>We have met exceptions several times already without looking at them closely. <code>List.assoc</code> raised <code>Not_found</code> in Chapter 7, Chapter 6’s parser stopped the program with <code>Invalid_argument</code>, and Yojson raises an exception whenever a file is not valid JSON. Each time, the book steered towards <code>option</code> and <code>result</code> instead, because a function that returns a <code>result</code> says in its type that it can fail, and the compiler makes the caller deal with both outcomes.</p>
+<p>Exceptions still have a place in good OCaml code. They are fast, they can leave many nested calls at once, and the standard library and most other libraries use them. A program has to be ready for them even if its own code never raises one. Suppose our board program takes a lock before it changes the board file, so that two copies of <code>bb</code> cannot write at once, and then something deep inside the work raises an exception. Unless we plan for that, the lock is never released, and every later run of the program refuses to touch the board.</p>
+<p>This chapter explains how exceptions work, how to catch them precisely, how to make sure cleanup happens when one passes through, and where in a program they should be caught. The answer to the last question is the same one Chapter 1 gave for every effect, which is at the edge.</p>
+<h2 id="raising-and-catching-exceptions"><a class="header" href="#raising-and-catching-exceptions">Raising and catching exceptions</a></h2>
+<p>An exception stops the current computation and travels back up through the calls that led to it, until some code catches it. If nothing catches it, the program stops and prints its name. The type of a function does not mention the exceptions it may raise, so <code>int_of_string</code> looks exactly like a function that always succeeds.</p>
+<pre><code class="language-ocaml"># int_of_string;;
+- : string -&gt; int = &lt;fun&gt;
+# int_of_string "60";;
+- : int = 60
+# int_of_string "sixty";;
+Exception: Failure "int_of_string".
+# List.assoc "c9" [ ("c1", "ana") ];;
+Exception: Not_found.
+# 10 / 0;;
+Exception: Division_by_zero.
+</code></pre>
+<p><code>try … with</code> runs an expression and catches the exceptions listed after <code>with</code>, using the same patterns as <code>match</code>. The handler has to return a value of the same type as the expression it protects.</p>
+<pre><code class="language-ocaml"># let seconds text = try int_of_string text with Failure _ -&gt; 0;;
+val seconds : string -&gt; int = &lt;fun&gt;
+# seconds "sixty";;
+- : int = 0
+</code></pre>
+<p>The standard library has two helpers for raising its most common exceptions. <code>failwith</code> raises <code>Failure</code> with a message, and <code>invalid_arg</code> raises <code>Invalid_argument</code>, which by convention means that the caller broke a function’s documented rules.</p>
+<pre><code class="language-ocaml"># failwith "no board";;
+Exception: Failure "no board".
+# invalid_arg "negative lease";;
+Exception: Invalid_argument "negative lease".
+</code></pre>
+<h2 id="defining-exceptions-that-carry-data"><a class="header" href="#defining-exceptions-that-carry-data">Defining exceptions that carry data</a></h2>
+<p>You can declare your own exceptions, and like variant constructors they can carry data. All exceptions belong to one type, <code>exn</code>, which is a variant that new declarations extend. That is why a function over <code>exn</code> needs a wildcard case, because more exceptions can always be added later.</p>
+<pre><code class="language-ocaml"># exception Locked of string;;
+exception Locked of string
+# Locked "board.json.lock";;
+- : exn = Locked "board.json.lock"
+# raise (Locked "board.json.lock");;
+Exception: Locked "board.json.lock".
+# let describe e =
+    match e with
+    | Locked file -&gt; "locked by " ^ file
+    | Not_found -&gt; "not found"
+    | _ -&gt; "something else";;
+val describe : exn -&gt; string = &lt;fun&gt;
+# describe (Locked "board.json.lock");;
+- : string = "locked by board.json.lock"
+# describe Exit;;
+- : string = "something else"
+</code></pre>
+<p>Notice that <code>Locked "board.json.lock"</code> on its own is an ordinary value of type <code>exn</code>. It only becomes an exception in flight when it is passed to <code>raise</code>. An exception that carries the details of what went wrong, such as the name of the lock file here, lets the code that catches it write a useful message without parsing a string.</p>
+<h2 id="failing-three-calls-down-with-and-without-exceptions"><a class="header" href="#failing-three-calls-down-with-and-without-exceptions">Failing three calls down, with and without exceptions</a></h2>
+<p>To see what exceptions add, it helps to write the same small program both ways. Suppose a program reads settings written as <code>key = number</code>, one per line. Three functions are involved. <code>parse_int</code> turns text into a number, <code>parse_line</code> splits a line and calls <code>parse_int</code>, and <code>parse_lines</code> calls <code>parse_line</code> for every line. A failure can start in the innermost function, and the decision about what to tell the user belongs to the outermost one.</p>
+<p>Without exceptions, each function returns a <code>result</code>, and each one has to pass on the errors of the functions it calls. Chapter 7’s <code>let*</code> keeps that short, but it does not make it disappear.</p>
+<p class="source-path">Source excerpt: <code>ch18/without/with_results.ml</code></p>
+
+<pre><code class="language-ocaml">type error = Bad_number of string | Bad_line of int
+
+let ( let* ) = Result.bind
+
+let parse_int s =
+  match int_of_string_opt s with Some n -&gt; Ok n | None -&gt; Error (Bad_number s)
+
+let parse_line n line =
+  match String.split_on_char '=' line with
+  | [ key; value ] -&gt;
+      let* v = parse_int (String.trim value) in
+      Ok (String.trim key, v)
+  | _ -&gt; Error (Bad_line n)
+
+(* List.mapi cannot stop at the first Error, so the loop is written by hand. *)
+let parse_lines lines =
+  let rec go n acc = function
+    | [] -&gt; Ok (List.rev acc)
+    | line :: rest -&gt;
+        let* kv = parse_line n line in
+        go (n + 1) (kv :: acc) rest
+  in
+  go 1 [] lines
+
+let () =
+  match parse_lines [ "port = 8080"; "workers = four" ] with
+  | Ok settings -&gt; List.iter (fun (k, v) -&gt; Printf.printf "%s = %d\n" k v) settings
+  | Error (Bad_number s) -&gt; Printf.printf "not a number: %s\n" s
+  | Error (Bad_line n) -&gt; Printf.printf "line %d has no '='\n" n
+</code></pre>
+<p>Every function in the chain now has <code>result</code> in its type, including <code>parse_lines</code>, which has no failure of its own and only passes on errors from below. It also cannot use <code>List.mapi</code>, because <code>List.mapi</code> knows nothing about <code>result</code> and would carry on after the first error, so the loop is written by hand. This cost spreads. Any function that calls one of these, and every function that calls that one, must also return a <code>result</code> or decide what to do with the error.</p>
+<p>With exceptions, the inner function raises and the outer one catches, and nothing in between mentions the failure.</p>
+<p class="source-path">Source excerpt: <code>ch18/without/with_exceptions.ml</code></p>
+
+<pre><code class="language-ocaml">exception Bad_number of string
+exception Bad_line of int
+
+let parse_int s =
+  match int_of_string_opt s with Some n -&gt; n | None -&gt; raise (Bad_number s)
+
+let parse_line n line =
+  match String.split_on_char '=' line with
+  | [ key; value ] -&gt; (String.trim key, parse_int (String.trim value))
+  | _ -&gt; raise (Bad_line n)
+
+let parse_lines lines = List.mapi (fun i line -&gt; parse_line (i + 1) line) lines
+
+let () =
+  match parse_lines [ "port = 8080"; "workers = four" ] with
+  | settings -&gt; List.iter (fun (k, v) -&gt; Printf.printf "%s = %d\n" k v) settings
+  | exception Bad_number s -&gt; Printf.printf "not a number: %s\n" s
+  | exception Bad_line n -&gt; Printf.printf "line %d has no '='\n" n
+</code></pre>
+<p>Both programs print <code>not a number: four</code>. The second is shorter, and <code>parse_lines</code> goes back to being a one-line call to <code>List.mapi</code>. When <code>parse_int</code> raises, the calls to <code>parse_line</code>, <code>List.mapi</code> and <code>parse_lines</code> are abandoned on the way up, and control lands in the handler at the top.</p>
+<figure>
+<img src="images/fig-ch18-unwind.svg" alt="A call stack of five frames, oldest at the top: the program&#39;s top level with its handler for Bad_number, parse_lines, List.mapi, parse_line 2 with the text workers = four, and parse_int four, which raises Bad_number four. The middle three frames are dashed to show they are abandoned. A curved arrow goes from parse_int straight up to the handler.">
+<figcaption>An exception leaves every frame between the raise and the nearest handler at once.</figcaption>
+</figure>
+<div class="definition">
+<p class="definition-label">Definition: non-local exit</p>
+
+<p>A <em>non-local exit</em> transfers control out of several nested calls at once, to a point that an outer call set up earlier. The calls in between end immediately, and none of the code after their pending calls runs. Exceptions are the most common form. A <code>return</code> from inside a loop is a small, local relative, and Chapter 24’s effect handlers are a larger one that can also come back.</p>
+</div>
+
+<p>The shorter program has a cost that only shows up when the code changes. Suppose we decide that a negative number is also an error, and add a third failure to <code>parse_int</code> in both versions, <code>Negative of int</code>, without touching the top level. The version with results no longer compiles.</p>
+<pre><code class="language-text">File "with_results.ml", lines 30-33, characters 2-64:
+Error (warning 8 [partial-match]): this pattern-matching is not exhaustive.
+  Here is an example of a case that is not matched: Error (Negative _)
+</code></pre>
+<p>The version with exceptions compiles without a word, and given the line <code>workers = -4</code> it stops the program.</p>
+<pre><code class="language-console">$ ./with_exceptions.exe
+Fatal error: exception Dune__exe__With_exceptions.Negative(-4)
+$ echo $?
+2
+</code></pre>
+<div class="definition">
+<p class="definition-label">Definition: unchecked exception</p>
+
+<p>An exception is <em>unchecked</em> when a function may raise it without its type saying so, and the compiler does not check that some caller handles it. All of OCaml’s exceptions are unchecked. Java is the best-known language that also has <em>checked</em> exceptions, which must be listed in a method’s <code>throws</code> clause and handled or declared again by every caller.</p>
+</div>
+
+<p>So the choice is a trade. Results make every failure visible in every type along the path, and the compiler tells us when a new failure is not handled, at the price of plumbing in every function and of losing higher-order functions such as <code>List.mapi</code>. Exceptions remove the plumbing, at the price of failures that no type mentions and that nothing checks. Neither mechanism decides where failures should be handled, and neither cleans up after the abandoned frames. The rest of this chapter is about those two questions.</p>
+<h2 id="catching-only-the-call-you-meant"><a class="header" href="#catching-only-the-call-you-meant">Catching only the call you meant</a></h2>
+<p>A <code>try</code> block catches the exceptions raised anywhere inside it, including in calls that we did not have in mind when we wrote the handler. Suppose we look up which agent holds a card, and then look up that agent’s full name.</p>
+<pre><code class="language-ocaml"># let holders = [ ("c1", "ana") ];;
+val holders : (string * string) list = [("c1", "ana")]
+# let names = [ ("bo", "Bo Lind") ];;
+val names : (string * string) list = [("bo", "Bo Lind")]
+# let holder id =
+    try
+      let agent = List.assoc id holders in
+      "held by " ^ List.assoc agent names
+    with Not_found -&gt; "nobody holds " ^ id;;
+val holder : string -&gt; string = &lt;fun&gt;
+# holder "c1";;
+- : string = "nobody holds c1"
+</code></pre>
+<p>Card <code>c1</code> is held by <code>ana</code>, but the answer says nobody holds it. The first lookup succeeded, the second one raised <code>Not_found</code> because <code>ana</code> has no entry in <code>names</code>, and the handler could not tell the two apart. The handler was meant for the first call only.</p>
+<p><code>match … with exception</code> catches an exception from the expression being matched, and from nothing else. The cases for ordinary values run outside the protected region.</p>
+<pre><code class="language-ocaml"># let holder id =
+    match List.assoc id holders with
+    | agent -&gt; "held by " ^ List.assoc agent names
+    | exception Not_found -&gt; "nobody holds " ^ id;;
+val holder : string -&gt; string = &lt;fun&gt;
+# holder "c1";;
+Exception: Not_found.
+</code></pre>
+<p>The second lookup’s <code>Not_found</code> now escapes. That is the honest outcome, because the card is held and the real problem is a missing name. As a rule, keep the code inside a <code>try</code> as small as possible, and prefer <code>match … with exception</code> when one call is the one that may fail.</p>
+<h2 id="cleaning-up-with-funprotect"><a class="header" href="#cleaning-up-with-funprotect">Cleaning up with Fun.protect</a></h2>
+<p>When an exception passes through a function, the rest of that function does not run. Any cleanup that was written after the call, such as closing a file or removing a lock, is skipped. <code>Fun.protect</code> runs a function and then runs a <code>finally</code> function afterwards, whether the first function returned normally or raised. In this example a counter stands in for an open resource.</p>
+<pre><code class="language-ocaml"># let open_count = ref 0;;
+val open_count : int ref = {contents = 0}
+# let with_resource f =
+    incr open_count;
+    Fun.protect ~finally:(fun () -&gt; decr open_count) f;;
+val with_resource : (unit -&gt; 'a) -&gt; 'a = &lt;fun&gt;
+# with_resource (fun () -&gt; 42);;
+- : int = 42
+# with_resource (fun () -&gt; failwith "callback failed");;
+Exception: Failure "callback failed".
+# !open_count;;
+- : int = 0
+</code></pre>
+<p>The exception from the callback still reached us, so nothing was hidden, and the counter is back at zero. The <code>finally</code> function itself should not raise. If it does, <code>Fun.protect</code> reports that as a separate exception, <code>Fun.Finally_raised</code>, so that the original problem is not silently replaced.</p>
+<pre><code class="language-ocaml"># Fun.protect ~finally:(fun () -&gt; failwith "cleanup failed") (fun () -&gt; 1);;
+Exception: Fun.Finally_raised: Failure("cleanup failed")
+</code></pre>
+<p>The shape <code>with_something path (fun () -&gt; …)</code> is the usual way to offer a resource in OCaml. The standard library’s <code>In_channel.with_open_text</code> works this way. It opens a file, passes the channel to our function, and closes the channel afterwards with <code>Fun.protect</code>.</p>
+<h2 id="finding-where-an-exception-came-from"><a class="header" href="#finding-where-an-exception-came-from">Finding where an exception came from</a></h2>
+<p>An uncaught exception prints its name, but not where it was raised. Suppose a small program reads a lease length from a list of words and one of the words is not a number.</p>
+<pre><code class="language-ocaml">let seconds text = int_of_string text
+
+let lease_of_words = function
+  | [ _; _; seconds_text ] -&gt; seconds seconds_text
+  | _ -&gt; 0
+
+let () = Printf.printf "%d\n" (lease_of_words [ "c1"; "ana"; "sixty" ])
+</code></pre>
+<p>Run normally, it says what went wrong and nothing more. With the environment variable <code>OCAMLRUNPARAM=b</code>, the runtime also prints a <em>backtrace</em>, the list of calls the exception passed through.</p>
+<pre><code class="language-console">$ ./bt.exe
+Fatal error: exception Failure("int_of_string")
+$ OCAMLRUNPARAM=b ./bt.exe
+Fatal error: exception Failure("int_of_string")
+Raised by primitive operation at Dune__exe__Bt.seconds in file "bt.ml" (inlined), line 1, characters 19-37
+Raised by primitive operation at Dune__exe__Bt.lease_of_words in file "bt.ml", line 4, characters 30-50
+Called from Dune__exe__Bt in file "bt.ml", line 7, characters 30-71
+</code></pre>
+<p>In both cases the program exits with status 2. Backtraces are worth turning on while developing, and they are the first thing to ask for when someone reports an uncaught exception.</p>
+<h2 id="choosing-between-exceptions-and-results"><a class="header" href="#choosing-between-exceptions-and-results">Choosing between exceptions and results</a></h2>
+<p>Both mechanisms report failure, and each fits different situations. A <code>result</code> belongs in the type, so it suits failures that are part of a function’s contract and that its callers should decide about, such as a refused claim. An exception suits two other kinds of failure. The first is a programming mistake, such as an index out of bounds, which no caller can sensibly handle. The second is a failure that should travel a long way up before anyone deals with it, past many functions that have no reason to know about it.</p>
+<p>Whatever a program chooses inside, the conversions belong at its boundaries. Where we call a library that raises, we can turn its exceptions into results with <code>match … with exception</code>, so that the rest of our code sees only values. At the top of the program, every exception that is allowed to travel should be caught in one place and turned into a message and an exit code.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch18/</code>. It has the same two libraries as Chapter 17, <code>board_core</code> and <code>board_store</code>, and we have dropped the cache from the store. The store now reports problems with the file as values, and it gains a lock, so that two copies of <code>bb</code> cannot change the board at the same time. The interface documents which functions raise.</p>
+<p class="source-path">Source: <code>ch18/store/store.mli</code></p>
+
+<pre><code class="language-ocaml">(** Reading, writing and locking the board file. *)
+
+type error = [ `Cannot_read of string | `Not_json of string | `Bad_board of string ]
+
+val load : string -&gt; (Board_core.card list, [&gt; error ]) result
+(** [load path] reads the board stored at [path]. It raises no exceptions. *)
+
+val save : string -&gt; Board_core.card list -&gt; unit
+(** [save path board] writes [board] to [path]. Raises [Sys_error] if the
+    file cannot be written. *)
+
+exception Locked of string
+(** Raised by {!with_lock} when the lock file named in the payload exists. *)
+
+val with_lock : string -&gt; (unit -&gt; 'a) -&gt; 'a
+(** [with_lock path f] creates a lock file beside [path], runs [f], and
+    removes the lock file again, whether [f] returns or raises. *)
+</code></pre>
+<p><code>load</code> converts each of Yojson’s exceptions into an error at the boundary of the library. The lock is a file next to the board, created with the flag <code>O_EXCL</code>, which makes the operating system refuse to create a file that already exists. <code>with_lock</code> takes the lock, runs the work, and removes the lock with <code>Fun.protect</code>.</p>
+<p class="source-path">Source: <code>ch18/store/store.ml</code></p>
+
+<pre><code class="language-ocaml">type error = [ `Cannot_read of string | `Not_json of string | `Bad_board of string ]
+
+(* Yojson reports problems by raising exceptions. We turn each one into
+   an error value here, at the boundary of the library. *)
+let load path =
+  match Yojson.Safe.from_file path with
+  | exception Sys_error message -&gt; Error (`Cannot_read message)
+  | exception Yojson.Json_error message -&gt; Error (`Not_json message)
+  | json -&gt; (
+      match Codec.of_json json with
+      | board -&gt; Ok board
+      | exception Yojson.Safe.Util.Type_error (message, _) -&gt; Error (`Bad_board message))
+
+let save path board = Yojson.Safe.to_file path (Codec.to_json board)
+
+exception Locked of string
+
+let lock_file path = path ^ ".lock"
+
+let acquire path =
+  let flags = Unix.[ O_WRONLY; O_CREAT; O_EXCL ] in
+  match Unix.openfile (lock_file path) flags 0o644 with
+  | fd -&gt; Unix.close fd
+  | exception Unix.Unix_error (Unix.EEXIST, _, _) -&gt; raise (Locked (lock_file path))
+
+let with_lock path f =
+  acquire path;
+  Fun.protect ~finally:(fun () -&gt; Sys.remove (lock_file path)) f
+</code></pre>
+<p>The executable adds a command, <code>bb batch FILE</code>, which reads a file of claims, one per line, and applies them all while holding the lock. For the executable we have chosen to use exceptions inside and catch them all at the edge. <code>Bad_line</code> carries the line number of a line that cannot be read, and <code>Failed</code> carries an exit code and a message for every other failure.</p>
+<p class="source-path">Source: <code>ch18/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">open Board_store
+
+let path = "board.json"
+
+exception Usage
+exception Bad_line of int * string
+
+let explain_step : Board_core.error -&gt; string = function
+  | `No_such_card id -&gt; "no card with id " ^ id
+  | `Not_open id -&gt; "card " ^ id ^ " is not open"
+  | `Held_by (agent, until) -&gt; Printf.sprintf "%s holds this card until %d" agent until
+  | `Not_holder id -&gt; "you do not hold card " ^ id
+
+let explain_load = function
+  | `Cannot_read message -&gt; "cannot read the board: " ^ message
+  | `Not_json message -&gt; "the board is not JSON: " ^ message
+  | `Bad_board message -&gt; "the board has the wrong shape: " ^ message
+
+(* Each failure becomes a message and an exit code, in one place. *)
+exception Failed of int * string
+
+let load () =
+  match Store.load path with Ok board -&gt; board | Error e -&gt; raise (Failed (4, explain_load e))
+
+let claim_of_words number = function
+  | [ "claim"; card; agent; seconds ] -&gt; (
+      match int_of_string_opt seconds with
+      | Some seconds -&gt; Board_core.Claim { card; agent; seconds }
+      | None -&gt; raise (Bad_line (number, "seconds must be a number, not " ^ seconds)))
+  | _ -&gt; raise (Bad_line (number, "expected: claim CARD AGENT SECONDS"))
+
+let apply ~now board command =
+  match Board_core.step ~now board command with
+  | Ok board -&gt; board
+  | Error e -&gt; raise (Failed (3, explain_step e))
+
+(* Read every line of a batch file as a claim, then apply them in order
+   while holding the lock. *)
+let batch file =
+  let lines = In_channel.with_open_text file In_channel.input_lines in
+  let now = int_of_float (Unix.time ()) in
+  Store.with_lock path (fun () -&gt;
+      let commands =
+        List.mapi (fun i line -&gt; claim_of_words (i + 1) (String.split_on_char ' ' line)) lines
+      in
+      Store.save path (List.fold_left (apply ~now) (load ()) commands))
+
+let run = function
+  | [ "report" ] -&gt; print_endline (Report.render (load ()))
+  | "claim" :: _ as words -&gt;
+      let now = int_of_float (Unix.time ()) in
+      Store.with_lock path (fun () -&gt;
+          Store.save path (apply ~now (load ()) (claim_of_words 1 words)))
+  | [ "batch"; file ] -&gt; batch file
+  | _ -&gt; raise Usage
+
+let () =
+  let fail code message =
+    prerr_endline ("bb: " ^ message);
+    exit code
+  in
+  try run (List.tl (Array.to_list Sys.argv)) with
+  | Usage -&gt; fail 2 "usage: bb report | bb claim CARD AGENT SECONDS | bb batch FILE"
+  | Bad_line (n, message) -&gt; fail 2 (Printf.sprintf "line %d: %s" n message)
+  | Failed (code, message) -&gt; fail code message
+  | Store.Locked file -&gt; fail 5 ("the board is locked; remove " ^ file ^ " if no bb is running")
+  | Sys_error message -&gt; fail 4 message
+</code></pre>
+<p>A batch with a bad second line is refused before anything is saved, and no lock file is left behind.</p>
+<pre><code class="language-console">$ printf 'claim c1 ana 60\nclaim c2 bo sixty\n' &gt; claims.txt
+$ bb batch claims.txt
+bb: line 2: seconds must be a number, not sixty
+$ echo $?
+2
+$ ls
+board.json
+claims.txt
+$ bb report
+open 2, doing 0, done 1, blocked 1
+</code></pre>
+<p>The board’s own problems end with exit code 4 and a message that names the kind of problem.</p>
+<pre><code class="language-console">$ echo '{"cards": 3}' &gt; board.json
+$ bb report
+bb: the board has the wrong shape: Expected array, got int
+$ rm board.json
+$ bb report
+bb: cannot read the board: board.json: No such file or directory
+</code></pre>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The first version of <code>with_lock</code> that we wrote did not use <code>Fun.protect</code>. It took the lock, ran the work, and then removed the lock.</p>
+<pre><code class="language-ocaml">let with_lock path f =
+  acquire path;
+  let result = f () in
+  Sys.remove (lock_file path);
+  result
+</code></pre>
+<p>This looks correct, and it works whenever <code>f</code> returns. In <code>batch</code>, though, <code>f</code> calls <code>List.mapi</code> with a callback that raises <code>Bad_line</code> on a bad line. That exception leaves the callback, leaves <code>List.mapi</code>, leaves <code>f</code>, and passes straight through <code>with_lock</code> on its way to the handler at the edge, so the line that removes the lock never runs.</p>
+<pre><code class="language-console">$ bb batch claims.txt
+bb: line 2: seconds must be a number, not sixty
+$ ls
+board.json
+board.json.lock
+claims.txt
+$ bb claim c1 ana 60
+bb: the board is locked; remove board.json.lock if no bb is running
+$ echo $?
+5
+</code></pre>
+<p>The batch was refused correctly, but it left the lock behind, and every later command is now locked out until someone removes the file by hand. Nothing about <code>List.mapi</code> or our callback hinted at the danger, because exceptions do not appear in types. Any function that takes another function as an argument must assume that the argument may raise, and any cleanup that matters must be written with <code>Fun.protect</code>.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>Exceptions do not cross process boundaries. When a program on another machine fails, what reaches us is whatever the boundary turns the failure into, such as an exit code, an HTTP status or a JSON error object. That is one more reason to catch exceptions in one place at the edge, because that place decides what the outside world sees. A raw exception message, such as Yojson’s description of a bad byte, may be fine on a developer’s terminal, but it is rarely what a remote caller should receive.</p>
+<p>The lock shows a second difference. A lock file works for programs on one machine that share one disk. If a program dies before its cleanup runs, for example because the machine loses power, even <code>Fun.protect</code> cannot help, and the lock stays until someone removes it. Systems that coordinate across machines usually give locks an expiry time for this reason, as our leases did in Chapter 10.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Use exceptions for programming mistakes and for failures that should travel far, and results for failures callers must decide about. Catch exceptions as close as possible to the call you mean, convert library exceptions at your boundaries, protect every cleanup with <code>Fun.protect</code>, and catch whatever remains once, at the edge.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>lib/protocol/fault.mli</code> declares <code>type t = Invalid of string | Conflict of string | Io of string</code> and <code>exception E of t</code>, with helpers such as <code>val invalid : string -&gt; 'a</code> that raise it. Most of the protocol code raises these faults and lets them travel. A few places catch one to add context, as <code>lib/protocol/state_validate.ml</code> does with <code>with Fault.E (Fault.Invalid message) -&gt; Fault.invalid ("Invalid board: " ^ message)</code>, which raises a new fault with a longer message.</li>
+<li><code>bin/main.ml</code> catches everything in one place, <code>try run args with | Botboard.Fault.E fault -&gt; let code, text = Botboard.Fault.explain fault in error code text | Sys_error s -&gt; error 4 s | Unix.Unix_error (e, fn, arg) -&gt; …</code>, and then calls <code>exit code</code>.</li>
+<li><code>lib/git/process.ml</code> reads a file with <code>Fun.protect ~finally:(fun () -&gt; close_in_noerr channel)</code>, and its <code>with_temp</code> removes a temporary file afterwards with <code>~finally:(fun () -&gt; try Sys.remove path with Sys_error _ -&gt; ())</code>, so that a failure during cleanup cannot hide the original exception.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>runtime/limits.ml</code> declares <code>exception Busy</code>, <code>exception Oversize</code> and <code>exception Invalid_json</code> for requests that must be turned away. Its <code>within gate work</code> releases a slot with <code>Lwt.finalize work release</code>, which plays the role of <code>Fun.protect</code> for asynchronous code. Chapter 23 introduces Lwt.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Write <code>seconds_opt : string -&gt; int option</code> with <code>match … with exception</code>, and compare it with the standard library’s <code>int_of_string_opt</code>.</li>
+<li>Change <code>holder</code> so that it reports “c1 is held by ana, whose name we do not know” when the second lookup fails. Use two <code>match … with exception</code> expressions.</li>
+<li>Make <code>bb batch</code> read its file with <code>open_in</code> and <code>input_line</code> instead of <code>In_channel.with_open_text</code>, and use <code>Fun.protect</code> to close the channel even when a line is bad.</li>
+<li>Add a <code>Stale_lock</code> check to <code>with_lock</code>: if the lock file is older than a minute, remove it and try once more. What could go wrong if two copies of <code>bb</code> do this at the same moment?</li>
+<li>Make a board with ten thousand cards and run <code>bb batch</code> on a large file of claims, then interrupt it with <code>kill -9</code> while it is saving. Look at <code>board.json</code> afterwards. <code>Yojson.Safe.to_file</code> writes the file in place, so an interruption can leave a file that ends partway through, and the lock file is left behind as well. Chapter 19 writes files so that a reader sees either the old board or the new one, and never a half-written one.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch17-mutable-state.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch19-files-processes-git.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch17-mutable-state.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch19-files-processes-git.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

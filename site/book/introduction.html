@@ -1,0 +1,313 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>About this book - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="about-this-book"><a class="header" href="#about-this-book">About this book</a></h1>
+<p>This book teaches OCaml as a language for building systems with coding agents. It follows a function from its first expression at the keyboard to the interfaces, services and workflows that other programs depend on. Along the way, it develops a way of organising the work so that people and agents can change a system without having to understand every part of it at once.</p>
+<p>The approach is called <em>surface engineering</em>. We agree what each part of a system offers to its callers, give that agreement a clear owner, and make the tools check as much of it as possible. OCaml gives us a language in which those agreements can be written precisely and checked as part of an ordinary build.</p>
+<h2 id="building-software-with-agents"><a class="header" href="#building-software-with-agents">Building software with agents</a></h2>
+<p>In <em>agentic development</em>, coding agents take on work that involves reading a repository, editing code, running tools and responding to the results. A person decides what the system is for and reviews the choices that matter. An agent can carry out much of the implementation, but it still needs to know which decisions it may make and which promises its changes must preserve.</p>
+<p>Suppose one agent changes the result returned by a function while another writes a caller for it. Both changes can look sensible on their own. When they meet, the caller may expect a field that no longer exists, misunderstand an error, or repeat an operation that must only happen once. More code has been written, but the system has become harder to trust.</p>
+<p>An agent also works with a limited view of the project. It may see an interface and a few nearby files rather than the history behind them. A later session may inherit the code without the conversation that produced it. Important decisions therefore need a durable home in the repository, where another person or agent can find them and where a check can detect when the implementation stops following them.</p>
+<figure>
+<img src="images/fig-agents.svg" alt="Agents claim work on a shared board. Each claim names a surface: an interface file, an endpoint or a table. Work proceeds behind the agreed surfaces.">
+<figcaption>Figure 1. Work can be divided behind agreed interfaces, with an owner responsible for changes to each shared boundary.</figcaption>
+</figure>
+<h2 id="agreeing-the-surfaces-of-a-system"><a class="header" href="#agreeing-the-surfaces-of-a-system">Agreeing the surfaces of a system</a></h2>
+<p>A <em>surface</em> is the part of a component that others rely on. For a function, that includes its arguments, result and possible failures. For a service, it also includes the messages callers may send, the permissions they need and what happens if they retry. A database table and a command-line interface are surfaces too.</p>
+<p>Surface engineering starts by making those dependencies explicit. Before dividing the implementation, we decide what callers may rely on and who is responsible for keeping that agreement. Changes inside a component can then proceed independently as long as its public promises still hold.</p>
+<p>Here is a small example of an OCaml interface, stored in a file called <code>split.mli</code>. You do not need to know the syntax yet. It says that <code>split</code> takes a total and a number of people, and returns either a receipt or a reason for failure.</p>
+<pre><code class="language-ocaml">(* split.mli: an interface declaration, not a REPL expression *)
+type receipt = { each : int; remainder : int }
+
+val split : total:int -&gt; people:int -&gt; (receipt, string) result
+</code></pre>
+<p>One agent can implement this function while another writes its caller. The caller needs the interface, rather than the implementation’s private details. If the implementation returns the wrong type or the caller supplies the wrong argument, the compiler rejects the combination. The build gives both agents feedback about the same agreement.</p>
+<p>The type does not prove that credits are divided correctly. Tests still need to check the calculation, and the interface’s documentation needs to explain choices such as what happens when there is nobody to share with. Surface engineering combines these forms of evidence instead of asking a type declaration to describe every aspect of behaviour.</p>
+<h2 id="why-ocaml-suits-this-work"><a class="header" href="#why-ocaml-suits-this-work">Why OCaml suits this work</a></h2>
+<p>At the time of writing, in 2027, OCaml strikes me as an ideal language to learn. It combines pragmatic engineering with a strong research tradition, making it a plausible contender for the pinnacle of programming-language thought. It is also expressive and practical for writing correct programs and changing them with confidence.</p>
+<p>As we advance towards either the singularity or pandemic brain rot, giving our neurons some exercise seems a sensible precaution. OCaml offers plenty of that, while giving agents a language in which they can build and evolve software with useful checks on their work. Those checks become more valuable as development becomes increasingly parallel.</p>
+<p>OCaml makes types part of the language’s normal feedback loop. The compiler infers many of them from the code, so short functions can remain short while their callers are still checked. An explicit interface file states what a module, a named collection of definitions, exposes. It can also hide a representation so that other code must use the operations the module provides. These properties make it practical to give an agent a small contract to implement and let the build check its use throughout the project. The <a href="https://ocaml.org/docs/compiler-frontend">OCaml compiler guide</a> describes how inference and explicit module interfaces work together.</p>
+<p>The language can also describe alternatives directly. A work item, or <em>card</em>, might be open, held by an agent, or finished; a function might succeed or return a particular error. Code handles those alternatives with <em>pattern matching</em>. When an alternative is added, the compiler can warn about matches that no longer cover every case. The book’s development builds treat these warnings as errors, turning a change to the model into a list of callers that need attention. The <a href="https://ocaml.org/docs/tour-of-ocaml">OCaml tour</a> shows this exhaustiveness check on small examples.</p>
+<p>Immutable data helps with a different problem. A function can receive a board and return a changed board while leaving the original alone. Its decisions can then be tested without a running server or a shared mutable object. Later chapters introduce mutation, concurrency and external services where they are needed, while keeping the decision-making code easy to exercise on its own.</p>
+<p>For a project whose main difficulty is keeping independently written components consistent, these features make OCaml a stronger starting point than Python. Python can be used with strict type checking, and tools such as mypy and Pyright can catch many interface mistakes. However, annotations are optional, and the <a href="https://docs.python.org/3/library/typing.html">Python runtime does not enforce them</a>. A Python project must separately establish which code is checked and how unchecked values enter it. In OCaml, type checking is part of compiling the program, and its module interfaces and data types give that discipline a common form across the codebase.</p>
+<p>That advantage has limits. A successful OCaml build does not establish that a requirement was understood, that a permission is correct or that a remote system will answer.</p>
+<h2 id="from-functions-to-infrastructure"><a class="header" href="#from-functions-to-infrastructure">From functions to infrastructure</a></h2>
+<p>An interface becomes harder to keep consistent when the same operation is described in several places. A web caller needs an address and a message format. An agent needs a discoverable tool with described arguments. Another program may need a generated client. If each description is maintained by hand, changing one function can leave several incompatible accounts of what it does.</p>
+<p>Universal Functions, or UF, explores how much of that work can follow from one typed definition. Its build reads the function’s input, output, errors and declared policies, then generates the interfaces through which callers reach it. HTTP is the web’s request-and-response protocol; MCP, the Model Context Protocol, lets agents discover and call tools. Both can expose the same operation while applying the visibility and permission rules chosen for each kind of caller.</p>
+<figure>
+<img src="images/fig-universal.svg" alt="One OCaml function supplies the definitions for a command-line tool, an HTTP endpoint, an MCP tool, a typed client and a durable job.">
+<figcaption>Figure 2. Universal Functions derives several ways to call an operation from the same definition.</figcaption>
+</figure>
+<p>Generating those interfaces reduces the number of descriptions an agent has to read and keep in step. It also makes changes reviewable: a change to a function’s type produces a corresponding change to its generated contract. The boundary still needs runtime checks when data arrives from outside OCaml.</p>
+<p>Some operations take longer than a single request. They need a record of what has happened, a way to resume after a worker stops, and rules for retrying steps without repeating their effects. The later chapters build towards a <em>durable workflow</em>, whose progress survives a process restart. This extends the same question from types to infrastructure: what may the caller rely on, and which part of the system enforces that promise?</p>
+<h2 id="two-systems-to-build-and-examine"><a class="header" href="#two-systems-to-build-and-examine">Two systems to build and examine</a></h2>
+<p>Throughout the book, we will use two running examples to explore surface engineering: BotBoard and Universal Functions. Both are written in OCaml, giving us real applications through which to learn the language. Their design also lets us study surface engineering in practice, from agreeing and owning interfaces to keeping implementations and callers consistent as the software changes.</p>
+<p><strong>BotBoard</strong> is a <strong>Git-based protocol</strong> for coordinating work on a shared codebase. Every accepted board change is a commit on a dedicated <em>Git ref</em>, a named pointer to the board’s history. Git provides the storage and sharing, so the protocol requires <strong>no separate backend</strong>: no board server, database or message broker to operate.</p>
+<p>Work is recorded on <em>cards</em>, which describe a task, its acceptance conditions and the surfaces it affects. A <em>claim</em> records which agent has taken responsibility for a card. Its <em>lease</em> sets how long that claim is protected before another agent may take over; the holder can renew it while working. A <em>handoff</em> preserves context and unfinished work for the next session. These ideas give us concrete reasons to study data modelling, interfaces, state changes, time and coordination.</p>
+<p><strong>BotBoard Studio</strong> adds a visual user interface for exploring the project’s surfaces, cards and source code. It also supports voice interaction through a connected agent, with spoken requests and visual selections sharing the same project context. Studio is an optional client of the Git-based protocol. I expect this combination of conversation and a shared visual workspace to become an increasingly familiar way of building software in the coming years: discussing a change, inspecting the affected surfaces and reviewing the results while agents carry out the implementation.</p>
+<p><strong>Universal Functions</strong> turns typed operations into services and tools. Building it gives us a reason to study code generation, permissions, remote calls, durable work and deployment. BotBoard helps agents agree who is changing what; UF helps the resulting operations present consistent interfaces to their callers.</p>
+<p>The early chapters build small companion programs that can be read and run independently of the full systems. Short notes connect them to the real implementations. Later walkthroughs use the full tools, with source files and run instructions beside the examples. The experiments in <code>lab/</code> examine the limits of the designs: how a job queue behaves under contention, for example, or when retries make a shared Git ref a poor place for frequent updates. Measurements belong beside the experiment and its conditions, so readers can see what was tested and repeat it.</p>
+<h2 id="how-to-read-this-book"><a class="header" href="#how-to-read-this-book">How to read this book</a></h2>
+<p>The opening parts teach OCaml from functions and values through data modelling and modules. They assume no earlier knowledge of OCaml, and are best read in order. Effects, concurrency and the surrounding infrastructure follow. The chapters on working with agents apply those foundations to interface ownership, tests, session handoffs and merging changes.</p>
+<p>The final part builds Universal Functions from the earlier pieces, including worked HTTP, TypeScript, MCP, Python and gRPC examples. A final workflow brings the parts together, and the deployment appendix runs a system on Kubernetes.</p>
+<p>New terms and notation are explained where they become useful. The <a href="glossary.html">glossary</a> and <a href="appendix-i-syntax-reference.html">syntax reference</a> are there to look things up when you need a reminder.</p>
+<h2 id="conventions"><a class="header" href="#conventions">Conventions</a></h2>
+<p>The main examples use OCaml 5.4, built with dune and installed with opam. Appendix J records its separate OCaml, Rust and Polars toolchain and builds its native binding with Cargo and <code>ocamlopt</code>. Every answer from the toplevel, every error message and every exit code in the book has been pasted from a real run. Sessions in utop show its <code>#</code> prompt, shell sessions show a <code>$</code> prompt, and each source file is shown with its path first. The code for each chapter lives in this repository in a folder named <code>chNN/</code>, with longer programs introduced in the chapter’s “The program” or worked-example sections. Those sections give the build and run commands.</p>
+<h3 id="trying-the-examples"><a class="header" href="#trying-the-examples">Trying the examples</a></h3>
+<p>A REPL is a <em>read–evaluate–print loop</em>: it reads an expression, runs it and
+prints its value and type. OCaml calls this a <em>toplevel</em>; <code>utop</code> is the
+interactive toplevel used here. In a session marked with <code>#</code>, type the input
+after the prompt, including any continuation lines, and finish the phrase
+with <code>;;</code>. Do not copy the printed <code>val</code>, type, warning or error lines.
+The <code>$</code> prompt belongs to your shell instead.</p>
+<p>Start a fresh REPL for each chapter and enter its examples in order. Later
+snippets use earlier definitions in that chapter. Examples followed by an
+error deliberately demonstrate a mistake; continue with the corrected example.
+A source-file listing has no <code>#</code> prompts. To try a small, self-contained
+listing in the REPL, finish each top-level definition with <code>;;</code>, or load its
+file with <code>#use "path/to/file.ml";;</code>. This evaluates the file, including any
+startup code, so use the chapter’s shell commands for executables that read
+arguments, start servers or connect to a database.</p>
+<p>Companion paths are relative to this repository’s root. For Chapter 7, for
+example, <code>ch07/lib/board.ml</code> is the complete library and <code>ch07/bin/bb_status.ml</code>
+is its executable. Run that chapter’s shell commands from <code>ch07/</code> unless the
+text gives another directory. Each chapter identifies its companion folder;
+long listings also identify the source file or excerpt. The TypeScript client
+is in <code>ch48/typescript/</code>, the protocol profiles are in <code>ch49/profiles/</code>, and
+the gRPC walkthrough is in <code>ch51/grpc/</code>.</p>
+<p>The native-library example in <a href="appendix-j-native-libraries.html">Appendix J</a> lives in <code>lab/polars-native/</code>. Its demonstration and ownership checks run with <code>sh lab/polars-native/run.sh</code> from the repository root.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="contents.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch01-functions-and-types.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="contents.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch01-functions-and-types.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

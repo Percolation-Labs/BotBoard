@@ -1,0 +1,685 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Jobs and durable workflows - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-33-jobs-and-durable-workflows"><a class="header" href="#chapter-33-jobs-and-durable-workflows"><span class="chapter-number">Chapter 33</span> Jobs and durable workflows</a></h1>
+<p class="companion-path">Companion programs: <code>ch33/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Most of the commands in this book have been short. A claim reads a card, decides and writes, and the whole thing takes a few milliseconds. If the process dies halfway, the database’s transaction makes sure that either the claim happened or it did not, and the caller can try again.</p>
+<p>Chapter 32 ended with a delivery script that requested the same review twice after it was interrupted, because nothing remembered how far it had got. Suppose instead that shipping a card takes several steps that each touch the world. In our board we have chosen four. A worker claims the card, runs its checks, which might take minutes, tells the team that the card is shipped, and finally marks the card as done. Each step on its own can be made safe with the tools from earlier chapters. The trouble is the gaps between them. If the worker is killed after it has claimed the card but before it finishes, somebody has to notice, pick the work up again, and carry on without claiming the card a second time or telling the team twice.</p>
+<p>This chapter builds that machinery in two parts. A <em>job</em> is a row in a table that a worker claims with a lease, so that work belonging to a dead worker is picked up by another one. A <em>durable workflow</em> is a function made of named steps, whose results are written down as each step finishes, so that a worker resuming the job can replay the steps that already happened instead of performing them again. We will build both, kill workers at awkward moments, and look closely at the one gap that recording results cannot close.</p>
+<h2 id="jobs-that-a-worker-claims-with-a-lease"><a class="header" href="#jobs-that-a-worker-claims-with-a-lease">Jobs that a worker claims with a lease</a></h2>
+<p>A job queue is a list of work that is waiting to be done, together with a rule for who is doing each item. The general pattern has three parts. A producer adds a job. A worker takes the next job that nobody is working on and marks it as taken for a limited time, called a lease. When the worker finishes, it marks the job as done. If the worker dies, its lease runs out, and the job becomes available to the next worker that looks.</p>
+<p>Postgres can hold such a queue in an ordinary table, using the <code>for update skip locked</code> clause from Chapter 21, which lets many workers look for jobs at once without waiting on each other’s row locks. Our table has a row for each job, naming the card to ship and the agent who asked for it, and a <code>lease_until</code> column that says when the current worker’s lease ends. The query that finds the next job looks for a queued job, or for a running job whose lease has run out.</p>
+<p class="source-path">Source excerpt: <code>ch33/store/jobs.ml</code></p>
+
+<pre><code class="language-ocaml">(* A queued job, or a running job whose worker's lease has run out. *)
+let next =
+  (Caqti_type.int -&gt;? Caqti_type.int)
+    "select id from jobs \
+     where status = 'queued' or (status = 'running' and lease_until &lt;= $1) \
+     order by id limit 1 for update skip locked"
+
+let take =
+  (Caqti_type.(t2 int int) -&gt;! job)
+    "update jobs set status = 'running', lease_until = $2, attempts = attempts + 1 \
+     where id = $1 returning id, card, agent, lease_until"
+
+(* The lease we were given acts as a ticket: the job only ends if nobody took it over. *)
+let close =
+  (Caqti_type.(t4 int int string (option string)) -&gt;? Caqti_type.int)
+    "update jobs set status = $3, reason = $4, lease_until = null \
+     where id = $1 and status = 'running' and lease_until = $2 returning id"
+</code></pre>
+<p>A queue table of our own is justified here, because the whole queue is two queries on a table we already have, and as of December 2026 we found no OCaml job queue library for Postgres. The worker reads the time at the edge and passes it in as <code>$1</code>, as Chapter 22 taught, so a test can make a lease expire without waiting. The <code>close</code> query is worth a second look. A worker can only mark a job as done if the job’s <code>lease_until</code> is still the value the worker was given when it took the job. We will see later in the chapter why that matters.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>pgmq</strong> is a Postgres extension that provides message queues inside the database, with visibility timeouts that play the part of our lease.</li>
+<li><strong>Job libraries in other languages</strong> use the same table-and-skip-locked design, such as Oban for Elixir, River for Go and Graphile Worker for Node.js. They are worth reading for the details they handle, such as retries, priorities and scheduled jobs.</li>
+<li><strong>A message broker</strong> such as RabbitMQ, or a log such as Kafka, moves the queue out of the database. That adds a system to run and loses the ability to change the queue and the data in one transaction.</li>
+</ul>
+</div>
+
+<h2 id="restarting-from-the-top-and-from-a-checkpoint"><a class="header" href="#restarting-from-the-top-and-from-a-checkpoint">Restarting from the top, and from a checkpoint</a></h2>
+<p>A queue makes sure somebody restarts an abandoned job. It does not say where to restart. To see why that matters, the program <code>ch33/without/plain.ml</code> handles an order in four steps that each touch the world: reserve stock, charge a card, email a receipt and mark the order shipped. Every step appends a line to <code>effects.log</code>, so we can count what really happened, and the environment variable <code>CRASH_AFTER</code> makes the process stop after a given step, as a crash would.</p>
+<p>The simplest restart runs the whole script again from the beginning. We crash it after the second step and then run it again.</p>
+<pre><code>$ CRASH_AFTER=2 plain.exe
+$ plain.exe
+$ cat effects.log
+reserve stock
+charge card
+reserve stock
+charge card
+email receipt
+mark shipped
+</code></pre>
+<p>The order is finished, and the customer has been charged twice. Starting from the top is fine when every step can be repeated without harm, and many steps cannot. A message sent twice arrives twice, and a payment made twice costs twice.</p>
+<p>The usual next attempt is a checkpoint. With <code>--checkpoint</code>, the script writes the number of the last finished step to <code>checkpoint.txt</code> and skips the steps up to that number when it starts. Crashing after step 2 and running again now gives one line per step. A checkpoint still leaves a gap, though, between doing a step and writing down that it was done. <code>CRASH_BEFORE_RECORD=1</code> makes the crash fall in that gap.</p>
+<pre><code>$ CRASH_AFTER=2 CRASH_BEFORE_RECORD=1 plain.exe --checkpoint
+$ cat checkpoint.txt
+1
+$ plain.exe --checkpoint
+$ cat effects.log
+reserve stock
+charge card
+charge card
+email receipt
+mark shipped
+</code></pre>
+<p>The card was charged, the process died before it could write <code>2</code>, and the restart charged it again. Moving the checkpoint before the step only swaps one failure for another, since a crash in the gap would then skip a charge that never happened. A checkpoint also records only how far the script got, and none of the values that earlier steps produced, so a later step that needs the charge’s receipt number has nowhere to find it.</p>
+<div class="definition">
+<p class="definition-label">Definition: durable execution</p>
+
+<p>A program runs with durable execution when its progress is recorded as it goes, so that after a crash it can be resumed on any machine and continue as if it had never stopped. Each step that touches the outside world records its result before the program moves on, and a resumed run uses the recorded results instead of performing those steps again. Workflow engines such as Temporal, and the workflow features of several cloud platforms, offer this as a service.</p>
+</div>
+
+<h2 id="recording-each-steps-result-in-a-journal"><a class="header" href="#recording-each-steps-result-in-a-journal">Recording each step’s result in a journal</a></h2>
+<p>A durable workflow avoids repeating its steps by writing each step’s result down as soon as the step succeeds. The place it writes to is usually called a <em>journal</em> or a <em>history</em>. When the workflow runs again, each step first looks in the journal. If it finds its own result there, it returns that result without doing anything. If it finds nothing, it does its work and records the result. Running the whole workflow from the top, again and again, then always ends up in the same place, because the steps that have already happened only replay.</p>
+<p>Our interface describes a journal as a record of two functions, one that looks up the step at a given position and one that records a step. A workflow is a value of type <code>'a t</code>, built from steps with <code>return</code> and <code>let*</code>, and <code>run</code> executes it against a journal.</p>
+<p class="source-path">Source: <code>ch33/core/workflow.mli</code></p>
+
+<pre><code class="language-ocaml">(** A workflow is a sequence of named steps. Each step's result is written to a journal
+    as soon as the step succeeds, so that a workflow interrupted halfway can be run again
+    from the start and replay the steps it has already done instead of repeating them. *)
+
+type journal = {
+  find : int -&gt; ((string * string) option, string) result;
+      (** The name and result recorded at a position, if a step there has finished. *)
+  save : int -&gt; string -&gt; string -&gt; (unit, string) result;
+      (** Records the name and result of the step at a position. *)
+}
+
+type error =
+  [ `Step_failed of string * string  (** the step's name and its reason *)
+  | `Diverged of int * string * string
+    (** at this position the journal holds the first step, but the workflow asked for the second *)
+  | `Journal_failed of string ]
+
+type 'a t
+
+val return : 'a -&gt; 'a t
+val ( let* ) : 'a t -&gt; ('a -&gt; 'b t) -&gt; 'b t
+
+val step : string -&gt; (unit -&gt; (string, string) result) -&gt; string t
+(** [step name action] runs [action] the first time the workflow reaches this position and
+    records its result. On a later run it returns the recorded result without running
+    [action]. *)
+
+val run : journal -&gt; 'a t -&gt; ('a, [&gt; error ]) result
+</code></pre>
+<p>Let’s try it in the toplevel with a journal kept in a hash table. The workflow <code>greet</code> sends two messages, and <code>sends</code> counts how many messages really went out.</p>
+<pre><code class="language-ocaml"># let table = Hashtbl.create 8;;
+val table : ('_weak1, '_weak2) Hashtbl.t = &lt;abstr&gt;
+# let journal = {
+    find = (fun p -&gt; Ok (Hashtbl.find_opt table p));
+    save = (fun p name result -&gt; Hashtbl.replace table p (name, result); Ok ()) };;
+val journal : Workflow.journal = {find = &lt;fun&gt;; save = &lt;fun&gt;}
+# let sends = ref 0;;
+val sends : int ref = {contents = 0}
+# let send () = incr sends; Ok (Printf.sprintf "sent message %d" !sends);;
+val send : unit -&gt; (string, 'a) result = &lt;fun&gt;
+# let greet =
+    let* first = step "send" send in
+    let* second = step "send-again" send in
+    return (first ^ ", " ^ second);;
+val greet : string Workflow.t = &lt;abstr&gt;
+# run journal greet;;
+- : (string, [&gt; Workflow.error ]) result =
+Ok "sent message 1, sent message 2"
+# run journal greet;;
+- : (string, [&gt; Workflow.error ]) result =
+Ok "sent message 1, sent message 2"
+# !sends;;
+- : int = 2
+</code></pre>
+<p>The second run returned the same answer and sent nothing, because both results were already in the journal. Notice that <code>greet</code> is a value of an abstract type. Building it does nothing at all. The messages only go out when <code>run</code> is given a journal, which is the same separation between describing work and performing it that Chapter 10 made when it turned commands into data.</p>
+<h2 id="resuming-a-workflow-after-a-failure"><a class="header" href="#resuming-a-workflow-after-a-failure">Resuming a workflow after a failure</a></h2>
+<p>The journal only records steps that succeeded, so a failed step is tried again the next time the workflow runs. Suppose an upload fails once because the network drops, and then works.</p>
+<pre><code class="language-ocaml"># let fail_once = ref true;;
+val fail_once : bool ref = {contents = true}
+# let flaky () = if !fail_once then (fail_once := false; Error "the network dropped") else Ok "uploaded";;
+val flaky : unit -&gt; (string, string) result = &lt;fun&gt;
+# Hashtbl.reset table;;
+- : unit = ()
+# sends := 0;;
+- : unit = ()
+# let upload =
+    let* a = step "prepare" (fun () -&gt; incr sends; Ok "prepared") in
+    let* b = step "upload" flaky in
+    return (a ^ " and " ^ b);;
+val upload : string Workflow.t = &lt;abstr&gt;
+# run journal upload;;
+- : (string, [&gt; Workflow.error ]) result =
+Error (`Step_failed ("upload", "the network dropped"))
+# run journal upload;;
+- : (string, [&gt; Workflow.error ]) result = Ok "prepared and uploaded"
+# !sends;;
+- : int = 1
+</code></pre>
+<p>The first run prepared and then stopped at the upload. The second run replayed the preparation, which the counter confirms happened only once, and tried the upload again. Nothing in <code>upload</code> says how to resume. Resuming is what happens when the same description runs against a journal that already holds part of its history.</p>
+<figure>
+<img src="images/fig-ch33-replay.svg" alt="Two runs of a four-step workflow. In the first run, reserve stock and charge card finish and their results are written to a journal, then the run crashes. In the second run, reserve stock and charge card are replayed from the journal, shown dashed, and email receipt and mark shipped are carried out.">
+<figcaption>A crash after two steps, and a second run that replays them from the journal.</figcaption>
+</figure>
+<p>Compared with the checkpoint, the journal adds two things. It records each step’s result as well as its position, so later steps can use what earlier ones produced, and it makes resuming a property of the workflow runner instead of code that every script must write for itself. What it does not remove is the gap the checkpoint had. A step can still finish in the world and crash before its result reaches the journal, and the section on where the simple version fails comes back to that gap.</p>
+<h2 id="why-a-workflow-must-take-the-same-path-every-time"><a class="header" href="#why-a-workflow-must-take-the-same-path-every-time">Why a workflow must take the same path every time</a></h2>
+<div class="definition">
+<p class="definition-label">Definition: deterministic replay</p>
+
+<p>A computation can be replayed deterministically when running it again on the same recorded inputs makes the same decisions in the same order. Replay is how a durable workflow rebuilds its state after a crash, so the code between recorded steps must be deterministic, and every input that could differ between runs, such as the time, a random number or a value read from outside, has to be recorded the first time and read back from the record afterwards.</p>
+</div>
+
+<p>Replay works by position. The journal says that step 0 was <code>prepare</code> and its result was <code>"prepared"</code>, and when the workflow runs again it must ask for <code>prepare</code> at step 0 once more. This gives workflows a rule that ordinary functions do not have. The code between the steps has to make the same decisions every time it runs, so that the same steps come up in the same order. Anything it decides from the outside world, such as the time, a random number or a value read from a file, has to be read inside a step, so that the journal records it.</p>
+<p>The journal can catch the most common way of breaking that rule. Suppose a workflow chooses which email to send by looking at the clock, outside any step.</p>
+<pre><code class="language-ocaml"># Hashtbl.reset table;;
+- : unit = ()
+# let hour = ref 9;;
+val hour : int ref = {contents = 9}
+# let remind =
+    if !hour &lt; 12 then step "morning-mail" (fun () -&gt; Ok "good morning")
+    else step "afternoon-mail" (fun () -&gt; Ok "good afternoon");;
+val remind : string Workflow.t = &lt;abstr&gt;
+# run journal remind;;
+- : (string, [&gt; Workflow.error ]) result = Ok "good morning"
+</code></pre>
+<p>Later in the day the worker crashes and a new one rebuilds <code>remind</code>, now at two in the afternoon, and runs it against the same journal.</p>
+<pre><code class="language-ocaml"># hour := 14;;
+- : unit = ()
+# let remind =
+    if !hour &lt; 12 then step "morning-mail" (fun () -&gt; Ok "good morning")
+    else step "afternoon-mail" (fun () -&gt; Ok "good afternoon");;
+val remind : string Workflow.t = &lt;abstr&gt;
+# run journal remind;;
+- : (string, [&gt; Workflow.error ]) result =
+Error (`Diverged (0, "morning-mail", "afternoon-mail"))
+</code></pre>
+<p>Without the check, the workflow would have sent a second email, the afternoon one, on top of the morning one it had already sent. The fix is to read the hour inside a step, so that the journal remembers the hour the first run saw. Chapter 22 passed the time in as an argument for the same reason, and Chapter 24’s effect handlers offer another way to route every read of the clock through one place that a workflow engine can record.</p>
+<p>Changing the workflow’s code while jobs are half done raises the same problem. A job started by the old code has a journal written by the old code, and if the new code puts a different step at position 1, it diverges. Real workflow engines give each version of a workflow a name and let old jobs finish on the old version. Appendix H looks at the theory behind replay and determinism in more detail.</p>
+<h2 id="how-the-journal-is-built"><a class="header" href="#how-the-journal-is-built">How the journal is built</a></h2>
+<p>The implementation is short, and writing it is justified because it is the lesson. A production system would usually reach for a durable execution engine rather than keep its own, for the reasons the section on where the simple version fails sets out. A workflow is a function from a journal and a position to a result and the next position, and <code>let*</code> passes the position along from one step to the next.</p>
+<p class="source-path">Source: <code>ch33/core/workflow.ml</code></p>
+
+<pre><code class="language-ocaml">type journal = {
+  find : int -&gt; ((string * string) option, string) result;
+  save : int -&gt; string -&gt; string -&gt; (unit, string) result;
+}
+
+type error =
+  [ `Step_failed of string * string
+  | `Diverged of int * string * string
+  | `Journal_failed of string ]
+
+(* A workflow takes the journal and the position of its next step, and returns its
+   value together with the position after its last step. *)
+type 'a t = journal -&gt; int -&gt; ('a * int, error) result
+
+let return value _ position = Ok (value, position)
+
+let ( let* ) w f journal position =
+  match w journal position with
+  | Ok (value, next) -&gt; f value journal next
+  | Error e -&gt; Error e
+
+let journal_error r = Result.map_error (fun reason -&gt; `Journal_failed reason) r
+
+let step name action journal position =
+  let ( let* ) = Result.bind in
+  let* found = journal_error (journal.find position) in
+  match found with
+  | Some (recorded, value) when recorded = name -&gt; Ok (value, position + 1)
+  | Some (recorded, _) -&gt; Error (`Diverged (position, recorded, name))
+  | None -&gt; (
+      match action () with
+      | Error reason -&gt; Error (`Step_failed (name, reason))
+      | Ok value -&gt;
+          let* () = journal_error (journal.save position name value) in
+          Ok (value, position + 1))
+
+let run journal w =
+  match w journal 0 with
+  | Ok (value, _) -&gt; Ok value
+  | Error (#error as e) -&gt; Error e
+</code></pre>
+<p>You may wonder why the step’s work is called <code>action</code>. The first draft called it <code>effect</code>, which was a fine name until OCaml 5.3, where <code>effect</code> became a keyword for the effect handlers of Chapter 24.</p>
+<pre><code class="language-ocaml"># let step name effect = effect ();;
+Error: Syntax error
+</code></pre>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Temporal</strong> runs workflows written as ordinary code, records every step’s result in an event history and replays it after a failure, which is the design of this chapter at a much larger scale. Its official SDKs cover languages such as Go, Java, Python and TypeScript.</li>
+<li><strong>Restate</strong> and <strong>DBOS</strong> offer durable execution with a lighter footprint, DBOS by keeping its journal in Postgres as we do.</li>
+<li><strong>AWS Step Functions</strong> and similar cloud services describe a workflow as a state machine in configuration rather than in code.</li>
+<li><strong>A plain job per step</strong>, chained through the queue above, is often enough when a workflow has two or three steps and no branches.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch33/</code>. It keeps Chapter 22’s cards table and adds the <code>jobs</code> table from above and a <code>steps</code> table, which holds the journal with one row per job and position. The shipping workflow lives in the pure core. It names the four steps and their order, and takes the effects as a record of functions, so a test can run it with fakes.</p>
+<p class="source-path">Source: <code>ch33/core/ship.ml</code></p>
+
+<pre><code class="language-ocaml">(* Shipping a card takes four steps: claim it, run its checks, tell the team and finish it.
+   The steps themselves are passed in, so this file only decides their order. *)
+
+type effects = {
+  claim : unit -&gt; (string, string) result;
+  check : unit -&gt; (string, string) result;
+  notify : key:string -&gt; string -&gt; (string, string) result;
+  finish : unit -&gt; (string, string) result;
+}
+
+let workflow ~job ~card fx =
+  let open Workflow in
+  let* _ = step "claim" fx.claim in
+  let* report = step "check" fx.check in
+  let key = Printf.sprintf "job-%d/notify" job in
+  let* _ = step "notify" (fun () -&gt; fx.notify ~key (card ^ ": " ^ report)) in
+  let* _ = step "finish" fx.finish in
+  return report
+</code></pre>
+<p>At the edge, <code>bb.ml</code> provides the real effects. Each one reads the clock inside its own step, so the time it used is recorded with its result.</p>
+<p class="source-path">Source excerpt: <code>ch33/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">(* The four steps, as real effects on the database, the clock and the outbox. *)
+let effects conn (job : Jobs.job) : Ship.effects =
+  let decide command =
+    let now = Observe.now () in
+    Store.apply conn ~now ~pause:ignore ~id:job.card command
+    |&gt; Result.map (fun _ -&gt; Printf.sprintf "at %d" now)
+    |&gt; Result.map_error explain
+  in
+  {
+    claim = (fun () -&gt; decide (Claim { card = job.card; agent = job.agent; seconds = 600 }));
+    check =
+      (fun () -&gt;
+        Unix.sleepf (Option.value (float_of_string_opt (env "BB_CHECK_SECONDS")) ~default:0.);
+        Ok "checks passed");
+    notify = Notify.send;
+    finish = (fun () -&gt; decide (Finish { card = job.card; agent = job.agent }));
+  }
+</code></pre>
+<p>The journal for a job is two queries on the <code>steps</code> table. Saving uses <code>on conflict do nothing</code>, so if two workers ever record the same position, the first one to commit wins and the second one’s insert changes nothing.</p>
+<p class="source-path">Source excerpt: <code>ch33/store/jobs.ml</code></p>
+
+<pre><code class="language-ocaml">let find_step =
+  (Caqti_type.(t2 int int) -&gt;? Caqti_type.(t2 string string))
+    "select name, result from steps where job = ? and position = ?"
+
+let save_step =
+  (Caqti_type.(t4 int int string string) -&gt;. Caqti_type.unit)
+    "insert into steps (job, position, name, result) values (?, ?, ?, ?) \
+     on conflict (job, position) do nothing"
+</code></pre>
+<p><code>bb ship CARD AGENT</code> adds a job, <code>bb work</code> runs jobs until none are waiting, and <code>bb steps JOB</code> prints a job’s journal. A first job runs straight through.</p>
+<pre><code class="language-text">$ bb ship c1 ana
+queued job 1
+$ bb work
+job 1: ship c1 for ana
+  claim: at 1797715330
+  check: checks passed
+  notify: sent
+  finish: at 1797715330
+job 1: done
+no jobs waiting
+$ bb steps 1
+0  claim   at 1797715330
+1  check   checks passed
+2  notify  sent
+3  finish  at 1797715330
+</code></pre>
+<p>To see why the journal is there, we first turn it off. For demonstrations the program accepts <code>BB_JOURNAL=off</code>, which makes every lookup find nothing, and <code>BB_CHECK_SECONDS</code>, which makes the checks take a while. We kill the worker during its checks and run a new worker a minute later, when the job’s 30-second lease has run out.</p>
+<pre><code class="language-text">$ bb ship c2 ana
+queued job 2
+$ BB_JOURNAL=off BB_CHECK_SECONDS=3 bb work &amp; sleep 1; kill -9 $!
+job 2: ship c2 for ana
+  claim: at 1797715336
+$ BB_JOURNAL=off BB_NOW=1797715397 bb work
+job 2: ship c2 for ana
+job 2: failed, claim failed: ana holds this card until 1797715936
+</code></pre>
+<p>The second worker started from the beginning and tried to claim the card again. The first worker had already claimed it for <code>ana</code>, so the board’s rules refused the second claim and the job failed, even though nothing was really wrong. Now the same experiment with the journal on.</p>
+<pre><code class="language-text">$ bb ship c3 bo
+queued job 3
+$ BB_CHECK_SECONDS=3 bb work &amp; sleep 1; kill -9 $!
+job 3: ship c3 for bo
+  claim: at 1797715341
+$ bb work
+no jobs waiting
+$ BB_NOW=1797715402 bb work
+job 3: ship c3 for bo
+  claim: replayed
+  check: checks passed
+  notify: sent
+  finish: at 1797715402
+job 3: done
+</code></pre>
+<p>A worker that looked straight away found nothing to do, because the dead worker’s lease had not yet run out. A minute later the job was free, the claim was replayed from the journal, and the remaining steps ran once each.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The journal records a step after the step’s action succeeds. Between those two moments there is a gap, and a worker can die inside it. The program’s last switch for demonstrations, <code>BB_CRASH_BEFORE_SAVE=notify</code>, makes the process kill itself after the message has been sent and before the journal records it. We tried this on a copy of the program whose receiver does not look at message keys.</p>
+<pre><code class="language-text">$ bb ship c4 ana
+queued job 4
+$ BB_CRASH_BEFORE_SAVE=notify bb work
+job 4: ship c4 for ana
+  claim: at 1797715351
+  check: checks passed
+  notify: sent
+$ BB_NOW=1797715411 bb work
+job 4: ship c4 for ana
+  claim: replayed
+  check: replayed
+  notify: sent
+  finish: at 1797715411
+job 4: done
+$ grep c4 outbox.log
+job-4/notify c4: checks passed
+job-4/notify c4: checks passed
+</code></pre>
+<p>The team was told twice. No ordering of “do the action” and “record the result” closes this gap, because a crash can always land between them. Recording first would lose the message instead of repeating it. A durable workflow therefore gives <em>at-least-once</em> execution of each step, and exactly-once results need the receiver’s help.</p>
+<p>The help is the idempotency key from Chapter 32. Each <code>notify</code> carries a key made from the job and the step, such as <code>job-4/notify</code>, and the receiver in <code>bin/notify.ml</code> ignores a key it has already seen. With that receiver the same crash leaves one line.</p>
+<pre><code class="language-text">$ bb ship c5 bo
+queued job 5
+$ BB_CRASH_BEFORE_SAVE=notify bb work
+job 5: ship c5 for bo
+  claim: at 1797715351
+  check: checks passed
+  notify: sent
+$ BB_NOW=1797715411 bb work
+job 5: ship c5 for bo
+  claim: replayed
+  check: replayed
+  notify: already sent
+  finish: at 1797715411
+job 5: done
+$ grep c5 outbox.log
+job-5/notify c5: checks passed
+</code></pre>
+<p>The same reasoning applies to a worker that is slow rather than dead. Suppose a worker is still in the middle of its checks when its lease runs out, and a second worker takes the job over and completes it.</p>
+<pre><code class="language-text">$ bb ship c7 ana
+queued job 7
+$ BB_CHECK_SECONDS=4 bb work | sed 's/^/[slow] /' &amp; sleep 1
+$ BB_NOW=1797715435 bb work | sed 's/^/[fast] /'
+[fast] job 7: ship c7 for ana
+[fast]   claim: replayed
+[fast]   check: checks passed
+[fast]   notify: sent
+[fast]   finish: at 1797715435
+[fast] job 7: done
+[slow] job 7: ship c7 for ana
+[slow]   claim: at 1797715374
+[slow]   check: checks passed
+[slow]   notify: replayed
+[slow]   finish: replayed
+[slow] job 7: our lease ran out, so another worker owns it
+</code></pre>
+<p>When the slow worker woke up, it found the later steps already in the journal and replayed them. When it tried to close the job, the <code>close</code> query refused, because the job’s <code>lease_until</code> no longer matched the lease the slow worker had been given. A value that changes every time the work changes hands, and that every write must present, is often called a <em>fencing token</em>. The lease’s expiry time serves as our token because every new lease gets a later expiry.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>Every step in our workflow talks to something outside the worker, and each of those things can be slow, can fail, or can succeed without the worker hearing about it. The journal does not change that. It changes what happens next, because the worker can resume from the last recorded step, and each step can be retried with the backoff from Chapter 32 instead of the whole job being retried. A step that calls a remote service should still pass an idempotency key, because the journal cannot know whether a call whose answer was lost took effect.</p>
+<p>Long steps need their leases renewed. Our checks take seconds and our lease is thirty seconds, so a worker never outlives its lease unless it is stopped on purpose. A step that runs for an hour either has to renew the job’s lease as it goes, using the concurrency tools of Part V, or has to be split into smaller steps. When the job’s callers are far away too, they need a way to ask how a job is doing, which is one more query on the <code>jobs</code> and <code>steps</code> tables, and Part IX exposes queries like that over HTTP.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Give long-running work an owner with a lease, and record each step’s result as soon as the step succeeds, so that a replacement can replay what happened instead of repeating it. Read the outside world only inside steps, so every run takes the same path. A crash between an action and its record repeats the action, so make each action idempotent with a key the receiver checks, and make the final write present the lease it was given.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>runtime/workflow.mli</code> declares <code>type 'a t</code> with the comment “Pure composition of typed calls. Only step handlers may perform effects.” Its steps are built with <code>val task : string -&gt; ('a -&gt; json) -&gt; (json -&gt; ('b, string) result) -&gt; 'a -&gt; 'b t</code>, which takes an encoder and a decoder where our steps use strings.</li>
+<li><code>val plan</code> runs a workflow against the recorded results, which it calls checkpoints, and returns either the tasks that are ready to schedule, the final value, or a failure. In <code>runtime/workflow.ml</code>, a replay whose operation or input differs from the recorded checkpoint stops with <code>invalid_arg "Workflow diverged from its checkpoints"</code>, which is the check our <code>`Diverged</code> error makes.</li>
+<li><code>examples/platform/platform.sql</code> keeps runs and tasks in tables with <code>lease uuid, lease_until timestamptz</code> columns, and <code>api.uf_claim</code> finds the next run with <code>order by due,id for update skip locked limit 1</code>.</li>
+<li><code>api.uf_finish</code> refuses a completion whose ticket does not match, with <code>r.lease is distinct from ticket</code> raising <code>PT409</code>, and <code>runtime/jobs.ml</code> reports that case as “uf: stale worker lease, dropping completion”. The ticket is a fresh <code>gen_random_uuid()</code> for every lease, a stronger fencing token than our expiry time.</li>
+</ul>
+</div>
+
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<p>BotBoard has no jobs table and no database. Its <code>AGENTS.md</code> says “Do not build replacements, a coordinator server, database or required message broker.” Long-running work is held by agents through leases on cards, and the cards live in a Git ref, which is the subject of Chapter 34.</p>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add a fifth step, <code>"tag"</code>, between <code>check</code> and <code>notify</code>, which prints a release tag made from the card’s id. Run a job, then change the order of <code>tag</code> and <code>check</code> and run a job that was interrupted under the old order. What does the journal report?</li>
+<li>Change <code>step</code> so that it takes an encoder and a decoder, as UF’s <code>task</code> does, and make the <code>check</code> step return an <code>int</code> count of passed checks. Which code has to change?</li>
+<li>Make the <code>check</code> step read <code>Unix.time</code> and include it in its result. Kill a worker during the step and resume the job. Is the recorded time the one from the first worker or the second?</li>
+<li>Make <code>bb work</code> renew the job’s lease every ten seconds while a step runs. Which tools from Part V would you use, and what should happen if a renewal is refused?</li>
+<li>Change the <code>close</code> query so that it ignores <code>lease_until</code>, and repeat the slow-worker experiment. What does each worker report?</li>
+<li>Suppose the agents shipping cards work in a Git repository on different machines and have no database between them. Try to keep the <code>jobs</code> and <code>steps</code> tables as files in the repository, and have two agents claim jobs at the same time. Chapter 34 shows how a Git ref can coordinate them without a server.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch32-idempotency-retries.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch34-git-ref-coordination.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch32-idempotency-retries.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch34-git-ref-coordination.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

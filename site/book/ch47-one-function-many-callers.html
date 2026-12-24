@@ -1,0 +1,647 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Serving one function to several kinds of caller - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-47-serving-one-function-to-several-kinds-of-caller"><a class="header" href="#chapter-47-serving-one-function-to-several-kinds-of-caller"><span class="chapter-number">Chapter 47</span> Serving one function to several kinds of caller</a></h1>
+<p class="companion-path">Companion programs: <code>ch47/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Suppose a small function splits a number of credits between a group of people and reports what is left over. A colleague wants to call it from a shell script, a web page needs it over HTTP, and an agent should be able to find it in a list of tools and call it with JSON. Each of these callers arrives in a different form, so it is tempting to give each one its own small wrapper, written by whoever needs it, that reads the arguments, checks them and calls the function.</p>
+<p>Chapter 46 ended with a caller in another language breaking when an argument was renamed, because nothing tied that caller to the OCaml types. This chapter starts from the same worry and follows it to a design that most of Part IX builds on. We describe each operation once, with its types, its name, a description and the permission it needs, and every kind of caller reaches the function through one shared path. The callers still look different at the edge, but the decisions about the operation are made in one place.</p>
+<h2 id="three-callers-and-three-adapters-written-by-hand"><a class="header" href="#three-callers-and-three-adapters-written-by-hand">Three callers and three adapters written by hand</a></h2>
+<p>Before building anything shared, it helps to see what three independent wrappers look like when they are written in good faith by different people. The file <code>ch47/without/adapters.ml</code> contains a <code>split</code> function with no checks of its own, and three adapters around it. One reads command-line flags, one decodes an HTTP body, and one decodes the JSON arguments an agent’s tool call would carry.</p>
+<p class="source-path">Source excerpt: <code>ch47/without/adapters.ml</code></p>
+
+<pre><code class="language-ocaml">let split total people = (total / people, total mod people)
+let show (each, remainder) = Printf.sprintf "each %d, remainder %d" each remainder
+</code></pre>
+<p>Each adapter carries its own idea of which inputs are acceptable. The command-line author refused anything but a positive group and a total of at least zero. The HTTP author remembered that dividing by zero is a problem and guarded against zero only. The author of the tool adapter trusted the arguments it was given.</p>
+<p class="source-path">Source excerpt: <code>ch47/without/adapters.ml</code></p>
+
+<pre><code class="language-ocaml">(* Written for the command line: refuses anything but a positive group. *)
+let cli argv =
+  let value flag =
+    let rec find = function
+      | f :: v :: _ when f = flag -&gt; int_of_string_opt v
+      | _ :: rest -&gt; find rest
+      | [] -&gt; None
+    in
+    find argv
+  in
+  match (value "--total", value "--people") with
+  | Some total, Some people when people &gt; 0 &amp;&amp; total &gt;= 0 -&gt; show (split total people)
+  | Some _, Some _ -&gt; "error: total must be at least 0 and people at least 1"
+  | _ -&gt; "error: --total and --people are required numbers"
+
+(* Written for HTTP by someone else: guards against zero, and only zero. *)
+let http body =
+  let open Yojson.Safe.Util in
+  match Yojson.Safe.from_string body with
+  | exception _ -&gt; "400 not JSON"
+  | json -&gt; (
+      match (member "total" json, member "people" json) with
+      | `Int total, `Int people -&gt;
+          if people = 0 then "400 people cannot be zero" else "200 " ^ show (split total people)
+      | _ -&gt; "400 total and people must be integers")
+
+(* Written for an agent's tool list: trusts the arguments it is given. *)
+let tool args =
+  let open Yojson.Safe.Util in
+  let json = Yojson.Safe.from_string args in
+  try show (split (to_int (member "total" json)) (to_int (member "people" json)))
+  with e -&gt; "crashed: " ^ Printexc.to_string e
+</code></pre>
+<p>Running the program sends the same four requests through all three adapters.</p>
+<pre><code class="language-text">$ dune exec without/adapters.exe
+total 100, people 3
+  command line  each 33, remainder 1
+  HTTP          200 each 33, remainder 1
+  agent tool    each 33, remainder 1
+total 100, people 0
+  command line  error: total must be at least 0 and people at least 1
+  HTTP          400 people cannot be zero
+  agent tool    crashed: Division_by_zero
+total 100, people -3
+  command line  error: total must be at least 0 and people at least 1
+  HTTP          200 each -33, remainder 1
+  agent tool    each -33, remainder 1
+total -5, people 2
+  command line  error: total must be at least 0 and people at least 1
+  HTTP          200 each -2, remainder -1
+  agent tool    each -2, remainder -1
+</code></pre>
+<p>The first request gets the same answer everywhere, which is why a design like this can survive for a long time. The other three show the cost. A group of zero people is an error message on the command line, a 400 over HTTP and an exception for the agent. A group of minus three people is refused by one caller and accepted by the other two, which report that each person receives minus 33 credits. Nobody wrote a bug on purpose. The rules about valid input lived in the adapters, so there were three copies of them, and the copies drifted apart as soon as two people wrote them.</p>
+<p>The rules are only part of what gets copied. Each adapter also knows the names of the arguments, their types, how to report a missing one, and how to turn the result into its own kind of output. Adding a fourth function means writing three more adapters, and changing an argument means finding every copy of its name.</p>
+<div class="definition">
+<p class="definition-label">Definition: ports and adapters</p>
+
+<p>An application exposes its operations through a small number of <em>ports</em>, each defined by the application in its own terms, and every outside technology reaches a port through an <em>adapter</em> that translates between that technology and the port. A command line, an HTTP server and a test harness are then three adapters on one port, and none of them holds the application’s rules. Alistair Cockburn described the pattern in 2005 under the name hexagonal architecture, and renamed it ports and adapters later that year.</p>
+</div>
+
+<figure>
+<img src="images/fig-ch47-adapters.svg" alt="Two panels. On the left, three callers (command line, HTTP, agent tool) each pass through their own decode-and-check box, with different rules written in each box (people greater than zero, people not equal to zero, no check), before reaching the split function. On the right, three thin adapters (command line, HTTP, catalog) all lead into one box labelled Invoke.call with the steps find, check scope, decode, run and encode, which calls split. A box labelled types plus derivers, producing decoders, encoders and schemas, feeds the Invoke box from below.">
+<figcaption>Each caller with its own adapter keeps its own copy of the rules. Thin adapters around one call path keep one copy.</figcaption>
+</figure>
+<h2 id="describing-an-operation-once"><a class="header" href="#describing-an-operation-once">Describing an operation once</a></h2>
+<p>To keep one copy of everything a caller needs, we have to write that copy down in a form every adapter can read. An operation needs a name a caller can use, a sentence saying what it does, the scope a caller must hold, the types of its input, output and declared errors, a way to turn JSON into the input and the results back into JSON, and a description of those shapes that a program in another language could read. The function itself comes last.</p>
+<p>OCaml’s module system can hold all of that in one signature. Chapter 14 used first-class modules to choose an implementation while the program runs, and the same idea lets us keep a list of operations whose types differ from each other.</p>
+<p class="source-path">Source: <code>ch47/ops/op.ml</code></p>
+
+<pre><code class="language-ocaml">(* One operation, described once. The types and their JSON forms come from the
+   same declarations, so every caller sees the same shapes. *)
+
+module type S = sig
+  type input
+  type output
+  type error
+
+  val name : string
+  val description : string
+  val scope : string
+  val input_schema : Yojson.Safe.t
+  val output_schema : Yojson.Safe.t
+  val error_schema : Yojson.Safe.t
+  val input_of_yojson : Yojson.Safe.t -&gt; (input, string) result
+  val output_to_yojson : output -&gt; Yojson.Safe.t
+  val error_to_yojson : error -&gt; Yojson.Safe.t
+  val run : input -&gt; (output, error) result
+end
+
+type t = (module S)
+
+let name ((module O) : t) = O.name
+</code></pre>
+<p>Writing the JSON functions and the schemas by hand for every operation would bring back the drift we are trying to remove, because the field names would be written twice, once in the record and once in the decoder. Chapter 28 met this problem as a question of a single source of truth. Here we use two derivers from opam. <code>ppx_deriving_yojson</code> writes <code>input_of_yojson</code> and <code>output_to_yojson</code> from the type, and <code>ppx_deriving_jsonschema</code> writes a JSON Schema for the same type. Both read the same record declaration, so the decoder and the published shape cannot disagree about a field’s name or type.</p>
+<p class="source-path">Source excerpt: <code>ch47/functions/functions.ml</code></p>
+
+<pre><code class="language-ocaml">module Split = struct
+  type input = { total : int; people : int } [@@deriving yojson, jsonschema]
+  type output = { each : int; remainder : int } [@@deriving yojson, jsonschema]
+  type error = Invalid_group | Negative_total [@@deriving yojson, jsonschema]
+
+  let name = "split"
+  let description = "Split whole credits evenly and report the remainder."
+  let scope = "credits:read"
+  let input_schema = input_jsonschema
+  let output_schema = output_jsonschema
+  let error_schema = error_jsonschema
+
+  let run { total; people } =
+    if people &lt;= 0 then Error Invalid_group
+    else if total &lt; 0 then Error Negative_total
+    else Ok { each = total / people; remainder = total mod people }
+end
+
+</code></pre>
+<p>The checks that the three hand-written adapters disagreed about are now inside <code>run</code>, next to the arithmetic they protect. A group of zero or fewer people is <code>Invalid_group</code>, and a negative total is <code>Negative_total</code>, for every caller. The second operation in the same file, <code>quote</code>, has a different scope and three errors of its own, and the list <code>all</code> at the end of the file holds both operations as values of the same type.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>ppx_deriving_yojson</strong> (3.10.0, the choice here) and <strong>ppx_deriving_jsonschema</strong> (0.0.4, an early release) derive JSON functions and a JSON Schema from the same type declaration.</li>
+<li><strong>ppx_yojson_conv</strong> (v0.17.1) derives JSON functions in the Jane Street style, without a schema.</li>
+<li><strong>json-data-encoding</strong> (1.1.1) describes a JSON shape with combinators and can produce both the codec and a JSON Schema from that description, at the cost of writing field names in the combinators.</li>
+<li><strong>atdgen</strong> (4.2.0) starts from a separate <code>.atd</code> file and generates OCaml types and JSON code from it, which suits a format shared with other languages.</li>
+<li><strong>jsont</strong> (0.4.0) gives declarative JSON codecs written as combinators.</li>
+</ul>
+<p>Versions are as listed by <code>opam show</code> in December 2026.</p>
+</div>
+
+<h2 id="one-path-into-every-operation"><a class="header" href="#one-path-into-every-operation">One path into every operation</a></h2>
+<p>Once each operation describes itself, the work an adapter would otherwise repeat can happen once, in a module we call <code>Invoke</code>. Its interface says what a caller is, what can come back, and in which order the checks run.</p>
+<p class="source-path">Source: <code>ch47/ops/invoke.mli</code></p>
+
+<pre><code class="language-ocaml">(** The one path every caller takes into an operation. *)
+
+type principal = { subject : string; scopes : string list }
+
+type outcome =
+  | Completed of Yojson.Safe.t  (** the operation's output *)
+  | Rejected of Yojson.Safe.t  (** one of the operation's declared errors *)
+
+type failure =
+  | Unknown_operation of string
+  | Forbidden of { operation : string; scope : string }
+  | Bad_input of { operation : string; message : string }
+
+val find : Op.t list -&gt; string -&gt; Op.t option
+
+val visible : Op.t list -&gt; principal -&gt; Op.t list
+(** The operations this principal holds the scope for. *)
+
+val call : Op.t list -&gt; principal -&gt; string -&gt; Yojson.Safe.t -&gt; (outcome, failure) result
+(** Find the operation, check the scope, decode the input, run the function
+    and encode what it returned, in that order. *)
+
+val describe_failure : failure -&gt; string
+</code></pre>
+<p>The result keeps two kinds of “no” apart. A <code>Rejected</code> outcome means the function ran and returned one of its declared errors, such as <code>Invalid_group</code>. The caller asked a sensible question and got a sensible answer that happens to be a refusal. A <code>failure</code> means the function never ran, because the name was unknown, the caller lacked the scope, or the input did not match the type. A caller handles the two differently. It can show a rejection to a person, while a failure usually means the caller itself has to change.</p>
+<p class="source-path">Source excerpt: <code>ch47/ops/invoke.ml</code></p>
+
+<pre><code class="language-ocaml">let find ops name = List.find_opt (fun op -&gt; Op.name op = name) ops
+let allowed principal ((module O) : Op.t) = List.mem O.scope principal.scopes
+let visible ops principal = List.filter (allowed principal) ops
+
+let run ((module O) : Op.t) args =
+  match O.input_of_yojson args with
+  | Error message -&gt; Error (Bad_input { operation = O.name; message })
+  | Ok input -&gt; (
+      match O.run input with
+      | Ok output -&gt; Ok (Completed (O.output_to_yojson output))
+      | Error e -&gt; Ok (Rejected (O.error_to_yojson e)))
+
+let call ops principal name args =
+  match find ops name with
+  | None -&gt; Error (Unknown_operation name)
+  | Some ((module O) as op) -&gt;
+      if allowed principal op then run op args
+      else Error (Forbidden { operation = O.name; scope = O.scope })
+</code></pre>
+<p><code>call</code> checks the scope before it decodes anything, so a caller without permission learns nothing about the shape of the input. It decodes before running, so the function only ever sees a value of its own input type. Every adapter in this chapter calls this function, and none of them looks inside an operation.</p>
+<p>The tests in <code>ch47/test/invoke_test.ml</code> exercise this path without a terminal or a server, using a principal called ana who holds only the <code>credits:read</code> scope.</p>
+<pre><code class="language-text">$ dune test
+ok    split completes
+ok    a declared error is a rejection, not a failure
+ok    a string where an integer belongs is bad input
+ok    an unknown field is bad input
+ok    a missing scope is forbidden
+ok    an unknown name is reported
+ok    ana sees only split
+ok    HTTP statuses follow the outcome
+</code></pre>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program in <code>ch47/</code> has three adapters. Each one does the work that belongs to its kind of caller and passes everything else to <code>Invoke.call</code>. Tokens are the signed bearer tokens from Chapter 29, copied into <code>ch47/auth/</code>, and <code>bin/edge.ml</code> turns a token into a principal.</p>
+<p>The command-line adapter, <code>fn</code>, builds one subcommand per operation and one flag per field of its input. It reads the fields from the input schema, so adding an operation or a field adds a flag with no change to the adapter. The function below turns one property of the schema into a cmdliner term.</p>
+<p class="source-path">Source excerpt: <code>ch47/bin/fn.ml</code></p>
+
+<pre><code class="language-ocaml">let field_term (field, schema, required) =
+  let doc = Printf.sprintf "The $(docv) field of the input." in
+  let opt conv to_json =
+    let info = Arg.info [ field ] ~docv:(String.uppercase_ascii field) ~doc in
+    let arg = Arg.opt (Arg.some conv) None info in
+    if required then Term.(const (fun v -&gt; Some (field, to_json v)) $ Arg.required arg)
+    else Term.(const (Option.map (fun v -&gt; (field, to_json v))) $ Arg.value arg)
+  in
+  match Yojson.Safe.Util.(member "type" schema |&gt; to_string_option) with
+  | Some "integer" -&gt; opt Arg.int (fun i -&gt; `Int i)
+  | Some "boolean" -&gt; opt Arg.bool (fun b -&gt; `Bool b)
+  | Some "number" -&gt; opt Arg.float (fun f -&gt; `Float f)
+  | _ -&gt; opt Arg.string (fun s -&gt; `String s)
+</code></pre>
+<p>Building the flags from the schema is our own small piece of code. It is justified here because it is the lesson, and because the published schema is the one thing every adapter can share. Cmdliner still does the parsing, the error messages and the help page.</p>
+<pre><code class="language-text">$ export OPS_SECRET=a-secret-of-at-least-thirty-two-bytes OPS_NOW=1000
+$ export OPS_TOKEN=$(dune exec bin/mint.exe -- sam "credits:read" 3600)
+$ dune exec bin/fn.exe -- split --total 100 --people 3
+{"each":33,"remainder":1}
+$ dune exec bin/fn.exe -- split --total 100 --people 0; echo "exit $?"
+rejected: ["Invalid_group"]
+exit 1
+$ dune exec bin/fn.exe -- quote --units 3 --price 5; echo "exit $?"
+error: quote needs the scope quote:read
+exit 2
+$ dune exec bin/fn.exe -- split --help=plain | sed -n 1,12p
+NAME
+       fn-split - Split whole credits evenly and report the remainder.
+
+SYNOPSIS
+       fn split --people=PEOPLE --total=TOTAL [OPTION]…
+
+OPTIONS
+       --people=PEOPLE (required)
+           The PEOPLE field of the input.
+
+       --total=TOTAL (required)
+           The TOTAL field of the input.
+</code></pre>
+<p>The description in the help page is the operation’s <code>description</code>, and the required flags come from the schema’s <code>required</code> list. A declared error exits with 1 and a call that never reached the function exits with 2, so a shell script can tell them apart. The cram test <code>ch47/test/cli.t</code> records these runs, and one more in which an expired token is refused before anything runs.</p>
+<p>The HTTP adapter in <code>bin/serve.ml</code> uses Dream. It reads the bearer token, parses the body as JSON and passes both to the same <code>call</code>. The status code comes from a small pure function, <code>Http_reply.of_call</code>, so the test above can check it without starting a server.</p>
+<p class="source-path">Source excerpt: <code>ch47/bin/serve.ml</code></p>
+
+<pre><code class="language-ocaml">let call request =
+  authenticated request (fun p -&gt;
+      let* body = Dream.body request in
+      match Yojson.Safe.from_string body with
+      | exception Yojson.Json_error m -&gt; reply (400, Ops.Http_reply.error ("the body is not JSON: " ^ m))
+      | args -&gt;
+          let name = Dream.param request "name" in
+          reply (Ops.Http_reply.of_call (Ops.Invoke.call Functions.all p name args)))
+
+</code></pre>
+<p>We started the server with the same secret, put a token for sam in <code>T</code>, and sent it the requests that went through the hand-written adapters, plus a few that should fail before the function runs. The lines below shorten the repeated part of each <code>curl</code> command to <code>…</code>.</p>
+<pre><code class="language-text">$ curl -s -w " %{http_code}\n" localhost:8047/ops/split -H "Authorization: Bearer $T" -d '{"total":100,"people":3}'
+{"each":33,"remainder":1} 200
+$ curl … -d '{"total":100,"people":0}'
+{"rejected":["Invalid_group"]} 422
+$ curl … -d '{"total":100,"people":"3"}'
+{"error":"the input to split does not match its type (Functions.Split.input.people)"} 400
+$ curl … -d 'not json'
+{"error":"the body is not JSON: Line 1, bytes 0-8:\nInvalid token 'not json'"} 400
+$ curl … localhost:8047/ops/quote -d '{"units":3,"price":5}'
+{"error":"quote needs the scope quote:read"} 403
+$ curl … localhost:8047/ops/refund -d '{}'
+{"error":"no operation called refund"} 404
+$ curl -s -w " %{http_code}\n" localhost:8047/ops/split -d '{}'
+{"error":"send a bearer token in the Authorization header"} 401
+</code></pre>
+<p>The third adapter is the catalog at <code>GET /ops</code>, which <code>fn list</code> prints as well. It lists the operations the caller’s token can call, each with its description, scope and the three schemas. An agent or a client generator would read this list before calling anything, and Chapter 49 turns it into a list of tools an agent can discover. For sam, who holds <code>credits:read</code>, the catalog contains <code>split</code> and leaves <code>quote</code> out. The beginning of its entry looks like this, with the property lists joined onto single lines.</p>
+<pre><code class="language-json">{
+  "name": "split",
+  "description": "Split whole credits evenly and report the remainder.",
+  "scope": "credits:read",
+  "input": {
+    "type": "object",
+    "properties": { "people": { "type": "integer" }, "total": { "type": "integer" } },
+    "required": [ "people", "total" ],
+    "additionalProperties": false
+  },
+</code></pre>
+<p>Compared with the three wrappers we started with, a fourth caller now costs one adapter for all operations, and a fourth operation costs nothing in any adapter. The rules about valid input live in one function, so a group of minus three people gets <code>Invalid_group</code> from every door.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The derivers decided the JSON forms for us, and they decided them in a way that suits OCaml better than callers in other languages. We wrote a small Python client, <code>ch47/clients/split_client.py</code>, the way someone would after reading that <code>split</code> can fail with <code>Invalid_group</code>.</p>
+<p class="source-path">Source excerpt: <code>ch47/clients/split_client.py</code></p>
+
+<pre><code class="language-python">    except urllib.error.HTTPError as error:
+        body = json.load(error)
+        if body.get("rejected") == "Invalid_group":
+            return "please choose at least one person"
+        raise RuntimeError(body)
+</code></pre>
+<p>The first call works, and the second ends in the client’s own error, because the rejection is not the string the author expected. We have cut the middle of the traceback.</p>
+<pre><code class="language-text">$ python3 clients/split_client.py
+{'each': 33, 'remainder': 1}
+…
+urllib.error.HTTPError: HTTP Error 422: Non-standard status code
+…
+RuntimeError: {'rejected': ['Invalid_group']}
+</code></pre>
+<p><code>ppx_deriving_yojson</code> writes a constructor with no arguments as a one-element list, <code>["Invalid_group"]</code>, so that constructors with arguments and without them share one shape. That choice is reasonable inside OCaml and surprising outside it. The 400 message for a mistyped field has a similar problem. <code>Functions.Split.input.people</code> names the OCaml module the type lives in, so moving the type to another file would change an error message that callers might already be matching on, and the message does not say whether the field was missing or had the wrong type. The status line shows a third, smaller surprise. Dream 1.0 knows no reason phrase for 422, which RFC 9110 calls “Unprocessable Content”, and prints “Non-standard status code” instead. Clients should not depend on reason phrases, but people reading logs will see it.</p>
+<p>None of these is a bug in a single adapter. They are decisions about the wire format that we let the tools make, and every caller inherits them. Choosing the format on purpose, writing it down where callers can read it, and keeping it stable are the subject of the next chapter.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>The direct OCaml call <code>Functions.Split.run { total = 100; people = 3 }</code> is still available, and it skips the token, the scope and the decoding. Code inside the same program is trusted, because it was compiled against the types and runs with the program’s authority. Every other caller crosses a trust boundary, which is why the scope check sits in <code>Invoke.call</code> and nowhere else.</p>
+<p>A caller far away also cannot read our OCaml. A Python or TypeScript client sees field names, JSON types, status codes and error bodies, and it was written against whatever description it could find. Our catalog is a description, but it is a format we invented, so no existing tool can read it. The derived schemas are standard JSON Schema, which helps, and the next step is to place them inside a description format that client generators, documentation tools and test tools already understand.</p>
+<p>A remote caller can also be working from an older version of the description than the server. Chapter 38’s rules about adding optional fields and never changing the meaning of an existing one apply to every operation in the list, and the catalog makes it easy to compare two versions of the published surface before a release.</p>
+<h2 id="building-the-generated-adapters"><a class="header" href="#building-the-generated-adapters">Building the generated adapters</a></h2>
+<p>The UF source at commit <code>aab8c28</code> gives this chapter’s design a build command.
+With an active opam switch and the system protobuf compiler installed, build
+that version from a source checkout. These commands use the switch’s compiler
+and install the dependencies declared by UF:</p>
+<pre><code class="language-sh">git clone https://github.com/Percolation-Labs/uf.git
+cd uf
+git checkout aab8c28
+export PATH="$PWD:$PATH"
+uf setup
+uf doctor
+uf init hello
+cd hello
+uf build
+</code></pre>
+<p>On macOS, <code>brew install protobuf</code> supplies <code>protoc</code>. The diagnostic command
+reports the selected compiler and missing dependencies, and checks the HTTP
+port and the adjacent gRPC port. The examples here were run using UF’s opam
+switch on OCaml 5.4.1. That check does not establish that every chapter builds
+with a different compiler.</p>
+<p><code>uf build</code> starts by copying the runtime and the project’s <code>functions.ml</code> into
+<code>.uf/app</code>. The first compilation runs the PPX and produces an executable that
+can describe its registry. The build driver reads that description and uses it
+to generate the public interfaces:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Stage</th><th>Generated result</th></tr>
+</thead>
+<tbody>
+<tr><td>Derive from the OCaml declarations</td><td>JSON codecs, schemas and operation registry</td></tr>
+<tr><td>Read the compiled registry</td><td>OpenAPI, MCP tools, OCaml and TypeScript clients, protobuf messages and service</td></tr>
+<tr><td>Run <code>protoc</code> with the OCaml plugin</td><td>Typed protobuf codecs used by the gRPC dispatcher</td></tr>
+<tr><td>Compile the generated dispatcher with the runtime</td><td><code>.uf/server</code>, serving HTTP/MCP and gRPC</td></tr>
+</tbody>
+</table>
+</div>
+<p>The finished build also writes <code>.uf/desktop.mcpb</code> for a local desktop MCP client.
+The gRPC adapter calls the same invocation machinery as the other adapters, so
+its generated code contains transport conversion and dispatch, while <code>split</code>
+continues to own the arithmetic. Chapter 51’s example calls that adapter from
+Python using bindings generated from <code>.uf/uf.proto</code>.</p>
+<p>Protobuf field numbers have to survive a change in declaration order. UF keeps
+those identities in <code>uf-proto.lock</code>, beside the source, and emits reservations
+for removed names and numbers. Commit this file with the project. For a project
+that already has callers, first generate its lock from the last published
+source, then make the contract change. A lock created after reordering fields
+cannot reconstruct the old numbers.</p>
+<p>Keep the published catalogue and lock when preparing a release. Before editing
+an operation, save the current versions. After rebuilding, compare both:</p>
+<pre><code class="language-sh">cp .uf/functions.json baseline-functions.json
+cp uf-proto.lock baseline-proto.lock
+# Edit functions.ml, then rebuild.
+uf build
+uf diff baseline-functions.json
+uf diff baseline-proto.lock
+</code></pre>
+<p>The baselines describe the previously built contract. The catalogue check finds changes such as a newly required
+input. The lock check compares wire identities. A compatible encoding does not
+by itself mean an old caller can satisfy the new application’s requirements.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Give each operation one description that holds its name, purpose, permission, input, output and errors, and derive everything a caller needs from it. Put every decision about the operation behind one call path, and keep the adapters at the edge thin enough that they only translate. The wire format is part of the description, so choose it on purpose instead of inheriting it from a library’s defaults.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>The readme’s starter function <code>split</code> is declared with <code>let%universal</code> and attributes for its description and its scope, <code>quote:read</code>. The readme’s table shows the same function called directly in OCaml, as <code>uf run split --total 100 --people 3</code>, as <code>POST /split</code>, as an MCP tool and as a generated gRPC call, and says that only the direct OCaml call is trusted.</li>
+<li><code>design.md</code> says the local runner, the HTTP handler, the MCP adapter and the model selector all share <code>Invoke.call</code> in <code>runtime/invoke.ml</code>, and that the command line derives its commands, typed flags and help from the build catalog in <code>cli/arguments.ml</code>.</li>
+<li><code>runtime/ppx_types.ml</code> attaches <code>[@@deriving yojson, jsonschema]</code> to the records an operation uses, the same two derivers as this chapter. It also rewrites variants whose constructors have no arguments into plain strings with a JSON Schema <code>enum</code>, which avoids the <code>["Invalid_group"]</code> shape we met above.</li>
+<li>In <code>runtime/invoke.ml</code>, an operation name the registry cannot find raises a 403, where our program answers 404. A caller therefore cannot tell an unknown operation from one it may not see.</li>
+</ul>
+</div>
+
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>Studio’s web server does not reimplement card transitions. When it creates a card, <code>bin/studio/server/cards.ml</code> runs the <code>bb</code> client itself with <code>bb --json --operation &lt;id&gt; card create …</code> and checks the JSON it prints, so the browser and the command line reach the board through the same program.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add a third operation, <code>share</code>, that takes a total and a list of weights and returns each person’s share. Check that <code>fn share --help</code> and <code>GET /ops</code> show it without any change to the adapters. What does <code>fn</code> do with a field whose schema type is <code>array</code>?</li>
+<li>Give <code>Invoke.call</code> an <code>on_call</code> argument that is called with the operation’s name, the principal’s subject and the outcome, and use it from both adapters to print one log line per call in the format from Chapter 35.</li>
+<li>Change <code>Invoke.call</code> so that an operation the principal may not call is reported as <code>Unknown_operation</code>, as the system in the box above does. Write down one advantage and one disadvantage for a caller who is debugging a 404.</li>
+<li>Write a wrapper so that <code>Invalid_group</code> travels as the string <code>"Invalid_group"</code>, and adjust the error schema to match. Run the Python client again.</li>
+<li>Hand <code>GET /ops</code> to a colleague writing a TypeScript client and ask them to generate typed bindings from it. They will find that no generator reads our catalog, that nothing in it says which URL to call, which status codes to expect or how to send the token, and that their client therefore has to be written by hand against a description only we understand. Chapter 48 publishes the same information in a standard format.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch46-merging-safely.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch48-http-openapi.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch46-merging-safely.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch48-http-openapi.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

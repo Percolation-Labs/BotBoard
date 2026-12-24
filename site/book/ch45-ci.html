@@ -1,0 +1,553 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Running checks in CI at the right moments - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-45-running-checks-in-ci-at-the-right-moments"><a class="header" href="#chapter-45-running-checks-in-ci-at-the-right-moments"><span class="chapter-number">Chapter 45</span> Running checks in CI at the right moments</a></h1>
+<p class="companion-path">Companion programs: <code>ch45/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Chapter 44 ended with a change that broke one of the board’s rules and was pushed without anybody running the tests. The tests existed and would have caught it, and they were good tests, because Chapter 44 had measured them by breaking the code on purpose. They did nothing, because nobody ran them.</p>
+<p>Suppose several agents are working on the same repository through the day. Each one is careful most of the time, and each one is in a hurry now and then, when a session is about to end or a lease is about to run out. If the checks only run when an agent remembers to run them, the main branch is as healthy as the most hurried push of the day. Somebody, or something, has to run the checks on every change, on a machine that nobody’s laptop can influence, and report the result where everyone can see it.</p>
+<p>That job is called <em>continuous integration</em>, or CI. This chapter sets it up for the board’s project. We will decide which checks run at which moment, put them in one script that runs the same way on a laptop and on a CI runner, add a check for the size limits that earlier chapters only asked for, and write a GitHub Actions workflow that runs it all. Along the way we measure what each check costs, because the cost decides where a check belongs.</p>
+<h2 id="what-a-ci-run-gives-you-that-a-laptop-does-not"><a class="header" href="#what-a-ci-run-gives-you-that-a-laptop-does-not">What a CI run gives you that a laptop does not</a></h2>
+<p>A CI system watches a repository, and when something happens, such as a push or a pull request, it starts a fresh machine, checks out the exact revision, installs what the project says it needs, and runs the commands it has been given. When the commands finish, it records whether they passed, with the output, against that revision.</p>
+<p>Three parts of that description matter. The run is tied to an exact revision, so “passed” means that this code passed, and the revision is recorded with the result. The machine is fresh, so the run sees only what is in the repository and what the project declares. And the run happens whether or not anyone remembers to ask for it.</p>
+<p>The fresh machine catches a kind of mistake that is easy to make and hard to see on one’s own laptop. The project from Chapter 44 builds and passes its tests on the laptop it was written on. We tried building it in a container that has OCaml and dune but none of the libraries this laptop happens to have, which is roughly what a CI runner sees.</p>
+<pre><code>File "test/dune", line 3, characters 35-53:
+3 |  (libraries board_core qcheck-core qcheck-core.runner))
+                                       ^^^^^^^^^^^^^^^^^^
+Error: Library "qcheck-core.runner" not found.
+-&gt; required by _build/default/test/first.exe
+-&gt; required by alias test/all
+-&gt; required by alias default
+</code></pre>
+<p>The tests need QCheck, and nothing in the project said so. On the laptop it worked because QCheck was installed for some other reason. A new agent setting up the project from scratch would have hit this error, and a CI runner hits it on its first run, which is a much better time to find out. The container’s OCaml was also version 4.14, older than the 5.4 used everywhere in this book, which is another thing a project has to state rather than assume.</p>
+<h2 id="declaring-what-the-project-needs"><a class="header" href="#declaring-what-the-project-needs">Declaring what the project needs</a></h2>
+<p>Dune can write the project’s opam file from the <code>dune-project</code> file, as Chapter 36 described for packaging. The test dependency is marked <code>:with-test</code>, so a user installing the package does not need QCheck, while a CI run that asks for test dependencies gets it.</p>
+<p class="source-path">Source: <code>ch45/dune-project</code></p>
+
+<pre><code>(lang dune 3.0)
+
+(generate_opam_files true)
+
+(package
+ (name board)
+ (allow_empty)
+ (synopsis "The board from Learning OCaml, with its tests and checks")
+ (depends
+  (ocaml (&gt;= 5.1))
+  dune
+  (qcheck-core (and :with-test (&gt;= 0.91)))))
+</code></pre>
+<p><code>(allow_empty)</code> tells dune that the package has no installable parts of its own yet, which is true of this small project. Running <code>dune build</code> writes <code>board.opam</code> next to it, and that file is what <code>opam install . --deps-only --with-test</code> reads on a fresh machine.</p>
+<h2 id="checks-have-different-costs-and-different-moments"><a class="header" href="#checks-have-different-costs-and-different-moments">Checks have different costs and different moments</a></h2>
+<p>Not every check should run on every change. A check that takes an hour cannot run on every push without making everyone wait, and a check that takes a second gains nothing by waiting for a nightly run. A useful way to organise the checks is to give each one a <em>moment</em>, sometimes called a clock, at which it runs.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Moment</th><th>When it runs</th><th>Budget</th><th>Typical checks</th></tr>
+</thead>
+<tbody>
+<tr><td>Commit</td><td>every local commit</td><td>instant</td><td>nothing that needs a build, or a quick local guard</td></tr>
+<tr><td>Push</td><td>every push and pull request</td><td>under a minute</td><td>format, build, type checks, fast unit and property tests</td></tr>
+<tr><td>Main branch</td><td>after each merge</td><td>minutes</td><td>the whole build and the integration tests</td></tr>
+<tr><td>Nightly</td><td>on a schedule</td><td>up to hours</td><td>many more property cases, mutation runs, long tests, benchmarks</td></tr>
+<tr><td>Release</td><td>when a version is cut</td><td>as long as it takes</td><td>the release build, installing the built package and testing that</td></tr>
+</tbody>
+</table>
+</div>
+<p>To place our checks, we measured each of them on the Apple M4 laptop, taking the median of three runs after a first warm-up run.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Check</th><th>Time</th></tr>
+</thead>
+<tbody>
+<tr><td>formatting with <code>dune build @fmt</code></td><td>0.01 s</td></tr>
+<tr><td>build from an empty <code>_build</code>, without dune’s cache</td><td>0.31 s</td></tr>
+<tr><td>build from an empty <code>_build</code>, with dune’s cache</td><td>0.08 s</td></tr>
+<tr><td>size caps over the project’s seven source files</td><td>under 0.01 s</td></tr>
+<tr><td>example and property tests, 2,000 cases per property</td><td>0.04 s</td></tr>
+<tr><td>property tests, 1,000,000 cases per property</td><td>4.50 s</td></tr>
+<tr><td>the nine mutants from Chapter 44</td><td>5.81 s</td></tr>
+</tbody>
+</table>
+</div>
+<p>Everything above the last two rows is cheap enough to run on every push. The last two are each about ten times slower than the rest put together, and they find a different kind of problem. A million generated cases look for a rare combination that 2,000 cases missed, and the mutants check that the tests are still strong enough, which matters only when the tests or the rules change. Both are good candidates for a nightly run. In a project this size the whole difference is ten seconds, but the proportions are typical, and they grow with the project.</p>
+<p>Commits are a special case. Running the tests in a Git hook before every commit is tempting, but it slows down the one action that should be instant. A commit is a checkpoint of work in progress, and making it wait for a build discourages committing often. Formatting on save in the editor, and running the push checks before pushing, give the same protection without that cost.</p>
+<h2 id="one-script-for-the-laptop-and-the-runner"><a class="header" href="#one-script-for-the-laptop-and-the-runner">One script for the laptop and the runner</a></h2>
+<p>The checks should be defined once, in the repository, and CI should call that definition. If the CI configuration lists its own commands, sooner or later they drift from what people run by hand, and a green CI run stops meaning what a local run means. Our project keeps its checks in <code>ci/check.sh</code>, grouped by moment.</p>
+<p class="source-path">Source: <code>ch45/ci/check.sh</code></p>
+
+<pre><code class="language-sh">#!/bin/sh
+# The project's checks, grouped by when they run. CI and people run the same
+# script, so a check means the same thing on a laptop and on a runner.
+# Usage: sh ci/check.sh push | nightly
+set -eu
+cd "$(dirname "$0")/.."
+
+step() {
+  name=$1; shift
+  start=$(date +%s)
+  if "$@"; then
+    echo "ok    $name ($(( $(date +%s) - start ))s)"
+  else
+    echo "FAIL  $name"; exit 1
+  fi
+}
+
+caps() {
+  find core test tools -name '*.ml' -o -name '*.mli' |
+    xargs dune exec --no-print-directory tools/caps.exe --
+}
+
+push() {
+  step "format" dune build @fmt
+  step "build" dune build
+  step "size caps" caps
+  step "tests" dune test --force
+}
+
+nightly() {
+  push
+  step "properties, 1,000,000 cases" env BB_PROP_COUNT=1000000 \
+    dune exec --no-print-directory test/props.exe -- --no-colors
+  step "mutants" sh mutants/run.sh
+}
+
+case "${1:-}" in
+  push) push ;;
+  nightly) nightly ;;
+  *) echo "usage: sh ci/check.sh push | nightly" &gt;&amp;2; exit 2 ;;
+esac
+</code></pre>
+<p>Each <code>step</code> prints its name and how long it took, and stops the script at the first failure. The nightly group runs everything in the push group first, then the long property run and the mutants. Chapter 44’s mutation script in <code>ch45/mutants/run.sh</code> gained one rule for this purpose. It now exits with an error when a mutant that compiles survives both of the permanent suites, so the mutation run is a check that can fail, and not only a table to read.</p>
+<p>A check is only worth having if it can fail, so it is worth making each one fail once on purpose. With an extra space or two in <code>test/rules.ml</code>, the push group stops at the first step and shows the change that the formatter wants.</p>
+<pre><code>File "test/rules.ml", line 1, characters 0-0:
+diff --git a/_build/default/test/rules.ml b/_build/.sandbox/c4ac0cf2a4bc6ecd1a32cf3fcbf93644/default/test/rules.ml.corrected
+index db8b5bc..aa2ef69 100644
+--- a/_build/default/test/rules.ml
++++ b/_build/.sandbox/c4ac0cf2a4bc6ecd1a32cf3fcbf93644/default/test/rules.ml.corrected
+@@ -13,7 +13,7 @@ let check rule expected actual =
+ let card ?(id = "c1") status = { id; title = "a card"; status }
+ let doing agent expires_at = Doing { agent; lease = { seconds = 60; expires_at } }
+ let claim agent = Claim { card = "c1"; agent; seconds = 60 }
+-let other   =  card ~id:"c2"   Open
++let other = card ~id:"c2" Open
+ 
+ let () =
+   check "R1 claim an open card"
+FAIL  format
+</code></pre>
+<p>The formatter’s settings live in <code>.ocamlformat</code>, which names the exact version of ocamlformat. Different versions format some code differently, so the version is pinned in that file and installed at that version in CI.</p>
+<p>For the mutation gate, we added a tenth mutant that writes <code>lease.expires_at &lt;= now</code> in place of <code>now &gt;= lease.expires_at</code>. The two mean the same thing, so no test can tell them apart, and the script reported <code>survived: written backwards</code> and exited with status 1. A mutant like this is called an <em>equivalent mutant</em>. When one turns up, the right response is to remove it from the list, because there is nothing for the tests to catch.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>ocaml-ci</strong> builds and tests OCaml projects on many platforms and compiler versions, working from the opam files with no workflow to write.</li>
+<li><strong>GitLab CI</strong> and <strong>Buildkite</strong> run the same kind of pipeline on their own runners, configured in a file in the repository.</li>
+<li><strong>act</strong> runs GitHub Actions workflows on a laptop in containers, useful for debugging a workflow without pushing.</li>
+<li><strong>make</strong> or <strong>just</strong> can hold the named groups of checks in place of a shell script, with the same rule that CI calls them rather than repeating them.</li>
+</ul>
+</div>
+
+<h2 id="checking-the-size-caps"><a class="header" href="#checking-the-size-caps">Checking the size caps</a></h2>
+<p>Earlier chapters kept source files under 300 lines and functions under 40, so that a module stays small enough for one agent to own and another to read. A limit that nobody measures drifts, so the push group now measures it. OCaml’s own parser is available to programs as the <code>compiler-libs.common</code> library, which means the check can find each top-level definition and count its lines, instead of guessing from the text.</p>
+<p class="source-path">Source excerpt: <code>ch45/tools/caps.ml</code></p>
+
+<pre><code class="language-ocaml">(* The name of a binding, when its pattern is a plain variable. *)
+let name (vb : Parsetree.value_binding) =
+  match vb.pvb_pat.ppat_desc with Ppat_var { txt; _ } -&gt; txt | _ -&gt; "_"
+
+let span (loc : Location.t) = loc.loc_end.pos_lnum - loc.loc_start.pos_lnum + 1
+
+let definitions path =
+  let source = In_channel.with_open_text path In_channel.input_all in
+  let lexbuf = Lexing.from_string source in
+  Lexing.set_filename lexbuf path;
+  Parse.implementation lexbuf
+  |&gt; List.concat_map (fun (item : Parsetree.structure_item) -&gt;
+      match item.pstr_desc with
+      | Pstr_value (_, bindings) -&gt;
+          List.map (fun vb -&gt; (name vb, span vb.Parsetree.pvb_loc)) bindings
+      | _ -&gt; [])
+
+let check path =
+  let problems = ref [] in
+  let lines = lines_of path in
+  if lines &gt; file_cap then
+    problems := Printf.sprintf "%s: %d lines (cap %d)" path lines file_cap :: !problems;
+  if Filename.check_suffix path ".ml" then
+    List.iter
+      (fun (name, n) -&gt;
+        if n &gt; definition_cap then
+          problems :=
+            Printf.sprintf "%s: %s is %d lines (cap %d)" path name n definition_cap
+            :: !problems)
+      (definitions path);
+  List.rev !problems
+</code></pre>
+<p><code>Parse.implementation</code> turns the source into the same syntax tree the compiler uses, and each <code>Pstr_value</code> item is a top-level <code>let</code>. Every node in the tree carries a <code>Location.t</code>, and the difference between its first and last line numbers gives the length of the definition, including any functions nested inside it. A definition that is not a plain name, such as <code>let () = ...</code>, is reported as <code>_</code>.</p>
+<p>Fed a file with a 45-line function, the tool names it and exits with status 1.</p>
+<pre><code>long.ml: long_one is 45 lines (cap 40)
+</code></pre>
+<p>We also ran it over every <code>.ml</code> and <code>.mli</code> file in the book’s first thirty-five chapters, 318 files in all, and it reported <code>caps: 318 files within limits</code>. A tool like this measures what it says and no more. A short function can still be hard to read, and a long <code>match</code> with forty simple cases can be perfectly clear, so the caps are a prompt to split things at a natural boundary rather than a measure of quality.</p>
+<p>Writing <code>caps</code> ourselves is justified because it is short, it uses the compiler’s own parser, and it measures exactly the rule we set for ourselves. It sits beside general tools that check other things, and it should give way to one of them if it ever offers the same limits.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>zanuda</strong> (2.1.0 as of December 2026) is a linter for OCaml and dune projects that reports common mistakes and questionable patterns in the code.</li>
+<li><strong>ocamlformat</strong> (0.30.0) fixes the layout of the code, so the formatting check in the push group is a matter of running it and comparing.</li>
+<li><strong>Warnings as errors</strong> in dune’s development profile already catch unused values, missing match cases and deprecated calls, and a project can turn on more of them in its dune files.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The chapter’s project, <code>ch45/</code>, is Chapter 44’s project with the opam declaration, the check script, the caps tool and a GitHub Actions workflow. GitHub reads workflows from the <code>.github/workflows</code> folder at the root of a repository. The file below is written as though <code>ch45/</code> were the root, so in the book’s companion repository it sits inside <code>ch45/</code> as an example and does not run.</p>
+<p class="source-path">Source: <code>ch45/.github/workflows/check.yml</code></p>
+
+<pre><code class="language-yaml">name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run for the older one.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  push:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.4.1"
+          dune-cache: true
+      - run: opam install . --deps-only --with-test --yes
+      - run: opam install ocamlformat.0.30.0 --yes
+      - run: opam exec -- sh ci/check.sh push
+
+  nightly:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.4.1"
+          dune-cache: true
+      - run: opam install . --deps-only --with-test --yes
+      - run: opam install ocamlformat.0.30.0 --yes
+      - run: opam exec -- sh ci/check.sh nightly
+</code></pre>
+<p>The <code>on</code> section lists the events that start a run. Pushes to <code>main</code> and every pull request start the <code>push</code> job, and the <code>schedule</code> entry starts the <code>nightly</code> job at 03:17 UTC each day. A time away from the top of the hour is a common choice, because many projects schedule work exactly on the hour and the runners are busiest then. <code>workflow_dispatch</code> adds a button for starting a run by hand. The <code>concurrency</code> group cancels a run that is still going when a newer push arrives on the same branch, since only the newest result matters.</p>
+<p><code>ocaml/setup-ocaml@v3</code> installs the compiler named in <code>ocaml-compiler</code>, and by default it caches the opam switch between runs, so the second run does not rebuild every dependency. <code>dune-cache: true</code> also keeps dune’s own build cache between runs. On the laptop, dune’s cache made a build from an empty <code>_build</code> folder four times faster, 0.08 seconds against 0.31, and on a project with many dependencies the cached switch usually saves minutes. We have not run this workflow on GitHub’s runners, so we have no timings for it there.</p>
+<p>Two things are worth checking before the first push. One is that the YAML means what we think. The tool <code>actionlint</code> reads workflow files and checks them against GitHub’s rules, including the names in <code>${{ }}</code> expressions. Run on the file above it printed nothing and exited with status 0. With <code>github.event_name</code> misspelt as <code>github.event_nam</code>, it reported the mistake and exited with status 1. Its message lists every property that <code>github</code> does have, and we have shortened that list here.</p>
+<pre><code>check.yml:21:9: property "event_nam" is not defined in object type {action: string; ...} [expression]
+   |
+21 |     if: github.event_nam != 'schedule'
+   |         ^~~~~~~~~~~~~~~~
+</code></pre>
+<p>The other is that the checks pass locally with the same script, which takes 0.13 seconds for the push group with a warm build and about one second from an empty <code>_build</code> folder. The nightly group took 10.6 seconds, the median of three runs.</p>
+<p>Actionlint knows the inputs of GitHub’s own actions but not those of <code>ocaml/setup-ocaml</code>. When we misspelt <code>dune-cache</code> as <code>dune_cache</code>, it said nothing, so we checked the input names against the action’s own <code>action.yml</code> for version 3, where <code>cache</code> defaults to true and <code>dune-cache</code> defaults to false.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Suppose two agents start from the same commit on <code>main</code>. The first renames <code>replay</code> to <code>replay_events</code> in <code>core/board.ml</code> and <code>core/board.mli</code>. Nothing else in the project calls <code>replay</code>, so the build and tests pass. The second adds a property to <code>test/props.ml</code> that compares <code>replay</code> on one event with <code>step</code>, which is a sensible property to have, and the build and tests pass too. Both branches are green in CI.</p>
+<p>We reproduced this in a scratch repository. The two branches touch different files, so Git merges them without a conflict.</p>
+<pre><code>Merge made by the 'ort' strategy.
+ test/props.ml | 5 +++++
+ 1 file changed, 5 insertions(+)
+</code></pre>
+<p>Then the push checks run on the merged result.</p>
+<pre><code>ok    format (0s)
+File "test/props.ml", line 55, characters 2-8:
+55 |   replay board [ (now, command) ] = step ~now board command
+       ^^^^^^
+Error: Unbound value replay
+FAIL  build
+</code></pre>
+<p>Each branch was checked against the <code>main</code> it started from, and neither was checked against the other. A conflict that Git cannot see, because the two changes are in different lines or different files, is called a <em>semantic conflict</em>. Running CI on each branch does not find it. Only a check of the merged result does, and Chapter 46 is about arranging for that check to happen before the merge lands on <code>main</code>.</p>
+<h2 id="what-changes-when-the-other-agent-is-far-away"><a class="header" href="#what-changes-when-the-other-agent-is-far-away">What changes when the other agent is far away</a></h2>
+<p>When the agents are in different sessions, the CI result is often the only evidence one agent has of another’s work. That makes it worth being precise about what a result says. A green run says that a particular revision passed a particular set of checks on a particular kind of machine. It does not say that the revision merged into today’s <code>main</code> will pass, and it does not say anything about checks that were skipped. A report that says “CI passed” should name the revision and the job, and a check that did not run should be reported as not run, never folded into a pass.</p>
+<p>Pinning matters more as the number of agents grows. If the workflow asked for “the latest OCaml” or an unpinned ocamlformat, two runs of the same revision on different days could disagree, and agents would spend time chasing failures that came from the tools rather than from their changes. The workflow above pins the compiler, ocamlformat and the action’s major version, and the opam file states the lowest versions it accepts.</p>
+<p>A slow push check also costs more when many agents push. If each push waits ten minutes for its result, an agent either sits idle or moves on and has to come back to a failure later with less of the context in mind. Keeping the push group fast, and moving slow checks to a schedule, keeps feedback close to the change that caused it.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Run every check on a fresh machine at an exact revision, from the same script people run by hand. Give each check a moment that matches its cost, with cheap checks on every push, expensive ones on a schedule, and nothing on the commit itself. Pin the tools, declare every dependency, make each check fail once on purpose before trusting it, and report checks that did not run as not run.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>.github/workflows/build.yml</code> runs on pushes to <code>main</code> and by hand, on <code>ubuntu-24.04</code> and <code>macos-latest</code>, with <code>ocaml/setup-ocaml@v3</code> and OCaml 5.4.1. It installs <code>ocamlformat.0.30.0</code>, runs <code>sh ci/format.sh</code>, packs a release archive, installs it, and runs the Python acceptance suites against the installed <code>bb</code>, including the stability matrix a second time with <code>GIT_DEFAULT_HASH: sha256</code>.</li>
+<li><code>.botboard/working-protocol/surface-policy.md</code> describes four clocks, called commit, push, trunk and full surface. It keeps builds and tests out of <code>git commit</code> and allows only a local ownership guard there, and it sets a target of under a minute from push to an actionable result.</li>
+<li><code>language-policy.md</code> asks for “the same check definitions locally and in CI” and says that skipped checks are not passes. <code>ci/README.md</code> notes that the file and function caps “are delivery requirements, checked explicitly until a size gate is selected”, so the project has no size checker in CI yet.</li>
+<li>The release workflow is kept as <code>release.yml.example</code>, which GitHub does not run, so that nothing looks like a passing release before the release steps exist.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>The repository has no CI workflow at present. Its checks are scripts that are run by hand. <code>test/check.py</code> runs end-to-end checks against a local server, and <code>uf check</code> replays the examples in a project’s <code>checks.json</code>.</li>
+<li><code>test/native.sh</code> builds a fresh project with an installed <code>uf</code> and a <code>PATH</code> that contains only the tools it links into a temporary folder, and fails if Python can be found. It is a small clean-machine test of the kind this chapter describes, run locally.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add a <code>main</code> group to <code>ci/check.sh</code> that runs the push group and then 50,000 cases per property, and a job in the workflow that runs it only on pushes to <code>main</code>.</li>
+<li>Extend <code>caps.ml</code> to look inside modules, so that a long function defined in a <code>module M = struct ... end</code> is also reported.</li>
+<li>Make the workflow run the push job on both <code>ubuntu-24.04</code> and <code>macos-latest</code> with a <code>matrix</code>, and use <code>actionlint</code> to check your change. What would a difference between the two results tell you?</li>
+<li>Remove <code>qcheck-core</code> from <code>dune-project</code>, then explain which CI step would fail first and why the laptop would not notice.</li>
+<li>Reproduce the semantic conflict from this chapter in a scratch repository with two branches that are both green, and merge them into <code>main</code> one after the other. Then try to arrange things so that the second merge is refused unless the checks pass on the merged result. GitHub’s “require branches to be up to date” setting does this for one pull request at a time, and with many agents merging all day it makes them queue behind each other and rebuild again and again. Chapter 46 looks for a better arrangement.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch44-reliable-tests.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch46-merging-safely.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch44-reliable-tests.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch46-merging-safely.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

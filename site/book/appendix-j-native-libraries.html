@@ -1,0 +1,570 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>J. Calling Rust libraries and sharing Arrow memory - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="appendix-j-calling-rust-libraries-and-sharing-arrow-memory"><a class="header" href="#appendix-j-calling-rust-libraries-and-sharing-arrow-memory"><span class="chapter-number">Appendix J</span> Calling Rust libraries and sharing Arrow memory</a></h1>
+<p>Suppose an OCaml service keeps a dataset in memory and answers questions about it throughout the day. Some requests group sales by product; others might join them with a catalogue or calculate a rolling total. <a href="https://github.com/pola-rs/polars">Polars</a> provides a Rust query engine for this kind of tabular work. Calling it from OCaml means agreeing how to invoke the code and who keeps the data alive between requests.</p>
+<p>The companion in <code>lab/polars-native/</code> reads a Parquet file, queries it with SQL and turns the result into an OCaml report. It links Rust Polars into an OCaml executable and shares column buffers through Arrow’s C Data Interface. The experiment brings together the abstract types from Chapter 12, the domains from Chapter 26 and the value representations in Appendix D. Its C and Rust code also introduces obligations that the OCaml compiler cannot check.</p>
+<h2 id="when-a-native-table-engine-helps"><a class="header" href="#when-a-native-table-engine-helps">When a native table engine helps</a></h2>
+<p>The division of work suits an application whose service logic is already in OCaml and whose queries need a columnar engine. OCaml can check the caller’s permissions, choose a dataset and manage the request. Polars can perform the bulk computation on retained native columns. The worked example loads a local Parquet file and runs a SQL aggregation. Additional queries can reuse the resident DataFrame.</p>
+<p>A native binding also keeps the deployment within one executable. It avoids introducing a separate Python service solely to reach the underlying Rust library. That choice brings a shared failure boundary: a native crash can take down the OCaml service. A separate process may be preferable when isolation matters more than sharing an address space.</p>
+<p>Arrow sharing solves a further problem when a result must reach another native consumer, such as a numerical library. OCaml can coordinate the work while the consumers share compatible column buffers. An application which only asks Polars for a small total may have no need to export an Arrow view at all.</p>
+<p>The included sales fixture is small enough to check by hand. Its purpose is to make the path from a typed file through SQL to OCaml records reproducible. The experiment establishes those rules; it contains no performance comparison. A useful performance study would keep bulk operations inside Polars, account for the initial data load and measure the actual request pattern. Reading a large column one scalar at a time through this FFI could spend substantial time crossing the boundary and allocating OCaml boxes.</p>
+<h2 id="calling-code-through-a-foreign-function-interface"><a class="header" href="#calling-code-through-a-foreign-function-interface">Calling code through a foreign-function interface</a></h2>
+<p>A <em>foreign-function interface</em>, or FFI, lets code compiled for one language call code compiled for another. A binding translates the arguments and results and handles the differences between the runtimes. Here a small C function sits between OCaml and Rust. C provides an agreed calling convention, including how arguments are passed and how a function returns.</p>
+<p>An OCaml <code>external</code> declaration gives the function its OCaml type and names the native symbol that implements it. The binding declares its internal SQL function as follows:</p>
+<p class="source-path">Source excerpt: <code>lab/polars-native/polars.ml</code></p>
+
+<pre><code class="language-ocaml">external sql_raw : t -&gt; string -&gt; string -&gt; t = "ml_sql"
+</code></pre>
+<p>The string <code>"ml_sql"</code> identifies the C function to link. The declaration has no OCaml function body. The compiler checks callers against the stated type, while the binding author must ensure that the C function accepts and returns the corresponding representations. An incorrect declaration can compile and still corrupt memory when called.</p>
+<p>The Rust side exposes functions using <code>extern "C"</code> and builds a static library. <code>ocamlopt</code> links that library and the C object file into the executable. All three languages execute in one process and use its address space. A call does not start another interpreter or send the table through a transport protocol.</p>
+<h2 id="giving-native-objects-an-abstract-type"><a class="header" href="#giving-native-objects-an-abstract-type">Giving native objects an abstract type</a></h2>
+<p>Chapter 12 used a signature to hide a representation. The same technique lets a binding expose useful operations without exposing a native address. The public interface starts with an abstract type for a DataFrame, a table whose columns have names and types:</p>
+<p class="source-path">Source excerpt: <code>lab/polars-native/polars.mli</code></p>
+
+<pre><code class="language-ocaml">type t
+val read_parquet : string -&gt; (t, string) result
+val sql : t -&gt; table:string -&gt; query:string -&gt; (t, string) result
+val height : t -&gt; int
+</code></pre>
+<p>Ordinary callers cannot construct a <code>Polars.t</code> from an integer or dereference its address. They obtain one through a successful <code>read_parquet</code> or <code>sql</code> call. The C implementation stores a pointer to a Rust-owned DataFrame inside an OCaml <em>custom block</em>, an object whose native payload and cleanup operations are described to the runtime.</p>
+<p>The type is also a promise about the operations available to callers. This interface provides no mutation of a DataFrame. A SQL query produces another handle, and the original remains available. That restriction will matter when several readers share the same column memory.</p>
+<p>Abstraction limits what OCaml callers can do, but it does not prove that the hidden implementation honours its contract. Keeping a pointer after its allocation has been freed is a <em>use-after-free</em>. Avoiding that error requires an ownership rule: every exposed object must retain whatever allocation it needs for as long as a caller can use it.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The report reads <code>lab/polars-native/data/sales.parquet</code>. Parquet is a columnar file format which records column names and types alongside encoded values. The companion includes a synthetic fixture with 12 orders, eight paid and four pending or refunded. Its columns are <code>product</code> and <code>status</code>, both strings, and <code>cents</code>, a signed 64-bit integer. All amounts in this example are GBP amounts stored in whole pennies.</p>
+<p>The fixture is generated by <code>rust/src/bin/make_fixture.rs</code>; it needs no external dataset or Python installation. Its small size makes the expected report easy to verify. The same reader accepts another local Parquet file with the required columns.</p>
+<p>The query keeps paid orders, groups them by product and orders the result by sales total. A second sort key makes equal totals appear in product-name order:</p>
+<p class="source-path">Source excerpt: <code>lab/polars-native/report.ml</code></p>
+
+<pre><code class="language-text">let query = {|
+  SELECT product,
+         CAST(COUNT(*) AS BIGINT) AS orders,
+         SUM(cents) AS total_cents
+  FROM sales
+  WHERE status = 'paid'
+  GROUP BY product
+  ORDER BY total_cents DESC, product ASC
+|}
+</code></pre>
+<p>OCaml’s <code>{| ... |}</code> syntax holds a literal string across several lines. SQL’s <code>CAST</code> makes the count an explicit signed 64-bit result, matching the decoder below. Polars checks the SQL and its column references at runtime. The OCaml compiler checks the surrounding function calls, but cannot establish the schema of an arbitrary SQL string.</p>
+<p>The report’s OCaml representation names what each row means:</p>
+<p class="source-path">Source excerpt: <code>lab/polars-native/report.ml</code></p>
+
+<pre><code class="language-ocaml">type product_total = {
+  product : string;
+  orders : int64;
+  total_cents : int64;
+}
+</code></pre>
+<p>Constructing those records requires a checked conversion from the query result. <code>Polars.schema</code> returns each column’s name, represented type and actual null count. This decoder requires exactly the expected three columns, in order, with no nulls:</p>
+<p class="source-path">Source excerpt: <code>lab/polars-native/report.ml</code></p>
+
+<pre><code class="language-ocaml">let decode frame : (product_total array, string) result =
+  let open Polars in
+  let expected = [|
+    { name = "product"; kind = Utf8; null_count = 0 };
+    { name = "orders"; kind = Int64; null_count = 0 };
+    { name = "total_cents"; kind = Int64; null_count = 0 };
+  |] in
+  if schema frame &lt;&gt; expected then
+    Error "Expected non-null product:Utf8, orders:Int64, total_cents:Int64"
+  else
+    try
+      Ok (Array.init (height frame) (fun row -&gt; {
+        product = string_at frame ~column:0 ~row;
+        orders = int64_at frame ~column:1 ~row;
+        total_cents = int64_at frame ~column:2 ~row;
+      }))
+    with Failure message -&gt; Error message
+</code></pre>
+<p><code>Utf8</code> denotes a string column. The binding reports types outside its string and int64 subset as <code>Other</code>, which this decoder rejects. Once the shape is accepted, each string and integer is copied into an OCaml record. A null, renamed alias or unexpected numeric type produces an error before the record array is returned.</p>
+<p>The result is small, so copying these summary rows gives the OCaml report independent ownership without moving the source dataset into OCaml. For this fixture, the records contain Coffee with three orders and 1,500 cents, followed by Cocoa with two orders and Tea with three, each totalling 750 cents.</p>
+<p>The functions that load and query the file preserve the error path at each step:</p>
+<p class="source-path">Source excerpt: <code>lab/polars-native/report.ml</code></p>
+
+<pre><code class="language-ocaml">let run sales =
+  match Polars.sql sales ~table:"sales" ~query with
+  | Error message -&gt; Error message
+  | Ok frame -&gt; decode frame
+
+let from_parquet path =
+  match Polars.read_parquet path with
+  | Error message -&gt; Error message
+  | Ok sales -&gt; run sales
+</code></pre>
+<p><code>read_parquet</code> loads the file into native memory. <code>run</code> can be called repeatedly with that DataFrame without reading the file again. This version uses an eager file reader: it reads the file before executing the SQL. It does not claim to push the SQL filter into a lazy Parquet scan, and reading the encoded file is not a zero-copy operation.</p>
+<p>Rendering is ordinary OCaml code over the validated records:</p>
+<p class="source-path">Source excerpt: <code>lab/polars-native/report.ml</code></p>
+
+<pre><code class="language-ocaml">let render rows =
+  let output = Buffer.create 256 in
+  Buffer.add_string output "PAID SALES BY PRODUCT\n";
+  Printf.bprintf output "%-12s %6s %12s\n" "Product" "Orders" "Sales (GBP)";
+  Array.iter (fun row -&gt;
+    Printf.bprintf output "%-12s %6Ld %12s\n"
+      row.product row.orders (money row.total_cents)) rows;
+  Buffer.contents output
+</code></pre>
+<p>The <code>money</code> helper in the same file formats integer cents with two decimal places without converting to floating point. The native library has finished its part by the time this function formats the headings and rows.</p>
+<p>The companion requires OCaml 5, a C compiler, Rust and Cargo. The recorded checks ran on 20 December 2026 with OCaml 5.5.2, Rust 1.98.0 and Polars 0.55.2 on macOS arm64. The Linux linker branch is included but has not been tested. From the repository root, build and run it with:</p>
+<pre><code class="language-sh">sh lab/polars-native/run.sh
+</code></pre>
+<p>The first build may download Rust dependencies. Cargo’s lockfile pins them, and <code>ocamlopt</code> links the Rust library into the OCaml executables. The script prints the report and then runs the report and ownership checks. The report output is:</p>
+<p class="source-path">Recorded output: <code>lab/polars-native/report-output.txt</code></p>
+
+<pre><code class="language-text">PAID SALES BY PRODUCT
+Product      Orders  Sales (GBP)
+Coffee            3        15.00
+Cocoa             2         7.50
+Tea               3         7.50
+</code></pre>
+<p>After building, run only the report against a chosen file with:</p>
+<pre><code class="language-sh">lab/polars-native/_build/report_demo lab/polars-native/data/sales.parquet
+</code></pre>
+<h2 id="executing-sql-in-the-rust-engine"><a class="header" href="#executing-sql-in-the-rust-engine">Executing SQL in the Rust engine</a></h2>
+<p>The Rust wrapper registers the resident DataFrame as the named SQL table. <code>execute</code> creates a query plan, and <code>collect</code> evaluates it to obtain the result:</p>
+<p class="source-path">Source excerpt from <code>spike_sql</code>: <code>lab/polars-native/rust/src/lib.rs</code></p>
+
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>        let mut context = SQLContext::new();
+        context.register(table, (*frame).0.clone().lazy());
+        context
+            .execute(query)
+            .and_then(|plan| plan.collect())
+            .map_err(|e| e.to_string())
+<span class="boring">}</span></code></pre>
+<p>Cloning this DataFrame shares its existing column storage. The context exists for one query, while the input handle remains available to OCaml. The returned result has its own handle. Filters and aggregation may allocate new data; retaining the input avoids repeatedly loading or serialising it.</p>
+<p>The report copies its small result into records. A different consumer may need to retain a native column buffer, so the companion also provides an Arrow view. The following sections use the focused integer-only probe in <code>demo.ml</code> to make that ownership visible.</p>
+<h2 id="copying-values-and-sharing-a-buffer"><a class="header" href="#copying-values-and-sharing-a-buffer">Copying values and sharing a buffer</a></h2>
+<p>In the ownership probe, <code>sales</code> is a four-row DataFrame with numeric product IDs and integer cents, constructed by <code>Polars.create</code>. The original <code>column</code> accessor returns an ordinary OCaml array. Calling it twice gives equal contents in distinct arrays:</p>
+<p class="source-path">Source excerpt from <code>retained_view</code>: <code>lab/polars-native/demo.ml</code></p>
+
+<pre><code class="language-ocaml">  let first = Polars.column sales 1 in
+  let second = Polars.column sales 1 in
+  Printf.printf "Equal values: %b; same OCaml array: %b\n"
+    (first = second) (first == second);
+</code></pre>
+<p><code>=</code> compares the array contents; <code>==</code> tests whether these array values are the same object. The ownership probe prints <code>true</code> and <code>false</code> for those properties. Each call allocates a new OCaml array and boxes its integers. This accessor is convenient when OCaml needs independent values, but reading a whole column this way necessarily copies it.</p>
+<p>An ordinary OCaml <code>int64 array</code> contains references to boxed integers. Arrow’s representation of a non-null int64 column is a contiguous sequence of eight-byte values. Reinterpreting the OCaml array’s address as that sequence would read the wrong representation. Matching the logical element type is insufficient for sharing memory.</p>
+<p>Arrow’s C Data Interface describes an existing array with a small native structure. It records the length, offset, buffer addresses and a release callback. For our fixed int64 schema, the second buffer holds the values. A general Arrow consumer must also handle schemas, validity bitmaps and other layouts; this binding accepts only one contiguous chunk with no nulls. The <a href="https://arrow.apache.org/docs/format/CDataInterface.html">Arrow specification</a> defines the structures and their ownership rules.</p>
+<p>The view’s OCaml interface exposes reads and hides the buffer address:</p>
+<p class="source-path">Source excerpt: <code>lab/polars-native/polars.mli</code></p>
+
+<pre><code class="language-ocaml">type view
+val view : t -&gt; int -&gt; view
+val view_length : view -&gt; int
+val view_get : view -&gt; int -&gt; int64
+(** Checks effective data-pointer equality; intended for this experiment. *)
+val same_buffer : view -&gt; view -&gt; bool
+</code></pre>
+<p>The diagnostic operation <code>same_buffer</code> compares the effective data pointers. It belongs to this experiment so that a claim about copying can be checked directly. The <code>view</code> type itself is separate from <code>t</code>, preventing a column view from being passed where a whole DataFrame is required.</p>
+<p>In Rust, export first checks that the column has a supported layout. The following excerpt then obtains its current values pointer and exports a cloned array descriptor:</p>
+<p class="source-path">Source excerpt from <code>spike_export</code>: <code>lab/polars-native/rust/src/lib.rs</code></p>
+
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>        if ca.chunks().len() != 1 || ca.null_count() != 0 {
+            return Err(());
+        }
+        let address = ca.downcast_iter().next().ok_or(())?.values().as_ptr();
+        let array = export_array_to_c(ca.chunks()[0].clone());
+        Ok((Box::into_raw(Box::new(array)), address))
+<span class="boring">}</span></code></pre>
+<p>The cloned descriptor shares ownership of the existing buffer. The C shim compares the exported values address with the original address and rejects a mismatch. It also rejects unsupported layouts rather than combining chunks and introducing a hidden copy.</p>
+<p><code>round_trip</code> exports both columns through C and transfers their Arrow descriptors back to Rust’s importer. The returned DataFrame has a new handle and shares the original column buffers. The demonstration checks that property for its cents column:</p>
+<p class="source-path">Source excerpt from <code>retained_view</code>: <code>lab/polars-native/demo.ml</code></p>
+
+<pre><code class="language-ocaml">  let cents = Polars.view sales 1 in
+  let imported = Polars.round_trip sales in
+  let imported_cents = Polars.view imported 1 in
+  Printf.printf "Same Arrow buffer: %b\n"
+    (Polars.same_buffer cents imported_cents);
+</code></pre>
+<p>The complete checks compare both columns, repeat the import and exercise a slice. Pointer equality is evidence about the values buffer at this boundary. Descriptors, handles and reference counts still require bookkeeping, and an aggregation still allocates its result.</p>
+<h2 id="keeping-the-buffer-alive-after-its-dataframe"><a class="header" href="#keeping-the-buffer-alive-after-its-dataframe">Keeping the buffer alive after its DataFrame</a></h2>
+<p>An address alone cannot keep a native allocation alive. A view that saved only a data pointer would become invalid if the original DataFrame released the last owner of that buffer. Arrow export gives the view an ownership relationship through its release callback.</p>
+<figure>
+<img src="images/fig-appendix-j-ownership.svg" alt="An OCaml Polars.t handle owns a Rust DataFrame, and an OCaml Polars.view handle owns an ArrowArray descriptor with a release callback. Both native owners retain the same int64 values buffer. The view can therefore keep the buffer alive after the DataFrame handle is collected.">
+<figcaption>The DataFrame and the exported view retain the same column allocation independently.</figcaption>
+</figure>
+<p>An OCaml custom block carries a finalizer, a native cleanup function that the collector can run when the object becomes unreachable. The DataFrame handle’s finalizer calls Rust to drop its owner:</p>
+<p class="source-path">Source excerpt: <code>lab/polars-native/stubs.c</code></p>
+
+<pre><code class="language-c">static void finalize(value v) { spike_drop(Frame_val(v)); }
+static struct custom_operations ops = {
+  "book.polars.spike", finalize, custom_compare_default, custom_hash_default,
+  custom_serialize_default, custom_deserialize_default,
+  custom_compare_ext_default, custom_fixed_length_default
+};
+</code></pre>
+<p>The other entries in <code>custom_operations</code> leave comparison, hashing and serialisation to the runtime’s default behaviour. They do not define meaningful table equality or persistence. The view has a separate custom-block finalizer which releases its Arrow descriptor. Its callback releases the ownership retained by that export, allowing the buffer to be reclaimed when no consumer still needs it.</p>
+<p>Finalizers do not provide a deadline for cleanup. The test forces collections to make the lifetime visible; application code should not force a collection after every query. The binding reports estimated native memory to the collector, although shared buffers and temporary Polars allocations make exact accounting harder. The <a href="https://ocaml.org/manual/5.4/intfc.html">OCaml C interface manual</a> describes custom blocks and the restrictions on their finalizers.</p>
+<p>The demonstration returns a view from <code>retained_view</code>, allowing its DataFrame handles to become unreachable. It then collects and reads the view:</p>
+<p class="source-path">Source excerpt: <code>lab/polars-native/demo.ml</code></p>
+
+<pre><code class="language-ocaml">let () =
+  let cents = retained_view () in
+  Gc.full_major ();
+  Gc.full_major ();
+  Printf.printf "Live DataFrame handles: %d\n" (Polars.live_handles ());
+  Printf.printf "Value after collection: %Ld\n" (Polars.view_get cents 2)
+</code></pre>
+<p>The live-handle counter reaches zero while the value at index 2 remains 250. The surviving object is an Arrow view with its own retained buffer ownership. In the larger check, four domains read every value of a 100,000-element view after all DataFrame handles have been collected.</p>
+<h2 id="rooting-values-during-native-calls"><a class="header" href="#rooting-values-during-native-calls">Rooting values during native calls</a></h2>
+<p>The collector needs to know about OCaml values held by C. A <em>GC root</em> is a registered location from which it can find a live OCaml value and update its reference if the value moves. The C macros <code>CAMLparam</code> and <code>CAMLlocal</code> register arguments and local values; <code>CAMLreturn</code> removes that registration as the function returns.</p>
+<p>The SQL wrapper roots its arguments and result, creates an empty result handle, and copies the table name and query before entering Rust:</p>
+<p class="source-path">Source excerpt: <code>lab/polars-native/stubs.c</code></p>
+
+<pre><code class="language-c">CAMLprim value ml_sql(value handle, value table, value query) {
+  CAMLparam3(handle, table, query);
+  CAMLlocal1(result);
+  result = caml_alloc_custom_mem(&amp;loaded_ops, sizeof(struct loaded_frame), 0);
+  ((struct loaded_frame *)Data_custom_val(result))-&gt;bytes = 0;
+  Frame_val(result) = NULL;
+  char *name = strdup(String_val(table)), *sql = strdup(String_val(query));
+  if (!name || !sql) { free(name); free(sql); caml_raise_out_of_memory(); }
+  Frame *input = Frame_val(handle), *out = NULL;
+  char error[512];
+  caml_release_runtime_system();
+  int status = spike_sql(input, name, sql, &amp;out, error, sizeof(error));
+  free(name); free(sql);
+  caml_acquire_runtime_system();
+  Frame_val(result) = out;
+  if (status) caml_failwith(error);
+  account_loaded(result);
+  CAMLreturn(result);
+}
+</code></pre>
+<p>The result handle starts with a null payload so that cleanup remains valid if an allocation or native operation fails. After the call, the wrapper stores the returned pointer before returning the handle. The input root keeps the original DataFrame handle reachable throughout the operation.</p>
+<p>The calls to <code>caml_release_runtime_system</code> and <code>caml_acquire_runtime_system</code> mark an interval during which this thread does not access the OCaml runtime. Polars can perform its native computation while the calling domain’s runtime lock is released. During that interval the wrapper uses only copied strings and native-owned objects. It must not dereference an OCaml value, allocate on the OCaml heap or call OCaml code.</p>
+<p>Releasing the runtime lock does not create a domain or schedule a fiber. Chapter 26’s <code>Domain.spawn</code> still creates the test’s parallel callers, and Polars may use its own worker threads. The two sources of parallelism need a resource policy in a larger application. Four successful readers establish correctness for this test, not a fourfold speed-up.</p>
+<h2 id="reading-a-slice-without-exposing-mutation"><a class="header" href="#reading-a-slice-without-exposing-mutation">Reading a slice without exposing mutation</a></h2>
+<p>A sliced Arrow array may start partway through its underlying buffer. The binding includes the offset when finding the first visible value:</p>
+<p class="source-path">Source excerpt: <code>lab/polars-native/stubs.c</code></p>
+
+<pre><code class="language-c">static const int64_t *arrow_data(const ArrowArray *array) {
+  const int64_t *base = array-&gt;buffers[1];
+  return array-&gt;offset == 0 ? base : base + array-&gt;offset;
+}
+</code></pre>
+<p>The C pointer has element type <code>int64_t</code>, so adding the offset advances by that many integers. <code>view_get</code> checks the requested index against the view’s length, reads one integer and boxes that scalar for OCaml:</p>
+<p class="source-path">Source excerpt: <code>lab/polars-native/stubs.c</code></p>
+
+<pre><code class="language-c">CAMLprim value ml_view_get(value view, value index) {
+  CAMLparam2(view, index);
+  intnat i = Long_val(index);
+  ArrowArray *array = Arrow_val(view);
+  if (i &lt; 0 || i &gt;= array-&gt;length) caml_invalid_argument("view index out of bounds");
+  // Copies just this scalar into an OCaml int64 box, never the column buffer.
+  int64_t number = arrow_data(array)[i];
+  CAMLreturn(caml_copy_int64(number));
+}
+</code></pre>
+<p>Only the requested scalar is copied. The column stays shared. The view remains rooted while the scalar box is allocated, and a caller cannot read before the slice or beyond its end.</p>
+<p>OCaml Bigarrays can represent native numeric memory, but their usual interface permits writes. Exposing a writable alias to a buffer which Rust shares as immutable would break the ownership agreement. This binding offers a read-only abstract view. Adding mutation would require a new design for exclusive ownership, copying or synchronisation across both languages.</p>
+<h2 id="returning-failures-to-ocaml"><a class="header" href="#returning-failures-to-ocaml">Returning failures to OCaml</a></h2>
+<p>The public SQL operation turns an expected native failure into a <code>result</code>:</p>
+<p class="source-path">Source excerpt: <code>lab/polars-native/polars.ml</code></p>
+
+<pre><code class="language-ocaml">let sql frame ~table ~query =
+  if String.contains table '\000' || String.contains query '\000' then
+    Error "table and query cannot contain NUL"
+  else try Ok (sql_raw frame table query) with Failure message -&gt; Error message
+</code></pre>
+<p>The C wrapper raises <code>Failure</code> after Rust reports an error; this OCaml function catches it and returns <code>Error message</code>. Rejecting a NUL character prevents the table name or query from being truncated when represented as a C string. The checks exercise invalid SQL, missing tables and missing columns, as well as missing and malformed Parquet files.</p>
+<p>The Rust wrappers also catch unwinding around fallible foreign operations. An unwind is Rust’s mechanism for leaving call frames after a panic. It must stop before returning through this C interface. This boundary handling does not recover from a process abort, and it does not turn every possible failure into a recoverable value. The spike’s other accessors can raise exceptions for invalid indices or unsupported layouts.</p>
+<h2 id="checking-the-ownership-contract"><a class="header" href="#checking-the-ownership-contract">Checking the ownership contract</a></h2>
+<p>Numerical answers alone would miss a copied buffer or a premature release. The companion checks each part of the ownership claim separately:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Property</th><th>Check</th></tr>
+</thead>
+<tbody>
+<tr><td>OCaml inputs have independent ownership</td><td>Mutate the input arrays after construction and verify the DataFrame’s totals</td></tr>
+<tr><td>Export shares the values</td><td>Compare the exported effective pointer with the original Polars pointer</td></tr>
+<tr><td>Re-import retains the same buffers</td><td>Compare both columns through repeated Arrow round trips</td></tr>
+<tr><td>A slice keeps its offset</td><td>Check a 257-value slice beginning at offset 7 and verify the boundary values</td></tr>
+<tr><td>Views outlive DataFrames</td><td>Force GC, require zero live frame handles, then read retained views</td></tr>
+<tr><td>Readers can share immutable data</td><td>Read 100,000 values from four domains while GC runs</td></tr>
+<tr><td>Cleanup reaches the native owners</td><td>Require descriptor counters and outstanding release callbacks to reach zero</td></tr>
+</tbody>
+</table>
+</div>
+<p>The final condition covers callbacks transferred into imported arrays as well as descriptors still owned by OCaml views. Empty arrays, invalid indices, mismatched input lengths and missing columns are checked too. The report checks separately verify filtering, counts, sums, deterministic ordering and rejection of wrong result names, types or null values. These are executable tests of this implementation, rather than a proof of a general-purpose Arrow binding.</p>
+<p>The copy boundary remains explicit:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Operation</th><th>What happens to column values</th></tr>
+</thead>
+<tbody>
+<tr><td><code>read_parquet</code></td><td>Encoded file contents are decoded into native columns</td></tr>
+<tr><td>SQL grouping</td><td>The retained source is queried and a result is allocated</td></tr>
+<tr><td>Report decoding</td><td>Summary strings and integers are copied into OCaml records</td></tr>
+<tr><td><code>create</code> in the ownership probe</td><td>OCaml values are copied into native columns</td></tr>
+<tr><td><code>column</code></td><td>A new OCaml array receives copied values</td></tr>
+<tr><td><code>view</code> and <code>round_trip</code></td><td>Existing column buffers are shared</td></tr>
+<tr><td><code>view_get</code></td><td>One scalar is boxed for OCaml</td></tr>
+<tr><td><code>group_sum</code></td><td>Polars calculates and allocates a result</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="choosing-the-size-of-a-binding"><a class="header" href="#choosing-the-size-of-a-binding">Choosing the size of a binding</a></h2>
+<p>We wrote the small wrapper to study the language boundary and its ownership rules. It now reads Parquet, runs SQL and decodes string and int64 summary columns. The Arrow view remains restricted to one non-null int64 chunk, and its round-trip probe uses a fixed two-column schema. General Arrow string and null handling, cancellation, lazy file scans and a broader typed decoding library remain outside this example. The view interface rejects layouts it cannot share safely.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><a href="https://github.com/mt-caret/polars-ocaml">polars-ocaml</a> provides a broader OCaml API. Its published <a href="https://opam.ocaml.org/packages/polars/polars.0.0.1/">0.0.1 package</a> requires OCaml below 5, as checked on 20 December 2026, so adopting it for this toolchain requires compatibility work.</li>
+<li><a href="https://opam.ocaml.org/packages/ctypes/">Ctypes</a> describes C types and calls from OCaml. A Rust library would still need an appropriate C interface and an ownership contract.</li>
+<li>A separate service gives a native library its own process lifetime. Arrow IPC can exchange tables across that boundary; the in-process C Data Interface used here cannot pass its pointers to another process.</li>
+</ul>
+</div>
+
+<p>The initial experiment also exposed a maintenance cost. Updating Polars from 0.46.0 to 0.55.2 required supplying a height to <code>DataFrame::new</code> and changing <code>get_columns</code> to <code>columns</code>. Pinning the dependency and keeping the wrapper small made those changes local. OCaml callers continued to use the same abstract interface.</p>
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Change the report to include every order status and group by status as well as product. Update the OCaml record and decoder, then add a fixture and expected report for the changed schema.</li>
+<li>Add a sum operation over a view without creating an OCaml array of the whole column. Explain which scalar values your implementation still allocates.</li>
+<li>Add a test that retains only a sliced view, collects every DataFrame and original view, and then reads the slice’s final element. Check the release counters after dropping the slice as well.</li>
+<li>Design an interface for explicit early release. Account for two OCaml values referring to the same handle and for a read already running on another domain before adding a <code>close</code> function.</li>
+<li>Extend the int64 view to nullable values. Define the OCaml return type first, then handle Arrow’s validity bitmap and slice offset in the binding.</li>
+<li>Sketch the ownership rule for importing a native buffer created outside Polars. State who may mutate it, who releases it and which object keeps it alive during an aggregation.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="appendix-i-syntax-reference.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="glossary.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="appendix-i-syntax-reference.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="glossary.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

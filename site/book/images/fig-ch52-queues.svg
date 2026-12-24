@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 365" width="760" height="365" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-size="14" fill="#2a2520">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a2520"/></marker><marker id="arrow-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a4a1f"/></marker></defs>
+<rect x="10" y="5" width="230" height="60" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="125.0" y="28" font-size="14" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Caller</text>
+<text x="125.0" y="48" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="normal">submit → receipt</text>
+<rect x="10" y="90" width="230" height="60" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="125.0" y="113" font-size="14" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Control worker</text>
+<text x="125.0" y="133" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="normal">plan, persist, release</text>
+<rect x="10" y="175" width="230" height="60" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="125.0" y="198" font-size="14" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">CPU pool: 3 processes</text>
+<text x="125.0" y="218" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="normal">map width 2 → 2 active tasks</text>
+<rect x="10" y="260" width="230" height="60" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="125.0" y="283" font-size="14" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Archive worker</text>
+<text x="125.0" y="303" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="normal">claim reduction when ready</text>
+<rect x="300" y="130" width="160" height="65" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="380.0" y="153" font-size="14" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">PostgREST</text>
+<text x="380.0" y="173" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="normal">submit / claim / finish</text>
+<line x1="242" y1="35" x2="298" y2="162" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="242" y1="120" x2="298" y2="162" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="242" y1="205" x2="298" y2="162" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="242" y1="290" x2="298" y2="162" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="462" y1="162" x2="508" y2="162" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="510" y="80" width="240" height="185" rx="8" fill="#efe4d2" stroke="#c4862b" stroke-width="1.4"/>
+<text x="630" y="105" font-size="14" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">PostgreSQL durable state</text>
+<text x="630" y="134" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">control: workflow run</text>
+<text x="630" y="160" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">cpu: double × 3</text>
+<text x="630" y="186" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">archive: reduce, once ready</text>
+<text x="630" y="224" font-size="11.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="normal">saved inputs, results, dependencies</text>
+<text x="630" y="245" font-size="11.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="normal">and lease tickets</text>
+<text x="380" y="350" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">The same compiled application runs in each worker process.</text>
+</svg>

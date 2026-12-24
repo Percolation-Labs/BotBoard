@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-size="14" fill="#2a2520">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a2520"/></marker><marker id="arrow-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a4a1f"/></marker></defs>
+<rect x="70" y="40" width="700" height="200" rx="0" fill="none" stroke="#d9ccb6" stroke-width="1.4"/>
+<line x1="70" y1="240.0" x2="770" y2="240.0" stroke="#d9ccb6" stroke-width="0.8"/>
+<text x="60" y="244.0" font-size="12" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">0</text>
+<line x1="70" y1="173.33333333333334" x2="770" y2="173.33333333333334" stroke="#d9ccb6" stroke-width="0.8" stroke-dasharray="2 4"/>
+<text x="60" y="177.33333333333334" font-size="12" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">1</text>
+<line x1="70" y1="106.66666666666669" x2="770" y2="106.66666666666669" stroke="#d9ccb6" stroke-width="0.8" stroke-dasharray="2 4"/>
+<text x="60" y="110.66666666666669" font-size="12" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">2</text>
+<line x1="70" y1="40.0" x2="770" y2="40.0" stroke="#d9ccb6" stroke-width="0.8" stroke-dasharray="2 4"/>
+<text x="60" y="44.0" font-size="12" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">3</text>
+<text x="70.0" y="260" font-size="12" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">0 s</text>
+<text x="245.0" y="260" font-size="12" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">1 s</text>
+<text x="420.0" y="260" font-size="12" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">2 s</text>
+<text x="595.0" y="260" font-size="12" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">3 s</text>
+<text x="770.0" y="260" font-size="12" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">4 s</text>
+<text x="25" y="140.0" font-size="12" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">tokens</text>
+<line x1="70" y1="40.0" x2="770" y2="40.0" stroke="#c4862b" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="766" y="32.0" font-size="12" text-anchor="end" fill="#c4862b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">burst = 3</text>
+<path d="M70.0,40.0 L70.0,40.0 L70.0,106.7 L78.8,100.0 L78.8,166.7 L87.5,160.0 L87.5,226.7 L96.2,220.0 L140.0,186.7 L227.5,120.0 L227.5,186.7 L245.0,173.3 L245.0,240.0 L253.8,233.3 L262.5,226.7 L507.5,40.0 L525.0,40.0 L525.0,106.7 L533.8,100.0 L533.8,166.7 L542.5,160.0 L542.5,226.7 L551.2,220.0 L560.0,213.3 L700.0,106.7 L700.0,173.3 L770.0,120.0" fill="none" stroke="#2f6b5e" stroke-width="2"/>
+<line x1="70.0" y1="274" x2="70.0" y2="288" stroke="#2a2520" stroke-width="1.6"/>
+<line x1="78.75" y1="274" x2="78.75" y2="288" stroke="#2a2520" stroke-width="1.6"/>
+<line x1="87.5" y1="274" x2="87.5" y2="288" stroke="#2a2520" stroke-width="1.6"/>
+<text x="96.25" y="290" font-size="16" text-anchor="middle" fill="#9a4a1f" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">×</text>
+<text x="140.0" y="290" font-size="16" text-anchor="middle" fill="#9a4a1f" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">×</text>
+<line x1="227.5" y1="274" x2="227.5" y2="288" stroke="#2a2520" stroke-width="1.6"/>
+<line x1="245.0" y1="274" x2="245.0" y2="288" stroke="#2a2520" stroke-width="1.6"/>
+<text x="253.75" y="290" font-size="16" text-anchor="middle" fill="#9a4a1f" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">×</text>
+<text x="262.5" y="290" font-size="16" text-anchor="middle" fill="#9a4a1f" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">×</text>
+<line x1="525.0" y1="274" x2="525.0" y2="288" stroke="#2a2520" stroke-width="1.6"/>
+<line x1="533.75" y1="274" x2="533.75" y2="288" stroke="#2a2520" stroke-width="1.6"/>
+<line x1="542.5" y1="274" x2="542.5" y2="288" stroke="#2a2520" stroke-width="1.6"/>
+<text x="551.25" y="290" font-size="16" text-anchor="middle" fill="#9a4a1f" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">×</text>
+<text x="560.0" y="290" font-size="16" text-anchor="middle" fill="#9a4a1f" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">×</text>
+<line x1="700.0" y1="274" x2="700.0" y2="288" stroke="#2a2520" stroke-width="1.6"/>
+<text x="70" y="310" font-size="12" text-anchor="start" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">requests:  | accepted   × refused</text>
+<text x="323.75" y="76.66666666666666" font-size="12" text-anchor="middle" fill="#2f6b5e" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">refills at 2 tokens a second</text>
+</svg>

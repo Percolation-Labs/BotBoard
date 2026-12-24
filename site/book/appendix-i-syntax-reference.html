@@ -1,0 +1,597 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>I. Syntax at a glance - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="appendix-i-syntax-at-a-glance"><a class="header" href="#appendix-i-syntax-at-a-glance"><span class="chapter-number">Appendix I</span> Syntax at a glance</a></h1>
+<p>Use this appendix when a symbol stops you reading a program. Each section gives
+its meaning and a small example; the linked chapters explain the design behind
+it. The ordinary OCaml examples are excerpts from <code>appendix-i/syntax.ml</code>.
+Run them together with <code>sh appendix-i/check.sh</code> from the book repository root.
+PPX forms are marked separately because their meaning depends on the extension.</p>
+<h2 id="read-the-arrows-first"><a class="header" href="#read-the-arrows-first">Read the arrows first</a></h2>
+<p>OCaml functions are curried by default. Each arrow describes a function taking
+one argument and returning a result, which can itself be another function.
+Arrows associate to the right: <code>int -&gt; int -&gt; int</code> means
+<code>int -&gt; (int -&gt; int)</code>.</p>
+<pre><code class="language-ocaml">let add x y = x + y
+let add_explicit = fun x -&gt; fun y -&gt; x + y
+let add_pair (x, y) = x + y
+let add_ten = add 10
+</code></pre>
+<p><code>add</code> and <code>add_explicit</code> both have type <code>int -&gt; int -&gt; int</code>. Calling <code>add 10</code>
+returns a function of type <code>int -&gt; int</code>; it has not yet supplied the second
+argument. <code>add_pair</code> instead takes one tuple and has type <code>int * int -&gt; int</code>.
+Function application associates to the left, so <code>add 10 5</code> means <code>(add 10) 5</code>.
+This grouping is not a promise about the order in which argument expressions
+with side effects are evaluated.</p>
+<p>Now read the signature from a board interface:</p>
+<pre><code class="language-ocaml">module type Board = sig
+  val claim : card list -&gt; id:string -&gt; agent:string -&gt; (card list, error) result
+end
+</code></pre>
+<p>Here <code>card</code> and <code>error</code> are application types. The signature says:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>val claim :</code></td><td>Declare the name and its type in an interface; this does not implement it.</td></tr>
+<tr><td><code>card list -&gt;</code></td><td>Take a list of cards. The result is another function.</td></tr>
+<tr><td><code>id:string -&gt;</code></td><td>Take a labelled string argument called <code>id</code>.</td></tr>
+<tr><td><code>agent:string -&gt;</code></td><td>Take a labelled string argument called <code>agent</code>.</td></tr>
+<tr><td><code>(card list, error) result</code></td><td>Finally return <code>Ok</code> with a card list, or <code>Error</code> with an error value.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The whole type groups as
+<code>card list -&gt; (id:string -&gt; (agent:string -&gt; (card list, error) result))</code>.
+There are three curried arguments. The comma inside <code>(card list, error) result</code>
+separates two type parameters; it does not describe two more function arguments.</p>
+<pre><code class="language-ocaml">let cards = [ { id = "C1"; agent = None } ]
+let claim_on_board = claim cards
+let claim_c1 = claim_on_board ~id:"C1"
+let claimed = claim_c1 ~agent:"Sam"
+
+let id = "C1"
+let also_claimed = claim cards ~id ~agent:"Sam"
+</code></pre>
+<p><code>claim_on_board</code> still expects <code>~id</code> and <code>~agent</code>; <code>claim_c1</code> expects only
+<code>~agent</code>. The label has a colon in a type (<code>id:string</code>) and a tilde at a call
+(<code>~id:"C1"</code>). The shorthand <code>~id</code> means <code>~id:id</code>, using the variable named <code>id</code>.
+Labels identify arguments by name and can be supplied in a different order
+when the labelled function type is known. See <a href="ch02-higher-order-functions.html">Chapter 2</a>
+for partial application and <a href="ch16-interface-owners.html">Chapter 16</a> for interfaces.</p>
+<h2 id="bindings-annotations-and-punctuation"><a class="header" href="#bindings-annotations-and-punctuation">Bindings, annotations and punctuation</a></h2>
+<pre><code class="language-ocaml">let twice x = x * 2
+let answer = let n = 21 in twice n
+let identity (x : 'a) : 'a = x
+let next x = x + 1
+let next' x = next (next x)
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Form</th><th>Read it as</th></tr>
+</thead>
+<tbody>
+<tr><td><code>let x = value</code></td><td>Bind a name; a later binding can shadow it.</td></tr>
+<tr><td><code>let x = value in body</code></td><td>Bind <code>x</code> for the expression <code>body</code>.</td></tr>
+<tr><td><code>let f x = body</code></td><td>Define a function; shorthand for <code>let f = fun x -&gt; body</code>.</td></tr>
+<tr><td><code>let rec f x = ...</code></td><td>Permit <code>f</code> to refer to itself.</td></tr>
+<tr><td><code>let rec f ... and g ...</code></td><td>Define mutually recursive bindings.</td></tr>
+<tr><td><code>fun x -&gt; body</code></td><td>An anonymous function.</td></tr>
+<tr><td><code>(value : ty)</code></td><td>Check that the expression has type <code>ty</code>.</td></tr>
+<tr><td><code>'a</code></td><td>A type variable; repeated occurrences stand for the same type.</td></tr>
+<tr><td><code>'a'</code></td><td>A character literal, with a closing quote.</td></tr>
+<tr><td><code>next'</code></td><td>An identifier ending in a prime; the prime has no special behaviour.</td></tr>
+<tr><td><code>()</code></td><td>The sole value of <code>unit</code>, often used to trigger an action.</td></tr>
+<tr><td><code>(* comment *)</code></td><td>A comment; comments can nest.</td></tr>
+<tr><td><code>(** documentation *)</code></td><td>A documentation comment.</td></tr>
+<tr><td><code>begin ... end</code></td><td>Group an expression, much like parentheses.</td></tr>
+<tr><td><code>first; second</code></td><td>Sequence expressions; the first normally returns <code>unit</code>.</td></tr>
+<tr><td><code>;;</code></td><td>End a toplevel phrase; ordinary <code>.ml</code> declarations usually need none.</td></tr>
+</tbody>
+</table>
+</div>
+<p>In <code>if test then yes else no</code>, both branches must have compatible types.
+An omitted <code>else</code> means <code>else ()</code>, so the <code>then</code> branch must return <code>unit</code>.
+Braces form records; they do not introduce a general statement block.</p>
+<h2 id="labelled-and-optional-arguments"><a class="header" href="#labelled-and-optional-arguments">Labelled and optional arguments</a></h2>
+<pre><code class="language-ocaml">let greet ?(prefix = "Hello") ~name () = prefix ^ ", " ^ name
+let greeting = greet ~name:"Sam" ()
+let welcome = greet ~prefix:"Welcome" ~name:"Sam" ()
+let forward ?prefix name = greet ?prefix ~name ()
+let forwarded = forward ?prefix:(Some "Hi") "Sam"
+</code></pre>
+<p>The type of <code>greet</code> is <code>?prefix:string -&gt; name:string -&gt; unit -&gt; string</code>.
+<code>~name</code> is required. <code>?prefix</code> is optional, and <code>?(prefix = "Hello")</code> supplies
+a default in the definition. At a call, <code>~prefix:"Welcome"</code> supplies the plain
+value; <code>?prefix:some_option</code> forwards a <code>string option</code>. <code>None</code> means omit it.
+The final <code>()</code> lets the optional argument be resolved when the call is complete.
+Inside <code>forward</code>, which has no default, <code>prefix</code> has type <code>string option</code>.</p>
+<p>A definition may rename its local parameter with <code>~id:card_id</code>; callers still
+use <code>~id</code>. Label puns (<code>~id</code>) and record puns (<code>{ id }</code>) both save repetition,
+but belong to different syntactic forms.</p>
+<h2 id="tuples-lists-arrays-and-records"><a class="header" href="#tuples-lists-arrays-and-records">Tuples, lists, arrays and records</a></h2>
+<pre><code class="language-ocaml">let pair = (3, "tea")
+let numbers = [ 1; 2; 3 ]
+let more = 0 :: numbers
+let joined = numbers @ [ 4; 5 ]
+let cells = [| 10; 20 |]
+let first = cells.(0)
+let () = cells.(0) &lt;- 11
+let initial = "Sam".[0]
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Form</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>(a, b)</code> / <code>int * string</code></td><td>A tuple value / its product type.</td></tr>
+<tr><td><code>[]</code> / <code>[a; b]</code></td><td>An empty list / a list of elements of one type.</td></tr>
+<tr><td><code>head :: tail</code></td><td>Construct or match a list’s first element and remaining list.</td></tr>
+<tr><td><code>left @ right</code></td><td>Append lists; this copies the left list’s spine.</td></tr>
+<tr><td><code>int list</code> / <code>string option</code></td><td>Apply a type constructor to a type argument.</td></tr>
+<tr><td><code>[| a; b |]</code></td><td>An array literal.</td></tr>
+<tr><td><code>a.(i)</code> / <code>a.(i) &lt;- x</code></td><td>Read / update an array element.</td></tr>
+<tr><td><code>s.[i]</code></td><td>Read a string byte as a <code>char</code>; a UTF-8 character may span bytes.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-ocaml">type card = { id : string; agent : string option }
+type error = Missing | Already_claimed
+let id = "C2"
+let card = { id; agent = None }
+let assigned = { card with agent = Some "Lee" }
+let card_id { id; _ } = id
+</code></pre>
+<p>A record type uses colons (<code>id : string</code>), while a record value uses equals
+(<code>id = "C2"</code>). Fields are separated by semicolons. <code>{ id; agent = None }</code>
+uses the existing variable <code>id</code>. <code>{ card with agent = ... }</code> makes a new record
+with one field replaced; it does not mutate <code>card</code>. In a pattern, <code>{ id; _ }</code>
+binds the <code>id</code> field and ignores the rest. See <a href="ch04-records-and-tuples.html">Chapter 4</a>.</p>
+<h2 id="variants-and-pattern-matching"><a class="header" href="#variants-and-pattern-matching">Variants and pattern matching</a></h2>
+<pre><code class="language-ocaml">type state = Queued | Running of string | Finished of int
+let state = Running "Sam"
+let describe = function
+  | Queued -&gt; "queued"
+  | Running name -&gt; "running: " ^ name
+  | Finished n -&gt; "finished: " ^ string_of_int n
+</code></pre>
+<p>A capitalised constructor selects a case. <code>Queued</code> carries no data,
+<code>Running of string</code> carries a string, and <code>Finished of int</code> carries an integer.
+<code>of</code> belongs to the type declaration; a value is written <code>Running "Sam"</code>.
+The vertical bar separates alternatives. <code>function</code> is shorthand for taking
+one argument and matching it: <code>fun value -&gt; match value with ...</code>.</p>
+<p><code>Some value</code> and <code>None</code> are the constructors of <code>'a option</code>. <code>Ok value</code> and
+<code>Error problem</code> are the constructors of <code>('a, 'error) result</code>; an <code>Error</code> value
+is an ordinary return value, not a raised exception.</p>
+<pre><code class="language-ocaml">let classify = function
+  | [] -&gt; "empty"
+  | [ 0 ] | [ 1 ] -&gt; "one small value"
+  | (head :: _ as all) when head &gt; 0 -&gt;
+      "positive first value; length " ^ string_of_int (List.length all)
+  | _ -&gt; "another list"
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Pattern form</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>_</code></td><td>Match anything without binding a name.</td></tr>
+<tr><td><code>_name</code></td><td>Bind a name, while signalling it may be unused.</td></tr>
+<tr><td><code>head :: tail</code></td><td>Match a nonempty list.</td></tr>
+<tr><td><code>p1 | p2</code></td><td>Either pattern; both must bind the same names with compatible types.</td></tr>
+<tr><td><code>pattern as whole</code></td><td>Bind the whole matched value as well as its parts.</td></tr>
+<tr><td><code>pattern when condition</code></td><td>Accept this branch only if its guard is true.</td></tr>
+<tr><td><code>pattern -&gt; expression</code></td><td>Produce the expression when this case matches.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A catch-all <code>_</code> also accepts future cases, which can hide omissions when a
+variant grows. <a href="ch06-variants.html">Chapter 6</a> explains exhaustiveness checks.</p>
+<h2 id="backticks-and-polymorphic-variants"><a class="header" href="#backticks-and-polymorphic-variants">Backticks and polymorphic variants</a></h2>
+<pre><code class="language-ocaml">let ready = `Ready
+let progress = `Progress 3
+let colour_name : [&lt; `Red | `Blue ] -&gt; string = function
+  | `Red -&gt; "red"
+  | `Blue -&gt; "blue"
+let mark_ready () : [&gt; `Ready ] = `Ready
+</code></pre>
+<p>The backtick distinguishes a polymorphic-variant tag from an ordinary
+constructor. A tag can be used without a preceding named type declaration.
+<code>[ `Red | `Blue ]</code> is an exact set of tags; <code>[&lt; `Red | `Blue ]</code> permits a subset;
+<code>[&gt; `Ready ]</code> says the type includes at least <code>Ready</code>. These are type bounds,
+not run-time less-than or greater-than tests. See <a href="ch09-polymorphic-variants.html">Chapter 9</a>.</p>
+<h2 id="operators-and-application-shorthand"><a class="header" href="#operators-and-application-shorthand">Operators and application shorthand</a></h2>
+<pre><code class="language-ocaml">let total = List.fold_left ( + ) 0 [ 1; 2; 3 ]
+let text = string_of_int @@ (2 + 3)
+let pipeline = [ 1; 2; 3 ] |&gt; List.map (( + ) 1) |&gt; List.rev
+let positive n = n &gt; 0 &amp;&amp; n &lt; 10
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Symbol</th><th>Meaning or small example</th></tr>
+</thead>
+<tbody>
+<tr><td><code>+ - * / mod</code></td><td>Integer arithmetic; <code>7 / 2</code> is <code>3</code>, <code>7 mod 2</code> is <code>1</code>.</td></tr>
+<tr><td><code>+. -. *. /.</code></td><td>Floating-point arithmetic; <code>7.0 /. 2.0</code> is <code>3.5</code>.</td></tr>
+<tr><td><code>^</code></td><td>String concatenation: <code>"a" ^ "b"</code> is <code>"ab"</code>.</td></tr>
+<tr><td><code>= &lt;&gt;</code></td><td>Structural equality and inequality; do not use them to compare functions.</td></tr>
+<tr><td><code>== !=</code></td><td>Physical equality and its negation; not the usual value comparison.</td></tr>
+<tr><td><code>&lt; &lt;= &gt; &gt;=</code></td><td>Ordering comparisons.</td></tr>
+<tr><td><code>&amp;&amp; ||</code></td><td>Boolean and/or, with short-circuit evaluation.</td></tr>
+<tr><td><code>not</code></td><td>Boolean negation; <code>!</code> is reference dereferencing instead.</td></tr>
+<tr><td><code>( + )</code></td><td>Refer to an operator as a function; <code>( + ) 1</code> is partially applied addition.</td></tr>
+<tr><td><code>x |&gt; f</code></td><td>Apply <code>f</code> to <code>x</code>; useful for a sequence of transformations.</td></tr>
+<tr><td><code>f @@ x</code></td><td>Apply <code>f</code> to <code>x</code> with low precedence, often saving parentheses.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Operators can be defined by libraries. Their spelling alone does not tell you
+whether they work on promises, results, parsers or ordinary values. Function
+application binds tightly: <code>f x + y</code> means <code>(f x) + y</code>. Use parentheses when
+combining unfamiliar operators instead of guessing their precedence.</p>
+<h2 id="mutation-exceptions-and-delayed-work"><a class="header" href="#mutation-exceptions-and-delayed-work">Mutation, exceptions and delayed work</a></h2>
+<pre><code class="language-ocaml">let count = ref 0
+let () = count := !count + 1
+type counter = { mutable value : int }
+let c = { value = 0 }
+let () = c.value &lt;- c.value + 1
+let tick () = incr count; !count
+</code></pre>
+<p><code>ref value</code> creates a reference cell, <code>!cell</code> reads it, and <code>cell := value</code>
+updates it. <code>&lt;-</code> updates an array element or a field declared <code>mutable</code>.
+An ordinary <code>let</code> binding cannot be assigned a new value.</p>
+<pre><code class="language-ocaml">let delayed = lazy (20 + 22)
+let forced = Lazy.force delayed
+let safe_int text = try Some (int_of_string text) with Failure _ -&gt; None
+</code></pre>
+<p><code>lazy expression</code> delays evaluation until forced and shares the result of that
+force. <code>try expression with ...</code> catches exceptions; <code>raise exception_value</code>
+raises one. Use <code>exception Name of payload_type</code> to declare an exception.
+See <a href="ch17-mutable-state.html">Chapters 17</a> and <a href="ch18-exceptions.html">18</a>.</p>
+<h2 id="binding-operators-let-and-let"><a class="header" href="#binding-operators-let-and-let">Binding operators: let* and let+</a></h2>
+<pre><code class="language-ocaml">let ( let* ) = Result.bind
+let divide n d = if d = 0 then Error "zero divisor" else Ok (n / d)
+let calculation =
+  let* half = divide 12 2 in
+  let* third = divide half 3 in
+  Ok (third + 1)
+</code></pre>
+<p>Here <code>let* x = expression in body</code> means <code>Result.bind expression (fun x -&gt; body)</code>.
+The first error skips the remaining computation. This is <a href="glossary.html#monad">monadic binding</a>, introduced with a small example in <a href="ch07-option-and-result.html#chaining-steps-that-can-fail">Chapter 7</a>. Another library may give the
+same spelling a different meaning. <code>let+</code> commonly maps a successful value;
+<code>and*</code> or <code>and+</code> combines bindings according to its operator definition.
+These symbols do not themselves imply concurrency.</p>
+<p><code>let*</code> is a binding operator in OCaml syntax. <code>let%lwt</code> and <code>let%universal</code>
+are extension forms processed by a PPX; the percent sign is a different mechanism.
+See <a href="ch23-lwt.html">Chapter 23</a> and <a href="ch28-ppx.html">Chapter 28</a>.</p>
+<h2 id="modules-signatures-and-type-equations"><a class="header" href="#modules-signatures-and-type-equations">Modules, signatures and type equations</a></h2>
+<pre><code class="language-ocaml">module type Zero = sig
+  type t
+  val zero : t
+end
+module Int_zero : Zero with type t = int = struct
+  type t = int
+  let zero = 0
+end
+module I = Int_zero
+let zero = I.zero
+let uppercase = String.(uppercase_ascii "sam")
+</code></pre>
+<p><code>struct ... end</code> defines module contents; <code>sig ... end</code> describes an interface.
+The colon in <code>module Int_zero : Zero ...</code> checks the module against that
+interface. <code>type t</code> in a signature is abstract. <code>with type t = int</code> reveals an
+equation for it. <code>M.name</code> selects a module member; <code>open M</code> makes names available
+in the surrounding scope, while <code>M.(expression)</code> opens them only locally.
+<code>include M</code> incorporates a module’s contents into another module.</p>
+<pre><code class="language-ocaml">let packed = (module Int_zero : Zero with type t = int)
+let unpack (module M : Zero with type t = int) = M.zero
+module type Int_zero_signature = Zero with type t := int
+</code></pre>
+<p><code>(module M : S)</code> packages a module as a value; a <code>(module M : S)</code> pattern unpacks
+it. In <code>with type t := int</code>, destructive substitution replaces uses of <code>t</code>
+and removes its declaration from the resulting signature. It is unrelated to
+assigning a reference with <code>:=</code>. A functor is written <code>module F (M : S) = struct ... end</code> and applied as <code>F(M)</code>. See <a href="ch12-signatures.html">Chapters 12</a>,
+<a href="ch13-functors.html">13</a> and <a href="ch14-first-class-modules.html">14</a>.</p>
+<h2 id="declaring-a-foreign-function"><a class="header" href="#declaring-a-foreign-function">Declaring a foreign function</a></h2>
+<p>An <code>external</code> declaration gives an OCaml type to a native symbol supplied at link time. The following checked declaration belongs to the binding in <a href="appendix-j-native-libraries.html">Appendix J</a>; <code>t</code> is its abstract DataFrame type.</p>
+<p class="source-path">Source excerpt: <code>lab/polars-native/polars.ml</code></p>
+
+<pre><code class="language-ocaml">external group_sum_raw : t -&gt; string -&gt; string -&gt; t = "ml_group_sum"
+</code></pre>
+<p>The string names the C symbol. The OCaml compiler checks callers against the declared type, while the binding must implement the matching native calling convention and value representations.</p>
+<h2 id="less-common-type-punctuation"><a class="header" href="#less-common-type-punctuation">Less common type punctuation</a></h2>
+<pre><code class="language-ocaml">type +'a box = Box of 'a
+type -'a sink = 'a -&gt; unit
+
+type _ expr = Int : int -&gt; int expr | Bool : bool -&gt; bool expr
+let eval : type a. a expr -&gt; a = function
+  | Int n -&gt; n
+  | Bool b -&gt; b
+</code></pre>
+<p><code>+'a</code> and <code>-'a</code> declare covariance and contravariance on a type parameter;
+they are not arithmetic. A GADT constructor uses a colon and an explicit
+result type, as in <code>Int : int -&gt; int expr</code>. <code>type a.</code> introduces a locally
+abstract type for the annotation on <code>eval</code>. The underscore in <code>type _ expr</code>
+leaves the parameter unnamed. <a href="appendix-b-advanced-types.html">Appendix B</a>
+explains these forms, along with <code>'a.</code> for explicit polymorphic quantification
+and <code>type t = private ...</code> for representations whose construction is restricted.</p>
+<pre><code class="language-ocaml">let named = object method name = "Sam" method rank = 1 end
+let name = named#name
+let name_only = (named :&gt; &lt; name : string &gt;)
+</code></pre>
+<p><code>object ... end</code> constructs an object, <code>value#method_name</code> sends a method call,
+and <code>&lt; name : string &gt;</code> is an object type. <code>:&gt;</code> requests a permitted coercion
+here to an interface with fewer methods. A <code>#class_name</code> in a type annotation
+has a different role, describing instances compatible with a class type.
+See <a href="appendix-a-objects.html">Appendix A</a>. The <code>#</code> at a toplevel prompt is not part
+of the expression you type.</p>
+<h2 id="attributes-extensions-and-string-shorthand"><a class="header" href="#attributes-extensions-and-string-shorthand">Attributes, extensions and string shorthand</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Form</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>[@name payload]</code></td><td>Attribute attached to an expression, pattern or type, depending on placement.</td></tr>
+<tr><td><code>[@@name payload]</code></td><td>Attribute attached to a declaration, such as a function or type.</td></tr>
+<tr><td><code>[@@@name payload]</code></td><td>A standalone attribute in a structure or signature.</td></tr>
+<tr><td><code>[%name payload]</code></td><td>Extension node in an expression or another permitted syntactic position.</td></tr>
+<tr><td><code>[%%name payload]</code></td><td>Extension node at structure or signature item level.</td></tr>
+<tr><td><code>let%name ...</code></td><td>Extension syntax on a <code>let</code>; its processor determines the meaning.</td></tr>
+<tr><td><code>[@@deriving yojson]</code></td><td>Ask the configured deriving PPX to generate JSON conversion functions.</td></tr>
+<tr><td><code>[@@policy backend]</code></td><td>UF’s function policy attribute; a module/project default uses <code>[@@@policy backend]</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Attributes carry metadata for the compiler or tools. Extensions ask a processor
+to interpret or transform syntax; an unhandled extension is an error.
+The number of <code>@</code> signs controls attachment, not permission or execution order.
+The policy examples in <a href="ch49-offering-functions-mcp.html">Chapter 49</a> show how
+placement changes which declarations inherit a setting.</p>
+<p>A normal string uses double quotes, with escapes such as <code>\n</code>, <code>\t</code>, <code>\"</code> and
+<code>\\</code>. A quoted string such as <code>{|say "hello"|}</code> keeps its contents without
+those escapes. <code>{tag|...|tag}</code> uses a chosen delimiter when the contents would
+otherwise contain the closing sequence. Character literals use single quotes,
+as in <code>'x'</code> or <code>'\n'</code>; they represent bytes, as discussed in
+<a href="appendix-c-data-formats.html">Appendix C</a>.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="appendix-h-theory.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="appendix-j-native-libraries.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="appendix-h-theory.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="appendix-j-native-libraries.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

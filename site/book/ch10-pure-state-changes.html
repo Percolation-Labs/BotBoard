@@ -1,0 +1,654 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Writing state changes as pure functions - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-10-writing-state-changes-as-pure-functions"><a class="header" href="#chapter-10-writing-state-changes-as-pure-functions"><span class="chapter-number">Chapter 10</span> Writing state changes as pure functions</a></h1>
+<p class="companion-path">Companion programs: <code>ch10/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Until now our programs have only read the board. They loaded it, checked it and printed it, and they never changed anything. A real board changes all the time. In the board we are building, an agent claims an open card, works on it for a while, and then either finishes it or gives it back. If the agent stops responding, its claim should not block the card forever, so in our design the claim comes with a <em>lease</em> that runs out after a set number of seconds, and another agent may then take the card over.</p>
+<p>Suppose we wrote the claim command in the most direct way. It would read <code>board.json</code>, look at the clock, check whether the card can be claimed, change the card, and write the file back. All of that would sit in one function, and to test whether an expired claim can be taken over, we would have to create a file, wait for real seconds to pass, and read the file again afterwards. This chapter takes the decision out of that function and writes it as a <em>pure</em> function, one that takes the board, the command and the current time as arguments and returns a new board or an error. Everything that touches the outside world stays at the edge of the program, where Chapter 1 told us it belongs.</p>
+<h2 id="a-state-change-without-a-pure-step"><a class="header" href="#a-state-change-without-a-pure-step">A state change without a pure step</a></h2>
+<p>Before we write anything for the board, it helps to see the direct version of a state change and what it costs. Suppose a library lends books for two weeks and lets a borrower renew a loan, as long as the loan is not already overdue. The loans live in a text file, one per line, with the book, the borrower and the due date in seconds. Written the direct way, <code>renew</code> reads the file, reads the clock, decides, and writes the file back.</p>
+<p class="source-path">Source excerpt: <code>ch10/without/loans_direct.ml</code></p>
+
+<pre><code class="language-ocaml">let renew path id =
+  let lines = In_channel.with_open_text path In_channel.input_lines in
+  let now = int_of_float (Unix.time ()) in
+  let renew_line line =
+    match String.split_on_char ' ' line with
+    | [ i; who; due ] when i = id -&gt;
+        let due = int_of_string due in
+        if now &gt; due then failwith (id ^ " is overdue")
+        else Printf.sprintf "%s %s %d" i who (due + (14 * 86400))
+    | _ -&gt; line
+  in
+  let lines = List.map renew_line lines in
+  Out_channel.with_open_text path (fun oc -&gt;
+      List.iter (fun l -&gt; output_string oc (l ^ "\n")) lines)
+</code></pre>
+<p>The function works, and its rule takes only one line, <code>if now &gt; due then failwith …</code>. Everything else is reading and writing. Now suppose we want a test for that rule, which says an overdue loan cannot be renewed. The test has to create a real file, write a loan that falls due one second from now, wait for the real clock to pass that second, call <code>renew</code>, and remove the file afterwards.</p>
+<p class="source-path">Source excerpt: <code>ch10/without/test_direct.ml</code></p>
+
+<pre><code class="language-ocaml">let () =
+  let path = Filename.temp_file "loans" ".txt" in
+  let due = int_of_float (Unix.time ()) + 1 in
+  Out_channel.with_open_text path (fun oc -&gt; Printf.fprintf oc "b7 ana %d\n" due);
+  Unix.sleepf 2.0;
+  let refused = match Loans_direct.renew path "b7" with () -&gt; false | exception Failure _ -&gt; true in
+  Sys.remove path;
+  print_endline (if refused then "ok   overdue loan refused" else "FAIL overdue loan renewed")
+</code></pre>
+<p>On an Apple M4 laptop this one test takes 2.01 seconds, the median of three runs, and almost all of that time is spent waiting. A table of twenty such cases would take most of a minute. The test also cannot check what happens on the due date itself, because it has no way to arrange for <code>Unix.time</code> to return one exact second. And if a future change made <code>renew</code> read the clock twice, the test might pass on one run and fail on the next, depending on when a second happened to tick over.</p>
+<p>The trouble is that the rule, which is the part we care about, has been fastened to the file and the clock. If we pull it out, it becomes a function of ordinary values.</p>
+<p class="source-path">Source excerpt: <code>ch10/without/loans_pure.ml</code></p>
+
+<pre><code class="language-ocaml">type loan = { id : string; who : string; due : int }
+
+let renew ~now id loans =
+  match List.find_opt (fun l -&gt; l.id = id) loans with
+  | None -&gt; Error ("no loan " ^ id)
+  | Some l when now &gt; l.due -&gt; Error (id ^ " is overdue")
+  | Some _ -&gt;
+      Ok (List.map (fun l -&gt; if l.id = id then { l with due = l.due + (14 * 86400) } else l) loans)
+</code></pre>
+<div class="definition">
+<p class="definition-label">Definition: pure function</p>
+
+<p>A function is <em>pure</em> when its result depends only on its arguments, and calling it has no effect that anything else can observe. It reads no clock, file or global variable, and it writes none. Calling a pure function twice with the same arguments always gives the same result, so any call can be replaced by its result without changing what the program does. That property is called <em>referential transparency</em>.</p>
+</div>
+
+<p>The tests for the pure version pass a time and a list, and they can ask about the exact due date as easily as about any other second.</p>
+<p class="source-path">Source excerpt: <code>ch10/without/test_pure.ml</code></p>
+
+<pre><code class="language-ocaml">let loans = [ { Loans_pure.id = "b7"; who = "ana"; due = 1000 } ]
+
+let check name expected got =
+  print_endline ((if expected = got then "ok   " else "FAIL ") ^ name)
+
+let () =
+  check "renew on the due date" true (Result.is_ok (Loans_pure.renew ~now:1000 "b7" loans));
+  check "overdue loan refused" (Error "b7 is overdue") (Loans_pure.renew ~now:1001 "b7" loans)
+</code></pre>
+<pre><code class="language-text">$ ./test_pure.exe
+ok   renew on the due date
+ok   overdue loan refused
+</code></pre>
+<p>Both cases together run in well under a hundredth of a second. What the pure version adds is a rule we can call with any time and any data we like, so the tests are fast, exact and repeatable, and the rule can be read on its own without the file handling around it. What it does not do is remove the file or the clock. Some code still has to read the file, read the time, call <code>renew</code> and write the result back. That code is now small and has no decisions in it, and the rest of this chapter builds the board the same way. It also does not stop two programs from writing the file at once, which is a different problem, and the end of the chapter runs straight into it.</p>
+<h2 id="reading-the-clock-inside-a-function"><a class="header" href="#reading-the-clock-inside-a-function">Reading the clock inside a function</a></h2>
+<p>Let’s start with the smallest decision in the chapter, which is whether a lease has expired. In our program, a lease records how long it lasts and the moment it runs out, both in seconds since 1970.</p>
+<pre><code class="language-ocaml"># type lease = { seconds : int; expires_at : int };;
+# let l = { seconds = 60; expires_at = 160 };;
+val l : lease = {seconds = 60; expires_at = 160}
+# let expired_now lease = int_of_float (Unix.time ()) &gt;= lease.expires_at;;
+val expired_now : lease -&gt; bool = &lt;fun&gt;
+# expired_now l;;
+- : bool = true
+</code></pre>
+<p>(The toplevel needs <code>#directory "+unix";;</code> and <code>#load "unix.cma";;</code> before it can use <code>Unix.time</code>.)</p>
+<p>The answer is <code>true</code> because the real clock is far past 160. Whatever lease we pass, <code>expired_now</code> compares it with whatever time it happens to be, so its answer changes from one call to the next, and the type <code>lease -&gt; bool</code> gives no sign of that. To test the moment of expiry we would need a lease that runs out a second from now and a test that sleeps.</p>
+<p>The pure version takes the time as an argument.</p>
+<pre><code class="language-ocaml"># let expired ~now lease = now &gt;= lease.expires_at;;
+val expired : now:int -&gt; lease -&gt; bool = &lt;fun&gt;
+# expired ~now:159 l;;
+- : bool = false
+# expired ~now:160 l;;
+- : bool = true
+</code></pre>
+<p>Now the type says that the answer depends on the time, and a test can ask about any moment it likes, including the exact second at which the lease runs out. The rule that a lease is expired once <code>now</code> reaches <code>expires_at</code> is written once, and every caller gets the same answer for the same time. The clock is still read somewhere, of course, but only once, at the edge, by the code that also reads the file.</p>
+<h2 id="describing-each-change-as-a-command"><a class="header" href="#describing-each-change-as-a-command">Describing each change as a command</a></h2>
+<p>The next step is to give each kind of change a name. Chapter 6 used a variant to say what state a card can be in, and we can use one in the same way to say what an agent can ask for. Each constructor carries exactly the information that its change needs.</p>
+<pre><code class="language-ocaml">type command =
+  | Claim of { card : string; agent : string; seconds : int }
+  | Renew of { card : string; agent : string }
+  | Release of { card : string; agent : string }
+  | Finish of { card : string; agent : string }
+</code></pre>
+<p>A command is plain data. It can be printed, compared, stored in a list, or sent from one program to another, and none of that requires running it. This will matter a great deal later in the book, when commands travel over a network and are written to a log.</p>
+<p>The card’s status gains a lease while the card is being worked on.</p>
+<pre><code class="language-ocaml">type lease = { seconds : int; expires_at : int }
+
+type status =
+  | Open
+  | Doing of { agent : string; lease : lease }
+  | Done
+  | Blocked of { reason : string }
+</code></pre>
+<p>Because the lease lives inside the <code>Doing</code> case, an open or finished card cannot have one by accident. Chapter 6 made the same kind of argument about the agent’s name.</p>
+<h2 id="a-function-from-the-old-board-to-the-new-one"><a class="header" href="#a-function-from-the-old-board-to-the-new-one">A function from the old board to the new one</a></h2>
+<p>The heart of the program is one function, <code>step</code>, which applies a command to a board.</p>
+<pre><code class="language-ocaml">val step : now:int -&gt; card list -&gt; command -&gt; (card list, error) result
+</code></pre>
+<div class="definition">
+<p class="definition-label">Definition: state machine</p>
+
+<p>A <em>state machine</em> is a set of states, a set of inputs, and a <em>transition function</em> that takes the current state and one input and gives the next state. When some inputs are not allowed in some states, the transition function returns an error for them instead. Replaying a list of inputs from a starting state, one after another, always arrives at the same final state.</p>
+</div>
+
+<p><code>step</code> reads no clock, no file and no environment variable. It takes the time, the board and the command, and it returns either the new board or an error saying why the command was refused. The old board is not changed. If the caller still holds it, it can look at both, which is what makes the function easy to test.</p>
+<p>The errors use the polymorphic variants from Chapter 9.</p>
+<pre><code class="language-ocaml">type error =
+  [ `No_such_card of string
+  | `Not_open of string
+  | `Held_by of string * int
+  | `Not_holder of string ]
+</code></pre>
+<p><code> `Held_by</code> carries the agent who holds the card and the moment their lease runs out, so that the caller can tell the user how long to wait.</p>
+<p>The claim rule is the most interesting of the rules we have chosen for our board. An open card can always be claimed. A card in progress can be claimed only once its lease has expired, and the new claim starts a fresh lease for the new agent. A card that is done or blocked cannot be claimed at all.</p>
+<pre><code class="language-ocaml">let claim ~now ~agent ~seconds (card : card) =
+  let doing = Doing { agent; lease = { seconds; expires_at = now + seconds } } in
+  match card.status with
+  | Open -&gt; Ok { card with status = doing }
+  | Doing { lease; _ } when now &gt;= lease.expires_at -&gt; Ok { card with status = doing }
+  | Doing { agent = holder; lease } -&gt; Error (`Held_by (holder, lease.expires_at))
+  | Done | Blocked _ -&gt; Error (`Not_open card.id)
+</code></pre>
+<p>The <code>when</code> clause is a <em>guard</em>. The second case matches a <code>Doing</code> card only when the guard is true, and otherwise OCaml carries on to the third case. Order matters here, because the third case would match every <code>Doing</code> card if it came first.</p>
+<p>Our board is a small state machine. Its states are the statuses of each card, its inputs are commands, and <code>step</code> is its transition function. Drawing it shows every change the rules allow.</p>
+<figure>
+<img src="images/fig-ch10-states.svg" alt="State diagram of one card. Claim moves Open to Doing. Release by the holder moves Doing back to Open. Finish by the holder moves Doing to Done. Renew by the holder loops from Doing to Doing, and so does a claim by another agent once the lease has expired. Blocked stands apart, with no command reaching or leaving it yet.">
+<figcaption>The states of one card and the commands that move it between them.</figcaption>
+</figure>
+<p>Notice that an expired lease does nothing by itself. The card stays in the <code>Doing</code> state with the old agent’s name on it until another agent claims it, and until then the first agent may still renew it or finish it. We will call this a <em>forgiving</em> lease. It is a choice we made for our board, and a system could equally take a card away the moment its lease runs out. The next sections show why forgiving leases suit this program.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch10/</code>. The library holds the types and the decisions, and nothing else.</p>
+<p class="source-path">Source: <code>ch10/lib/board.ml</code></p>
+
+<pre><code class="language-ocaml">type lease = { seconds : int; expires_at : int }
+type status =
+  | Open
+  | Doing of { agent : string; lease : lease }
+  | Done
+  | Blocked of { reason : string }
+
+type card = { id : string; title : string; status : status }
+
+type command =
+  | Claim of { card : string; agent : string; seconds : int }
+  | Renew of { card : string; agent : string }
+  | Release of { card : string; agent : string }
+  | Finish of { card : string; agent : string }
+
+type error =
+  [ `No_such_card of string
+  | `Not_open of string
+  | `Held_by of string * int
+  | `Not_holder of string ]
+
+let find id board =
+  match List.find_opt (fun (c : card) -&gt; c.id = id) board with
+  | Some card -&gt; Ok card
+  | None -&gt; Error (`No_such_card id)
+
+let replace (card : card) board =
+  List.map (fun (c : card) -&gt; if c.id = card.id then card else c) board
+
+let claim ~now ~agent ~seconds (card : card) =
+  let doing = Doing { agent; lease = { seconds; expires_at = now + seconds } } in
+  match card.status with
+  | Open -&gt; Ok { card with status = doing }
+  | Doing { lease; _ } when now &gt;= lease.expires_at -&gt; Ok { card with status = doing }
+  | Doing { agent = holder; lease } -&gt; Error (`Held_by (holder, lease.expires_at))
+  | Done | Blocked _ -&gt; Error (`Not_open card.id)
+
+let held_by agent (card : card) =
+  match card.status with
+  | Doing { agent = holder; lease } when holder = agent -&gt; Ok lease
+  | _ -&gt; Error (`Not_holder card.id)
+
+let step ~now board command : (card list, error) result =
+  let ( let* ) = Result.bind in
+  let update id change =
+    let* card = find id board in
+    let* card = change card in
+    Ok (replace card board)
+  in
+  match command with
+  | Claim { card; agent; seconds } -&gt; update card (claim ~now ~agent ~seconds)
+  | Renew { card; agent } -&gt;
+      update card (fun c -&gt;
+          let* lease = held_by agent c in
+          let lease = { lease with expires_at = now + lease.seconds } in
+          Ok { c with status = Doing { agent; lease } })
+  | Release { card; agent } -&gt;
+      update card (fun c -&gt;
+          let* _ = held_by agent c in
+          Ok { c with status = Open })
+  | Finish { card; agent } -&gt;
+      update card (fun c -&gt;
+          let* _ = held_by agent c in
+          Ok { c with status = Done })
+
+let replay board events =
+  List.fold_left
+    (fun result (now, command) -&gt; Result.bind result (fun b -&gt; step ~now b command))
+    (Ok board) events
+</code></pre>
+<p><code>find</code> and <code>replace</code> look a card up by id and swap a changed card into the board. <code>held_by</code> checks that the agent asking for a change is the one doing the card, and returns their lease. The type annotation on <code>step</code> names the closed error type, so the compiler checks that every error it returns is one of the four in <code>error</code>. Inside <code>step</code>, the local helper <code>update</code> finds the card, applies a change to it and puts it back, so each case only has to describe its own change. <code>Renew</code> pushes the expiry to <code>now</code> plus the lease’s length, even if the lease has already run out, which is another part of being forgiving.</p>
+<p>At the end of the file, <code>replay</code> applies a whole list of timed commands, one after another, using <code>List.fold_left</code> from Chapter 3. The accumulator is a <code>result</code>, so the first refused command stops the replay and its error becomes the answer.</p>
+<p>The executable is the edge. It reads the clock once, reads the board from <code>board.json</code>, turns the command line into a <code>command</code>, calls <code>step</code>, and writes the new board back.</p>
+<p class="source-path">Source: <code>ch10/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">let usage () =
+  prerr_endline "usage: bb show | bb claim CARD AGENT SECONDS | bb (renew|release|finish) CARD AGENT";
+  exit 2
+
+let command = function
+  | [ "claim"; card; agent; seconds ] -&gt; Board.Claim { card; agent; seconds = int_of_string seconds }
+  | [ "renew"; card; agent ] -&gt; Board.Renew { card; agent }
+  | [ "release"; card; agent ] -&gt; Board.Release { card; agent }
+  | [ "finish"; card; agent ] -&gt; Board.Finish { card; agent }
+  | _ -&gt; usage ()
+
+let explain : Board.error -&gt; string = function
+  | `No_such_card id -&gt; "no card with id " ^ id
+  | `Not_open id -&gt; "card " ^ id ^ " is not open"
+  | `Held_by (agent, until) -&gt; Printf.sprintf "%s holds this card until %d" agent until
+  | `Not_holder id -&gt; "you do not hold card " ^ id
+
+let show ~now (card : Board.card) =
+  let state =
+    match card.status with
+    | Open -&gt; "open"
+    | Done -&gt; "done"
+    | Blocked { reason } -&gt; "blocked (" ^ reason ^ ")"
+    | Doing { agent; lease } when now &gt;= lease.expires_at -&gt; "doing (" ^ agent ^ ", lease expired)"
+    | Doing { agent; lease } -&gt; Printf.sprintf "doing (%s, %ds left)" agent (lease.expires_at - now)
+  in
+  Printf.printf "%-3s %-11s %s\n" card.id card.title state
+
+let pause () =
+  match Sys.getenv_opt "BB_PAUSE" with Some s -&gt; Unix.sleepf (float_of_string s) | None -&gt; ()
+
+let () =
+  let now = int_of_float (Unix.time ()) in
+  let board = Board_codec.of_json (Yojson.Safe.from_file "board.json") in
+  match List.tl (Array.to_list Sys.argv) with
+  | [ "show" ] -&gt; List.iter (show ~now) board
+  | args -&gt; (
+      let command = command args in
+      pause ();
+      match Board.step ~now board command with
+      | Ok board -&gt; Yojson.Safe.to_file "board.json" (Board_codec.to_json board)
+      | Error e -&gt;
+          prerr_endline ("bb: " ^ explain e);
+          exit 3)
+</code></pre>
+<p>The JSON reading and writing live in <code>bin/board_codec.ml</code>. They use <code>Yojson.Safe.Util</code>, which raises an exception when a field is missing, so this program trusts its own file more than Chapter 9’s did. Chapter 20 comes back to checking data from outside the program properly. Ignore <code>pause</code> for now. We will use it at the end of the chapter.</p>
+<p>Let’s run it on a fresh board.</p>
+<pre><code class="language-text">$ bb show
+c1  split-core  open
+c2  split-cli   open
+c3  docs        done
+c4  jobs-table  blocked (waiting for Postgres)
+$ bb claim c1 ana 60
+$ bb show
+c1  split-core  doing (ana, 60s left)
+...
+$ bb claim c1 bo 60
+bb: ana holds this card until 1797710485
+$ bb finish c1 bo
+bb: you do not hold card c1
+$ bb finish c1 ana
+$ bb claim c3 ana 60
+bb: card c3 is not open
+$ bb claim c9 ana 60
+bb: no card with id c9
+</code></pre>
+<p>Every refusal exits with code 3. To see a lease run out, we can claim a card for two seconds and wait.</p>
+<pre><code class="language-text">$ bb claim c1 ana 2
+$ bb show
+c1  split-core  doing (ana, 2s left)
+$ sleep 3
+$ bb show
+c1  split-core  doing (ana, lease expired)
+$ bb claim c1 bo 60
+$ bb show
+c1  split-core  doing (bo, 60s left)
+$ bb finish c1 ana
+bb: you do not hold card c1
+</code></pre>
+<p>The card stayed with <code>ana</code> after the lease ran out. Only when <code>bo</code> claimed it did <code>ana</code> lose it, and from then on <code>ana</code> could no longer finish it.</p>
+<h2 id="testing-the-rules-by-replaying-commands"><a class="header" href="#testing-the-rules-by-replaying-commands">Testing the rules by replaying commands</a></h2>
+<p>That last run took three seconds of real time and needed a file on disk. Because <code>step</code> is pure, a test can check the same rules without either. The test in <code>ch10/test/replay.ml</code> is a table. Each row has a name, a list of commands with the time at which each one happens, and the outcome we expect.</p>
+<p class="source-path">Source excerpt: <code>ch10/test/replay.ml</code></p>
+
+<pre><code class="language-ocaml">let cases =
+  [
+    ("claim an open card", [ (100, claim "ana" 60) ], "c1 doing by ana until 160");
+    ("second claim while live", [ (100, claim "ana" 60); (159, claim "bo" 60) ], "held by ana until 160");
+    ("claim after expiry", [ (100, claim "ana" 60); (160, claim "bo" 60) ], "c1 doing by bo until 220");
+    ( "renew moves the expiry",
+      [ (100, claim "ana" 60); (150, Renew { card = "c1"; agent = "ana" }) ],
+      "c1 doing by ana until 210" );
+    ( "only the holder may finish",
+      [ (100, claim "ana" 60); (110, Finish { card = "c1"; agent = "bo" }) ],
+      "not the holder of c1" );
+    ( "release reopens the card",
+      [ (100, claim "ana" 60); (110, Release { card = "c1"; agent = "ana" }) ],
+      "c1 open" );
+    ("a done card cannot be claimed", [ (100, Claim { card = "c2"; agent = "ana"; seconds = 60 }) ], "c2 is not open");
+    ("an unknown card", [ (100, Claim { card = "c9"; agent = "ana"; seconds = 60 }) ], "no card c9");
+  ]
+</code></pre>
+<p>The helper <code>claim agent seconds</code>, defined near the top of the file, builds a <code>Claim</code> of card <code>c1</code>. The row called “claim after expiry” says that if <code>ana</code> claims the card at time 100 for 60 seconds, and <code>bo</code> tries to claim it at time 160, then <code>bo</code> gets the card with a lease until 220. The row above it checks the second before that, 159, when the claim must be refused. A test that used the real clock could not pin down the boundary to the second like this, at least not without being slow and sometimes failing.</p>
+<p>The rest of the file turns each outcome into a short string, runs every row and counts the failures. The test stanza in <code>test/dune</code> makes <code>dune test</code> run it.</p>
+<pre><code class="language-text">$ dune test
+8 cases, 0 failed
+</code></pre>
+<p>To see what a failure looks like, we changed the expected expiry in “claim after expiry” from 220 to 200.</p>
+<pre><code class="language-text">$ dune test
+FAIL claim after expiry: expected "c1 doing by bo until 200", got "c1 doing by bo until 220"
+8 cases, 1 failed
+</code></pre>
+<p>We wrote the small loop that runs the rows ourselves, because it shows that a test of a pure function needs nothing more than a list and a comparison. Test libraries add readable reports, filtering by name and generated cases, and Chapter 44 moves to one as the tests grow.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Alcotest</strong> runs a table of named cases like this one and reports each failure with the expected and actual values.</li>
+<li><strong>ppx_expect</strong> records what each command prints next to the test, so a table of commands and outcomes can be kept as expected output.</li>
+<li><strong>QCheck</strong> generates the rows, choosing random commands and times and checking a property for every sequence. Chapter 44 uses it on these rules.</li>
+<li><strong>qcheck-stm</strong> compares a program against a simple model by running random sequences of commands, sequentially or in parallel, which suits state machines like ours.</li>
+</ul>
+</div>
+
+<p>Adding a rule to our board now means adding a row to this table. The same habit works for any pure decision function. When a bug is reported, the first thing to do is write down the commands and times that caused it as a new row, which turns the report into a test that will keep the bug from coming back.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The decisions are pure, but the program around them is not, and two copies of it can run at the same time. Suppose <code>ana</code> claims <code>c1</code> while <code>bo</code>, at the same moment, claims <code>c2</code>. These are different cards, so both claims should succeed. To make the timing easy to reproduce, <code>bb</code> sleeps for the number of seconds in the <code>BB_PAUSE</code> environment variable after it has read the board and before it writes it back. We start both claims together on a fresh board.</p>
+<pre><code class="language-text">$ (BB_PAUSE=1 bb claim c1 ana 600; echo "ana: exit $?") &amp;
+$ (BB_PAUSE=1 bb claim c2 bo 600; echo "bo: exit $?") &amp;
+$ wait
+ana: exit 0
+bo: exit 0
+$ bb show
+c1  split-core  open
+c2  split-cli   doing (bo, 599s left)
+...
+</code></pre>
+<p>Both programs reported success, and <code>ana</code>’s claim has disappeared. Each process read the board while both cards were open, applied its own command to that copy, and wrote the whole board back. The second write replaced the first one, together with the claim it contained. This is called a <em>lost update</em>. Without the pause the window is a few milliseconds wide, so the bug would appear rarely, which makes it much harder to notice.</p>
+<figure>
+<img src="images/fig-ch10-lost-update.svg" alt="Timeline with three rows: ana, the file and bo. Both ana and bo read the file while c1 and c2 are open. Ana claims c1 and writes the whole board, so the file shows c1 doing ana. Bo then writes its whole board, computed from the old read, and the file ends with c1 open and c2 doing bo.">
+<figcaption>Two copies of the program read the same board, and the later write replaces the earlier one.</figcaption>
+</figure>
+<div class="definition">
+<p class="definition-label">Definition: lost update</p>
+
+<p>A <em>lost update</em> happens when two writers read the same value, each computes a new value from what it read, and both write. The second write replaces the first, and the first writer’s change disappears even though both writers saw their write succeed. Berenson and colleagues named it phenomenon P4 in “A Critique of ANSI SQL Isolation Levels” (SIGMOD 1995), with the history <em>r1[x] w2[x] w1[x]</em>.</p>
+</div>
+
+<p>Nothing in <code>step</code> can fix this, because <code>step</code> only sees the board it is given. The fix has to come from the place where the board is stored. That place must refuse a write when the board has changed since the writer read it, so that the writer reads the new board and runs <code>step</code> again. This check is called <em>compare-and-swap</em>. Chapter 34 builds it on a Git ref. The pure <code>step</code> function will make that retry cheap, because running the decision again on a newer board is only a function call.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>Once commands are data, they can come from anywhere. A command could arrive as a line on the command line, as a JSON body over HTTP, or as a tool call from an agent, and <code>step</code> would not need to know which. Each kind of caller needs its own adapter at the edge, and they all share one set of rules. Part IX builds these adapters.</p>
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<p>Universal Functions generates one adapter for each kind of caller, the terminal, HTTP and AI agents, from a single function definition.</p>
+</div>
+
+<p>The time is the hardest part to move. When the caller is on another machine, its clock may disagree with ours by seconds or more, so a system has to decide whose clock counts. One answer is to let the client observe the time and pass it in, and to design the rules so that small differences between clocks do no harm. Chapter 22 looks at time, randomness and other observations as arguments in more detail.</p>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<p>The client reads the clock and passes the time into each transition. BotBoard accepts that clocks on different machines differ, which is one more reason its leases are forgiving.</p>
+</div>
+
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Write each change of state as a pure function from the old state, a command and the observations it needs, such as the time, to a new state or an error. Keep reading clocks, files and the network at the edge, and test the rules by replaying commands.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>lib/protocol/transition.mli</code> declares <code>val apply : operation:string -&gt; now:int -&gt; Action.t -&gt; Domain.t -&gt; result</code>, and its comment says that the module “performs no Git or filesystem work”. <code>now</code> is integer Unix seconds observed by the client.</li>
+<li><code>lib/protocol/action.mli</code> lists the commands as a variant, <code>type t = Project of ... | Agent of ... | Create of new_card | Claim of actor | Work of work | ...</code>, and <code>Work</code> carries a <code>change</code> such as <code>Renew</code> or <code>Finish of string</code>.</li>
+<li><code>lib/protocol/lease.ml</code> defines <code>let expired ~now (h : holding) = match h.lease with None -&gt; false | Some l -&gt; now &gt;= l.expires_at</code>, the same comparison we used. Its interface describes expiry as forgiving: “the holder keeps full authority until another claim is accepted, and expiry only permits that claim.”</li>
+<li><code>Lease.reclaim</code> uses a guard, <code>| (Doing | Waiting), Some { lease = Some l; _ } when now &lt; l.expires_at -&gt; Fault.conflict ...</code>, to refuse a claim while the lease is live.</li>
+<li>BotBoard reads the clock in one place, <code>lib/client/clock.ml</code>. Its <code>now</code> returns <code>int_of_float (Unix.time ())</code>, unless the environment variable <code>BOTBOARD_TEST_NOW</code> is set, in which case tests choose the time.</li>
+<li>BotBoard’s transitions report refusals with exceptions from <code>Fault</code>, rather than returning a <code>result</code> as our <code>step</code> does. Chapter 18 discusses that choice.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add a <code>Block of { card : string; agent : string; reason : string }</code> command that moves a card the agent is doing to <code>Blocked</code>, and add rows to the test for it.</li>
+<li>Make <code>Renew</code> refuse to extend a lease that has already expired, and change the test to match. Which design do you prefer, and why does BotBoard choose the other one?</li>
+<li>Read the time from an environment variable <code>BB_NOW</code> when it is set, as BotBoard’s <code>Clock.now</code> does, and write a cram test for <code>bb</code> that checks the expiry message without sleeping.</li>
+<li>Write a function <code>history : now:int -&gt; card list -&gt; (int * command) list -&gt; (int * string) list</code> that replays the commands and records, for each one, whether it succeeded or why it was refused.</li>
+<li>Add a <code>history</code> field to the board that keeps every accepted command with its time, and save it in <code>board.json</code>. Then try to add a few functions that read the history, such as “who has held this card”. You will find <code>board.ml</code> growing past the point where one file is comfortable, with the commands, the leases, the errors and the history all mixed together. Part III, which starts with Chapter 11, shows how to split a program like this into modules with clear interfaces between them.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch09-polymorphic-variants.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch11-files-as-modules.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch09-polymorphic-variants.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch11-files-as-modules.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

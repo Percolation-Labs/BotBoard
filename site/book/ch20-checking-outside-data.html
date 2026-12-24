@@ -1,0 +1,563 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Checking data that comes from outside the program - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-20-checking-data-that-comes-from-outside-the-program"><a class="header" href="#chapter-20-checking-data-that-comes-from-outside-the-program"><span class="chapter-number">Chapter 20</span> Checking data that comes from outside the program</a></h1>
+<p class="companion-path">Companion programs: <code>ch20/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>At the end of Chapter 19 our board program accepted a file with two cards called <code>c1</code>, a card with an empty id and a lease of minus five seconds. It printed them without complaint, and a claim on <code>c1</code> then overwrote the second card with a copy of the first. The types in our program describe a sensible board, but nothing made sure that the board in the file was one of those sensible boards before the program used it.</p>
+<p>Suppose a person edits <code>board.json</code> by hand to unblock a card, and makes a small mistake. The program should refuse the file and say where the mistake is, before any rule runs and before anything is written back. This chapter is about the code that stands at that boundary. We will see what a JSON parser checks and what it leaves to us, write decoders that report problems as values with their position in the file, use private types so that a checked value cannot be confused with an unchecked one, and compare our hand-written decoders with ones generated by a syntax extension.</p>
+<h2 id="checking-data-where-it-enters-the-program"><a class="header" href="#checking-data-where-it-enters-the-program">Checking data where it enters the program</a></h2>
+<p>Data that a program makes for itself has the types the compiler gave it. Data that arrives from a file, a network request, an environment variable or the command line is only text until something checks it. A reliable way to organise a program is to do all of that checking in one place, at the boundary, and to turn the text into values whose types can only hold what the program allows. After the boundary, the rest of the program can rely on its types, and it never has to ask again whether an id might be empty.</p>
+<p>A check that only answers yes or no leaves the program holding the same unchecked string as before, so every later function has to trust that someone ran the check. A check that produces a new, more precise type carries its answer forward. Our board already works this way for statuses, since Chapter 6 turned status strings into a variant. This chapter does the same for the rest of the card.</p>
+<h2 id="what-a-json-parser-checks-and-what-it-leaves-to-us"><a class="header" href="#what-a-json-parser-checks-and-what-it-leaves-to-us">What a JSON parser checks and what it leaves to us</a></h2>
+<p>A JSON parser checks that the text follows JSON’s grammar, and nothing more. It does not know which fields a card should have, and the JSON standard does not even forbid an object from naming the same field twice. Yojson accepts such an object and keeps both fields, in order. To try this in the toplevel, load Yojson first with <code>#use "topfind";;</code> and <code>#require "yojson";;</code>.</p>
+<pre><code class="language-ocaml"># let json = Yojson.Safe.from_string {|{ "status": "done", "status": "open" }|};;
+val json : Yojson.Safe.t =
+  `Assoc [("status", `String "done"); ("status", `String "open")]
+# Yojson.Safe.Util.member "status" json;;
+- : Yojson.Safe.t = `String "done"
+# Yojson.Safe.Util.(member "title" json |&gt; to_string);;
+Exception: Yojson__Safe.Util.Type_error ("Expected string, got null", `Null).
+</code></pre>
+<p><code>member</code> returns the first of the two fields, and another JSON library might return the last, so two programs reading the same file could disagree about a card’s status. <code>member</code> also returns <code>`Null</code> for a field that is missing, and the error only appears when <code>to_string</code> meets that null. The exception does not say which field was missing or where it was in the file.</p>
+<h2 id="writing-decoders-that-return-results"><a class="header" href="#writing-decoders-that-return-results">Writing decoders that return results</a></h2>
+<p>A <em>decoder</em> is a function that takes a JSON value and either returns an OCaml value or explains why it cannot. In our program, a decoder has the type <code>Yojson.Safe.t -&gt; ('a, error) result</code>, and an error records the problem together with the path to the place in the file where it happened.</p>
+<p class="source-path">Source: <code>ch20/store/decode.ml</code></p>
+
+<pre><code class="language-ocaml">type error = { path : string list; problem : string }
+type 'a t = Yojson.Safe.t -&gt; ('a, error) result
+
+let fail problem = Error { path = []; problem }
+
+let describe : Yojson.Safe.t -&gt; string = function
+  | `Null -&gt; "null"
+  | `Bool _ -&gt; "a boolean"
+  | `Int _ | `Intlit _ -&gt; "an integer"
+  | `Float _ -&gt; "a number with a fraction"
+  | `String _ -&gt; "a string"
+  | `List _ -&gt; "an array"
+  | `Assoc _ -&gt; "an object"
+
+let expected what json = fail ("expected " ^ what ^ ", found " ^ describe json)
+let string = function `String s -&gt; Ok s | json -&gt; expected "a string" json
+let int = function `Int n -&gt; Ok n | json -&gt; expected "an integer" json
+let inside step result = Result.map_error (fun e -&gt; { e with path = step :: e.path }) result
+
+let field name decode = function
+  | `Assoc pairs -&gt; (
+      match List.assoc_opt name pairs with
+      | Some value -&gt; inside ("." ^ name) (decode value)
+      | None -&gt; fail ("missing field " ^ name))
+  | json -&gt; expected "an object" json
+
+let list decode = function
+  | `List items -&gt;
+      let rec go i acc = function
+        | [] -&gt; Ok (List.rev acc)
+        | item :: rest -&gt; (
+            match inside (Printf.sprintf "[%d]" i) (decode item) with
+            | Ok value -&gt; go (i + 1) (value :: acc) rest
+            | Error e -&gt; Error e)
+      in
+      go 0 [] items
+  | json -&gt; expected "an array" json
+
+let only names = function
+  | `Assoc pairs -&gt;
+      let rec check seen = function
+        | [] -&gt; Ok ()
+        | (name, _) :: _ when not (List.mem name names) -&gt; fail ("unexpected field " ^ name)
+        | (name, _) :: _ when List.mem name seen -&gt; fail ("field " ^ name ^ " appears twice")
+        | (name, _) :: rest -&gt; check (name :: seen) rest
+      in
+      check [] pairs
+  | json -&gt; expected "an object" json
+
+let to_message e = "board" ^ String.concat "" e.path ^ ": " ^ e.problem
+</code></pre>
+<p>The small decoders, <code>string</code> and <code>int</code>, check one JSON value. <code>field</code> looks a name up in an object and runs another decoder on its value. <code>list</code> runs a decoder on each element of an array. When an inner decoder fails, <code>field</code> and <code>list</code> add their own step to the front of the error’s path with <code>inside</code>, so an error from deep inside the file comes out with a path such as <code>.cards[0].lease_seconds</code>. <code>only</code> checks that an object has no fields except the ones we name, and no field twice. None of these functions raises an exception, because each failure is a value of type <code>error</code>.</p>
+<p>Decoders combine with <code>let*</code>, which we defined in Chapter 7 from <code>Result.bind</code>. Each step runs only if the previous one succeeded, and the first error is returned with its path.</p>
+<p>Writing these combinators ourselves is justified for teaching, because they show what any decoder library does inside. In a real program, the library <code>decoders</code> offers the same style of combinators, and the section after next generates decoders instead of writing them.</p>
+<h2 id="types-that-can-only-hold-checked-values"><a class="header" href="#types-that-can-only-hold-checked-values">Types that can only hold checked values</a></h2>
+<p>A card id in our board is a short string of letters, digits, hyphens and underscores. We could check that rule in the decoder and then store the id as a <code>string</code>, but a <code>string</code> cannot tell us later whether it was checked. Chapter 12 introduced <code>private</code> types, which are a good fit here. A module can declare <code>type t = private string</code>. Outside the module, a value of type <code>t</code> can be read as a string with a coercion, but it can only be made by the module’s own functions.</p>
+<pre><code class="language-ocaml"># module Card_id : sig
+    type t = private string
+    val of_string : string -&gt; (t, string) result
+  end = struct
+    type t = string
+    let of_string s =
+      if s &lt;&gt; "" &amp;&amp; String.for_all (function 'a' .. 'z' | '0' .. '9' | '-' -&gt; true | _ -&gt; false) s
+      then Ok s
+      else Error ("not a card id: " ^ s)
+  end;;
+module Card_id :
+  sig
+    type t = private string
+    val of_string : string -&gt; (t, string) result
+  end
+# Card_id.of_string "c1";;
+- : (Card_id.t, string) result = Ok "c1"
+# Card_id.of_string "c 1";;
+- : (Card_id.t, string) result = Error "not a card id: c 1"
+# let use (id : Card_id.t) = "card " ^ (id :&gt; string);;
+val use : Card_id.t -&gt; string = &lt;fun&gt;
+# use "c1";;
+Error: This constant has type string but an expression was expected of type
+         Card_id.t
+</code></pre>
+<p>A plain string literal is refused where a <code>Card_id.t</code> is expected, so the only way to get one is through <code>of_string</code>. Going the other way needs the coercion <code>:&gt;</code>, which Chapter 9 used for polymorphic variants. Without it, the compiler still treats the two types as different.</p>
+<pre><code class="language-ocaml"># let ok = Result.get_ok (Card_id.of_string "c1");;
+val ok : Card_id.t = "c1"
+# String.length (ok :&gt; string);;
+- : int = 2
+# String.length ok;;
+Error: The value ok has type Card_id.t but an expression was expected of type
+         string
+</code></pre>
+<p>In this chapter’s program, <code>Card_id</code> lives in the pure library <code>board_core</code>, and the board’s <code>card</code> record and every command now hold a <code>Card_id.t</code> instead of a <code>string</code>. The rules in <code>step</code> did not need to change, because comparing two ids with <code>=</code> works on a private type in the same way as on a string. The places that had to change were the edges, where ids are made. The decoder makes them from the file, and the executable makes them from the command line.</p>
+<h2 id="checking-a-whole-board"><a class="header" href="#checking-a-whole-board">Checking a whole board</a></h2>
+<p>The codec builds a board out of the small decoders. Each part of the file has a decoder of its own, and each one checks the rules that we have chosen for our board.</p>
+<p class="source-path">Source: <code>ch20/store/codec.ml</code></p>
+
+<pre><code class="language-ocaml">open Board_core
+open Board
+
+let status_to_json = function
+  | Open -&gt; [ ("status", `String "open") ]
+  | Done -&gt; [ ("status", `String "done") ]
+  | Blocked { reason } -&gt; [ ("status", `String "blocked"); ("reason", `String reason) ]
+  | Doing { agent; lease } -&gt;
+      [
+        ("status", `String "doing");
+        ("agent", `String agent);
+        ("lease_seconds", `Int lease.seconds);
+        ("expires_at", `Int lease.expires_at);
+      ]
+
+let card_to_json c =
+  `Assoc ([ ("id", `String (c.id :&gt; string)); ("title", `String c.title) ] @ status_to_json c.status)
+
+let to_string board =
+  Yojson.Safe.pretty_to_string (`Assoc [ ("cards", `List (List.map card_to_json board)) ]) ^ "\n"
+
+let ( let* ) = Result.bind
+
+let check problem = function Ok v -&gt; Ok v | Error message -&gt; Decode.fail (problem ^ message)
+let id json = Result.bind (Decode.string json) (fun s -&gt; check "" (Card_id.of_string s))
+
+let seconds json =
+  let* n = Decode.int json in
+  if n &gt;= 60 &amp;&amp; n &lt;= 86_400 then Ok n else Decode.fail "a lease lasts from 60 to 86400 seconds"
+
+let common = [ "id"; "title"; "status" ]
+
+let status json =
+  let* name = Decode.field "status" Decode.string json in
+  match name with
+  | "open" -&gt;
+      let* () = Decode.only common json in
+      Ok Open
+  | "done" -&gt;
+      let* () = Decode.only common json in
+      Ok Done
+  | "blocked" -&gt;
+      let* () = Decode.only ("reason" :: common) json in
+      let* reason = Decode.field "reason" Decode.string json in
+      Ok (Blocked { reason })
+  | "doing" -&gt;
+      let* () = Decode.only ("agent" :: "lease_seconds" :: "expires_at" :: common) json in
+      let* agent = Decode.field "agent" Decode.string json in
+      let* seconds = Decode.field "lease_seconds" seconds json in
+      let* expires_at = Decode.field "expires_at" Decode.int json in
+      Ok (Doing { agent; lease = { seconds; expires_at } })
+  | other -&gt; Decode.fail ("unknown status " ^ other)
+
+let card json =
+  let* id = Decode.field "id" id json in
+  let* title = Decode.field "title" Decode.string json in
+  let* status = status json in
+  Ok { id; title; status }
+
+let rec unique = function
+  | [] -&gt; Ok ()
+  | (c : card) :: rest when List.exists (fun (d : card) -&gt; d.id = c.id) rest -&gt;
+      Error ("board: card id " ^ (c.id :&gt; string) ^ " appears more than once")
+  | _ :: rest -&gt; unique rest
+
+let board json =
+  let* () = Decode.only [ "cards" ] json in
+  Decode.field "cards" (Decode.list card) json
+
+let of_string text =
+  match Yojson.Safe.from_string text with
+  | exception Yojson.Json_error message -&gt; Error ("board: not valid JSON: " ^ message)
+  | json -&gt;
+      let* cards = Result.map_error Decode.to_message (board json) in
+      let* () = unique cards in
+      Ok cards
+</code></pre>
+<p>Some of these checks follow from the types, such as a status having to be one of four names. Others are choices about our board that the types cannot express. We have chosen that a lease lasts from 60 to 86,400 seconds, that ids are unique, and that a card has no fields beyond the ones its status needs. The duplicate-id check runs after decoding, on the list of cards, because no single card can know about the others. <code>of_string</code> turns Yojson’s one exception, for text that is not JSON at all, into an error, and from that point on the whole read is an ordinary <code>result</code>.</p>
+<h2 id="limiting-how-much-we-read"><a class="header" href="#limiting-how-much-we-read">Limiting how much we read</a></h2>
+<p>Checking the contents protects the program from wrong data, and it is also worth protecting it from too much data. A board file of several gigabytes, whether made by a bug or on purpose, would be read into memory in full before any check ran. <code>File_store.read</code> asks for the file’s length first and refuses anything over a limit, which we have set at one megabyte for our board.</p>
+<p class="source-path">Source excerpt: <code>ch20/store/file_store.ml</code></p>
+
+<pre><code class="language-ocaml">let limit = 1_000_000
+
+let read path =
+  In_channel.with_open_bin path (fun channel -&gt;
+      let size = In_channel.length channel in
+      if size &gt; Int64.of_int limit then
+        Error (Printf.sprintf "board: the file has %Ld bytes, more than the limit of %d" size limit)
+      else Codec.of_string (In_channel.input_all channel))
+</code></pre>
+<p><code>In_channel.length</code> returns an <code>Int64.t</code>, because files can be larger than the largest <code>int</code> on a 32-bit system, so the limit is converted before the comparison. A limit belongs to every input, and network servers in later chapters apply the same idea to request bodies.</p>
+<h2 id="generating-decoders-with-ppx_deriving_yojson"><a class="header" href="#generating-decoders-with-ppx_deriving_yojson">Generating decoders with ppx_deriving_yojson</a></h2>
+<p>Writing decoders by hand gives full control, at the cost of a good deal of code. The library <code>ppx_deriving_yojson</code> generates them instead. A syntax extension, which Chapter 28 covers in detail, reads a type declaration marked <code>[@@deriving yojson]</code> and writes a <code>card_of_yojson</code> function, and a <code>card_to_yojson</code> function, from the type alone. The file <code>ch20/derived/derived.ml</code> declares a simple card with string fields twice, once with the default settings and once with <code>{ strict = false }</code>, and runs both decoders on six inputs.</p>
+<p class="source-path">Source excerpt: <code>ch20/derived/derived.ml</code></p>
+
+<pre><code class="language-ocaml">type card = { id : string; title : string; status : string } [@@deriving yojson]
+
+module Lenient = struct
+  type card = { id : string; title : string; status : string } [@@deriving yojson { strict = false }]
+end
+</code></pre>
+<pre><code class="language-text">$ dune exec ./derived/derived.exe
+{ "id": "c1", "title": "split-core", "status": "open" }
+  strict:  accepted
+  lenient: accepted
+{ "id": "c1", "status": "open" }
+  strict:  rejected at Derived.card.title
+  lenient: rejected at Derived.Lenient.card.title
+{ "id": "c1", "title": 7, "status": "open" }
+  strict:  rejected at Derived.card.title
+  lenient: rejected at Derived.Lenient.card.title
+{ "id": "c1", "title": "split-core", "status": "doign" }
+  strict:  accepted
+  lenient: accepted
+{ "id": "", "title": "", "status": "open" }
+  strict:  accepted
+  lenient: accepted
+{ "id": "c1", "title": "split-core", "status": "open", "priority": 2 }
+  strict:  rejected at Derived.card
+  lenient: accepted
+</code></pre>
+<p>The generated decoders check everything the type says. They reject a missing field and a field of the wrong type, and by default they also reject a field the type does not mention. They cannot check what the type does not say, so an empty id and the status <code>"doign"</code> both pass, because each is a perfectly good <code>string</code>. The way to get those checks from a generated decoder is to make the types more precise, with a variant for the status and a private type for the id that has its own decoder. Generated code and precise types work well together, and generated code with loose types checks very little.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>decoders</strong> with <strong>decoders-yojson</strong> (1.0.0 on opam) provides decoder combinators in the style of Elm’s <code>Json.Decode</code>, so <code>field</code>, <code>list</code> and friends need not be written again.</li>
+<li><strong>ppx_deriving_yojson</strong> (3.10.0), used above, generates decoders and encoders from a type declaration.</li>
+<li><strong>ppx_yojson_conv</strong> (v0.17.1, Jane Street) generates Yojson conversions in the style of the other Jane Street derivers.</li>
+<li><strong>atdgen</strong> (4.2.0) generates types, serialisers and validators from a separate schema file, which suits data shared with programs in other languages.</li>
+<li><strong>jsonm</strong> (1.0.2) is a streaming JSON codec, for documents too large to hold in memory, and <strong>ezjsonm</strong> (1.3.0) is a simpler interface on top of it.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch20/</code>. It keeps Chapter 19’s layout, with the pure <code>board_core</code> library, now including <code>Card_id</code>, and the <code>board_store</code> library at the edge. The store’s <code>read</code> functions return a <code>result</code>, and the executable turns an invalid board into exit status 2. We ran it on the board from the end of Chapter 19.</p>
+<pre><code class="language-text">$ bb show
+bb: board.cards[1]: field status appears twice
+$ echo $?
+2
+</code></pre>
+<p>We then ran <code>bb show</code> on several smaller boards, each broken in one way, and every run exited with status 2. These are the messages, one for each board.</p>
+<pre><code class="language-text">bb: board.cards[0].lease_seconds: expected an integer, found a string
+bb: board.cards[0]: unknown status doign
+bb: board: card id c1 appears more than once
+bb: board.cards[0].id: a card id cannot be empty
+bb: board.cards[0].lease_seconds: a lease lasts from 60 to 86400 seconds
+bb: board.cards[0].id: a card id has only letters, digits, - and _: c 1
+bb: board: not valid JSON: Line 2, bytes -1-0:
+Unexpected end of input
+bb: board: the file has 1330902 bytes, more than the limit of 1000000
+</code></pre>
+<p>Each message names the card and the field, so the person fixing the file knows where to look. The command line goes through the same kind of check, because a card id typed by a person is also data from outside.</p>
+<pre><code class="language-text">$ bb claim 'c1;rm' ana 60
+bb: a card id has only letters, digits, - and _: c1;rm
+$ bb claim c1 ana 5
+bb: a lease lasts from 60 to 86400 seconds
+</code></pre>
+<p>The test in <code>ch20/test/checks.t</code> runs a selection of these boards, and Chapter 19’s test of the two stores still passes unchanged.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The strict checks have a cost that shows up as soon as the board’s format changes. Suppose a newer version of the program adds a <code>priority</code> field to each card, and an agent still running this chapter’s program reads a board that the newer version wrote.</p>
+<pre><code class="language-text">$ bb show
+bb: board.cards[0]: unexpected field priority
+</code></pre>
+<p>The older program refuses the whole board, so one agent upgrading stops every agent that has not upgraded. Dropping the strict check looks like the easy answer, and we tried it in a scratch copy of the program that ignores fields it does not know. That copy read a board in which both cards had a priority, claimed <code>c2</code>, and wrote the board back.</p>
+<pre><code class="language-text">$ bb claim c2 ana 600
+$ grep -c priority board.json
+0
+</code></pre>
+<p>The claim succeeded, and both priorities disappeared, because the older program had nowhere to keep a field it did not understand and wrote back only the fields it knew. Neither choice is right on its own. A board shared by programs of different versions needs a stated plan for how its format changes, such as a version number in the file, rules about which changes old readers must tolerate, and a way to keep fields that a reader does not understand. Chapter 38 is about changing an interface without breaking its callers, and it returns to this board.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>When the data comes from another machine, the boundary checks matter even more, because the sender may be a different program, an older version, or someone trying to break the receiver on purpose. The checks also become part of the interface. A caller can only send valid data if it knows the rules, so the rules should be written down where the caller can read them, for example as a JSON Schema that lists the required fields and their types. Generated decoders and generated schemas come from the same type declaration, which keeps the two in step.</p>
+<p>A size limit also becomes more important across a network. A server reading a request body has to stop reading at its limit, instead of measuring a complete file afterwards, since the request may never end.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Check data where it enters the program, and turn it into types that can only hold valid values, so that the rest of the program can rely on them. Report each problem with its place in the input, limit how much you read, and decide on purpose what to do with fields you do not recognise.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>lib/protocol/json.ml</code> parses with <code>Yojson.Basic.from_string</code> and then walks the value with a recursive <code>validate</code>, which fails with <code>"Duplicate JSON field"</code> when an object names a field twice.</li>
+<li><code>lib/protocol/domain.ml</code> checks ids in <code>let id x = ...</code>, allowing letters, digits, <code>_</code> and <code>-</code>, and refusing an empty id or one longer than 64 characters with <code>"Invalid ID: "</code>.</li>
+<li>The same file bounds lease lengths with <code>if n &lt; 60 || n &gt; 2_592_000 then Fault.invalid "claim_lease_seconds must be an integer from 60 to 2592000"</code>.</li>
+<li><code>lib/protocol/codec.ml</code> starts <code>decode</code> with <code>if Json.integer (Json.field "format" j) &lt;&gt; 0 then Fault.invalid "Unsupported board format"</code>, so the board file carries a format number that a reader checks before anything else. It then runs <code>State_validate.check</code> on the whole decoded state.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>runtime/ppx_types.ml</code> adds <code>[@@deriving yojson, jsonschema]</code> to each type it is given, so the decoder and the JSON Schema come from the same declaration. It also gives every <code>option</code> field <code>[@default None]</code>, so a caller may leave an optional field out.</li>
+<li><code>runtime/domain.ml</code> builds object schemas with <code>"required"</code> listing every field and <code>"additionalProperties"</code> set to <code>false</code>.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add an <code>optional_field</code> decoder to <code>Decode</code>, which returns <code>None</code> when a field is missing and runs the inner decoder when it is present. Use it to make <code>reason</code> optional for blocked cards.</li>
+<li>Change <code>Decode.list</code> so that it collects the errors of every element instead of stopping at the first, as Chapter 7 did for cards. Which messages does the program print for a board with three broken cards?</li>
+<li>Give the <code>agent</code> field its own private type with the same rules as <code>Card_id</code>, and find the places in the program that have to change.</li>
+<li>Declare the status as a variant with <code>[@@deriving yojson]</code> in <code>derived.ml</code> and look at the JSON the generated <code>status_to_yojson</code> produces. Would our board files still be readable by it?</li>
+<li>Add a field <code>"format": 1</code> to the top of the board file, and make the reader refuse any other number. Then write the second version of the format, with a <code>priority</code> on each card, and make the new program read both versions. Decide what the old program should do with a version 2 board. Chapter 38 takes this further.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch19-files-processes-git.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch21-postgres.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch19-files-processes-git.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch21-postgres.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

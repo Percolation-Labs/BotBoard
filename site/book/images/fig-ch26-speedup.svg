@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 385" width="760" height="385" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-size="14" fill="#2a2520">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a2520"/></marker><marker id="arrow-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a4a1f"/></marker></defs>
+<line x1="80" y1="290.0" x2="550" y2="290.0" stroke="#d9ccb6" stroke-width="0.8"/>
+<text x="72" y="294.0" font-size="11" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">0x</text>
+<line x1="80" y1="240.0" x2="550" y2="240.0" stroke="#d9ccb6" stroke-width="0.8"/>
+<text x="72" y="244.0" font-size="11" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">2x</text>
+<line x1="80" y1="190.0" x2="550" y2="190.0" stroke="#d9ccb6" stroke-width="0.8"/>
+<text x="72" y="194.0" font-size="11" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">4x</text>
+<line x1="80" y1="140.0" x2="550" y2="140.0" stroke="#d9ccb6" stroke-width="0.8"/>
+<text x="72" y="144.0" font-size="11" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">6x</text>
+<line x1="80" y1="90.0" x2="550" y2="90.0" stroke="#d9ccb6" stroke-width="0.8"/>
+<text x="72" y="94.0" font-size="11" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">8x</text>
+<line x1="80" y1="40.0" x2="550" y2="40.0" stroke="#d9ccb6" stroke-width="0.8"/>
+<text x="72" y="44.0" font-size="11" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">10x</text>
+<text x="80.0" y="308" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">1</text>
+<text x="132.22222222222223" y="308" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">2</text>
+<text x="236.66666666666666" y="308" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">4</text>
+<text x="341.11111111111114" y="308" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">6</text>
+<text x="445.55555555555554" y="308" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">8</text>
+<text x="550.0" y="308" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">10</text>
+<line x1="80" y1="290" x2="550" y2="290" stroke="#2a2520" stroke-width="1"/>
+<text x="315.0" y="328" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Domains</text>
+<text x="72" y="24" font-size="12" text-anchor="start" fill="#2a2520" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Speed-up over the sequential run (median of three)</text>
+<rect x="236.7" y="40" width="313.3" height="250" fill="#efe4d2" opacity="0.5"/>
+<text x="393.3333333333333" y="54" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">past 4: efficiency cores</text>
+<polyline points="80.0,265.0 550.0,40.0" fill="none" stroke="#b8a98f" stroke-width="2.2" stroke-dasharray="6 5"/>
+<text x="560.0" y="44.0" font-size="12" text-anchor="start" fill="#b8a98f" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">perfect: n times</text>
+<polyline points="80.0,265.0 132.2,240.0 236.7,195.0 341.1,170.0 445.6,150.0 550.0,122.5" fill="none" stroke="#9a4a1f" stroke-width="2.2"/>
+<circle cx="80.0" cy="265.0" r="3.2" fill="#9a4a1f"/>
+<circle cx="132.2" cy="240.0" r="3.2" fill="#9a4a1f"/>
+<circle cx="236.7" cy="195.0" r="3.2" fill="#9a4a1f"/>
+<circle cx="341.1" cy="170.0" r="3.2" fill="#9a4a1f"/>
+<circle cx="445.6" cy="150.0" r="3.2" fill="#9a4a1f"/>
+<circle cx="550.0" cy="122.5" r="3.2" fill="#9a4a1f"/>
+<text x="560.0" y="126.5" font-size="12" text-anchor="start" fill="#9a4a1f" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">heavy check</text>
+<polyline points="80.0,265.0 93.1,260.2 106.1,255.9 119.2,252.0 132.2,248.3 145.3,245.0 158.3,241.9 171.4,239.1 184.4,236.4 197.5,234.0 210.6,231.7 223.6,229.5 236.7,227.5 249.7,225.6 262.8,223.8 275.8,222.1 288.9,220.6 301.9,219.1 315.0,217.6 328.1,216.3 341.1,215.0 354.2,213.8 367.2,212.6 380.3,211.5 393.3,210.5 406.4,209.4 419.4,208.5 432.5,207.6 445.6,206.7 458.6,205.8 471.7,205.0 484.7,204.2 497.8,203.5 510.8,202.7 523.9,202.0 536.9,201.4 550.0,200.7" fill="none" stroke="#c4862b" stroke-width="2.2" stroke-dasharray="2 4"/>
+<text x="560.0" y="194.71428571428572" font-size="12" text-anchor="start" fill="#c4862b" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Amdahl, 80% parallel</text>
+<polyline points="80.0,262.5 132.2,245.0 236.7,227.5 341.1,207.5 445.6,212.5 550.0,202.5" fill="none" stroke="#2f6b5e" stroke-width="2.2"/>
+<circle cx="80.0" cy="262.5" r="3.2" fill="#2f6b5e"/>
+<circle cx="132.2" cy="245.0" r="3.2" fill="#2f6b5e"/>
+<circle cx="236.7" cy="227.5" r="3.2" fill="#2f6b5e"/>
+<circle cx="341.1" cy="207.5" r="3.2" fill="#2f6b5e"/>
+<circle cx="445.6" cy="212.5" r="3.2" fill="#2f6b5e"/>
+<circle cx="550.0" cy="202.5" r="3.2" fill="#2f6b5e"/>
+<text x="560.0" y="214.5" font-size="12" text-anchor="start" fill="#2f6b5e" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">fingerprint</text>
+<text x="80" y="352" font-size="12" text-anchor="start" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">Apple M4: four performance cores, six efficiency cores. The fingerprint stays near the curve for a job</text>
+<text x="80" y="370" font-size="12" text-anchor="start" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">a fifth of which cannot be spread out. The heavy check bends when it reaches the slower cores.</text>
+</svg>

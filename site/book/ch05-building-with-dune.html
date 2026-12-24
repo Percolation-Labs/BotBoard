@@ -1,0 +1,551 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Building and running a program with dune - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-5-building-and-running-a-program-with-dune"><a class="header" href="#chapter-5-building-and-running-a-program-with-dune"><span class="chapter-number">Chapter 5</span> Building and running a program with dune</a></h1>
+<p class="companion-path">Companion programs: <code>ch05/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Until now each program has lived in a single file with the board written into the code. That was fine for learning, but the board we are building changes every time an agent claims or finishes a card, so it has to live outside the program, in a file that several programs can read.</p>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<p>BotBoard keeps its board in Git and gives you a command, <code>bb status</code>, that reads the board and tells you where things stand.</p>
+</div>
+
+<p>Suppose we want a small version of <code>bb status</code> of our own. It should read the board from a JSON file and print how many cards are in each status, using the <code>summary</code> function from Chapter 3. Reading JSON means using a library that somebody else wrote, and we would also like the code that understands boards to be usable from more than one program. Both of those needs push us past what a single file can comfortably do.</p>
+<p>This chapter explains <em>dune</em>, the build tool we have been using since Chapter 1. We will first compile the program by hand to see what dune is saving us from, and then set up a dune project with a library, an executable and a test. Along the way we will see how dune finds the libraries installed by opam, where it puts the files it builds, and why the same warning can stop one build and pass in another.</p>
+<h2 id="compiling-by-hand-with-ocamlopt"><a class="header" href="#compiling-by-hand-with-ocamlopt">Compiling by hand with ocamlopt</a></h2>
+<p>Chapter 1 ran programs with <code>dune exec</code> without saying much about it. Underneath, dune calls the OCaml compiler, <code>ocamlopt</code>, which compiles <code>.ml</code> source files into machine code and links the compiled pieces into a native executable, a program your operating system can run. Calling the compiler ourselves once is useful, because the problems we run into are the ones dune exists to solve.</p>
+<p>Our program has two files. <code>board.ml</code> holds the card record, a function that reads cards from JSON, and <code>summary</code>. <code>bb_status.ml</code> holds the code that reads the command line and prints the result. We will look at both files in detail later in the chapter. For the manual compilation experiment, copy them and the sample data into a temporary directory. Start these setup commands from <code>ch05/</code>; <code>ocamlfind</code> is provided by the <code>ocamlfind</code> opam package.</p>
+<pre><code class="language-sh">$ opam install ocamlfind yojson
+$ chapter_dir="$PWD"
+$ manual_dir=$(mktemp -d)
+$ cp lib/board.ml bin/bb_status.ml board.json "$manual_dir/"
+$ cd "$manual_dir"
+</code></pre>
+<p>Now hand both files to the compiler. The first two attempts deliberately fail, for different reasons.</p>
+<pre><code class="language-sh">$ ocamlopt board.ml bb_status.ml -o bb_status
+File "board.ml", line 11, characters 11-17:
+Error: Unbound module Yojson
+</code></pre>
+<p><code>board.ml</code> uses Yojson, a library for reading and writing JSON, and the compiler has no idea where to find it. Libraries installed by opam live in the active switch’s library directory, which <code>opam var lib</code> prints, and a helper called <code>ocamlfind</code> knows how to pass the right directories and files to the compiler. With <code>-package yojson</code> it adds the library to the search path, and with <code>-linkpkg</code> it links the library into the final program.</p>
+<pre><code class="language-sh">$ ocamlfind ocamlopt -package yojson -linkpkg bb_status.ml board.ml -o bb_status
+File "bb_status.ml", line 4, characters 18-23:
+Error: Unbound module Board
+</code></pre>
+<p>This time Yojson is found, but the compiler stops at <code>bb_status.ml</code>, which refers to a module called <code>Board</code>. Each <code>.ml</code> file becomes a module named after the file, with a capital first letter, so <code>board.ml</code> becomes <code>Board</code>. The compiler handles the files in the order we list them, and <code>Board</code> has not been compiled yet when <code>bb_status.ml</code> asks for it. Putting the files in dependency order fixes it.</p>
+<pre><code class="language-sh">$ ocamlfind ocamlopt -package yojson -linkpkg board.ml bb_status.ml -o bb_status
+$ ./bb_status board.json
+doing    1
+open     2
+done     1
+</code></pre>
+<p>The program works, and the directory now holds the two source files, the executable, and six other files that the compiler left behind (<code>.cmi</code>, <code>.cmx</code> and <code>.o</code> files for each module).</p>
+<p>Return to the companion project before the dune examples: <code>cd "$chapter_dir"</code>. The temporary directory holds only copies of the files, so the compiler’s outputs have not changed the project.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Compiling by hand worked, but every part of it was our job. We had to know that Yojson is found through <code>ocamlfind</code>, we had to list the files in an order where each module comes after the modules it uses, and we had to put up with build products scattered among the source files. With two files that is manageable. With twenty or thirty modules, keeping the order right by hand would be a constant source of mistakes, and every agent working on the project would need to remember the same command.</p>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<p>BotBoard’s library has twenty-three modules. Dune works out the order in which to compile them each time <code>bb</code> is built.</p>
+</div>
+
+<p>There is also no way, in this setup, to say that <code>board.ml</code> is a reusable piece and <code>bb_status.ml</code> is one program that uses it. If we wrote a second program, say one that claims a card, we would have to remember to compile <code>board.ml</code> into that one too.</p>
+<p>Dune solves these problems by asking us to describe the project instead of the commands. We say which directories hold libraries and which hold executables, and which libraries each one needs. Dune works out the order of the modules, locates the installed libraries and calls the compiler for us, and keeps everything it builds in a separate directory.</p>
+<h2 id="the-parts-of-a-dune-project"><a class="header" href="#the-parts-of-a-dune-project">The parts of a dune project</a></h2>
+<p>The project for this chapter lives in <code>ch05/</code> in the companion repository. It is laid out like this.</p>
+<pre><code class="language-text">ch05/
+├── dune-project
+├── board.json
+├── lib/
+│   ├── dune
+│   └── board.ml
+├── bin/
+│   ├── dune
+│   └── bb_status.ml
+└── test/
+    ├── dune
+    └── status.t
+</code></pre>
+<p>The file <code>dune-project</code> marks the root of the project. Ours contains a single line.</p>
+<p class="source-path">Source: <code>ch05/dune-project</code></p>
+
+<pre><code class="language-lisp">(lang dune 3.0)
+</code></pre>
+<p>This line says which version of dune’s description language the project is written in. Dune 3.25 is installed on the machine used for this book, and it still accepts projects written for 3.0, so the line selects the language rules to apply. The installed version of dune must support that language version. A project that is published as an opam package also lists its name, its authors and the packages it depends on in this file, as we will see at the end of this chapter.</p>
+<p>Every directory that contains something to build has a file called <code>dune</code>. These files are written in <em>S-expressions</em>, which are nested lists in parentheses. Each list starts with a word that says what it describes, such as <code>library</code> or <code>executable</code>, and the lists inside it give the details.</p>
+<h2 id="a-library-for-the-board"><a class="header" href="#a-library-for-the-board">A library for the board</a></h2>
+<p>The file <code>lib/dune</code> says that the directory holds a library called <code>board</code>, and that the library uses Yojson.</p>
+<p class="source-path">Source: <code>ch05/lib/dune</code></p>
+
+<pre><code class="language-lisp">(library
+ (name board)
+ (libraries yojson))
+</code></pre>
+<p>The library has one module, <code>board.ml</code>. It holds the card record from Chapter 4, the counting functions from Chapter 3, and two new functions that read cards from JSON.</p>
+<p class="source-path">Source: <code>ch05/lib/board.ml</code></p>
+
+<pre><code class="language-ocaml">type card = {
+  id : string;
+  title : string;
+  status : string;
+  modules : string list;
+}
+
+(* Read one card from a JSON object such as
+   {"id": "c1", "title": "split-core", "status": "open", "modules": []}. *)
+let card_of_json json =
+  let open Yojson.Safe.Util in
+  {
+    id = json |&gt; member "id" |&gt; to_string;
+    title = json |&gt; member "title" |&gt; to_string;
+    status = json |&gt; member "status" |&gt; to_string;
+    modules = json |&gt; member "modules" |&gt; to_list |&gt; List.map to_string;
+  }
+
+(* Read a whole board, which is a JSON object with a "cards" list. *)
+let of_file path =
+  Yojson.Safe.from_file path
+  |&gt; Yojson.Safe.Util.member "cards"
+  |&gt; Yojson.Safe.Util.to_list
+  |&gt; List.map card_of_json
+
+let rec bump status = function
+  | [] -&gt; [ (status, 1) ]
+  | (s, n) :: rest when s = status -&gt; (s, n + 1) :: rest
+  | pair :: rest -&gt; pair :: bump status rest
+
+(* Count the cards in each status, in the order the statuses first appear. *)
+let summary cards = List.fold_left (fun totals card -&gt; bump card.status totals) [] cards
+</code></pre>
+<p>The JSON reading uses <code>Yojson.Safe.Util</code>, a module of small helper functions. <code>Yojson.Safe.from_file</code> reads a file and returns a value of type <code>Yojson.Safe.t</code>, which can be any JSON value. <code>member "cards"</code> picks one field out of a JSON object, and <code>to_list</code>, <code>to_string</code> and the other <code>to_</code> functions turn a JSON value into an OCaml value of the matching type. Each helper takes the JSON value as its last argument, which is why they fit so well with the pipe operator from Chapter 2.</p>
+<p><code>card_of_json</code> writes <code>let open Yojson.Safe.Util in</code> at the top. That makes every name in <code>Yojson.Safe.Util</code> available without its long prefix until the end of the function, so we can write <code>member</code> instead of <code>Yojson.Safe.Util.member</code>. <code>of_file</code> writes the prefix out in full instead, so you can compare the two styles. A local <code>let open</code> is a good choice when a short function uses many names from one module, and the full prefix is clearer when there are only one or two.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Yojson</strong> reads a whole JSON document into one tree, which suits files and requests of ordinary size. It is the library this book uses, and the one most OCaml JSON code generators target.</li>
+<li><strong>Jsonm</strong> reads and writes JSON as a stream of tokens without building a tree, for documents too large to hold in memory. <strong>Ezjsonm</strong> is a simpler interface on top of it.</li>
+<li><strong>jsont</strong> describes a JSON format once, as a value, and derives both the decoder and the encoder from that description, with good error messages.</li>
+<li>Code generators such as <strong>ppx_deriving_yojson</strong>, <strong>ppx_yojson_conv</strong> and <strong>atdgen</strong> write the conversion functions from a type declaration. Chapter 6 writes one by hand and Chapter 28 shows how the generators work.</li>
+</ul>
+</div>
+
+<p>Because the library is called <code>board</code> and it contains a file called <code>board.ml</code>, other code reaches its functions as <code>Board.of_file</code> and <code>Board.summary</code>. A library with several files works a little differently, and Chapter 11 explains how dune groups the files of a library under one name.</p>
+<h2 id="an-executable-that-uses-the-library"><a class="header" href="#an-executable-that-uses-the-library">An executable that uses the library</a></h2>
+<p>The file <code>bin/dune</code> says that the directory holds an executable whose main module is <code>bb_status.ml</code>, and that it uses the <code>board</code> library.</p>
+<p class="source-path">Source: <code>ch05/bin/dune</code></p>
+
+<pre><code class="language-lisp">(executable
+ (name bb_status)
+ (libraries board))
+</code></pre>
+<p>The executable itself is short, because the library does most of the work.</p>
+<p class="source-path">Source: <code>ch05/bin/bb_status.ml</code></p>
+
+<pre><code class="language-ocaml">let () =
+  match Array.to_list Sys.argv with
+  | [ _program; path ] -&gt;
+      let cards = Board.of_file path in
+      List.iter
+        (fun (status, count) -&gt; Printf.printf "%-8s %d\n" status count)
+        (Board.summary cards)
+  | _ -&gt;
+      prerr_endline "usage: bb_status BOARD.json";
+      exit 2
+</code></pre>
+<p><code>bb_status.ml</code> never mentions Yojson. It only knows about <code>Board</code>, which keeps the details of the file format in one place. If the board were stored some other way, this file would not need to change.</p>
+<p>Notice also that neither <code>dune</code> file says anything about the order in which modules should be compiled. Dune reads the source files, sees that <code>bb_status.ml</code> uses <code>Board</code>, and compiles the library first.</p>
+<h2 id="naming-the-libraries-a-program-uses"><a class="header" href="#naming-the-libraries-a-program-uses">Naming the libraries a program uses</a></h2>
+<p>The names in a <code>(libraries ...)</code> field are the names of <em>findlib libraries</em>, which are the same names that <code>ocamlfind -package</code> accepted earlier. Usually a library has the same name as the opam package that installs it, which is why <code>opam install yojson</code> gives you a library called <code>yojson</code>. Some packages install several libraries, and their names are written with dots. You can list the ones installed on your machine with <code>ocamlfind list</code>.</p>
+<pre><code class="language-sh">$ ocamlfind list | grep -E '^(yojson|ptime)'
+ptime               (version: 1.2.0)
+ptime.clock         (version: 1.2.0)
+ptime.clock.os      (version: 1.2.0)
+ptime.top           (version: 1.2.0)
+yojson              (version: 3.0.0)
+</code></pre>
+<p>The <code>ptime</code> package, which handles dates and times, installs a main library and three smaller ones. A program that only formats timestamps needs <code>ptime</code>, while a program that reads the current time from the operating system also needs <code>ptime.clock</code>. Splitting a package like this lets a program depend on only the parts it uses. The listing also shows that names change over time. In ptime 1.2.0 the description of <code>ptime.clock.os</code> marks it as deprecated, and new code is expected to use <code>ptime.clock</code> instead.</p>
+<p>The library name and the module name are not always the same either. The library <code>yojson</code> gives us the module <code>Yojson</code>, but the library <code>ptime.clock</code> gives us a module called <code>Ptime_clock</code>. When in doubt, the package’s documentation lists the modules each library provides.</p>
+<p>If we forget to list a library, dune passes the error from the compiler on to us. Removing <code>(libraries yojson)</code> from <code>lib/dune</code> gives the same message we saw when we called <code>ocamlopt</code> by hand.</p>
+<pre><code class="language-sh">$ dune build
+File "lib/board.ml", line 11, characters 11-17:
+Error: Unbound module Yojson
+</code></pre>
+<p>Listing a library in a <code>dune</code> file does not install it. The library has to be installed with opam first, and a project that other people will build should also list its opam packages in <code>dune-project</code>, so that <code>opam install . --deps-only</code> can install them all.</p>
+<h2 id="building-running-and-the-_build-directory"><a class="header" href="#building-running-and-the-_build-directory">Building, running and the _build directory</a></h2>
+<p>With the project described, <code>dune build</code> builds everything in it. Run from <code>ch05/</code>, it compiles the library and the executable and prints nothing if all goes well. <code>dune exec</code> builds the program if it needs to and then runs it. Arguments after <code>--</code> are passed to the program instead of to dune.</p>
+<pre><code class="language-sh">$ dune build
+$ dune exec bin/bb_status.exe -- board.json
+doing    1
+open     2
+done     1
+</code></pre>
+<p>The path <code>bin/bb_status.exe</code> names the program by where it will be built, relative to the project root, and it ends in <code>.exe</code> on every operating system, including macOS and Linux. Dune puts everything it builds under a directory called <code>_build</code>, so the source directories stay clean. The program we have just run is <code>_build/default/bin/bb_status.exe</code>, and you can run that file directly if you prefer. The <code>default</code> part is the name of the <em>build context</em>, and a project can have several, for example one per compiler version.</p>
+<p>Because <code>_build</code> can always be recreated from the sources, it does not belong in version control. The companion repository lists <code>_build/</code> in its <code>.gitignore</code>, and so does every OCaml project you are likely to meet.</p>
+<h2 id="warnings-in-development-and-release-builds"><a class="header" href="#warnings-in-development-and-release-builds">Warnings in development and release builds</a></h2>
+<p>Suppose that, while working on <code>bb_status.ml</code>, we start to add a total count of cards and get interrupted before we use it.</p>
+<pre><code class="language-ocaml">      let cards = Board.of_file path in
+      let total = List.length cards in
+</code></pre>
+<p>OCaml notices that <code>total</code> is never used and warns about it. A warning normally lets the build carry on, but dune builds in its <em>development profile</em> by default, and that profile turns many warnings into errors.</p>
+<pre><code class="language-sh">$ dune build
+File "bin/bb_status.ml", line 5, characters 10-15:
+Error (warning 26 [unused-var]): unused variable total.
+</code></pre>
+<p>This strictness is a choice made for people who are actively working on the code. An unused variable is often a sign of a mistake, such as computing a value and then printing a different one, and it is cheapest to fix while the code is fresh in your mind. Chapter 3’s warning about a <code>match</code> that leaves out a case is treated the same way.</p>
+<p>The <em>release profile</em> keeps warnings as warnings. It is meant for building code that somebody else wrote, such as a package installed by opam, where you cannot fix the warnings and should not be stopped by them.</p>
+<pre><code class="language-sh">$ dune build --profile release
+File "bin/bb_status.ml", line 5, characters 10-15:
+Warning 26 [unused-var]: unused variable total.
+</code></pre>
+<p>This build succeeds and exits with status 0. In this book we keep the development profile everywhere, including in CI, because a warning that does not stop the build is easy to scroll past and forget. Chapter 45 comes back to which checks belong at which stage.</p>
+<h2 id="testing-the-program-with-a-cram-test"><a class="header" href="#testing-the-program-with-a-cram-test">Testing the program with a cram test</a></h2>
+<p>We have been checking the program by running it and looking at the output. Dune can do that checking for us with a <em>cram test</em>, which is a file that mixes prose with shell commands and the output each command is expected to print. The test for this chapter is <code>test/status.t</code>.</p>
+<p class="source-path">Source: <code>ch05/test/status.t</code></p>
+
+<pre><code class="language-text">The sample board has four cards in three states.
+
+  $ ../bin/bb_status.exe ../board.json
+  doing    1
+  open     2
+  done     1
+
+Without a file name, the program prints its usage and exits with status 2.
+
+  $ ../bin/bb_status.exe
+  usage: bb_status BOARD.json
+  [2]
+</code></pre>
+<p>Lines indented by two spaces and starting with <code>$ </code> are commands, and the indented lines after them are the expected output. Every other line is a comment. A line such as <code>[2]</code> says that the command is expected to exit with status 2. A cram test runs in its own temporary directory, so the file <code>test/dune</code> tells dune which files the test needs to have available there.</p>
+<p class="source-path">Source: <code>ch05/test/dune</code></p>
+
+<pre><code class="language-lisp">(cram
+ (deps ../bin/bb_status.exe ../board.json))
+</code></pre>
+<p><code>dune test</code> runs every test in the project, and prints nothing when they all pass. To see what a failure looks like, suppose we mark card <code>c4</code> as done in <code>board.json</code> and run the tests again.</p>
+<pre><code class="language-sh">$ dune test
+File "test/status.t", line 1, characters 0-0:
+diff --git a/_build/default/test/status.t b/_build/default/test/status.t.corrected
+index 07f4eb7..3a34e8e 100644
+--- a/_build/default/test/status.t
++++ b/_build/default/test/status.t.corrected
+@@ -2,8 +2,8 @@ The sample board has four cards in three states.
+ 
+   $ ../bin/bb_status.exe ../board.json
+   doing    1
+-  open     2
+-  done     1
++  open     1
++  done     2
+ 
+ Without a file name, the program prints its usage and exits with status 2.
+ 
+</code></pre>
+<p>Dune shows the failure as a difference between the output the test expected and the output the program printed. If the new output is correct, because we really meant to change the board, <code>dune promote</code> copies it into the test file for us.</p>
+<pre><code class="language-sh">$ dune promote
+Promoting _build/default/test/status.t.corrected to test/status.t.
+</code></pre>
+<p>This way of testing suits command-line programs well, because the test reads like a record of a session at the terminal. Its weakness is that it will accept any output we promote, right or wrong, so the person promoting has to read the difference before accepting it. Chapter 44 looks at tests whose expectations are harder to accept by mistake.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Cram tests</strong>, built into dune, record a shell session and compare its output, which suits command-line programs.</li>
+<li><strong>ppx_expect</strong> does the same for OCaml code, with the expected output written in the source file beside the code that prints it.</li>
+<li><strong>Alcotest</strong> runs named test cases with assertions and prints a readable report, in the style of test frameworks in most languages.</li>
+<li><strong>ppx_inline_test</strong> lets tests live in the same file as the code they test.</li>
+<li><strong>QCheck</strong> generates many random inputs and checks a property for each of them, which Chapter 44 uses.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>Putting the pieces together, we have a library that knows how to read a board and count its cards, an executable that uses it, a sample board, and a test. Run against the sample board, the program prints the totals we saw earlier. Run with no arguments, it prints its usage and exits with status 2, as the test checks.</p>
+<p>Suppose now that an agent edits the board by hand to mark the card <code>c4</code> as in progress, and types the status wrong. We keep the edited copy in a file called <code>typo.json</code>.</p>
+<pre><code class="language-json">    { "id": "c4", "title": "jobs-table", "status": "doign", "modules": [] }
+</code></pre>
+<p>The program reads the file without complaint.</p>
+<pre><code class="language-sh">$ dune exec bin/bb_status.exe -- typo.json
+doing    1
+open     1
+done     1
+doign    1
+</code></pre>
+<p>The card with the misspelt status is counted as if <code>doign</code> were a fourth status of its own, and the program exits with status 0. We met the same problem in Chapter 3, when statuses were typed on the command line, and moving them into a file has not helped. The status is still a string, and any string is accepted. Chapter 6 replaces the string with a type that lists the statuses a card can have, so that a misspelt status is caught as soon as the file is read.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>The board now comes from outside the program, and the outside world can hand us things the program does not expect. Suppose the file is missing.</p>
+<pre><code class="language-sh">$ ./_build/default/bin/bb_status.exe missing.json
+Fatal error: exception Sys_error("missing.json: No such file or directory")
+</code></pre>
+<p><code>Yojson.Safe.from_file</code> raised an exception, nothing caught it, and the program stopped with exit status 2. A JSON file with a card that has no <code>status</code> field fails in the same way, with an exception from Yojson’s helpers.</p>
+<pre><code class="language-sh">$ ./_build/default/bin/bb_status.exe nostatus.json
+Fatal error: exception Yojson__Safe.Util.Type_error("Expected string, got null", 870828711)
+</code></pre>
+<p><code>member</code> returns <code>null</code> for a field that is missing, and <code>to_string</code> refuses to turn <code>null</code> into a string. The messages are accurate, but they are written for the programmer and not for whoever wrote the file, and a program calling <code>bb_status</code> cannot tell a missing file from a malformed card, because both end with the same exit status. Chapter 7 turns these failures into values the program can handle, and Chapter 20 builds proper checking for data that arrives from outside.</p>
+<p>The build itself also matters once other people and machines are involved. The <code>dune</code> files describe the project in a form that works the same on every machine, so a CI server or another agent can build and test the code with the same two commands, <code>dune build</code> and <code>dune test</code>. Nobody has to know the order of the modules or the right compiler flags.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Describe the project to dune instead of writing compiler commands. Put reusable code in a library, keep each executable thin, list every library the code uses, and keep a test that runs the program the way its users do.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>lib/dune</code> declares its main library as <code>(library (name botboard) (public_name botboard) (libraries unix yojson))</code>. The <code>public_name</code> makes the library installable by opam, and the line <code>(include_subdirs unqualified)</code> above it lets the library’s files live in subdirectories such as <code>lib/protocol/</code>.</li>
+<li><code>bin/dune</code> declares <code>(executable (name main) (public_name bb) (libraries botboard))</code>. The <code>public_name</code> is what installs the program as <code>bb</code>, and the executable stays thin, as ours does, by calling into the library.</li>
+<li><code>dune-project</code> starts with <code>(lang dune 3.21)</code> and lists the opam packages the project depends on, including <code>(ocaml (&gt;= 5.4))</code>, <code>yojson</code>, <code>ptime</code>, <code>dream</code> and <code>lwt</code>.</li>
+<li><code>test/dune</code> uses <code>(rule (alias runtest) ...)</code> to run its Python test scripts against the built <code>bb</code> executable, and a <code>(test (name typed_client) (libraries botboard) ...)</code> stanza for a test written in OCaml. All of them run with <code>dune runtest</code>, which is another name for <code>dune test</code>.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>runtime/dune</code> lists sub-libraries such as <code>ptime.clock.os</code> and <code>cli/dune</code> lists <code>lwt.unix</code>. The runtime also lists <code>ppx_deriving_yojson.runtime</code>, the part of a code-generating package that a running program needs. Chapter 28 explains the <code>(preprocess (pps ...))</code> field that appears beside it.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add a second executable, <code>bin/bb_cards.ml</code>, that uses <code>Board.of_file</code> and prints the title of every card. You will need to change <code>bin/dune</code> so that it declares two executables, using the plural <code>executables</code> stanza with <code>(names bb_status bb_cards)</code>.</li>
+<li>Add a third case to <code>test/status.t</code> that runs the program on a board with no cards, and use <code>dune promote</code> to fill in its output. Read the promoted output and decide whether it is what a user would want.</li>
+<li>Change <code>bb_status.ml</code> so that it prints the total number of cards after the summary. Make the change in two steps, building after each one, so that you see the unused-variable error on the way.</li>
+<li>Use <code>ocamlfind list</code> to find which libraries the <code>lwt</code> package installs on your machine.</li>
+<li>Add a card whose status is <code>"Done"</code>, with a capital letter, to a copy of <code>board.json</code>, and run the program on it. Then add a test that shows the program counting <code>Done</code> separately from <code>done</code>. The test will pass, which is exactly the problem, and Chapter 6 makes the program reject this file.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch04-records-and-tuples.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch06-variants.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch04-records-and-tuples.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch06-variants.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

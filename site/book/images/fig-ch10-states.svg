@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 335" width="800" height="335" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-size="14" fill="#2a2520">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a2520"/></marker><marker id="arrow-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a4a1f"/></marker></defs>
+<rect x="40" y="120" width="120" height="50" rx="25" fill="#fbf6ec" stroke="#2a2520" stroke-width="1.4"/>
+<text x="100.0" y="151" font-size="15" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Open</text>
+<rect x="300" y="120" width="190" height="50" rx="25" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="395.0" y="142" font-size="15" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Doing</text>
+<text x="395.0" y="160" font-size="11" text-anchor="middle" fill="#5a5247" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">agent, lease</text>
+<rect x="620" y="120" width="110" height="50" rx="25" fill="#fbf6ec" stroke="#2a2520" stroke-width="1.4"/>
+<text x="675.0" y="151" font-size="15" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Done</text>
+<rect x="620" y="250" width="150" height="50" rx="25" fill="#fbf6ec" stroke="#2a2520" stroke-width="1.4"/>
+<text x="695.0" y="272" font-size="15" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Blocked</text>
+<text x="695.0" y="290" font-size="11" text-anchor="middle" fill="#5a5247" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">reason</text>
+<path d="M160,135 C210,105 250,105 300,135" fill="none" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="230" y="98" font-size="12.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">Claim</text>
+<path d="M300,160 C250,190 210,190 160,160" fill="none" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="230" y="200" font-size="12.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">Release (holder)</text>
+<line x1="490" y1="145" x2="617" y2="145" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="553" y="136" font-size="12.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">Finish (holder)</text>
+<path d="M350,120 C330,60 410,40 420,118" fill="none" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="395" y="40" font-size="12.5" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">Renew (holder)</text>
+<path d="M445,170 C470,235 380,250 360,172" fill="none" stroke="#9a4a1f" stroke-width="1.4" marker-end="url(#arrow-rust)"/>
+<text x="420" y="262" font-size="12.5" text-anchor="middle" fill="#9a4a1f" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">Claim, once the lease</text>
+<text x="420" y="278" font-size="12.5" text-anchor="middle" fill="#9a4a1f" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">has expired</text>
+<text x="695" y="238" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">no command reaches or leaves Blocked yet</text>
+<text x="400" y="318" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">Every arrow is one case of step. Any command not drawn here is refused with an error.</text>
+</svg>

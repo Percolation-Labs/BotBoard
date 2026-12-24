@@ -1,0 +1,491 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Giving each interface an owner - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-16-giving-each-interface-an-owner"><a class="header" href="#chapter-16-giving-each-interface-an-owner"><span class="chapter-number">Chapter 16</span> Giving each interface an owner</a></h1>
+<p class="companion-path">Companion programs: <code>ch16/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>At the end of Chapter 15 two agents each made a sensible change on their own branch. One added a <code>Block</code> command to the board’s <code>Command.t</code>. The other wrote a new module that matched on every command. Both branches built, Git merged them without a conflict, and the merged program did not build. Neither agent made a mistake that could be found by looking at their own work alone.</p>
+<p>Suppose we wanted that kind of clash to come up before anyone wrote the code, as a conversation, instead of afterwards, as a broken build. Someone would have to decide what <code>Command.t</code> is, and everyone else would have to know who that is and ask them before changing it. This chapter is about arranging work that way. It covers agreeing an interface before the work is divided, telling which changes to an interface are safe for the people who use it, letting the compiler check that an interface still keeps its promises, and writing down who owns each interface.</p>
+<h2 id="agreeing-an-interface-before-splitting-the-work"><a class="header" href="#agreeing-an-interface-before-splitting-the-work">Agreeing an interface before splitting the work</a></h2>
+<p>When one module provides something and other modules use it, we call the first the <em>provider</em> and the others its <em>consumers</em>. Chapter 12 showed that the provider’s <code>.mli</code> file is everything a consumer is allowed to rely on. That makes the <code>.mli</code> a natural place to agree on before work is split. Once the interface is settled, the provider can write the implementation and the consumers can write their code at the same time, and as long as both sides keep to the interface, their work will fit together.</p>
+<p>A consumer does not have to wait for the provider’s code to run its own. It can write a small implementation of the same interface that is good enough for testing, which is often called a <em>fake</em>. Our board already has one. <code>Memory_store</code> satisfies <code>Store.S</code> without touching the disk, so code that uses a store can be written and tested before the file store exists, and the test from Chapter 15 that runs two claims through <code>Run</code> uses it for exactly that.</p>
+<p>In our board we have chosen to give each interface one owner. Interfaces of the core, such as <code>card.mli</code>, <code>command.mli</code> and <code>step.mli</code>, belong to <code>ana</code>. Interfaces of the store, such as <code>store.ml</code> and the library’s main module <code>board_store.ml</code>, belong to <code>bo</code>. Owning an interface here means deciding on changes to it. Anyone may propose a change and anyone may use the interface, but the owner reviews each change before it is merged. In Chapter 15, <code>ana</code> owned <code>Command.t</code>, so <code>ana</code> should have announced the new constructor before adding it, and <code>bo</code> would have known to handle it.</p>
+<h2 id="which-changes-to-an-interface-are-safe"><a class="header" href="#which-changes-to-an-interface-are-safe">Which changes to an interface are safe</a></h2>
+<p>A change to an interface is <em>compatible</em> when every consumer that built before the change still builds after it. Whether a change is compatible depends on what the consumers can do with the interface, and OCaml’s rules make this fairly easy to predict.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Change to the interface</th><th>Effect on consumers</th></tr>
+</thead>
+<tbody>
+<tr><td>Add a new <code>val</code></td><td>Compatible. No consumer mentions it yet.</td></tr>
+<tr><td>Add a new type or module</td><td>Compatible, unless a consumer used <code>open</code> and the new name hides one of its own.</td></tr>
+<tr><td>Remove or rename a <code>val</code></td><td>Breaks every consumer that uses it.</td></tr>
+<tr><td>Change the type of a <code>val</code></td><td>Breaks consumers whose use no longer fits the new type.</td></tr>
+<tr><td>Add a constructor to a variant that consumers match on</td><td>Breaks every exhaustive match, as in Chapter 15.</td></tr>
+<tr><td>Add a tag to a closed polymorphic variant</td><td>Breaks every consumer that handles the type without a wildcard.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The last row is easy to forget, because the polymorphic variants of Chapter 9 felt so flexible. Suppose the owner of <code>Step</code> adds a new error, <code>`Card_blocked of string</code>, to <code>Step.error</code>. The edge of our program explains every error in a function annotated with that closed type, and it stops building.</p>
+<pre><code class="language-text">File "bin/bb.ml", lines 14-18, characters 37-50:
+Error (warning 8 [partial-match]): this pattern-matching is not exhaustive.
+  Here is an example of a case that is not matched: `Card_blocked _
+</code></pre>
+<p>That error is useful, because it points at the code that has to decide what the new error means for the user. It is also a reason to treat such a change as a change of interface, agreed with the consumers, and not as a private detail of <code>step.ml</code>.</p>
+<h2 id="checking-compatibility-with-a-signature"><a class="header" href="#checking-compatibility-with-a-signature">Checking compatibility with a signature</a></h2>
+<p>When a consumer agrees to build against an interface, it helps to keep a copy of what was agreed, written as a module type, and to ask the compiler whether the current module still fits it. A module fits a module type when it provides at least everything the module type lists, with the same types. That rule lets a provider add new values freely, while any removal or change makes the check fail.</p>
+<p>Our project keeps the version of <code>Command</code> and <code>Step</code> that the consumers agreed to in a test.</p>
+<p class="source-path">Source: <code>ch16/test/compat.ml</code></p>
+
+<pre><code class="language-ocaml">(* The interfaces that consumers agreed to build against. If the library
+   stops providing any of this, this file stops compiling. *)
+[@@@warning "-32-34"]
+(* Nothing here is used at run time, so unused-value warnings are off. *)
+
+open Board_core
+
+module type COMMAND_V1 = sig
+  type t =
+    | Claim of { card : string; agent : string; seconds : int }
+    | Renew of { card : string; agent : string }
+    | Release of { card : string; agent : string }
+    | Finish of { card : string; agent : string }
+end
+
+module type STEP_V1 = sig
+  type error =
+    [ `No_such_card of string
+    | `Not_open of string
+    | `Held_by of string * int
+    | `Not_holder of string ]
+
+  val step : now:int -&gt; Card.t list -&gt; Command.t -&gt; (Card.t list, error) result
+end
+
+module _ : COMMAND_V1 = Command
+module _ : STEP_V1 = Step
+
+let () = print_endline "Command and Step still provide version 1"
+</code></pre>
+<p>The line <code>module _ : COMMAND_V1 = Command</code> asks OCaml to check that <code>Command</code> fits <code>COMMAND_V1</code>, and then throws the result away, which is what the underscore means. All the work happens while the test is compiled. If it compiles, the interfaces still provide version 1. The attribute at the top turns off the warnings about unused types and values, because nothing in the file is ever used while the program runs.</p>
+<p>To check the first row of the table, we added a value <code>rules_version</code> to <code>step.mli</code> and its implementation. The test still built and printed its line.</p>
+<pre><code class="language-text">Command and Step still provide version 1
+</code></pre>
+<p>Then we added <code>ana</code>’s <code>Block</code> constructor to <code>Command.t</code> instead. The build failed, and the error explains exactly which part of the agreement had changed.</p>
+<pre><code class="language-text">File "test/compat.ml", line 26, characters 24-31:
+Error: Signature mismatch:
+       ...
+       Type declarations do not match:
+         type t =
+           Command.t =
+             Claim of { card : string; agent : string; seconds : int; }
+           | Renew of { card : string; agent : string; }
+           | Release of { card : string; agent : string; }
+           | Finish of { card : string; agent : string; }
+           | Block of { card : string; agent : string; reason : string; }
+       is not included in
+         type t =
+             Claim of { card : string; agent : string; seconds : int; }
+           | Renew of { card : string; agent : string; }
+           | Release of { card : string; agent : string; }
+           | Finish of { card : string; agent : string; }
+       An extra constructor, Block, is provided in the first declaration.
+</code></pre>
+<p>This test fails in the provider’s own build, before any consumer is touched. When <code>ana</code> makes the change, the failing test is the reminder to talk to the consumers, and the fix, once they have agreed, is to add a <code>COMMAND_V2</code> that includes <code>Block</code>.</p>
+<h2 id="letting-consumers-read-a-type-without-building-it"><a class="header" href="#letting-consumers-read-a-type-without-building-it">Letting consumers read a type without building it</a></h2>
+<p>Some types should be readable by everyone and created by only one module. A card is one of them in our board. Other modules need to look at a card’s id, title and status, but if any module can build a card, any module can build one with a lease that no rule ever granted. OCaml’s <em>private types</em> express this. In an interface, writing <code>private</code> before a type’s definition lets consumers see the definition and match on it, while only the module itself can create values.</p>
+<p class="source-path">Source: <code>ch16/core/card.mli</code></p>
+
+<pre><code class="language-ocaml">(** A card on the board and the state it is in. Other modules can read a
+    card and match on it, but only this module can make one. *)
+type status =
+  | Open
+  | Doing of { agent : string; lease : Lease.t }
+  | Done
+  | Blocked of { reason : string }
+
+type t = private { id : string; title : string; status : status }
+
+val make : id:string -&gt; title:string -&gt; status -&gt; t
+val with_status : t -&gt; status -&gt; t
+</code></pre>
+<p><code>Card.make</code> and <code>Card.with_status</code> are now the only ways to get a card, so <code>step.ml</code> and the JSON codec use them. A consumer that tries to build a card with a record literal gets an error.</p>
+<pre><code class="language-text">File "test/run_memory.ml", line 3, characters 20-70:
+Error: Cannot create values of the private type Card.t
+</code></pre>
+<p>A functional update such as <code>{ c with status = Done }</code> creates a new value too, so it fails with the same error. Reading a card still works as before, including with patterns. This match, outside the <code>Card</code> module, builds and runs.</p>
+<pre><code class="language-ocaml">let c = Card.make ~id:"c1" ~title:"split-core" Open
+
+let () =
+  match c with
+  | { status = Open; title; _ } -&gt; print_endline (title ^ " is open")
+  | _ -&gt; print_endline "something else"
+</code></pre>
+<pre><code class="language-text">split-core is open
+</code></pre>
+<p>A private type sits between a fully visible type and the abstract types of Chapter 12. The type’s owner keeps control of how values are made, and consumers keep the convenience of fields and patterns.</p>
+<h2 id="writing-down-who-owns-each-interface"><a class="header" href="#writing-down-who-owns-each-interface">Writing down who owns each interface</a></h2>
+<p>Ownership only helps if people can find out who owns what. One way is to keep a file in the repository that maps paths to owners, which code review tools can read. GitHub’s <code>CODEOWNERS</code> file is one well-known example. For our board we have chosen a simple format of our own, one interface and one owner on each line. Writing our own reader for it is justified here only because it keeps the decision small enough to show as a pure function. A real project would use its code host’s owners file, which the host itself enforces during review.</p>
+<p class="source-path">Source: <code>ch16/owners</code></p>
+
+<pre><code class="language-text"># Each public interface and the agent who owns it.
+core/card.mli      ana
+core/lease.mli     ana
+core/command.mli   ana
+core/step.mli      ana
+store/store.ml     bo
+store/board_store.ml bo
+</code></pre>
+<p>A small program reads that file, together with the author of a change and the files it changed, and lists the changed interfaces that belong to somebody else.</p>
+<p class="source-path">Source: <code>ch16/tools/owners.ml</code></p>
+
+<pre><code class="language-ocaml">(* Which changed files need their owner's review? *)
+
+let parse_line line =
+  match String.split_on_char ' ' line |&gt; List.filter (( &lt;&gt; ) "") with
+  | [] -&gt; None
+  | first :: _ when first.[0] = '#' -&gt; None
+  | [ path; owner ] -&gt; Some (path, owner)
+  | _ -&gt; failwith ("owners: cannot read line: " ^ line)
+
+let reviews ~owners ~author changed =
+  List.filter_map
+    (fun file -&gt;
+      match List.assoc_opt file owners with
+      | Some owner when owner &lt;&gt; author -&gt; Some (file, owner)
+      | _ -&gt; None)
+    changed
+
+let () =
+  match List.tl (Array.to_list Sys.argv) with
+  | owners_file :: author :: (_ :: _ as changed) -&gt;
+      let owners = In_channel.with_open_text owners_file In_channel.input_lines |&gt; List.filter_map parse_line in
+      let needed = reviews ~owners ~author changed in
+      List.iter (fun (file, owner) -&gt; Printf.printf "%s is owned by %s\n" file owner) needed;
+      if needed &lt;&gt; [] then exit 1
+  | _ -&gt;
+      prerr_endline "usage: owners OWNERS_FILE AUTHOR CHANGED_FILE...";
+      exit 2
+</code></pre>
+<p>The decision is the pure function <code>reviews</code>, and the rest is the edge, as in every program since Chapter 1. Only files listed in <code>owners</code> can need a review, so implementation files never do. The cram test in <code>test/owners.t</code> checks both cases.</p>
+<p class="source-path">Source: <code>ch16/test/owners.t</code></p>
+
+<pre><code class="language-text">An owner may change their own interface without asking anyone.
+
+  $ ../tools/owners.exe ../owners ana core/command.mli core/step.ml
+
+Another agent's change to the same interface needs the owner's review.
+Implementation files have no entry, so they never do.
+
+  $ ../tools/owners.exe ../owners bo core/command.mli core/step.ml bin/bb.ml
+  core/command.mli is owned by ana
+  [1]
+</code></pre>
+<p>When <code>ana</code> changes <code>core/command.mli</code>, nobody else needs to be asked. When <code>bo</code> changes the same file, the program names <code>ana</code> and exits with status 1, so a script or a CI job can stop the merge until <code>ana</code> has agreed.</p>
+<p>Owners need interfaces small enough to own. A module that does many unrelated things ends up with many people wanting to change it, and its owner becomes a bottleneck. Keeping files and functions short, and splitting a module when it gathers a second responsibility, keeps each interface narrow enough for one owner to understand. A project can write such limits down as a policy. In this chapter’s project the largest source file is the replay test, at 56 lines, and the largest module is <code>core/step.ml</code>, at 54.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong><code>CODEOWNERS</code></strong> files on GitHub and GitLab map paths to owners, and the host can require an owner’s approval before a change merges.</li>
+<li><strong>Gerrit’s code-owners plugin</strong> and Chromium-style <code>OWNERS</code> files do the same job for projects reviewed in Gerrit.</li>
+<li><strong>api-watch</strong> (0.1.1 on opam, as of December 2026) compares a library’s interface between two versions and reports what changed, which covers the same ground as our compatibility test without keeping old module types by hand.</li>
+<li><strong><code>module _ : S = M</code></strong>, as in this chapter, remains the zero-dependency check, and it runs in any build.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The project for this chapter is Chapter 15’s, with three additions. <code>core/card.mli</code> makes <code>Card.t</code> private, <code>test/compat.ml</code> keeps the agreed version of <code>Command</code> and <code>Step</code>, and the <code>owners</code> file and <code>tools/owners.ml</code> record who decides on each interface. The board itself behaves exactly as before. All four tests pass.</p>
+<pre><code class="language-text">$ dune test --force
+Command and Step still provide version 1
+run with a memory store: ok
+8 cases, 0 failed
+</code></pre>
+<p>The cram test prints nothing when it passes.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>Every check in this chapter looks at types and file names. None of them looks at behaviour. Suppose <code>bo</code> decides that renewing a lease that has already run out should be refused, and changes the <code>Renew</code> case in <code>core/step.ml</code>.</p>
+<pre><code class="language-ocaml">let* lease = held_by agent c in
+if Lease.expired ~now lease then Error (`Not_holder c.id)
+else Ok (Card.with_status c (Doing { agent; lease = Lease.renew ~now lease }))
+</code></pre>
+<p>In Chapter 10 we chose forgiving leases, and renewing a lease after it expired was part of that choice. This change reverses that choice for every consumer of <code>Step</code>, and yet every check passes.</p>
+<pre><code class="language-text">$ dune test --force
+8 cases, 0 failed
+run with a memory store: ok
+Command and Step still provide version 1
+$ tools/owners.exe owners bo core/step.ml
+$ echo $?
+0
+</code></pre>
+<p>The types of <code>step.mli</code> did not change, so the compatibility test is satisfied. <code>step.ml</code> is not an interface file, so the owners tool does not ask <code>ana</code>. The replay table never renews an expired lease, so it does not notice either. An interface in OCaml promises types, and the promise about behaviour lives in the owner’s tests and documentation. Chapter 44 returns to writing tests that other agents can rely on, so that a rule like this one is pinned down by a row in a table.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>When the consumers of an interface are other programs, possibly on other machines, the owner’s job gets harder in two ways. First, there is no compile step that brings every consumer up to date. A consumer that was built against version 1 keeps running version 1 until someone upgrades it, so a provider has to keep accepting old requests for as long as old consumers exist. Second, the owner may not know every consumer. A library’s consumers are in the same build, but anyone with the address of a service can call it.</p>
+<p>The compatibility rules from this chapter still apply, translated into data. Adding an optional field to a JSON response is like adding a <code>val</code>. Removing a field, renaming it or changing its type breaks the consumers that read it. Adding a new value to an enumeration in a response is like adding a constructor, and it breaks any consumer that handled every known value. Chapter 38 takes up changing an interface without breaking its callers in detail.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Agree an interface before dividing the work, and give each interface one owner who decides on changes to it. Know which changes are compatible, keep the agreed version as a module type that the compiler checks, and use private types when consumers should read values without creating them. Types protect structure, so behaviour needs tests that the owner keeps.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>AGENTS.md</code> asks agents to “Divide responsibility through interfaces. Define narrow <code>.mli</code> contracts, behavior and typed failures before dividing provider/consumer work”, and adds “An import gives no permission to edit its provider.”</li>
+<li><code>lib/readme.md</code> notes that “Consumers can use a small contract-compatible fake while the provider is built, but real Git acceptance must also be exercised.”</li>
+<li><code>.botboard/working-protocol/interface-workflow.md</code> describes how changes to a shared boundary are agreed. “One current contract holder serializes decisions about a public boundary”, and consumers send requests that the holder accepts, revises or rejects. Ownership there is a claim on the board, not a fixed name, so the file says “do not assume a permanent owner name”.</li>
+<li><code>.botboard/working-protocol/language-policy.md</code> sets default caps of 300 physical lines per hand-maintained source file and 40 per function, and says “Small files are a coordination requirement.”</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>The runtime directory has a single interface file, <code>runtime/workflow.mli</code>. It is the surface that people writing functions build against, beginning with <code>type 'a t</code> and the comment “Pure composition of typed calls. Only step handlers may perform effects.” The other runtime modules belong to the server executable.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add <code>COMMAND_V2</code> to <code>test/compat.ml</code> with the <code>Block</code> constructor, add <code>Block</code> to <code>Command.t</code>, and make both checks build. What does keeping <code>COMMAND_V1</code> in the file tell you now?</li>
+<li>Make <code>Lease.t</code> private instead of abstract, so that consumers can read <code>seconds</code> and <code>expires_at</code> as fields. Which functions in <code>lease.mli</code> become unnecessary?</li>
+<li>Extend <code>tools/owners.ml</code> so that a line in <code>owners</code> can name a directory, such as <code>core/ ana</code>, and covers every file beneath it.</li>
+<li>Add a row to the replay table in <code>test/replay.ml</code> that renews a lease after it has expired, and check that it catches the change from “Where the simple version fails”.</li>
+<li>Add <code>val started : float</code> to <code>core/step.mli</code> and <code>let started = Sys.time ()</code> to <code>core/step.ml</code>, and build. The core lists no libraries, yet it can still read a clock and, with <code>open_in</code>, files, because those live in the standard library. Our layers keep the core away from our own adapters, and nothing yet keeps it away from the outside world. Part IV, which begins with Chapter 17, looks at effects such as mutable state, exceptions, files and time, and Chapter 22 shows how to pass time in as an argument.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch15-module-dependencies.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch17-mutable-state.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch15-module-dependencies.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch17-mutable-state.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

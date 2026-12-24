@@ -1,0 +1,814 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>A durable workflow from start to finish - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-52-a-durable-workflow-from-start-to-finish"><a class="header" href="#chapter-52-a-durable-workflow-from-start-to-finish"><span class="chapter-number">Chapter 52</span> A durable workflow from start to finish</a></h1>
+<p class="companion-path">Companion programs: <code>ch52/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Suppose a customer asks for an estimate on three units of tea. Producing it means checking the order, taking the tea out of stock in another system, and pricing what was reserved. The caller does not want to hold a connection open while that happens, and the last exercise of Chapter 51 showed what goes wrong when a caller that lost its connection sends the request again: the work is done twice. Somewhere between the caller and the stock, a worker may be killed halfway through, or may pause for so long that another worker takes over its job.</p>
+<p>This chapter builds that operation from beginning to end. Almost every piece has appeared before in a smaller form. What is new is putting them together and finding the places where they meet, because the failures in this chapter happen at the joins between pieces that each worked on their own.</p>
+<h2 id="what-each-piece-contributes"><a class="header" href="#what-each-piece-contributes">What each piece contributes</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Piece</th><th>Where it came from</th><th>What it does here</th></tr>
+</thead>
+<tbody>
+<tr><td>A typed domain with <code>result</code></td><td>Chapters 6, 7 and 47</td><td>The order, its total and its three refusals</td></tr>
+<tr><td>Idempotency keys</td><td>Chapter 32</td><td>A repeated submission finds the existing run</td></tr>
+<tr><td>A journal of steps</td><td>Chapter 33</td><td>A resumed run replays finished steps</td></tr>
+<tr><td><code>for update skip locked</code></td><td>Chapter 21</td><td>Workers claim different runs without waiting for each other</td></tr>
+<tr><td>A lease that can run out</td><td>Chapters 10 and 33</td><td>A crashed worker’s run becomes available again</td></tr>
+<tr><td>A version checked on write</td><td>Chapters 31 and 34</td><td>A late worker cannot overwrite a newer attempt</td></tr>
+<tr><td>A status that may not be final</td><td>Chapter 48</td><td>The caller gets a receipt now and the result later</td></tr>
+</tbody>
+</table>
+</div>
+<p>The program is a command-line tool, <code>flow</code>, with four commands: <code>submit</code>, <code>worker</code>, <code>status</code> and <code>stock</code>. The state lives in Postgres, in a container of its own, and the domain and the workflow are pure OCaml tested without a database.</p>
+<h2 id="accepting-work-before-doing-it"><a class="header" href="#accepting-work-before-doing-it">Accepting work before doing it</a></h2>
+<p>The first decision is when to tell the caller that the work was accepted. If the service answers before it has stored the request, a crash between the answer and the write loses work the caller believes is safe. So the service writes the run first, and only after that transaction commits does it hand back a receipt. A receipt then means something precise: the run is recorded, and a worker will find it after any restart.</p>
+<p>The second decision is how a retried submission finds its first attempt. As in Chapter 32, the caller supplies a key, and the pair of the caller’s identity and the key names one submission.</p>
+<p class="source-path">Source excerpt: <code>ch52/store/runs.ml</code></p>
+
+<pre><code class="language-ocaml">(* Submitting: one row per subject and key. *)
+let insert =
+  (Caqti_type.(t3 string string string) -&gt;? Caqti_type.int)
+    "insert into runs (subject, key, input) values (?, ?, ?) \
+     on conflict (subject, key) do nothing returning id"
+
+let existing =
+  (Caqti_type.(t2 string string) -&gt;! Caqti_type.(t2 int string))
+    "select id, input from runs where subject = ? and key = ?"
+</code></pre>
+<p>The two queries distinguish a new run from a request we have already accepted. The OCaml wrapper returns the existing run only when its stored input matches.</p>
+<pre><code class="language-ocaml">type submitted = Accepted of int | Conflict of int
+
+let submit ((module C) : db) ~subject ~key order =
+  let input = Yojson.Safe.to_string (Order.to_yojson order) in
+  match C.find_opt insert (subject, key, input) with
+  | Error e -&gt; Error e
+  | Ok (Some id) -&gt; Ok (Accepted id)
+  | Ok None -&gt;
+      Result.map
+        (fun (id, stored) -&gt; if stored = input then Accepted id else Conflict id)
+        (C.find existing (subject, key))
+</code></pre>
+<p>The insert does nothing if the pair already exists. In that case the stored input is compared with the new one, so a key reused for a different order is refused instead of quietly answering for the old one.</p>
+<pre><code class="language-console">$ flow submit --key order-17 --units 3 --price 4
+{"kind":"accepted","operation":"estimate","run_id":1,"state":"queued"}
+$ flow submit --key order-17 --units 3 --price 4
+{"kind":"accepted","operation":"estimate","run_id":1,"state":"queued"}
+$ flow submit --key order-17 --units 30 --price 4
+{"kind":"conflict","run_id":1,"detail":"this key was used with a different order"}
+</code></pre>
+<p>The receipt carries the run’s identity and its state at the moment of asking. It carries no total, because there is none yet. Later in the chapter a repeated submission returns <code>"state":"succeeded"</code>, which is still a receipt and still has no total in it. The total is read with <code>status</code>.</p>
+<h2 id="a-typed-answer-that-may-not-exist-yet"><a class="header" href="#a-typed-answer-that-may-not-exist-yet">A typed answer that may not exist yet</a></h2>
+<p>A plain function call returns <code>Ok total</code> or <code>Error reason</code>. A durable operation adds two states before either of those, and a third ending that belongs to the machinery instead of the domain.</p>
+<p class="source-path">Source: <code>ch52/core/status.mli</code></p>
+
+<pre><code class="language-ocaml">type t =
+  | Queued
+  | Running of { attempt : int }
+  | Succeeded of Order.total
+  | Rejected of Order.error  (** the order was refused by a domain rule *)
+  | Failed of string  (** the run could not be completed, for example after too many attempts *)
+</code></pre>
+<p>The interface also provides conversion to the caller’s JSON response and reconstruction from a stored row. The complete interface and implementation are in <code>ch52/core/status.mli</code> and <code>ch52/core/status.ml</code>.</p>
+<pre><code class="language-ocaml">val to_yojson : run:int -&gt; t -&gt; Yojson.Safe.t
+val of_row : state:string -&gt; attempt:int -&gt; result:string option -&gt; (t, string) result
+</code></pre>
+<p>The difference between <code>Rejected</code> and <code>Failed</code> is the one that matters most to a caller. <code>Rejected</code> is an answer: the order was invalid, or the tea ran out, and asking again will give the same answer. <code>Failed</code> means the service could not finish, for reasons that say nothing about the order, such as a worker that kept crashing. A caller can show a rejection to the customer, while a failure is something for whoever operates the service.</p>
+<figure>
+<img src="images/fig-ch52-states.svg" alt="A state diagram. A run starts queued, when the receipt is returned. A claim moves it to running, with attempt n leased. From running, a finish moves it to succeeded with the result stored, or rejected with the domain error stored, or, after too many attempts, failed with a reason stored. A loop on running says the lease ran out and the run is claimed again as attempt n plus 1.">
+<figcaption>The life of a run. Only the attempt that holds the run may move it to a final state.</figcaption>
+</figure>
+<h2 id="the-workflow-and-its-one-effect"><a class="header" href="#the-workflow-and-its-one-effect">The workflow and its one effect</a></h2>
+<p>The workflow has three steps, written with the journal from Chapter 33. We first give the journal a representation for a step’s result. Both success and a domain refusal are stored as JSON text. The following excerpts appear in order in <code>ch52/core/estimate.ml</code>.</p>
+<p class="source-path">Source: <code>ch52/core/estimate.ml</code></p>
+
+<pre><code class="language-ocaml">open Workflow
+
+(* A step's result is stored as JSON text. A domain refusal is a successful step whose
+   recorded value is the error, so a replay sees the same refusal without asking again. *)
+let encode = function
+  | Ok json -&gt; Yojson.Safe.to_string (`Assoc [ ("ok", json) ])
+  | Error e -&gt; Yojson.Safe.to_string (`Assoc [ ("error", Order.error_to_yojson e) ])
+</code></pre>
+<p>On a resumed run, <code>decode</code> reconstructs that result. Its <code>of_json</code> argument decodes the successful value; a refusal uses the domain’s error decoder.</p>
+<pre><code class="language-ocaml">let decode of_json text =
+  let json = Yojson.Safe.from_string text in
+  match Yojson.Safe.Util.member "error" json with
+  | `Null -&gt; Result.get_ok (of_json (Yojson.Safe.Util.member "ok" json)) |&gt; Result.ok
+  | e -&gt; Error (Result.get_ok (Order.error_of_yojson e))
+</code></pre>
+<p>The <code>journalled</code> helper passes the encoded result to <code>step</code>. Recall that <code>let*</code> here sequences work in the workflow: a recorded step supplies its saved value, while a new step runs its action.</p>
+<pre><code class="language-ocaml">let journalled name of_json to_json action =
+  let* text = step name (fun () -&gt; Ok (encode (Result.map to_json (action ())))) in
+  return (decode of_json text)
+</code></pre>
+<p>With that helper in place, the workflow checks the order, reserves the stock and prices it. A refusal ends the sequence without running the remaining steps.</p>
+<pre><code class="language-ocaml">let workflow ~reserve order =
+  let* checked = journalled "check" Order.of_yojson Order.to_yojson (fun () -&gt; Order.check order) in
+  match checked with
+  | Error e -&gt; return (Error e)
+  | Ok order -&gt; (
+      let unit_json () = `Null and unit_of _ = Ok () in
+      let* reserved = journalled "reserve" unit_of unit_json (fun () -&gt; reserve order) in
+      match reserved with
+      | Error e -&gt; return (Error e)
+      | Ok () -&gt; journalled "price" Order.total_of_yojson Order.total_to_yojson (fun () -&gt; Order.price order))
+</code></pre>
+<p>Two details differ from Chapter 33. First, a refusal is recorded as the result of a step. When the stock system says the tea has run out, that answer goes into the journal like any other, so a replay sees the same refusal without asking the stock system a second time. A refusal is something the workflow learned about the world, and learning it again later might give a different answer, which would break the rule that a replay sees what the first run saw.</p>
+<p>Second, the <code>reserve</code> step is the only one with an effect outside the run. A worker can take stock and then die before the journal records the step, and the next attempt then calls <code>reserve</code> again. The journal cannot prevent this, because the effect and the journal entry are written in two separate transactions, and a crash can fall between them. The stock system has to make the repeat harmless, so a reservation is keyed by the run.</p>
+<p class="source-path">Source excerpt: <code>ch52/store/runs.ml</code></p>
+
+<pre><code class="language-ocaml">let reserved =
+  (Caqti_type.int -&gt;? Caqti_type.int) "select units from reservations where run = ?"
+</code></pre>
+<p>For a new reservation, these queries reduce the available stock and record which run took it.</p>
+<pre><code class="language-ocaml">let take_stock =
+  (Caqti_type.(t2 string int) -&gt;? Caqti_type.int)
+    "update stock set available = available - $2 where sku = $1 and available &gt;= $2 returning available"
+
+let record =
+  (Caqti_type.(t3 int string int) -&gt;. Caqti_type.unit)
+    "insert into reservations (run, sku, units) values (?, ?, ?)"
+</code></pre>
+<p>The wrapper checks for a previous reservation before taking stock. It records a new reservation in the same transaction as the stock change.</p>
+<pre><code class="language-ocaml">let reserve ((module C) : db) run (order : Order.t) =
+  C.with_transaction (fun () -&gt;
+      match C.find_opt reserved run with
+      | Error e -&gt; Error e
+      | Ok (Some _) -&gt; Ok (Ok ())
+      | Ok None -&gt; (
+          match C.find_opt take_stock (order.sku, order.units) with
+          | Error e -&gt; Error e
+          | Ok None -&gt; Ok (Error (Order.Out_of_stock order.sku))
+          | Ok (Some _) -&gt; Result.map (fun () -&gt; Ok ()) (C.exec record (run, order.sku, order.units))))
+</code></pre>
+<p>If a reservation for this run exists, the second call reports success and takes nothing. Here the stock lives in the same database, which makes the check easy, but the rule is the same when the stock belongs to another service: pass the run as the idempotency key, and let that service remember it.</p>
+<h2 id="claiming-with-a-lease-the-database-keeps"><a class="header" href="#claiming-with-a-lease-the-database-keeps">Claiming with a lease the database keeps</a></h2>
+<p>Workers claim runs the way Chapter 21’s workers claimed jobs, with <code>for update skip locked</code>, so two workers never wait on the same row. A claim also starts a lease and counts an attempt.</p>
+<p class="source-path">Source excerpt: <code>ch52/store/runs.ml</code></p>
+
+<pre><code class="language-ocaml">(* Claiming: a queued run, or a running one whose lease has run out. Postgres owns the
+   clock, so every worker agrees on when a lease ends. *)
+let next =
+  (Caqti_type.unit -&gt;? Caqti_type.int)
+    "select id from runs \
+     where state = 'queued' or (state = 'running' and lease_until &lt; now()) \
+     order by id limit 1 for update skip locked"
+</code></pre>
+<p>After selecting a run, <code>take</code> increments its attempt number and sets the expiry using the database’s clock.</p>
+<pre><code class="language-ocaml">let take =
+  (Caqti_type.(t2 int float) -&gt;! Caqti_type.(t3 int int string))
+    "update runs set state = 'running', attempt = attempt + 1, \
+     lease_until = now() + make_interval(secs =&gt; $2) \
+     where id = $1 returning id, attempt, input"
+</code></pre>
+<p>The claim operation keeps selection and update in one transaction, so the row stays locked until its new owner and lease are recorded.</p>
+<pre><code class="language-ocaml">type claim = { run : int; attempt : int; order : Order.t }
+
+let claim ((module C) : db) ~lease =
+  C.with_transaction (fun () -&gt;
+      match C.find_opt next () with
+      | Error e -&gt; Error e
+      | Ok None -&gt; Ok None
+      | Ok (Some id) -&gt;
+          Result.map
+            (fun (run, attempt, input) -&gt;
+              let order = Result.get_ok (Order.of_yojson (Yojson.Safe.from_string input)) in
+              Some { run; attempt; order })
+            (C.find take (id, lease)))
+</code></pre>
+<p>The lease is measured by Postgres’s <code>now()</code>, not by the worker’s clock. Every worker compares against the same clock, so two machines whose clocks disagree by a few seconds still agree on whether a lease has run out. This is Chapter 22’s rule about passing time in from one place, applied to a group of processes.</p>
+<h2 id="fencing-the-finish"><a class="header" href="#fencing-the-finish">Fencing the finish</a></h2>
+<p>A lease that runs out lets another worker take over, which is what we want after a crash. It also allows something we do not want. A worker that only paused, for a long garbage collection or a slow disk, wakes up after its lease has gone and carries on as if nothing had happened. Without a guard, its late result would overwrite the result of the worker that took over.</p>
+<div class="definition">
+<p class="definition-label">Definition: fencing token</p>
+
+<p>A fencing token is a number that increases every time a lease or lock is granted, and that the holder sends with every write. The storage refuses a write that carries a smaller number than one it has already seen, so a holder whose lease has expired cannot overwrite the work of a newer holder, even if it does not know its lease has gone. Martin Kleppmann described the idea in his 2016 post “How to do distributed locking”, in a critique of locks that offer no such number.</p>
+</div>
+
+<p>The attempt counter is our fencing token. A worker may finish a run only while the row still shows its attempt and the state is still <code>running</code>.</p>
+<p class="source-path">Source excerpt: <code>ch52/store/runs.ml</code></p>
+
+<pre><code class="language-ocaml">(* Finishing: only the attempt that holds the run may end it. *)
+let finish_q =
+  (Caqti_type.(t4 int int string string) -&gt;? Caqti_type.int)
+    "update runs set state = $3, result = $4, lease_until = null \
+     where id = $1 and attempt = $2 and state = 'running' returning id"
+
+let finish ((module C) : db) claim ~state ~result =
+  Result.map Option.is_some (C.find_opt finish_q (claim.run, claim.attempt, state, result))
+</code></pre>
+<figure class="workflow-part">
+<img src="images/fig-ch52-takeover.svg" alt="A timeline from 0 to 4 seconds. Worker A claims, runs its steps and then pauses until about 3.3 seconds, when it tries to finish. The database shows the lease of attempt 1 ending at 2 seconds. Worker B claims at 2.5 seconds as attempt 2, replays the journal and finishes; its finish matches attempt 2 and succeeds. Worker A&#39;s late finish arrives afterwards and is refused.">
+<figcaption>The attempt number fences the run, so a late finish from an earlier attempt changes nothing.</figcaption>
+</figure>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The project <code>ch52/</code> has four parts.</p>
+<ul>
+<li><code>core/</code> is pure: <code>order.ml</code> (the domain), <code>status.ml</code> (the run’s states and their JSON), <code>estimate.ml</code> (the workflow) and <code>workflow.ml</code> (Chapter 33’s journal, unchanged).</li>
+<li><code>store/runs.ml</code> holds every query: submit, claim, finish, the journal, the stock and the status.</li>
+<li><code>bin/flow.ml</code> is the command-line tool, built with cmdliner. Two environment variables inject failures for the demonstrations: <code>FLOW_CRASH=after-reserve</code> kills the worker right after it reserves stock, and <code>FLOW_SLOW=3</code> makes it pause three seconds before finishing.</li>
+<li><code>schema.sql</code> creates the tables, and <code>demo.sh</code> runs every scenario in this chapter against a fresh database.</li>
+</ul>
+<p>The tests run the workflow against a journal held in a hash table, with stand-ins for the stock system.</p>
+<pre><code class="language-console">$ dune test
+ok    a fresh run prices the order
+ok    and reserves once
+ok    a resumed run replays the result
+ok    without reserving again
+</code></pre>
+<p>The next checks deliberately repeat the stock call after a crash. They then verify that a domain refusal is remembered as well.</p>
+<pre><code class="language-text">ok    after a crash the next attempt
+ok    has asked the stock system twice
+ok    out of stock is a refusal
+ok    and replays as the same refusal
+ok    without asking again
+ok    an invalid order never reaches the stock
+ok    a rejected status names the error
+</code></pre>
+<p>The check that the workflow “has asked the stock system twice” is deliberate. After a crash between the effect and its journal entry, the workflow asks the stock system twice, and the test records that as expected behaviour. The journal cannot remove the repeat. The idempotent reservation is what makes it safe.</p>
+<p>With the database running, a worker finishes the first run.</p>
+<pre><code class="language-console">$ flow worker --once
+run 1 attempt 1: reserving 3 tea
+run 1 attempt 1: succeeded
+$ flow status 1
+{"run_id":1,"state":"succeeded","result":{"amount":12}}
+$ flow submit --key order-17 --units 3 --price 4
+{"kind":"accepted","operation":"estimate","run_id":1,"state":"succeeded"}
+</code></pre>
+<p>The next run was numbered 5, not 2. The three submissions above each asked Postgres for a new identity value, and the two that hit an existing key used one up without inserting a row, so the numbers have gaps. Run numbers name runs and promise nothing about counting them.</p>
+<p>Now the worker is killed right after it takes the stock.</p>
+<pre><code class="language-console">$ flow submit --key order-18 --units 2 --price 5
+{"kind":"accepted","operation":"estimate","run_id":5,"state":"queued"}
+$ FLOW_CRASH=after-reserve flow worker --once
+run 5 attempt 1: reserving 2 tea
+(exit 137)
+$ flow status 5
+{"run_id":5,"state":"running","attempt":1}
+</code></pre>
+<p>The run still appears to be running. A worker started immediately has nothing to claim; a later attempt can take over once the lease expires.</p>
+<pre><code class="language-console">$ flow worker --once
+$ flow worker --once
+run 5 attempt 2: reserving 2 tea
+run 5 attempt 2: succeeded
+$ flow stock
+cups 2
+tea 5
+</code></pre>
+<p>The run stayed <code>running</code> after the crash, because nothing was alive to say otherwise. A second worker started at once found nothing to claim, because the lease was still valid. After two seconds the lease ran out, and the next worker claimed the run as attempt 2. The journal held only the <code>check</code> step, so the worker asked to reserve again, the stock system recognised the run, and the stock fell from 7 to 5, the two units of this order, once.</p>
+<p>Refusals end a run without retries.</p>
+<pre><code class="language-console">$ flow submit --key order-19 --units 0 --price 5
+$ flow submit --key order-20 --sku cups --units 5 --price 2
+$ flow worker --once
+run 6 attempt 1: rejected
+run 7 attempt 1: reserving 5 cups
+run 7 attempt 1: rejected
+</code></pre>
+<p>The saved statuses distinguish invalid input from a valid order that could not be filled.</p>
+<pre><code class="language-console">$ flow status 6
+{"run_id":6,"state":"rejected","error":{"code":"Invalid_order","detail":"units must be positive"}}
+$ flow status 7
+{"run_id":7,"state":"rejected","error":{"code":"Out_of_stock","detail":"cups"}}
+</code></pre>
+<p>And a slow worker is fenced off.</p>
+<pre><code class="language-console">$ FLOW_SLOW=3 flow worker --once &amp;
+run 8 attempt 1: reserving 1 tea
+$ flow worker --once
+run 8 attempt 2: succeeded
+run 8 attempt 1: lease lost, result discarded
+$ flow status 8
+{"run_id":8,"state":"succeeded","result":{"amount":9}}
+</code></pre>
+<p>Attempt 2 did not print “reserving”, because attempt 1 had recorded all three steps before it paused. The second worker replayed them from the journal and finished. When attempt 1 woke up, its finish matched no row, and it threw its result away. Here both results were the same, because the steps are deterministic, but the guard does not depend on that.</p>
+<h2 id="from-a-workflow-expression-to-worker-processes"><a class="header" href="#from-a-workflow-expression-to-worker-processes">From a workflow expression to worker processes</a></h2>
+<p>The tea-order program showed the durability rules in a small executable. We can now follow those rules across actual worker processes using UF. Suppose a report doubles several inputs and adds the results. The calculation is deliberately small, so we can concentrate on where each step runs, what is saved and what happens when no suitable worker is available.</p>
+<p>The complete application is in <code>ch52/queues/functions.ml</code>. Its result records include process IDs so the demonstration can check that different workers really executed the functions. These identifiers are evidence for the experiment; an ordinary report would not need them in its business result.</p>
+<pre><code class="language-ocaml">type batch = { values : int list }
+type item = { value : int }
+type processed = { value : int; worker_pid : int }
+type parts = { items : processed list }
+type report = { total : int; items : processed list; reducer_pid : int }
+</code></pre>
+<p>The mapped function selects the <code>cpu</code> queue. The <code>await_release</code> helper is a test gate: it lets the driver pause a handler long enough to inspect the database. Without the demonstration’s environment setting, it does nothing.</p>
+<pre><code class="language-ocaml">let%universal double : item -&gt; (processed, string) result =
+ fun item -&gt;
+  await_release item.value;
+  Ok { value = item.value * 2; worker_pid = Unix.getpid () }
+[@@description "Double an input and report which process handled it."]
+[@@exposure Internal] [@@queue "cpu"]
+</code></pre>
+<p>The reduction selects a different queue. <code>Unix.getpid ()</code> records the operating-system process that executes it:</p>
+<pre><code class="language-ocaml">let%universal reduce : parts -&gt; (report, string) result =
+ fun parts -&gt;
+  let total = List.fold_left (fun sum item -&gt; sum + item.value) 0 parts.items in
+  Ok { total; items = parts.items; reducer_pid = Unix.getpid () }
+[@@description "Reduce the mapped results on another queue."]
+[@@exposure Internal] [@@queue "archive"]
+</code></pre>
+<p>The workflow describes the dependency between those functions. Its <code>let*</code> binding constructs the reduction only after the map produces its results. The <code>control</code> queue selects the processes allowed to advance that workflow:</p>
+<pre><code class="language-ocaml">let%workflow report : batch -&gt; report Workflow.t =
+ fun batch -&gt;
+  let inputs = List.map (fun value -&gt; ({ value } : item)) batch.values in
+  let* items = Workflow.map ~concurrency:2 double inputs in
+  reduce { items }
+[@@description "Map on CPU workers, then reduce on the archive worker."]
+[@@queue "control"]
+</code></pre>
+<p>This is a <strong>DAG</strong>, a directed acyclic graph: tasks have directed dependencies, and no task depends on itself through a cycle. Here the mapped tasks are independent of each other, while the reduction depends on all of them. The runtime materialises tasks as the workflow advances; it does not need to construct every possible future branch before accepting the request.</p>
+<h3 id="a-queue-selects-eligible-persisted-work"><a class="header" href="#a-queue-selects-eligible-persisted-work">A queue selects eligible persisted work</a></h3>
+<p>We use <strong>work queue</strong> for the durable backlog selected by a routing name such as <code>cpu</code>. A queue exists independently of its workers: its requests remain saved even when no process is consuming them. In this implementation, the routing name is stored on existing rows. PostgreSQL holds the workflow in <code>uf.runs</code> and its tasks in <code>uf.tasks</code>. Each task stores its input, queue, dependencies, state, attempts and eventual result. There is no separate broker to start for each queue, and the queues are not OCaml lists held inside a server process.</p>
+<p>These names refer to different parts of the system:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Term</th><th>Meaning in UF</th></tr>
+</thead>
+<tbody>
+<tr><td>Topic</td><td>A typed publication contract, with retained events and subscriptions. It names what producers publish.</td></tr>
+<tr><td>Subscription</td><td>A consumer’s connection to a topic. It creates delivery jobs for that consumer and tracks their order.</td></tr>
+<tr><td>Work queue</td><td>The persisted work that a matching worker may claim. It names where a job or task should execute.</td></tr>
+<tr><td>Worker pool</td><td>A deployment group of processes consuming a work queue. Its size can change without changing the saved work.</td></tr>
+<tr><td><code>Pool.named</code></td><td>A concurrency and resource policy inside one process. It does not start worker processes or provide a durable backlog.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A topic can feed several subscriptions, whose jobs can use different work queues. Conversely, one work queue can contain jobs from several topics, direct submissions and workflow tasks. For example, an image-upload topic could feed a thumbnail subscription routed to <code>cpu</code> and an embedding subscription routed to <code>gpu</code>. Three CPU worker processes would form the worker pool for the first route. An ordinary workflow task routed to <code>cpu</code> could use that same pool without publishing to any topic.</p>
+<p>A work queue is not a promise of strict FIFO processing: due times, dependencies, map limits and leases affect eligibility, and concurrent workers can finish out of order. Topic subscriptions have their own ordered lanes. Adding worker replicas does not make one ordered subscription process several positions concurrently. We examine topic delivery below; its jobs reuse the same claim machinery.</p>
+<p>Submitting the report commits a run and returns a receipt before a worker executes it. A <code>control</code> worker claims that run, evaluates the workflow against its saved history and records the mapped tasks. It then releases its lease. The workflow may still have state <code>running</code>, but its coordinator is not occupying a worker while the tasks wait or execute.</p>
+<figure>
+<img src="images/fig-ch52-queues.svg" alt="Caller and separate control, CPU and archive worker processes call PostgREST. PostgREST accesses one PostgreSQL database containing the workflow run and queued tasks. Three CPU worker processes compete under a map limit of two active tasks; the archive task becomes available only after the mapped results are saved.">
+<figcaption>The executable function declarations become persisted work and independently running processes. Queue names select work within the same durable database.</figcaption>
+</figure>
+<p>A worker is an operating-system process running the compiled UF application. Its consume loop claims the next eligible item through PostgREST’s <code>uf_claim</code> operation, supplying the application build and work queue. PostgreSQL chooses eligible work and gives the claim a lease ticket. The process decodes the saved input, calls the registered OCaml handler and submits its outcome to <code>uf_finish</code>. Completion must present the current ticket, which fences off a worker whose lease has been replaced. After recording the outcome, the worker immediately tries to claim the next item. While work is available, it keeps draining the queue.</p>
+<p>Successful task completion makes the coordinator eligible to run again. The next control worker evaluates the workflow using saved results, rather than rerunning already completed task handlers. It can record more tasks, wait for outstanding ones, or store the final answer. There is no suspended OCaml stack that must stay alive on the original machine.</p>
+<h3 id="watching-the-processes-compete"><a class="header" href="#watching-the-processes-compete">Watching the processes compete</a></h3>
+<p>Run the shell walkthrough from the companion repository root. It needs Docker and UF, with the OCaml toolchain used by <code>uf build</code>. The script builds the application, starts PostgreSQL/PostgREST, submits a report and starts the OCaml worker processes:</p>
+<pre><code class="language-sh">UF_BIN=/path/to/uf/uf sh ch52/queues/run.sh
+</code></pre>
+<p>Python is not part of submission, scheduling, claiming or execution. The optional <code>ch52/queues/demo.py</code> is a verification driver: it pauses the OCaml handlers and checks intermediate database states. The shell walkthrough runs the application without those pauses.</p>
+<p>The shell walkthrough uses the same compiled application for each of these commands. Each line starts a continuous worker, occupying its own terminal or supervised process in a manual run:</p>
+<pre><code class="language-sh">uf worker --queue control
+uf worker --queue cpu
+uf worker --queue archive
+</code></pre>
+<p>For the detailed observations below, the optional verification driver starts three copies of the CPU worker. It uses <code>--once</code> for coordinator and reduction passes so it can inspect each hand-off. Its first coordinator process has already exited before the CPU workers begin. Two handlers reach the test gate in different processes; the third task stays queued even though another worker is available, because the map declares <code>concurrency:2</code>. The gate uses local files only to pause and observe this particular test. Claims, limits, dependencies and results are coordinated through PostgreSQL.</p>
+<p>The table records the successful companion run. Each queue cell is <strong>runnable / active</strong>, as returned by <code>uf queue-stats</code>. Active means a live lease, not merely a workflow whose state is named <code>running</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Observed point</th><th style="text-align: right">control</th><th style="text-align: right">cpu</th><th style="text-align: right">archive</th></tr>
+</thead>
+<tbody>
+<tr><td>Accepted, before any worker</td><td style="text-align: right">1 / 0</td><td style="text-align: right">0 / 0</td><td style="text-align: right">0 / 0</td></tr>
+<tr><td>Three map tasks saved, before CPU workers</td><td style="text-align: right">0 / 0</td><td style="text-align: right">2 / 0</td><td style="text-align: right">0 / 0</td></tr>
+<tr><td>Three CPU workers competing</td><td style="text-align: right">0 / 0</td><td style="text-align: right">0 / 2</td><td style="text-align: right">0 / 0</td></tr>
+<tr><td>One result saved; coordinator admits third task</td><td style="text-align: right">0 / 0</td><td style="text-align: right">0 / 2</td><td style="text-align: right">0 / 0</td></tr>
+<tr><td>All map results saved; reduction recorded</td><td style="text-align: right">0 / 0</td><td style="text-align: right">0 / 0</td><td style="text-align: right">1 / 0</td></tr>
+<tr><td>Reduction and workflow completed</td><td style="text-align: right">0 / 0</td><td style="text-align: right">0 / 0</td><td style="text-align: right">0 / 0</td></tr>
+</tbody>
+</table>
+</div>
+<p>Three saved tasks produce only two runnable candidates because the limit applies before claiming. The driver releases one handler while the other stays paused. After the coordinator resumes, the third task starts, leaving two active tasks again. The driver checks that the reduction has not yet been created. Once all mapped results are saved, a later coordinator pass records that reduction on <code>archive</code>.</p>
+<p>At this point the CPU workers remain alive, but they cannot take the archive task. No archive worker has started, so the accepted report remains unfinished with its reduction safely queued. Starting the archive worker processes it in another process. A final control pass records the answer: ordered mapped results <code>[2; 4; 6]</code>, with total 12.</p>
+<p>The optional verification driver checks process IDs, result order and every state transition above. It writes the full observations to <code>queue-observations.json</code> in the launch directory. The recorded run used for this table is kept in <code>ch52/queues/observed.json</code>, so the evidence remains available after the temporary database has been removed.</p>
+<h3 id="where-scheduling-and-deployment-meet"><a class="header" href="#where-scheduling-and-deployment-meet">Where scheduling and deployment meet</a></h3>
+<p>There are three distinct decisions here. The workflow decides <strong>which dependencies must finish</strong>. PostgreSQL’s claim rules decide <strong>which saved task is eligible now</strong>, considering queue, build, map width, due time, permissions and leases. The deployment decides <strong>which worker processes exist and what resources they receive</strong>.</p>
+<p>The workflow coordinator is itself durable work on a queue. UF does not need an additional always-running scheduler service to push tasks into workers. The same claim-and-finish mechanism serves coordinators, ordinary durable requests and workflow tasks. Topic delivery, introduced next, uses that mechanism too.</p>
+<p>A queue named <code>cpu</code> does not reserve a core, and <code>archive</code> does not attach storage. Workers still carry the same application code and service credentials; queue selection is not an authorisation boundary. Deployment configuration supplies CPU, memory, devices and placement. These processes could be placed on separate machines that can reach the same database service, but this lab verifies separate processes on one host, not a multi-host deployment or a CPU speed-up benchmark.</p>
+<p>The intended deployment lifecycle is <strong>work arrives → workers start or scale up → workers drain eligible work → the pool scales down</strong>. Durable requests outlive worker processes, so an empty pool need not mean lost work. Keeping a large idle pool alive indefinitely would undermine the reason for separating durable work from worker capacity.</p>
+<p>In a Kubernetes deployment, these long-running OCaml worker processes would normally run in containers inside pods. A Deployment provides a pool of replicas for one work queue and application build, such as <code>uf worker --queue cpu</code>. A separate pool serves <code>archive</code>, and another serves <code>control</code>. KEDA reads the work queue’s demand and adjusts the corresponding replica count through Kubernetes autoscaling. It scales the worker pool; the work queue remains in PostgreSQL, and the DAG still decides when each task is ready. Appendix G supplies the configuration.</p>
+<h3 id="reusing-the-durable-core-efficiently"><a class="header" href="#reusing-the-durable-core-efficiently">Reusing the durable core efficiently</a></h3>
+<p>The implementation adds a queue field and indexes to the existing run and task tables. It does not create a table, broker, scheduler process or copy of the workflow for each queue. A publication creates its subscription delivery jobs through the same durable enqueue operation used by direct submissions. The event and delivery links preserve the topic relationship; workers execute ordinary jobs.</p>
+<p>Claims and queue metrics share the <code>uf.dispatch</code> eligibility view. A short database transaction locks the run, chooses eligible work and records a fresh lease. <code>SKIP LOCKED</code> lets competing claimers pass a row another transaction holds. The handler executes outside that transaction, so its CPU work or network wait does not hold the claim lock. Graph claims briefly lock their shared run row to enforce map limits; the selected tasks can then execute concurrently.</p>
+<p>Claim and metric queries must inspect eligible state, and a busy workflow can contend on its run row. The lab establishes behaviour, not a throughput target. Measure query plans, contention and processing throughput with the intended backlog before choosing replica counts. A per-process <code>Pool.named</code> limit, a workflow’s map width and the number of worker replicas are separate controls; none substitutes for the others.</p>
+<p>An implementation detail applies when a claim finds no eligible work: the current worker briefly sleeps before trying again. With scale-to-zero configured, this empty-queue polling normally bridges the interval until the external scaler removes idle replicas. KEDA’s own metric polling belongs to that external lifecycle control. UF does not terminate a worker merely because one claim is empty; cooldowns, minimum replicas or fixed deployments can therefore keep workers idle longer. Choose those settings deliberately, rather than treating permanent empty-queue polling as the operating model.</p>
+<p>The UF regression suite extends the companion experiment. <code>test/queues.py</code> checks that unrelated queues cannot claim work, future schedules and approvals remain ineligible, and ordered topic deliveries wait their turn. It also kills an actual worker, forces its lease deadline into the past, verifies recovery by another worker and rejects the old completion ticket. <code>test/workflows.py</code> checks chains across distinct process IDs, competing workers, ordered joins, retries and other dependency shapes.</p>
+<p><a href="appendix-g-kind-kubernetes.html#scaling-ufs-named-queues">Appendix G</a> shows how KEDA can read the eligible-work metrics and ask Kubernetes to change worker replica counts. That deployment is an integration template, separate from the tested local process behaviour. <a href="ch53-tracing-execution.html#following-a-dag-through-several-workers">Chapter 53</a> then follows the same kinds of queue hand-off through OpenTelemetry traces.</p>
+<h2 id="remembering-requests-with-topics"><a class="header" href="#remembering-requests-with-topics">Remembering requests with topics</a></h2>
+<p>A request can be a rather ghostly thing. We see it arrive, begin doing its work, and then lose the connection that would have told the caller what happened. An ordinary HTTP POST does not by itself tell us whether the work is remembered. We can implement persistence behind a POST, as our <code>submit</code> command does, and return a receipt only when that write commits. The choice is about how the service accepts work, rather than which transport carries it.</p>
+<p>A <em>durable request</em> is the stored description of work, together with an identity that lets us find it again. Keeping it lets workers deal with a burst of requests at their own pace. It also gives us a record to inspect when a caller asks what happened, and a starting point for recovery when a worker fails. For a short operation whose answer we need immediately, a direct call remains a good choice.</p>
+<p>A <em>topic</em> gives these requests a shared name. A publisher submits an event to that name, and each registered <em>subscription</em> receives its own delivery job. This is <em>publish/subscribe</em>, usually shortened to <em>pub/sub</em>. The publisher does not have to call each consumer itself. In UF, a delivery is an ordinary durable job, so topics reuse the leases, retries and completion rules we have already examined.</p>
+<h3 id="a-repeated-submission-creates-one-queued-request"><a class="header" href="#a-repeated-submission-creates-one-queued-request">A repeated submission creates one queued request</a></h3>
+<p>Suppose a payment has arrived and we want to flag large payments for review. The complete declaration is in <code>ch52/topics/functions.ml</code>. Its two record types describe a received payment and a review request.</p>
+<p class="source-path">Source excerpt: <code>ch52/topics/functions.ml</code></p>
+
+<pre><code class="language-ocaml">type payment = { payment_id : string; cents : int }
+[@@topic "payments.received"] [@@version 1]
+
+type review = { payment_ref : string; reason : string }
+[@@topic "payments.review"] [@@version 1]
+</code></pre>
+<p>An idempotency key, introduced in Chapter 32, identifies one intended submission. We choose it before sending and keep it when retrying after a lost reply. UF identifies a topic publication by the topic name and version, the authenticated publisher’s identity, and this key. Two concurrent submissions with the same identity, key and input find the same retained event. Each active subscription gets one delivery job for that event. A different payload under the same key is a conflict.</p>
+<figure>
+<img src="images/fig-ch52-durable-requests.svg" alt="Two submissions of payment p1 with the same publisher, topic and key converge on one stored event. That event creates one delivery job for the review subscription. The worker commits a review event and the input checkpoint together. A registered consumer of the review topic can use the output as another durable request.">
+<figcaption>Deduplication happens when work enters the queue. Retrying the submission does not add another delivery job.</figcaption>
+</figure>
+<p>With UF installed, run these commands in a new working directory. This example has its own generated project and database; it does not use the chapter’s <code>flow</code> database.</p>
+<pre><code class="language-sh">uf init --pipelines review
+cd review
+uf key
+uf build
+docker compose up -d --wait
+export UF_TOKEN=$(uf token)
+uf subscriptions activate --subject consumer
+</code></pre>
+<p>The template contains the same payment pipeline as the companion. It registers one subscription, <code>review.large-payments</code>. We leave its worker stopped while submitting the same request twice.</p>
+<pre><code class="language-sh">uf submit --topic payments.received --idempotency-key payment-p1 \
+  --input '{"payment_id":"p1","cents":120000}' &gt; first.json
+uf submit --topic payments.received --idempotency-key payment-p1 \
+  --input '{"payment_id":"p1","cents":120000}' &gt; second.json
+cmp first.json second.json
+</code></pre>
+<p><code>cmp</code> prints nothing: the receipts match, including their <code>event_id</code> and topic position. There is one retained input event and one queued delivery for the review subscription. Had we activated an audit subscription too, it would have its own delivery for that same event. Retrying the publisher’s submission would duplicate neither delivery.</p>
+<p>Queue idempotency does not mean that equal-looking requests are always the same request. A new key declares a new submission, even when its payload is identical. Reusing <code>payment-p1</code> with a different amount instead produces a conflict, reported as 409. The service does not silently replace work that has already been accepted.</p>
+<pre><code class="language-sh">uf submit --topic payments.received --idempotency-key payment-p1 \
+  --input '{"payment_id":"p1","cents":130000}'
+# uf: request rejected (409)
+</code></pre>
+<p>Now let one worker process the queued delivery.</p>
+<pre><code class="language-sh">uf worker --once
+uf subscriptions
+</code></pre>
+<p>The pipeline emits one review event and advances its input checkpoint. Submitting the original payment again still returns the original receipt and creates no new delivery, even though the first delivery has finished. The retained publication supplies that memory.</p>
+<p>For an automated demonstration, run <code>UF_BIN=/path/to/uf ch52/topics/demo.sh</code> from the companion repository’s root. It uses an isolated database and port, compares the receipts, checks the stored event and delivery counts, and verifies that changing the amount under the same key is refused. It then processes the job and submits again to check that the counts remain unchanged. The script removes its temporary database afterwards.</p>
+<h3 id="giving-intermediate-work-the-same-durability"><a class="header" href="#giving-intermediate-work-the-same-durability">Giving intermediate work the same durability</a></h3>
+<p>The pipeline is a small composition of ordinary typed functions. <code>filter</code> can discard an input, <code>map</code> constructs the review request, and <code>publish</code> names the output topic.</p>
+<p class="source-path">Source excerpt: <code>ch52/topics/functions.ml</code></p>
+
+<pre><code class="language-ocaml">let%stream flag_large_payments =
+  Event_stream.(
+    from payment_topic
+    |&gt; filter (fun p -&gt; p.cents &gt;= 100_000)
+    |&gt; map (fun p -&gt; { payment_ref = p.payment_id; reason = "Large payment" })
+    |&gt; publish review_topic)
+[@@subscription "review.large-payments"]
+[@@scope "review:write"]
+[@@description "Flag large payments for review without external effects."]
+</code></pre>
+<p>The <code>map</code> and <code>filter</code> steps here execute as one durable job. They have no separate saved progress, and their callbacks must be deterministic and free of external effects. On successful completion, all output events and the input checkpoint commit in one database transaction. If that transaction fails, neither is saved. Output publications use stable keys derived from the delivery job and the output’s position, so recovery cannot append a second committed copy of the same output.</p>
+<p>The review event can now serve as a durable request to a consumer already registered on that topic. A newly activated subscription begins with future publications; it does not automatically receive the retained history. A later function can publish another event, giving the next boundary the same remembered input and independent progress. We choose these boundaries where buffering and recovery are useful. Inside a durable workflow, individual tasks can instead have their own recorded results, as the earlier sections demonstrated.</p>
+<h3 id="exposing-an-intermediate-input-that-other-producers-can-reuse"><a class="header" href="#exposing-an-intermediate-input-that-other-producers-can-reuse">Exposing an intermediate input that other producers can reuse</a></h3>
+<p>Adding a topic between every pair of functions would make a simple program harder to follow. Each boundary brings a stored event, a subscription, grants and another job to operate. An ordinary OCaml pipe already expresses a sequence of local transformations clearly. We need a reason to make an intermediate input available outside that sequence.</p>
+<p>Suppose an analyst also needs to request a review when a customer disputes a payment. The payment might be small, so it would never pass the large-payment filter. The analyst already has a payment reference and a reason for review. Sending that request to <code>payments.review</code> lets the analyst use the same review process without inventing another payment-received event or repeating the earlier processing.</p>
+<p>The useful pattern is a shared, typed work request with several producers. Our payment pipeline is one producer; the analyst’s application is another. Both publish values of type <code>review</code>, and the same subscription queues and processes them. This is a reason to expose an internal input as a topic: it is an independently useful place to enter the application.</p>
+<figure class="workflow-part">
+<img src="images/fig-ch52-topic-chain.svg" alt="An automatic pipeline flags payment p1 and publishes to payments.review. An analyst publishes a dispute about p2 directly to the same topic.">
+<figcaption>Two producers enter through the same review contract.</figcaption>
+</figure>
+<p>The companion extension <code>ch52/topics/chain.ml</code> introduces an output type and an ordinary function that prepares a review task. The function can still be called directly from OCaml with <code>request |&gt; prepare_review</code>.</p>
+<p class="source-path">Source excerpt: <code>ch52/topics/chain.ml</code></p>
+
+<pre><code class="language-ocaml">type review_task = { reference : string; summary : string }
+[@@topic "reviews.ready"] [@@version 1]
+
+let prepare_review (request : review) : review_task =
+  { reference = request.payment_ref;
+    summary = "Review payment: " ^ request.reason }
+</code></pre>
+<p>We then register a consumer of the intermediate topic. It uses the same function through <code>Event_stream.map</code>.</p>
+<p class="source-path">Source excerpt: <code>ch52/topics/chain.ml</code></p>
+
+<pre><code class="language-ocaml">let%stream prepare_reviews =
+  Event_stream.(
+    from review_topic
+    |&gt; map prepare_review
+    |&gt; publish review_task_topic)
+[@@subscription "review.prepare"]
+[@@scope "review:prepare"]
+[@@description "Prepare review work from automatic or direct requests."]
+</code></pre>
+<figure class="workflow-part">
+<img src="images/fig-ch52-topic-processing.svg" alt="The payments.review topic supplies two queued jobs to review.prepare, which publishes prepared tasks for p1 and p2 to reviews.ready.">
+<figcaption>One consumer processes both requests, each from its own durable delivery job.</figcaption>
+</figure>
+<p>The ordinary function remains an ordinary function. The topic and subscription declarations add a durable way to supply its input. Within each <code>let%stream</code> expression, <code>|&gt;</code> composes transformations for one job. Between the two declarations, <code>publish review_topic</code> and <code>from review_topic</code> connect separate jobs through retained requests. The second job can wait in its queue while the first job is already complete.</p>
+<p>To run both routes, use the companion demonstration from the repository root:</p>
+<pre><code class="language-sh">UF_BIN=/path/to/uf ch52/topics/demo.sh --chain
+</code></pre>
+<p>The script creates a fresh project, appends <code>chain.ml</code> to the original declarations, installs <code>chain-grants.sql</code>, and activates both subscriptions before publishing. It first submits payment <code>p1</code> through the payment pipeline. It then makes the following direct submission as <code>analyst</code>, whose grant permits publication to the intermediate topic:</p>
+<pre><code class="language-sh">UF_TOKEN=$(uf token analyst) uf submit \
+  --topic payments.review --idempotency-key dispute-p2 \
+  --input '{"payment_ref":"p2","reason":"Customer dispute"}'
+</code></pre>
+<p>The token command is for the example’s local authentication setup. An application would use the authenticated identity of its caller. The analyst needs the review publisher grant, and does not acquire permission to publish received payments or to run arbitrary internal functions.</p>
+<p>Before the next worker starts, the demonstration checks that two jobs are queued for <code>review.prepare</code>: one from the large payment and one from the dispute. Retrying the dispute with the same key leaves two jobs. After two worker iterations, <code>reviews.ready</code> contains the prepared tasks for <code>p1</code> and <code>p2</code>. There is still only one event in <code>payments.received</code>, because the analyst entered at the intermediate stage.</p>
+<p>This shared entry point also defines a responsibility. Its consumer must accept and validate its own input without assuming that an earlier stage has run. The large-payment filter decides which automatic requests to produce; it is not a prerequisite for every review. If the review process needs additional domain checks, they belong at that shared boundary so direct producers receive the same checks.</p>
+<p>The reusable pattern is therefore a named work contract, an authorised way to submit it, and a consumer that can process it independently. Document processing might expose an intermediate “document ready for indexing” topic to both an upload pipeline and an importer. Agent tooling might expose “change ready for testing” to both an implementation agent and a developer. Keep the smaller transformations as functions, and introduce a topic where another producer has useful work to submit or another consumer needs an independent queue.</p>
+<h3 id="keeping-the-guarantees-precise"><a class="header" href="#keeping-the-guarantees-precise">Keeping the guarantees precise</a></h3>
+<p>The guarantees have limits. Queue idempotency prevents duplicate submissions; execution remains at least once. A worker can call an external service and crash before recording success, so that service still needs an idempotency key. Retained events and delivery records support inspection, but they do not by themselves constitute a complete audit policy.</p>
+<p>UF’s topics also provide bounded <em>backpressure</em>, the control of incoming work when consumers cannot keep up. Accepted work waits durably; publication is refused with 503 when an active subscription reaches its backlog limit. A caller can retry that publication with the same key. A topic does not imply Kafka’s full feature set. The current implementation has one ordered lane per subscription, retained events and recovery of unfinished deliveries. Starting a fresh processing run over previously completed events, often called <em>historical replay</em>, remains deferred. Repeating a submission with its original key retrieves its receipt; it does not request such a replay.</p>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>A run that keeps crashing should not be retried for ever, so the worker gives up after three attempts. Suppose the crash is in the worker itself, after the reservation, every time.</p>
+<pre><code class="language-console">$ flow submit --key order-22 --units 1 --price 1
+$ FLOW_CRASH=after-reserve flow worker --once      # three times, two seconds apart
+run 9 attempt 1: reserving 1 tea
+run 9 attempt 2: reserving 1 tea
+run 9 attempt 3: reserving 1 tea
+$ flow worker --once
+run 9 attempt 4: failed
+</code></pre>
+<p>The final status records the exhausted attempt budget. Checking the stock reveals the unfinished business left by that failure.</p>
+<pre><code class="language-console">$ flow status 9
+{"run_id":9,"state":"failed","reason":"gave up after 3 attempts"}
+$ flow stock
+cups 2
+tea 3
+</code></pre>
+<p>The run failed, and its tea is still reserved. Ten units of tea went into three successful runs (3, 2 and 1) and this failed one, so three are left, and one of the missing seven belongs to an estimate that will never be delivered. Nothing in the workflow gives it back. The journal records what was done so that it can be replayed, and replaying a failed run forward cannot undo anything.</p>
+<div class="definition">
+<p class="definition-label">Definition: saga and compensation</p>
+
+<p>Hector Garcia-Molina and Kenneth Salem’s paper “Sagas” (SIGMOD 1987) splits a long-lived transaction into a sequence of shorter transactions, each paired with a compensating transaction that undoes its effect in terms of the application. The system then guarantees that either every step completes, or the compensations run for the steps that did. A compensation does not restore an earlier state of the database. It is a new action, such as releasing a reservation or refunding a payment, and it has to be safe to run more than once.</p>
+</div>
+
+<p>The repair is a compensation for <code>reserve</code>: when a run ends as <code>failed</code> after the reservation step, a <code>release</code> keyed by the same run puts the stock back. Compensation has the same problem as the effect it undoes, because a worker can die halfway through it, so <code>release</code> has to be idempotent too, and the run needs a state such as <code>compensating</code> that a worker can resume. The exercises build it.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>Across HTTP, submission returns an empty <code>202 Accepted</code> response with <code>Location</code> pointing to <code>GET /estimate?run_id=...</code>, plus <code>Retry-After</code>. The caller repeats that GET: it gets 202 while the run is pending, then the function’s typed output at 200 or its typed domain error at 422. The generic <code>GET /runs/{id}</code> is a convenience for dashboards that browse many operations. Over MCP, the <code>estimate</code> tool accepts either the business input or <code>run_id</code>, and its structured result names the pending or terminal case. gRPC uses an operation-specific request <code>oneof</code> for submit and resume and a response <code>oneof</code> for pending, typed output or declared error. A voice assistant can speak the pending outcome at once (“I’ve queued that estimate”) and explain the result when the same operation returns it later, as long as the acknowledgement never suggests the work is done.</p>
+<p>The run number is an identifier, not a secret. A resume request has to check that the caller may see this run, using the subject stored with it, before it returns anything, or anyone who learns a number can read another customer’s estimate. The operation-scoped response says what shape the answer has, and authorisation decides whether this caller gets it.</p>
+<p>Distance also widens the window between effect and record. A stock service across the network can take the stock and lose its reply, so the workflow cannot tell whether the reservation happened. The run key passed along as an idempotency key turns that unknown into a question the stock service can answer when asked again.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Accept work only after it is stored, and let a caller’s key find the existing run on a retry. Keep a run’s states typed, and keep a refusal from the domain apart from a failure of the machinery. Record each step’s result, including refusals, so that a resumed run sees what the first attempt saw. Expect every effect to happen more than once after a crash, and make it safe by passing the run as an idempotency key. Fence each attempt with a number so a late worker cannot overwrite a newer one. When a run gives up, undo its effects with compensations that are themselves safe to repeat.</p>
+</blockquote>
+<h2 id="looking-back"><a class="header" href="#looking-back">Looking back</a></h2>
+<p>The book began with a function that added two numbers and a type checker that refused a string where a number belonged. Part I gave the board its types, its variants and its pure step function. Part II taught the compiler to keep a program’s pieces apart, with modules, signatures and functors. Part III let the program meet files, processes, clocks and databases without letting them into the rules. Part IV gave it concurrency, first as promises and then as effects and fibers, and parallelism across domains. Part V turned functions into services that check who is calling, share capacity fairly, keep their state durably and survive retries. Part VI coordinated agents through a Git ref with nothing but compare-and-swap. Parts VII and VIII were about delivering all of this: building, configuring, releasing, and letting many agents change one codebase without breaking it. This part put one function in front of every kind of caller.</p>
+<p>This chapter’s run used nearly all of it. The domain is a pure function with typed refusals, the workflow is a small embedded language over a journal, and the database owns the clock and the locks. The invocation outcome is the same across transports, with HTTP status and headers, MCP tagged results, and gRPC <code>oneof</code> cases expressing it in each protocol’s idiom. The guarantees come from small rules applied at each boundary: store before answering, key every effect, record every result, fence every attempt. Appendix H takes the same ideas and states them as theory: what a program means, what an effect is, and why replaying a journal gives back the same answer.</p>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>UF’s durable execution follows the same outline. <code>design.md</code> says “A subject, operation and idempotency key identify one submission”, that reuse with different input is rejected, and the execution docs say HTTP then returns 409.</li>
+<li>“PostgreSQL owns the clock, leases, retry budget and transitions.” The claim query in <code>examples/platform/platform.sql</code> compares <code>lease_until</code> with <code>clock_timestamp()</code>, and <code>design.md</code> says each finish must match the unexpired 30-second lease.</li>
+<li>Its runs have the states <code>waiting</code>, <code>queued</code>, <code>running</code>, <code>succeeded</code>, <code>failed</code> and <code>rejected</code> (<code>platform.sql</code>). <code>waiting</code> is for runs that need a person’s approval, and an approval that is declined ends as <code>rejected</code> with no domain error.</li>
+<li>The design calls this “at-least-once execution” and tells authors to keep handlers deterministic or deduplicate external effects themselves, which is the job our run-keyed reservation does.</li>
+<li>Runs are pinned to the build that accepted them. Keep the old executable and configuration so its workers can drain queued jobs and checkpointed workflows after an upgrade. A new worker does not claim the old build’s jobs. A new server can resume an old run when access rules and the stored result still match its contract; an incompatible result is rejected with HTTP 502. UF’s execution suite checks both a queued job and a workflow checkpoint across a rebuild. There is no automatic migration of unfinished runs.</li>
+<li>Compensation is outside UF’s model. <code>design.md</code> lists “compensation” among the things the workflow graph does not support, so the failure in this chapter’s last section applies there as well.</li>
+</ul>
+</div>
+
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li>BotBoard has no worker queue, but a card claim works like a run’s lease. A claim starts an attempt with its own identity, and v0’s <code>protocol/v0.md</code> requires holder transitions such as finish and release to name the current attempt. A late command from an attempt that has been replaced is refused, which is the same fencing idea applied to people and agents instead of worker processes.</li>
+</ul>
+</div>
+
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li>A <strong>durable execution engine</strong> such as Temporal, Restate or DBOS provides the journal, leases, retries and timers that this chapter builds by hand, with SDKs for several languages. Chapter 33’s box lists more.</li>
+<li>A <strong>Postgres job queue</strong> such as pgmq, or River and Oban in other languages, provides claiming and retries without the workflow layer.</li>
+<li><strong>Saga orchestration</strong> is built into some engines. Temporal, for example, leaves compensation to workflow code, while AWS Step Functions describes it in its state machine language.</li>
+</ul>
+</div>
+
+<p>Our runner is justified as the capstone of the book, where seeing every piece is the point. A production service with several workflows, timers and compensations should use a durable execution engine instead of growing this one.</p>
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add a <code>release</code> step that compensates <code>reserve</code>: when a run ends as <code>failed</code> after reserving, put the stock back, keyed by the run so that releasing twice returns it once. Repeat the “giving up” scenario and check that the tea level returns to 4.</li>
+<li>Make a worker die during <code>release</code>, and add a <code>compensating</code> state so that another worker finishes the release after the lease runs out.</li>
+<li>Write an HTTP adapter for <code>flow</code> with Dream. <code>POST /estimate</code> takes the order and an <code>Idempotency-Key</code> header and returns an empty <code>202 Accepted</code> with <code>Location: /estimate?run_id=...</code>. That same <code>GET /estimate?run_id=...</code> returns <code>202</code> while the run is pending, <code>200</code> with the total when it succeeds and <code>422</code> with the error when it is rejected. Add <code>GET /runs/:id</code> only as a generic browsing convenience.</li>
+<li>Give <code>status</code> an authorisation check: a run can be read only by the subject that submitted it. Show that guessing another run’s number returns the same answer as a run that does not exist.</li>
+<li>Change the domain so that the price depends on the time of day, read inside the <code>price</code> step. Run a crash scenario across the moment the price changes, and explain what the journal does and does not protect. Appendix H describes the property this exercise breaks.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch51-remote-calls.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch53-tracing-execution.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch51-remote-calls.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch53-tracing-execution.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

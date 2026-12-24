@@ -1,0 +1,460 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Records and tuples - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-4-records-and-tuples"><a class="header" href="#chapter-4-records-and-tuples"><span class="chapter-number">Chapter 4</span> Records and tuples</a></h1>
+<p class="companion-path">Companion programs: <code>ch04/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>In Chapter 3 each card on the board was a pair of strings, such as <code>("split-core", "doing")</code>. That was enough to count statuses, but it would not get us much further. In the board we are building, a card needs an id, a title, a status and the list of files it is allowed to change, and perhaps more besides. If we kept adding strings to a tuple, we would soon have to remember that the third string is the status and the fourth one is something else, and nothing would stop us from mixing them up.</p>
+<p>This chapter introduces <em>records</em>, which give each part of a value a name. Along the way we will look more closely at tuples, at how to build a changed copy of a record without altering the original, and at what it means in OCaml for two values to be equal. We will also run into a case where two record types share a field name, which causes a confusing error the first time you meet it.</p>
+<h2 id="tuples"><a class="header" href="#tuples">Tuples</a></h2>
+<p>A tuple groups a fixed number of values together. The values can have different types, and the type of the tuple lists them in order, separated by <code>*</code>.</p>
+<pre><code class="language-ocaml"># let card = ("split-core", "doing");;
+val card : string * string = ("split-core", "doing")
+# fst card;;
+- : string = "split-core"
+# ("split-core", "doing", ["split.mli"; "split.ml"]);;
+- : string * string * string list =
+("split-core", "doing", ["split.mli"; "split.ml"])
+</code></pre>
+<p>The functions <code>fst</code> and <code>snd</code> only work on pairs. For tuples of any size, the usual way to get at the parts is to take the tuple apart with a pattern, either in a <code>match</code> or directly in a <code>let</code>.</p>
+<pre><code class="language-ocaml"># let (title, status) = card;;
+val title : string = "split-core"
+val status : string = "doing"
+</code></pre>
+<p>Tuples are a good fit when the meaning of each position is obvious and the tuple does not travel far. A function that returns a quotient and a remainder, as <code>split</code> did in Chapter 1, is a natural example. They become hard to read when there are more than two or three parts, or when several parts have the same type, because the type <code>string * string * string list</code> says nothing about which string is the title.</p>
+<h2 id="records"><a class="header" href="#records">Records</a></h2>
+<p>A record is like a tuple whose parts have names. Before you can make a record, you declare its type, which lists each field with its name and type.</p>
+<pre><code class="language-ocaml"># type card = {
+    id : string;
+    title : string;
+    status : string;
+    modules : string list;
+  };;
+type card = {
+  id : string;
+  title : string;
+  status : string;
+  modules : string list;
+}
+</code></pre>
+<p>To make a record, you write each field with its value, in any order. To read a field, you write the record, a dot, and the field’s name.</p>
+<pre><code class="language-ocaml"># let c = { id = "c1"; title = "split-core"; status = "open"; modules = ["split.mli"] };;
+val c : card =
+  {id = "c1"; title = "split-core"; status = "open"; modules = ["split.mli"]}
+# c.title;;
+- : string = "split-core"
+</code></pre>
+<p>Notice that we never told OCaml that <code>c</code> is a <code>card</code>. It worked that out from the field names, because <code>card</code> is the only record type with those fields.</p>
+<p>Every field has to be given a value when the record is made. If you leave one out, OCaml refuses and names the missing field.</p>
+<pre><code class="language-ocaml"># { id = "c2"; title = "docs"; status = "open" };;
+Error: Some record fields are undefined: modules
+</code></pre>
+<p>This check matters more than it might seem. If a new field is added to <code>card</code> later, every place in the program that makes a card will fail to compile until it supplies a value for the new field, so none of them can be forgotten.</p>
+<h2 id="changing-a-record-by-making-a-new-one"><a class="header" href="#changing-a-record-by-making-a-new-one">Changing a record by making a new one</a></h2>
+<p>The record fields declared here are <em>immutable</em>: they cannot be assigned new values. Chapter 17 introduces explicitly mutable fields. Here, you make a new record that is a copy of the old one with some fields replaced. The syntax for this is <code>{ c with ... }</code>, which you can read as “<code>c</code>, but with these fields different”.</p>
+<pre><code class="language-ocaml"># let claimed = { c with status = "doing" };;
+val claimed : card =
+  {id = "c1"; title = "split-core"; status = "doing";
+   modules = ["split.mli"]}
+# c.status;;
+- : string = "open"
+</code></pre>
+<p><code>claimed</code> has the new status, while <code>c</code> still has the old one. This is called a <em>functional update</em>. It may sound wasteful to copy a record only to change one field, but OCaml only copies the record itself. The fields that did not change, such as the list of modules, are shared between the old and the new record rather than copied.</p>
+<p>Keeping the old value has a practical benefit. A function that receives a card can be sure that nobody will change it while the function is using it. That guarantee becomes important in Part V, where several pieces of code run at once, and in Part VIII, where several agents work in parallel.</p>
+<h2 id="shorter-ways-to-write-records"><a class="header" href="#shorter-ways-to-write-records">Shorter ways to write records</a></h2>
+<p>When a variable has the same name as a field, you can write the name once, just as you could with labelled arguments in Chapter 2. This is called <em>field punning</em>. A function that makes a new, open card shows how it reads.</p>
+<pre><code class="language-ocaml"># let open_card id title = { id; title; status = "open"; modules = [] };;
+val open_card : string -&gt; string -&gt; card = &lt;fun&gt;
+# open_card "c3" "jobs-table";;
+- : card = {id = "c3"; title = "jobs-table"; status = "open"; modules = []}
+</code></pre>
+<p>Here <code>{ id; title; ... }</code> means <code>{ id = id; title = title; ... }</code>. Punning works in patterns too, which gives a short way to take a record apart. The <code>_</code> at the end of the pattern says that we are ignoring, on purpose, the fields we did not name.</p>
+<pre><code class="language-ocaml"># let describe { title; status; _ } = title ^ " is " ^ status;;
+val describe : card -&gt; string = &lt;fun&gt;
+# describe claimed;;
+- : string = "split-core is doing"
+</code></pre>
+<h2 id="when-two-records-share-a-field-name"><a class="header" href="#when-two-records-share-a-field-name">When two records share a field name</a></h2>
+<p>Our program will soon need more than one kind of record. Suppose we add a record for the agents who claim cards. An agent also has an id, so the new type has a field called <code>id</code>, as <code>card</code> does.</p>
+<pre><code class="language-ocaml"># type agent = { id : string; name : string };;
+type agent = { id : string; name : string; }
+# let card_id c = c.id;;
+val card_id : agent -&gt; string = &lt;fun&gt;
+# card_id claimed;;
+Error: The value claimed has type card but an expression was expected of type
+         agent
+</code></pre>
+<p>The function <code>card_id</code> was meant for cards, but OCaml decided it was for agents. When OCaml sees <code>c.id</code> and knows nothing else about <code>c</code>, it picks the most recently declared type with a field called <code>id</code>, which is now <code>agent</code>. The error then appears at the call, some distance from the function that caused it, which makes it confusing the first time you meet it.</p>
+<p>The fix is to tell OCaml which type you mean, by adding a type annotation to the parameter.</p>
+<pre><code class="language-ocaml"># let card_id (c : card) = c.id;;
+val card_id : card -&gt; string = &lt;fun&gt;
+# card_id claimed;;
+- : string = "c1"
+</code></pre>
+<p>Writing <code>(c : card)</code> says that <code>c</code> is a card, so OCaml looks for the field <code>id</code> in <code>card</code> rather than in <code>agent</code>. In larger programs, the usual habit is to annotate any parameter whose record type shares field names with another. Chapter 11 shows another approach, which is to put each record type in its own module.</p>
+<h2 id="equality"><a class="header" href="#equality">Equality</a></h2>
+<p>OCaml has two ways of asking whether values are equal. The operator <code>=</code> asks whether two values have the same contents, which is called <em>structural equality</em>. The operator <code>==</code> asks whether they are the very same value in memory, which is called <em>physical equality</em>.</p>
+<pre><code class="language-ocaml"># c = { c with status = "open" };;
+- : bool = true
+# c = claimed;;
+- : bool = false
+# c == { c with status = "open" };;
+- : bool = false
+</code></pre>
+<p>The first comparison is true, because a copy of <code>c</code> with its status set to the value it already had has exactly the same contents as <code>c</code>. The last comparison is false, because that copy is a different record in memory, even though its contents are the same. In everyday code you almost always want <code>=</code>. Physical equality is mainly useful in low-level code that cares about where values live.</p>
+<p>Structural equality has one important limit. It cannot compare functions, because there is no general way to tell whether two functions behave the same. Suppose we put a function in a record, as we might for the checks from Chapter 2.</p>
+<pre><code class="language-ocaml"># type check = { name : string; run : int -&gt; bool };;
+type check = { name : string; run : int -&gt; bool; }
+# let positive = { name = "positive"; run = fun n -&gt; n &gt; 0 };;
+val positive : check = {name = "positive"; run = &lt;fun&gt;}
+# positive = positive;;
+Exception: Invalid_argument "compare: functional value".
+</code></pre>
+<p>The program compiles, and the comparison fails only when it runs. Even comparing a record with itself raises an exception, because <code>=</code> has to look inside the <code>run</code> field. Keep this in mind whenever a record holds a function. If you need to compare such records, compare the fields that are plain data, such as <code>name</code>.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Writing <code>equal</code> by hand</strong> for a record, comparing only the fields that matter, is clear and needs no tools.</li>
+<li><strong>ppx_deriving</strong> generates <code>equal</code> and <code>compare</code> functions from a type declaration with <code>[@@deriving eq, ord]</code>, and fails to compile when a field has no comparison of its own.</li>
+<li><strong>ppx_compare</strong>, from Jane Street, generates the same functions with <code>[@@deriving equal, compare]</code>, in the style the Base and Core libraries expect.</li>
+</ul>
+<p>Chapter 28 explains how these code generators work.</p>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter keeps a small board of cards in a list of records and claims one of them by its id. It lives in <code>ch04/</code>.</p>
+<p class="source-path">Source: <code>ch04/bin/cards.ml</code></p>
+
+<pre><code class="language-ocaml">type card = {
+  id : string;
+  title : string;
+  status : string;
+  modules : string list;
+}
+
+let board =
+  [
+    { id = "c1"; title = "split-core"; status = "open"; modules = [ "split.mli"; "split.ml" ] };
+    { id = "c2"; title = "split-cli"; status = "open"; modules = [ "bin/main.ml" ] };
+    { id = "c3"; title = "docs"; status = "done"; modules = [ "README.md" ] };
+  ]
+
+(* Return a new board in which the open card [id] is being worked on. *)
+let claim id cards =
+  List.map
+    (fun card -&gt;
+      if card.id = id &amp;&amp; card.status = "open" then { card with status = "doing" }
+      else card)
+    cards
+
+let show { id; title; status; modules } =
+  Printf.printf "%-3s %-11s %-6s %s\n" id title status (String.concat ", " modules)
+
+let () =
+  match Array.to_list Sys.argv with
+  | [ _program; id ] -&gt;
+      let after = claim id board in
+      if after = board then (
+        prerr_endline ("no open card with id " ^ id);
+        exit 2)
+      else List.iter show after
+  | _ -&gt;
+      prerr_endline "usage: cards CARD-ID";
+      exit 2
+</code></pre>
+<p><code>claim</code> uses <code>List.map</code> from Chapter 3 to build a new board. Each card is passed through unchanged, except the open card with the matching id, which is replaced by a functional update with its status set to <code>"doing"</code>.</p>
+<p>The code under <code>let () =</code> then uses structural equality to find out whether anything happened. If the new board is equal to the old one, no card was claimed, either because there is no card with that id or because it was not open. Otherwise the program prints the new board with <code>List.iter</code>, which calls a function on every element of a list for its side effect and returns <code>unit</code>. <code>String.concat ", " modules</code> joins the list of modules into one string with a comma between each pair.</p>
+<pre><code class="language-sh">$ dune exec bin/cards.exe -- c1
+c1  split-core  doing  split.mli, split.ml
+c2  split-cli   open   bin/main.ml
+c3  docs        done   README.md
+$ dune exec bin/cards.exe -- c3
+no open card with id c3
+$ dune exec bin/cards.exe -- c9
+no open card with id c9
+</code></pre>
+<p>The board inside the program never changes. Each run starts from the same three cards, and <code>claim</code> returns a new board rather than altering the old one. To make a claim last beyond one run, the new board has to be written somewhere. Chapter 19 starts down that road by reading and writing files.</p>
+<p>The last two runs also show that the program gives the same message for two different problems. Card <code>c3</code> exists but is already done, while card <code>c9</code> does not exist at all. A caller deciding what to do next would want to know which of these happened. Chapter 7 gives each kind of failure its own name.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>When a record leaves the program, it usually becomes a JSON object, and each field name becomes a key. That makes records a much better choice than tuples for anything that crosses a boundary. A tuple would become a JSON array such as <code>["c1", "split-core", "open"]</code>, and every program that reads it would have to remember what each position means. An object such as <code>{"id": "c1", "title": "split-core", "status": "open"}</code> carries its own labels.</p>
+<p>The receiving side has more work to do than the compiler did for us. Inside the program, OCaml refused to build a card with a missing field. A JSON object from the network can be missing a field, or have an extra one, or have a string where a list was expected, and nothing checks it until the receiving program does. A schema for the request can describe the same promise that the record type makes inside the program, by listing every field as required and refusing fields it does not know.</p>
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<p>The request schema that Universal Functions generates for <code>split</code> lists its fields as <code>required</code> and sets <code>additionalProperties</code> to <code>false</code>.</p>
+</div>
+
+<p>There is also a difference in how equality and change behave. In the program, <code>{ c with status = "doing" }</code> made a new card and left the old one alone. On a shared board, another agent may have changed the card since we last read it. Our update would then be based on an old copy. One way to deal with this is to make every change a <em>compare-and-swap</em>, which fails if the board has moved on since it was read. Chapter 34 covers that in detail.</p>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<p>Every change to a BotBoard board is a compare-and-swap on the board’s Git ref.</p>
+</div>
+
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Use a record whenever the parts of a value need names, and especially when it will cross a boundary. Change records by making updated copies, and annotate parameters whose record types share field names.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>lib/protocol/domain.mli</code> defines its own <code>card</code> record, with fields for the project, id, title, acceptance criteria, modules, status, the current holding and more. Several other records in the same file, such as <code>agent</code>, <code>resource</code> and <code>message</code>, also have fields called <code>id</code> or <code>project</code>.</li>
+<li>Because of those shared field names, BotBoard’s protocol code annotates its parameters, as in <code>let renew ~now (h : holding) = ...</code> in <code>lib/protocol/lease.ml</code> and <code>fun (x : project) -&gt; x.id &lt;&gt; p.id</code> in <code>lib/protocol/transition.ml</code>.</li>
+<li>The same <code>renew</code> function renews a lease with a nested functional update, <code>{ h with lease = Some { l with expires_at = now + l.seconds } }</code>. It builds a new holding whose lease is a new lease, and leaves both of the old records unchanged.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>examples/functions.ml</code> declares <code>split</code>’s input and output as records, <code>type request = { total : int; people : int }</code> and <code>type receipt = { each : int; remainder : int }</code>. Those field names become the keys of the JSON that callers send and receive.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add a field <code>owner : string</code> to the <code>card</code> type in the program, and build it. Count how many places the compiler asks you to change.</li>
+<li>Write a function <code>rename</code> that takes a card and a new title and returns a card with that title. Use a functional update.</li>
+<li>Write <code>describe</code> again without field punning, using <code>card.title</code> and <code>card.status</code>. Which version do you prefer, and why?</li>
+<li>Change <code>claim</code> so that it takes the agent’s name and records it in the new <code>owner</code> field from exercise 1.</li>
+<li>Make the program say “card c3 is already done” for a card that exists but is not open, and “no card with id c9” for one that does not exist. You will find yourself writing several boolean checks and strings to tell the cases apart. Chapter 6 and Chapter 7 give those cases names that the compiler can check.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch03-recursion-and-lists.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch05-building-with-dune.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch03-recursion-and-lists.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch05-building-with-dune.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,500 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Passing in time and randomness as arguments - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-22-passing-in-time-and-randomness-as-arguments"><a class="header" href="#chapter-22-passing-in-time-and-randomness-as-arguments"><span class="chapter-number">Chapter 22</span> Passing in time and randomness as arguments</a></h1>
+<p class="companion-path">Companion programs: <code>ch22/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>At the end of Chapter 21 our program had two clocks. The pure function <code>step</code> decided whether a lease had expired using the time our program read, while the query behind <code>bb next</code> decided the same question with <code>now()</code>, which reads the database server’s clock. A test of lease expiry had to sleep for real seconds, because nothing outside the database could change what <code>now()</code> returned.</p>
+<p>Chapter 10 already made the time an argument to <code>step</code>. This chapter finishes that job and applies the same idea to randomness, which is the other ordinary way a program’s output can depend on something other than its inputs. Suppose we want <code>bb create</code> to choose a fresh id for each new card, instead of asking the user for one. A random id is the usual answer, and it raises the same two questions as the clock. Where does the program get its random numbers from, and how can a test make the program produce the same id twice on purpose?</p>
+<h2 id="where-a-program-gets-the-time"><a class="header" href="#where-a-program-gets-the-time">Where a program gets the time</a></h2>
+<p>OCaml programs have several clocks to choose from, and they answer different questions. <code>Unix.time</code> and <code>Unix.gettimeofday</code> read the <em>wall clock</em>, which is the date and time the operating system believes it is, in seconds since the start of 1970. The library Ptime reads the same clock and returns a typed value that can be printed as a date.</p>
+<pre><code class="language-ocaml"># Unix.time ();;
+- : float = 1797712343.
+# Unix.gettimeofday ();;
+- : float = 1797712343.22754097
+# Ptime.to_rfc3339 (Ptime_clock.now ());;
+- : string = "2026-12-19T20:32:23-00:00"
+</code></pre>
+<p>(The toplevel needs <code>#use "topfind";;</code> and then <code>#require "unix";;</code>, <code>#require "ptime.clock";;</code> and <code>#require "mtime.clock";;</code> before these work.)</p>
+<p>The wall clock is the right clock for timestamps that people read and for times that are stored, such as the moment a lease runs out. It is the wrong clock for measuring how long something took, because it can move. A machine corrects its clock from the network from time to time, and an administrator can set it by hand, so the wall clock can jump forward or even backward while a program runs. A <em>monotonic</em> clock only ever moves forward at a steady rate. It says nothing about the date, but the difference between two readings is a reliable duration. The library Mtime provides one.</p>
+<pre><code class="language-ocaml"># let counter = Mtime_clock.counter ();;
+val counter : Mtime_clock.counter = &lt;abstr&gt;
+# Unix.sleepf 0.25;;
+- : unit = ()
+# Mtime.Span.to_float_ns (Mtime_clock.count counter) /. 1e6;;
+- : float = 259.333375
+</code></pre>
+<p>The sleep asked for 250 milliseconds, and the monotonic clock measured about 259, which includes the time the toplevel took to read and run the next line.</p>
+<h2 id="passing-the-time-in-as-an-argument"><a class="header" href="#passing-the-time-in-as-an-argument">Passing the time in as an argument</a></h2>
+<p>Whichever clock a program uses, the general rule from Chapter 10 still applies. A function that makes a decision should receive the time as an argument, and only the edge of the program should read the clock. There are two common ways to pass the time.</p>
+<p>The first way passes a value, such as <code>~now:1_800_000_000</code>. It suits a function that makes its decision at one moment, like <code>step</code>. It also has a useful side effect when one command makes several decisions, because they all see the same time. In our program, <code>bb claim</code> reads the clock once, and every check that runs during that command agrees about what time it is.</p>
+<p>The second way passes a function that reads a clock, with a type such as <code>unit -&gt; int</code>. It suits code that has to notice time passing, such as a loop that retries with a delay or a function that measures how long a step took. A test can pass in a <em>fake clock</em> that only moves when the test says so.</p>
+<pre><code class="language-ocaml"># let fake start =
+    let t = ref start in
+    ((fun () -&gt; !t), fun seconds -&gt; t := !t + seconds);;
+val fake : int -&gt; (unit -&gt; int) * (int -&gt; unit) = &lt;fun&gt;
+# let now, advance = fake 1_000;;
+val now : unit -&gt; int = &lt;fun&gt;
+val advance : int -&gt; unit = &lt;fun&gt;
+# now ();;
+- : int = 1000
+# advance 60;;
+- : unit = ()
+# now ();;
+- : int = 1060
+</code></pre>
+<p><code>fake</code> returns a pair of functions that share one mutable reference, a small use of the mutable state that Chapter 17 discussed. Code under test receives <code>now</code> and cannot tell it apart from a real clock, while the test holds <code>advance</code> and moves time forward by exactly the amount it wants.</p>
+<h2 id="random-numbers-come-from-a-hidden-state"><a class="header" href="#random-numbers-come-from-a-hidden-state">Random numbers come from a hidden state</a></h2>
+<p>The functions in OCaml’s <code>Random</code> module draw numbers from a <em>generator</em>, which is a piece of state that produces a long sequence of numbers that look unpredictable. The sequence is fixed by where the generator starts, which is called its <em>seed</em>. The functions <code>Random.int</code> and friends use a generator that the module keeps for you, and unless the program asks otherwise, that generator starts from the same seed every time. Running the same two lines in two fresh toplevels shows this.</p>
+<pre><code class="language-ocaml"># Random.int 1000;;
+- : int = 754
+# Random.int 1000;;
+- : int = 262
+</code></pre>
+<p>Both runs printed 754 and then 262. That is convenient for repeating an experiment, and wrong for anything that needs values a program has not used before, such as ids. <code>Random.self_init ()</code> reseeds the hidden generator from a source of randomness provided by the operating system.</p>
+<p>A hidden generator has the same problem as a hidden clock. A function that calls <code>Random.int</code> has an answer that depends on state its type does not mention. The module <code>Random.State</code> makes the generator an ordinary value that can be passed as an argument, and <code>Random.State.make</code> builds one from a seed of our choosing.</p>
+<pre><code class="language-ocaml"># let rng = Random.State.make [| 42 |];;
+val rng : Random.State.t = &lt;abstr&gt;
+# Random.State.int rng 1000;;
+- : int = 864
+# Random.State.int rng 1000;;
+- : int = 320
+# let rng = Random.State.make [| 42 |];;
+val rng : Random.State.t = &lt;abstr&gt;
+# Random.State.int rng 1000;;
+- : int = 864
+</code></pre>
+<p>A generator made from the seed 42 always starts with 864. For real use, <code>Random.State.make_self_init ()</code> builds a generator seeded by the operating system instead.</p>
+<h2 id="generating-card-ids"><a class="header" href="#generating-card-ids">Generating card ids</a></h2>
+<p>Our ids are eight characters drawn from a 32-letter alphabet that leaves out <code>i</code>, <code>l</code>, <code>o</code> and <code>u</code>, which are easy to misread, with <code>c-</code> in front. The function that makes one takes the generator as an argument.</p>
+<p class="source-path">Source: <code>ch22/core/ids.ml</code></p>
+
+<pre><code class="language-ocaml">(* Card ids such as "c-7kq2m9xa": eight characters from a 32-letter alphabet,
+   which gives 40 random bits. *)
+let alphabet = "0123456789abcdefghjkmnpqrstvwxyz"
+
+let make rng = "c-" ^ String.init 8 (fun _ -&gt; alphabet.[Random.State.int rng 32])
+</code></pre>
+<p>With a fixed seed, the ids come out the same every time, which is what a test needs.</p>
+<p>The id format is our own, and that is justified because we want ids short enough for people to read aloud and type. Where ids only need to be unique, a standard format from a library is the better choice, and the box at the end of this section lists one.</p>
+<pre><code class="language-ocaml"># let rng = Random.State.make [| 42 |] in
+  List.init 3 (fun _ -&gt; Board_core.Ids.make rng);;
+- : string list = ["c-r8v8zt2j"; "c-2jfd7vt5"; "c-1qk80abc"]
+</code></pre>
+<p><code>Ids</code> lives in the pure library <code>board_core</code>, next to <code>step</code>, because it reads nothing from the outside world. Everything it needs arrives in <code>rng</code>.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>uuidm</strong> (0.9.10 on opam) makes standard UUIDs, including random version 4 ids drawn from a <code>Random.State.t</code> that we pass in with <code>Uuidm.v4_gen</code>, and version 7 ids that begin with a timestamp and so sort by creation time.</li>
+<li><strong>mirage-crypto-rng</strong> (2.4.1) provides a cryptographically secure generator. OCaml’s <code>Random</code> is not designed for secrets, so anything an attacker must not guess, such as a token, should come from a generator like this one.</li>
+<li><strong>Ptime</strong> (1.2.0) and <strong>Mtime</strong> (2.2.0), used in this chapter, give typed wall-clock and monotonic time.</li>
+<li><strong>Timedesc</strong> (3.1.2) handles dates, time zones and calendar arithmetic, which Ptime leaves out.</li>
+</ul>
+</div>
+
+<h2 id="reading-the-clock-and-the-seed-at-the-edge"><a class="header" href="#reading-the-clock-and-the-seed-at-the-edge">Reading the clock and the seed at the edge</a></h2>
+<p>In our program, all observations of the world are gathered in one small module at the edge, which we call <code>Observe</code>. It reads the clock and makes the random generator once per run. For tests, two environment variables replace them. <code>BB_NOW</code> sets the time, and <code>BB_SEED</code> sets the seed. This is a choice we made for our program, and other programs pass test values in through a configuration file or a command-line flag in the same way.</p>
+<p class="source-path">Source: <code>ch22/bin/observe.ml</code></p>
+
+<pre><code class="language-ocaml">(* Everything this program observes about the world, read once per run.
+   BB_NOW and BB_SEED replace the clock and the random seed in tests. *)
+
+let int_env name =
+  match Sys.getenv_opt name with
+  | None | Some "" -&gt; None
+  | Some text -&gt; (
+      match int_of_string_opt text with
+      | Some n -&gt; Some n
+      | None -&gt; failwith (name ^ " must be a whole number"))
+
+let now () =
+  match int_env "BB_NOW" with Some n -&gt; n | None -&gt; int_of_float (Unix.time ())
+
+let rng () =
+  match int_env "BB_SEED" with
+  | Some seed -&gt; Random.State.make [| seed |]
+  | None -&gt; Random.State.make_self_init ()
+</code></pre>
+<p>The rest of the program never reads the clock or the operating system’s randomness. The function <code>run</code> receives <code>now</code> and <code>rng</code> from <code>main</code>, and passes them on to the functions that need them.</p>
+<h2 id="passing-the-time-into-the-query"><a class="header" href="#passing-the-time-into-the-query">Passing the time into the query</a></h2>
+<p>The query that finds a free card now takes the time as its parameter, so the question of whether a lease has expired is answered with the same <code>now</code> that <code>step</code> uses.</p>
+<p class="source-path">Source excerpt: <code>ch22/store/store.ml</code></p>
+
+<pre><code class="language-ocaml">let next_for_update =
+  (Caqti_type.int -&gt;? row)
+    ("select " ^ columns ^ " from cards \
+      where status = 'open' or (status = 'doing' and expires_at &lt;= ?) \
+      order by id limit 1 for update skip locked")
+</code></pre>
+<p class="source-path">Source excerpt: <code>ch22/store/store.ml</code></p>
+
+<pre><code class="language-ocaml">let claim_next ((module C : Caqti_blocking.CONNECTION) as conn) ~now ~pause ~agent ~seconds =
+  C.with_transaction (fun () -&gt;
+      let* row = C.find_opt next_for_update now in
+      let* card = card_of row in
+      decide conn ~now ~pause card (Claim { card = card.id; agent; seconds }))
+</code></pre>
+<p>The parameter type changed from <code>unit</code> to <code>int</code>, and <code>claim_next</code> now passes <code>now</code> when it runs the query. With that change, the test from the end of Chapter 21 no longer needs to sleep. It sets <code>BB_NOW</code> to a moment, claims the cards, and then moves the time forward by setting <code>BB_NOW</code> again.</p>
+<pre><code>$ export BB_NOW=1800000000
+$ bb claim c1 ana 60
+$ bb claim c2 ana 600
+$ bb claim c3 ana 600
+$ bb next bo 60
+bb: no card is free to claim
+$ BB_NOW=1800000059 bb next bo 60
+bb: no card is free to claim
+$ BB_NOW=1800000060 bb next bo 60
+claimed c1
+$ BB_NOW=1800000060 bb show
+c1         split-core  doing (bo, 60s left)
+c2         docs        doing (ana, 540s left)
+c3         jobs-table  doing (ana, 540s left)
+</code></pre>
+<p>The lease on <code>c1</code> still held one second before it ended and was free at the exact second it ran out. The whole test ran without waiting, and it gives the same answer on a busy machine as on an idle one. A value that is not a whole number is refused before the program does anything else.</p>
+<pre><code>$ BB_NOW=soon bb show
+bb: BB_NOW must be a whole number
+</code></pre>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The executable gathers its observations first and then runs one command with them. The <code>create</code> command now takes only a title and prints the id it chose.</p>
+<p class="source-path">Source excerpt: <code>ch22/bin/bb.ml</code></p>
+
+<pre><code class="language-ocaml">let run conn ~now ~rng = function
+  | [ "show" ] -&gt; Result.map (List.iter (show ~now)) (Board_store.Store.load conn)
+  | [ "create"; title ] -&gt;
+      let id = Ids.make rng in
+      Board_store.Store.create conn ~id ~title |&gt; Result.map (fun () -&gt; print_endline ("created " ^ id))
+  | [ "next"; agent; seconds ] -&gt;
+      Board_store.Store.claim_next conn ~now ~pause ~agent ~seconds:(int_of_string seconds)
+      |&gt; Result.map (fun id -&gt; print_endline ("claimed " ^ id))
+  | args -&gt;
+      let id, command =
+        match args with
+        | [ "claim"; card; agent; s ] -&gt; (card, Board.Claim { card; agent; seconds = int_of_string s })
+        | [ "renew"; card; agent ] -&gt; (card, Board.Renew { card; agent })
+        | [ "release"; card; agent ] -&gt; (card, Board.Release { card; agent })
+        | [ "finish"; card; agent ] -&gt; (card, Board.Finish { card; agent })
+        | _ -&gt; usage ()
+      in
+      Result.map ignore (Board_store.Store.apply conn ~now ~pause ~id command)
+
+let () =
+  let uri =
+    Option.value (Sys.getenv_opt "BB_DATABASE")
+      ~default:"postgresql://board:board@localhost:55432/board"
+  in
+  let now, rng =
+    match (Observe.now (), Observe.rng ()) with
+    | observed -&gt; observed
+    | exception Failure reason -&gt; prerr_endline ("bb: " ^ reason); exit 2
+  in
+  let args = List.tl (Array.to_list Sys.argv) in
+  match Caqti_blocking.with_connection (Uri.of_string uri) (fun conn -&gt; run conn ~now ~rng args) with
+  | Ok () -&gt; ()
+  | Error e -&gt;
+      prerr_endline ("bb: " ^ explain e);
+      exit 3
+</code></pre>
+<pre><code>$ BB_SEED=42 bb create release
+created c-r8v8zt2j
+$ BB_SEED=42 bb create release
+bb: a card with that id already exists
+$ bb create review
+created c-ew8kn9vd
+$ bb create review
+created c-7vprwk34
+</code></pre>
+<p>With the seed fixed, the second <code>create</code> chose the same id as the first, and the table’s primary key refused it. Without <code>BB_SEED</code>, each run seeds its generator from the operating system and chooses a different id. The tests in <code>ch22/test/decisions.ml</code> check the pure parts with fixed seeds and fixed times.</p>
+<pre><code>$ dune test
+ok    the same seed gives the same ids
+ok    different seeds give different ids
+ok    10,000 ids from one seed are all different
+ok    the lease still holds one second before it ends
+ok    another agent can claim at the second the lease ends
+</code></pre>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>There is a tempting shortcut for seeding a generator, which is to seed it from the clock with <code>Random.State.make [| int_of_float (Unix.time ()) |]</code>. It seems to give a different seed on every run, and it needs no help from the operating system. We tried it in a copy of the program, starting two <code>create</code> commands at the same moment, three times over.</p>
+<pre><code>$ bb create alpha &amp; bb create beta &amp; wait
+created c-jh0v03hw
+bb: a card with that id already exists
+</code></pre>
+<p>All three attempts went the same way. Both processes started within the same second, so both seeded their generators with the same number, drew the same sequence and chose the same id. The clock gives the same seed to every process that starts in the same second, and on a board where many agents create cards at once, that happens all the time. The same experiment with <code>make_self_init</code> created all six cards.</p>
+<pre><code>created c-29c132ss
+created c-9bhba488
+created c-4smnx1bj
+created c-3xn2wem2
+created c-p3kqvmv6
+created c-e4az3thk
+</code></pre>
+<p>The general rule is to use a fixed seed in tests, to seed from the operating system in real use, and to keep the clock for telling the time.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>When many programs on many machines create ids, the ids have to be different across all of them, and a good generator on each machine is not quite enough on its own. Our ids carry 40 random bits. By the standard birthday calculation, the chance that two of them are the same is about 1 in 22,000 after 10,000 ids, about 1 in 220 after 100,000, and about 37 per cent after a million. For this reason our table keeps its primary key even though the ids are random, so that a rare collision becomes a refused insert instead of two cards with one id. Systems that create ids in large numbers usually use 122 random bits or more, as a random UUID does.</p>
+<p>Clocks on different machines also disagree. Machines that synchronise over the network usually agree to within a few milliseconds, but a machine that has lost its connection, or a container started from an old snapshot, can be off by much more. Once the time is an argument, a system has to decide whose reading to pass in. Our program reads its own clock and sends the value to the database. A system could equally let the database server supply the time for every decision, so that all clients agree with one clock, which is the choice Chapter 21’s first query made without saying so. Either way, rules such as forgiving leases, which give a holder some slack, make small disagreements between clocks harmless.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Read the clock and seed random generators only at the edge of a program, and pass the time and the generator in as arguments to the code that makes decisions. Use the wall clock for timestamps and a monotonic clock for durations, fix the seed and the time in tests, seed from the operating system in real use, and back random ids with a uniqueness check where they are stored.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>lib/client/clock.ml</code> defines <code>now</code>, which returns <code>int_of_float (Unix.time ())</code> unless the environment variable <code>BOTBOARD_TEST_NOW</code> holds a decimal number of seconds, and rejects any other value with <code>Fault.invalid "BOTBOARD_TEST_NOW must be decimal Unix seconds"</code>.</li>
+<li>Its interface, <code>lib/client/clock.mli</code>, says that this “is the only clock read in the client” and calls the variable a “Test seam”.</li>
+<li>BotBoard avoids randomness where it needs repeatable ids. In <code>bin/session.ml</code>, the operation id for joining a role is built from a hash of its inputs, <code>"join-" ^ Digest.to_hex (Digest.string (String.concat ":" [ project; r.token; agent ]))</code>, so retrying the same join produces the same id and the board recognises the retry.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>runtime/poll.ml</code> creates its generator with <code>Random.State.make_self_init ()</code> and uses it to add jitter to the backoff when a worker’s dependency is unavailable, <code>backoff *. (0.5 +. Random.State.float rng 0.5)</code>, so that many workers do not retry at the same instant.</li>
+<li>The durable runs table in <code>examples/platform/platform.sql</code> lets Postgres choose each run’s id, <code>id uuid primary key default gen_random_uuid()</code>.</li>
+<li>Several parts of the runtime still read the clock where they need it, for example <code>Unix.gettimeofday ()</code> in <code>runtime/agent.ml</code> and <code>runtime/main.ml</code> when checking whether a token has expired.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Change <code>Ids.make</code> to use 12 characters instead of 8. How many random bits does that give, and roughly how many ids could you create before the chance of a collision reached one in a million?</li>
+<li>Write a function <code>timed : clock:(unit -&gt; float) -&gt; (unit -&gt; 'a) -&gt; 'a * float</code> that runs a function and returns its result together with how long it took. Test it with a fake clock that advances by exactly two seconds on each reading.</li>
+<li>Make <code>bb show</code> print how long ago each lease started, using only <code>now</code> and the lease record. Check the output with <code>BB_NOW</code>.</li>
+<li>Replace the <code>BB_NOW</code> and <code>BB_SEED</code> environment variables with command-line flags <code>--now</code> and <code>--seed</code>. Which parts of the program change, and which stay the same?</li>
+<li>Write <code>bb work AGENT</code>, which loops forever, claiming the next free card with <code>bb next</code>’s logic, pretending to work on it for a few seconds with <code>Unix.sleepf</code>, finishing it, and starting again, reading the clock afresh each time round the loop. Then try to make it renew its lease halfway through the pretend work, and to stop cleanly when you press Ctrl-C. While the program sleeps or waits for a row lock, it can do nothing else at all. Part V, starting with Chapter 23, shows how a program can wait for several things at once.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch21-postgres.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch23-lwt.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch21-postgres.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch23-lwt.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

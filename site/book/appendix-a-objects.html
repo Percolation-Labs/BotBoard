@@ -1,0 +1,425 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>A. Objects and classes - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="appendix-a-objects-and-classes"><a class="header" href="#appendix-a-objects-and-classes"><span class="chapter-number">Appendix A</span> Objects and classes</a></h1>
+<p>Suppose a program writes its log lines to several places at once: the screen, a file, and a buffer that a test reads afterwards. Each destination can write a line and has a name. Some can do more. The file knows its path, and the test buffer can say how many lines it holds. New kinds of destination arrive over time, and the code that sends lines should not have to change when they do.</p>
+<p>The main chapters never needed OCaml’s object system. Records, variants, modules and first-class modules covered every case, and they are what most OCaml code uses. This appendix explains what objects add on top of those tools, what they cost, and the few places where they are the better choice.</p>
+<h2 id="the-same-problem-with-records"><a class="header" href="#the-same-problem-with-records">The same problem with records</a></h2>
+<p>Chapter 14 handled a choice made at run time with a record of functions. That works well while every destination offers the same operations. It becomes awkward when some destinations offer more.</p>
+<pre><code class="language-ocaml"># type console = { name : string; write : string -&gt; unit };;
+type console = { name : string; write : string -&gt; unit; }
+# type file = { name : string; path : string; write : string -&gt; unit };;
+type file = { name : string; path : string; write : string -&gt; unit; }
+# let describe sink = "sink " ^ sink.name;;
+val describe : file -&gt; string = &lt;fun&gt;
+# describe { name = "screen"; write = print_endline };;
+Error: Some record fields are undefined: path
+</code></pre>
+<p>Both record types have a <code>name</code> field, yet <code>describe</code> accepts only <code>file</code>, the type declared last. A record type is nominal, which means two record types are different because they have different names, whatever fields they share. To write a function that needs only a name, we would have to define a third type and convert every destination into it, or pass the name as a separate argument.</p>
+<div class="definition">
+<p class="definition-label">Definition: nominal and structural typing</p>
+
+<p>In a nominal type system, two types are compatible when they have the same name, or when one is declared to extend the other. In a structural type system, they are compatible when their structure fits: an object with methods <code>name</code> and <code>write</code> can be used wherever something with a <code>name</code> method is expected, whatever it is called. OCaml’s records and variants are nominal, and its objects are structural. Didier Rémy and Jérôme Vouillon described the design in “Objective ML: An effective object-oriented extension to ML” (Theory and Practice of Object Systems, 1998), which grew from their POPL paper of 1997.</p>
+</div>
+
+<h2 id="objects-without-classes"><a class="header" href="#objects-without-classes">Objects without classes</a></h2>
+<p>An object can be written directly, without a class. Its type lists its methods.</p>
+<pre><code class="language-ocaml"># let screen = object
+    method name = "screen"
+    method write line = print_endline line
+  end;;
+val screen : &lt; name : string; write : string -&gt; unit &gt; = &lt;obj&gt;
+# let logfile = object
+    val mutable lines : string list = []
+    method name = "log file"
+    method write line = lines &lt;- line :: lines
+    method count = List.length lines
+  end;;
+val logfile : &lt; count : int; name : string; write : string -&gt; unit &gt; = &lt;obj&gt;
+# let describe sink = "sink " ^ sink#name;;
+val describe : &lt; name : string; .. &gt; -&gt; string = &lt;fun&gt;
+# describe screen;;
+- : string = "sink screen"
+# describe logfile;;
+- : string = "sink log file"
+</code></pre>
+<p>Methods are called with <code>#</code>. The type of <code>describe</code> says it accepts any object with a <code>name</code> method returning a string, and the two dots allow the object to have other methods too. Those dots are a row variable, the same idea as the <code>[&gt; ... ]</code> of the polymorphic variants in Chapter 9. Both objects pass, although no declaration anywhere relates them.</p>
+<p>An object can also hold state in <code>val mutable</code> fields. The fields are private to the object, and only its methods can read or change them.</p>
+<h2 id="subtyping-needs-an-explicit-coercion"><a class="header" href="#subtyping-needs-an-explicit-coercion">Subtyping needs an explicit coercion</a></h2>
+<p>Putting both objects in one list does not work at first, because a list needs one element type and the two object types differ.</p>
+<pre><code class="language-ocaml"># [ screen; logfile ];;
+Error: The value logfile has type
+         &lt; count : int; name : string; write : string -&gt; unit &gt;
+       but an expression was expected of type
+         &lt; name : string; write : string -&gt; unit &gt;
+       The second object type has no method count
+# type sink = &lt; name : string; write : string -&gt; unit &gt;;;
+type sink = &lt; name : string; write : string -&gt; unit &gt;
+# let sinks = [ (screen :&gt; sink); (logfile :&gt; sink) ];;
+val sinks : sink list = [&lt;obj&gt;; &lt;obj&gt;]
+# List.iter (fun (s : sink) -&gt; s#write ("hello from " ^ s#name)) sinks;;
+hello from screen
+- : unit = ()
+# logfile#count;;
+- : int = 1
+</code></pre>
+<p>The operator <code>:&gt;</code> coerces a value to a supertype, so an object with more methods can be used where fewer are expected. OCaml never does this on its own, which means the place where information is forgotten is always visible in the code. After the coercion the list holds two <code>sink</code> values. The log file’s <code>count</code> method can no longer be called through the list, although the object still has it, and calling it directly shows that the log file kept the line it was sent.</p>
+<h2 id="classes-and-inheritance"><a class="header" href="#classes-and-inheritance">Classes and inheritance</a></h2>
+<p>A class is a template for objects. It can take arguments, and another class can inherit from it, add methods and replace some of the inherited ones.</p>
+<pre><code class="language-ocaml"># class virtual shape name = object (self)
+    method name : string = name
+    method virtual area : float
+    method describe = Printf.sprintf "%s with area %.2f" self#name self#area
+  end;;
+class virtual shape :
+  string -&gt;
+  object
+    method virtual area : float
+    method describe : string
+    method name : string
+  end
+# class square side = object
+    inherit shape "square"
+    method area = side *. side
+  end;;
+# class circle r = object
+    inherit shape "circle"
+    method area = Float.pi *. r *. r
+  end;;
+# List.map (fun s -&gt; s#describe) [ new square 2.0; (new circle 1.0 :&gt; shape) ];;
+- : string list = ["square with area 4.00"; "circle with area 3.14"]
+# new shape "blob";;
+Error: Cannot instantiate the virtual class shape
+</code></pre>
+<p>The toplevel’s replies to <code>square</code> and <code>circle</code> are left out here, because they repeat the methods of <code>shape</code> with <code>float -&gt;</code> in front. A virtual method has no body, so a class with one cannot be instantiated. The <code>(self)</code> after <code>object</code> names the object itself, and <code>describe</code> calls <code>self#area</code> without knowing which class will provide it.</p>
+<p>Objects can also be copied with some fields changed, which keeps them immutable when that suits the design.</p>
+<pre><code class="language-ocaml"># class point x = object
+    val x = x
+    method x = x
+    method moved dx = {&lt; x = x + dx &gt;}
+  end;;
+class point :
+  int -&gt; object ('a) val x : int method moved : int -&gt; 'a method x : int end
+# let p = new point 1;;
+val p : point = &lt;obj&gt;
+# let q = p#moved 10;;
+val q : point = &lt;obj&gt;
+# (p#x, q#x);;
+- : int * int = (1, 11)
+</code></pre>
+<h2 id="open-recursion"><a class="header" href="#open-recursion">Open recursion</a></h2>
+<p>The call <code>self#area</code> in <code>shape</code> shows the feature that sets objects apart from records of functions. A method that calls another method through <code>self</code> reaches whichever version the final object has, including one defined later by a subclass.</p>
+<div class="definition">
+<p class="definition-label">Definition: open recursion</p>
+
+<p>A group of functions is openly recursive when the calls between them go through a late-bound reference to the whole group (<code>self</code> in OCaml, <code>this</code> in Java), so that replacing one function in an extension also changes what the others call. A record of closures is closed: each closure keeps the functions it was built with.</p>
+</div>
+
+<p>The difference shows when we try to count the items added to a collection. The record version comes first, with a counting copy that replaces <code>add</code>.</p>
+<pre><code class="language-ocaml"># type bag = { add : string -&gt; unit; add_all : string list -&gt; unit; size : unit -&gt; int };;
+type bag = {
+  add : string -&gt; unit;
+  add_all : string list -&gt; unit;
+  size : unit -&gt; int;
+}
+# let make_bag () =
+    let items = ref [] in
+    let add x = items := x :: !items in
+    { add; add_all = List.iter add; size = (fun () -&gt; List.length !items) };;
+val make_bag : unit -&gt; bag = &lt;fun&gt;
+# let added = ref 0;;
+val added : int ref = {contents = 0}
+# let b = make_bag ();;
+val b : bag = {add = &lt;fun&gt;; add_all = &lt;fun&gt;; size = &lt;fun&gt;}
+# let counted = { b with add = (fun x -&gt; incr added; b.add x) };;
+val counted : bag = {add = &lt;fun&gt;; add_all = &lt;fun&gt;; size = &lt;fun&gt;}
+# counted.add_all [ "a"; "b"; "c" ];;
+- : unit = ()
+# (counted.size (), !added);;
+- : int * int = (3, 0)
+</code></pre>
+<p>Three items were stored and none was counted. The original <code>add_all</code> was built from the original <code>add</code>, and replacing a field of the record cannot reach inside it. The object version behaves differently.</p>
+<pre><code class="language-ocaml"># class bag = object (self)
+    val mutable items : string list = []
+    method add x = items &lt;- x :: items
+    method add_all xs = List.iter (fun x -&gt; self#add x) xs
+    method size = List.length items
+  end;;
+# class counted_bag = object
+    inherit bag as super
+    val mutable added = 0
+    method! add x = added &lt;- added + 1; super#add x
+    method! add_all xs = added &lt;- added + List.length xs; super#add_all xs
+    method added = added
+  end;;
+# let b = new counted_bag;;
+val b : counted_bag = &lt;obj&gt;
+# b#add_all [ "a"; "b"; "c" ];;
+- : unit = ()
+# (b#size, b#added);;
+- : int * int = (3, 6)
+</code></pre>
+<p>The <code>method!</code> form says that a method replaces an inherited one, and the compiler refuses it with “The method foo has no previous definition” when there is nothing to replace. This time the count is six for three items. The subclass counted the whole list in <code>add_all</code>, and then the inherited <code>add_all</code> called <code>self#add</code> three times, which reached the counting <code>add</code>.</p>
+<figure>
+<img src="images/fig-appendix-a-dispatch.svg" alt="Two panels. On the left, a record of closures: the counting version replaces add, but the original add_all still calls the original add, so the count stays at 0. On the right, an object: the original add_all calls self#add, which is chosen late and reaches the counting add, so an override changes what add_all does.">
+<figcaption>A record keeps the functions it was built with, while a call through <code>self</code> reaches the overriding method.</figcaption>
+</figure>
+<p>Open recursion is what makes the shape example work, and it is also what makes this bug possible. The subclass depended on a detail of the base class that its interface never mentioned, namely whether <code>add_all</code> calls <code>add</code>. If a later version of <code>bag</code> changed <code>add_all</code> to store the items directly, the count would change from six to three without any change to <code>counted_bag</code>.</p>
+<div class="definition">
+<p class="definition-label">Definition: the fragile base class problem</p>
+
+<p>A base class is fragile when a change that keeps its interface the same, such as changing which of its own methods one method calls, breaks the classes that inherit from it. Leonid Mikhajlov and Emil Sekerinski studied it in “A Study of the Fragile Base Class Problem” (ECOOP 1998) and proposed rules on inheritance under which replacing a base class with a revision is safe.</p>
+</div>
+
+<h2 id="what-objects-add-and-what-they-cost"><a class="header" href="#what-objects-add-and-what-they-cost">What objects add, and what they cost</a></h2>
+<p>Measured against records and modules, objects add three things. Their types are structural, so a function can ask for exactly the methods it uses. A value can be used at a supertype through an explicit coercion. Calls through <code>self</code> are bound late, which lets an extension change how inherited code behaves. Records of functions offer none of these, and the first-class modules of Chapter 14 offer a named signature but no inheritance.</p>
+<p>The costs come with the same features. Object types are inferred from use, so an interface can exist only in the type of a function, where readers do not look for it. Inheritance couples a subclass to the inside of its base class, as the counting example showed. Methods cannot be written to a file or sent across a network, so objects make poor carriers for data that has to last. Method calls are looked up at run time, which is slower than a direct function call, though rarely by enough to matter.</p>
+<p>For most programs the tools of the main chapters are the better default: variants for a known set of cases, records for data, modules and signatures for components, and first-class modules for a choice made at run time. Objects earn their place where a library offers an open family of things with shared methods and expects its users to extend them. Graphical toolkits and bindings to JavaScript are the usual examples.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>Variants</strong> model a closed set of cases, and the compiler checks that every match handles each one (Chapter 6).</li>
+<li><strong>Records of functions</strong> give a choice made at run time with nominal types and no inheritance, which keeps every call easy to follow (Chapter 14).</li>
+<li><strong>First-class modules</strong> carry a named signature and abstract types inside a value (Chapter 14).</li>
+<li><strong>Functors</strong> build one module from another when the choice is known at compile time (Chapter 13).</li>
+<li><strong>lablgtk3</strong> (3.1.5 on opam as of December 2026), the GTK 3 binding, presents widgets as objects with inheritance.</li>
+<li><strong>js_of_ocaml</strong> (6.5.0) types JavaScript objects with OCaml object types, so method calls on browser objects are checked.</li>
+</ul>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch53-tracing-execution.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="appendix-b-advanced-types.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch53-tracing-execution.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="appendix-b-advanced-types.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

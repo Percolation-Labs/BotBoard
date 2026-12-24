@@ -1,0 +1,592 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Using mutable state carefully - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-17-using-mutable-state-carefully"><a class="header" href="#chapter-17-using-mutable-state-carefully"><span class="chapter-number">Chapter 17</span> Using mutable state carefully</a></h1>
+<p class="companion-path">Companion programs: <code>ch17/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>The board values we have built so far have used immutable records and lists. Chapter 8 briefly used a mutable reference to explain weak type variables; here we examine mutation itself. When a card changed, we made a new card, and when the board changed, <code>step</code> returned a new board and left the old one alone. That habit gave us a lot. A function’s result depended only on its arguments, a test could replay commands without any setup, and we never had to wonder whether some other part of the program had changed a value behind our back.</p>
+<p>OCaml does not forbid mutation, though. It has references, mutable record fields, arrays, hash tables and buffers, and the standard library uses them freely where they make code faster or simpler. Suppose we want a report that counts the cards in each status on a large board. A hash table that we update in place is the natural tool, and it is much faster than the association list from Chapter 8. Suppose also that the board file is read several times in one run, and we would like to avoid parsing it again each time. A cache that remembers what it has already read is the obvious answer.</p>
+<p>Mutation has a price as well as a benefit, and it helps to see both sides before using it. This chapter measures what counting costs without mutation, shows a bug that only mutation makes possible, and then introduces OCaml’s mutable values and the habits that keep them safe. Most of the time the safe choice is to keep mutation inside a function or behind an interface, where nothing outside can see it. Towards the end we will build a cache that breaks that rule in a way that is easy to miss, and see what it costs.</p>
+<h2 id="values-that-can-change-with-references"><a class="header" href="#values-that-can-change-with-references">Values that can change with references</a></h2>
+<p>A <em>reference</em> is a box that holds one value, and the value in the box can be replaced. You make one with <code>ref</code>, read it with <code>!</code>, and replace its contents with <code>:=</code>. The function <code>incr</code> adds one to an integer reference.</p>
+<pre><code class="language-ocaml"># let count = ref 0;;
+val count : int ref = {contents = 0}
+# !count;;
+- : int = 0
+# count := !count + 1;;
+- : unit = ()
+# incr count;;
+- : unit = ()
+# !count;;
+- : int = 2
+</code></pre>
+<p>The assignment returns <code>()</code>, the only value of type <code>unit</code>. A function that returns <code>unit</code> is called for what it does, and in OCaml that is the usual sign that something has been changed or printed.</p>
+<p>A reference is not a special feature of the language. It is an ordinary record with one mutable field, which the toplevel will show us.</p>
+<pre><code class="language-ocaml"># #show_type ref;;
+type 'a ref = { mutable contents : 'a; }
+</code></pre>
+<p>Because a reference is a value, it can be given more than one name. Both names then refer to the same box, so a change made through one name is visible through the other.</p>
+<pre><code class="language-ocaml"># let other = count;;
+val other : int ref = {contents = 2}
+# other := 10;;
+- : unit = ()
+# !count;;
+- : int = 10
+</code></pre>
+<figure>
+<img src="images/fig-ch17-aliasing.svg" alt="Left: the names count and other both point at one box whose mutable contents is 10. Right, top: Array.make 2 (Array.make 3 0) gives an outer array whose positions 0 and 1 both point at the same row, which holds 7, 0, 0. Right, bottom: Array.init gives an outer array whose two positions point at two separate rows, one holding 7, 0, 0 and the other 0, 0, 0.">
+<figcaption>Aliasing. Two paths lead to one mutable value, so a change made along one path is seen along the other.</figcaption>
+</figure>
+<div class="definition">
+<p class="definition-label">Definition: aliasing</p>
+
+<p>Two names are <em>aliases</em> when they lead to the same value in memory rather than to two equal copies. Aliasing is harmless for immutable values, because neither name can change what the other sees. For a mutable value it means that a change made through one name is visible through every other, so knowing what a change affects requires knowing every path that leads to the value.</p>
+</div>
+
+<p>Aliasing is the main source of surprises with mutable values. With immutable values, two names for the same value can never disagree. With mutable values, you have to know every name that leads to the box before you can be sure what a change will affect.</p>
+<h2 id="mutable-fields-in-records"><a class="header" href="#mutable-fields-in-records">Mutable fields in records</a></h2>
+<p>Any field of a record can be declared <code>mutable</code>, and the operator <code>&lt;-</code> then replaces its value. The other fields stay fixed. Suppose a program limits how many requests it serves at once, and keeps the limit and the number currently active together in one record.</p>
+<pre><code class="language-ocaml"># type gate = { capacity : int; mutable active : int };;
+type gate = { capacity : int; mutable active : int; }
+# let g = { capacity = 2; active = 0 };;
+val g : gate = {capacity = 2; active = 0}
+# g.active &lt;- g.active + 1;;
+- : unit = ()
+# g;;
+- : gate = {capacity = 2; active = 1}
+# g.capacity &lt;- 3;;
+Error: The record field capacity is not mutable
+</code></pre>
+<p>Declaring only <code>active</code> as mutable documents the design. The capacity is set once when the gate is made, and only the count of active requests moves. The compiler holds us to that.</p>
+<h2 id="arrays-and-the-trap-of-shared-rows"><a class="header" href="#arrays-and-the-trap-of-shared-rows">Arrays and the trap of shared rows</a></h2>
+<p>An array holds a fixed number of values of one type, and each element can be read or replaced by its position. Positions start at zero, and reading past the end raises an exception.</p>
+<pre><code class="language-ocaml"># let slots = Array.make 3 "free";;
+val slots : string array = [|"free"; "free"; "free"|]
+# slots.(1) &lt;- "ana";;
+- : unit = ()
+# slots;;
+- : string array = [|"free"; "ana"; "free"|]
+# slots.(3);;
+Exception: Invalid_argument "index out of bounds".
+</code></pre>
+<p>Arrays give fast access by position, which lists do not, and that is the main reason to choose them. They also give us the clearest example of aliasing. <code>Array.make n x</code> puts the same value <code>x</code> in every position. When <code>x</code> is itself an array, every row is the same array.</p>
+<pre><code class="language-ocaml"># let grid = Array.make 2 (Array.make 3 0);;
+val grid : int array array = [|[|0; 0; 0|]; [|0; 0; 0|]|]
+# grid.(0).(0) &lt;- 7;;
+- : unit = ()
+# grid;;
+- : int array array = [|[|7; 0; 0|]; [|7; 0; 0|]|]
+</code></pre>
+<p>We changed one element of the first row, and the second row changed too, because there was only ever one row. <code>Array.init</code> calls a function for each position, so each call can make a fresh row.</p>
+<pre><code class="language-ocaml"># let grid = Array.init 2 (fun _ -&gt; Array.make 3 0);;
+val grid : int array array = [|[|0; 0; 0|]; [|0; 0; 0|]|]
+# grid.(0).(0) &lt;- 7;;
+- : unit = ()
+# grid;;
+- : int array array = [|[|7; 0; 0|]; [|0; 0; 0|]|]
+</code></pre>
+<p>The same thing happens, less visibly, whenever a function changes an array it was given. Suppose a function should report the name that comes first in alphabetical order, and it sorts its argument to find it. <code>Array.sort</code> sorts in place, so the caller’s array is sorted too.</p>
+<pre><code class="language-ocaml"># let arrivals = [| "carol"; "ana"; "bo" |];;
+val arrivals : string array = [|"carol"; "ana"; "bo"|]
+# let first_alphabetically names = Array.sort compare names; names.(0);;
+val first_alphabetically : 'a array -&gt; 'a = &lt;fun&gt;
+# first_alphabetically arrivals;;
+- : string = "ana"
+# arrivals;;
+- : string array = [|"ana"; "bo"; "carol"|]
+</code></pre>
+<p>The caller kept <code>arrivals</code> in the order people arrived, and asking a question about it destroyed that order. The type <code>'a array -&gt; 'a</code> gives no warning, because OCaml’s types do not record whether a function changes its argument. Sorting a copy, <code>let copy = Array.copy names in Array.sort compare copy; copy.(0)</code>, leaves <code>arrivals</code> as it was. With an immutable list the bug cannot be written at all, because <code>List.sort</code> returns a new list and has no way to change the old one.</p>
+<h2 id="loops"><a class="header" href="#loops">Loops</a></h2>
+<p>With mutable values come loops. A <code>for</code> loop counts through a range of integers, and a <code>while</code> loop runs as long as its condition is true. Both return <code>unit</code>, so they are used for their effects.</p>
+<pre><code class="language-ocaml"># for i = 1 to 3 do Printf.printf "round %d\n" i done;;
+round 1
+round 2
+round 3
+- : unit = ()
+# let total = ref 0 in
+  let i = ref 0 in
+  while !i &lt; 5 do
+    total := !total + !i;
+    incr i
+  done;
+  !total;;
+- : int = 10
+</code></pre>
+<p>The <code>while</code> loop needs two references, one for the running total and one for the counter. A recursive function or a fold would need neither, which is why OCaml code reaches for loops less often than code in many other languages. Loops are a good fit when the work is a series of effects, such as printing a line for each round.</p>
+<h2 id="counting-with-a-hash-table"><a class="header" href="#counting-with-a-hash-table">Counting with a hash table</a></h2>
+<p>A <em>hash table</em> maps keys to values, like the association lists of Chapter 7, but it finds a key in roughly constant time however many keys it holds. The <code>Hashtbl</code> module in the standard library provides one. It is mutable, so adding a key changes the table in place.</p>
+<pre><code class="language-ocaml"># let counts = Hashtbl.create 8;;
+val counts : ('_weak1, '_weak2) Hashtbl.t = &lt;abstr&gt;
+# Hashtbl.replace counts "open" 2;;
+- : unit = ()
+# Hashtbl.replace counts "done" 1;;
+- : unit = ()
+# Hashtbl.find_opt counts "open";;
+- : int option = Some 2
+# Hashtbl.find_opt counts "doing";;
+- : int option = None
+# Hashtbl.find counts "doing";;
+Exception: Not_found.
+</code></pre>
+<p>The type of the empty table has weak type variables, which we met in Chapter 8. The table does not yet know what its keys and values are, and the first <code>replace</code> fixes them as <code>string</code> and <code>int</code>. The number given to <code>create</code> is only a first guess at the size, and the table grows as needed.</p>
+<p><code>Hashtbl</code> has two ways to add a key, and the difference matters. <code>replace</code> overwrites any existing binding, while <code>add</code> hides the old binding behind a new one without removing it.</p>
+<pre><code class="language-ocaml"># Hashtbl.replace counts "open" 3;;
+- : unit = ()
+# Hashtbl.length counts;;
+- : int = 2
+# Hashtbl.add counts "open" 9;;
+- : unit = ()
+# Hashtbl.find counts "open";;
+- : int = 9
+# Hashtbl.find_all counts "open";;
+- : int list = [9; 3]
+# Hashtbl.fold (fun k v acc -&gt; (k, v) :: acc) counts [];;
+- : (string * int) list = [("done", 1); ("open", 3); ("open", 9)]
+</code></pre>
+<p>For counting, <code>replace</code> is almost always what you want. Notice also that a hash table keeps no useful order. The fold visited the keys in whatever order the table stores them, so a program that prints from a hash table must choose its own order. Chapter 13’s maps keep their keys sorted, and are the better choice when order matters.</p>
+<h2 id="counting-without-mutation-and-what-it-costs"><a class="header" href="#counting-without-mutation-and-what-it-costs">Counting without mutation, and what it costs</a></h2>
+<p>Mutation is not the only way to count quickly. The slow version in Chapter 8 was slow because it searched an association list from the start for every item, which takes time proportional to the square of the number of keys. Chapter 13’s maps are immutable, and adding a key to one returns a new map, but they find a key in logarithmic time. Counting with a map looks like this, where <code>M</code> is <code>Map.Make (String)</code>.</p>
+<p class="source-path">Source excerpt: <code>ch17/bench/repeat_bench.ml</code></p>
+
+<pre><code class="language-ocaml">let with_map items =
+  List.fold_left
+    (fun m k -&gt; M.update k (fun n -&gt; Some (1 + Option.value ~default:0 n)) m)
+    M.empty items
+  |&gt; M.cardinal
+</code></pre>
+<div class="definition">
+<p class="definition-label">Definition: persistent data structure</p>
+
+<p>A data structure is <em>persistent</em> when an update returns a new version and leaves the old version intact and usable. A persistent tree shares every node the update did not touch, so an insertion copies only the path from the root to the changed node, a logarithmic number of nodes. Driscoll, Sarnak, Sleator and Tarjan studied the technique in “Making Data Structures Persistent” (Journal of Computer and System Sciences, 1989). OCaml’s <code>Map</code> and <code>Set</code> are persistent in this sense.</p>
+</div>
+
+<p>To see what the copying costs, <code>ch17/bench/repeat_bench.ml</code> counts four million items with a hash table and with a map, once with four distinct keys and once with a thousand, and also records how many words of memory each version allocated. These are the medians of three runs on an Apple M4.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: right">Distinct keys</th><th style="text-align: right">Hash table</th><th style="text-align: right">Map</th><th style="text-align: right">Words allocated, table</th><th style="text-align: right">Words allocated, map</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: right">4</td><td style="text-align: right">0.164 s</td><td style="text-align: right">0.089 s</td><td style="text-align: right">8.0 million</td><td style="text-align: right">64.0 million</td></tr>
+<tr><td style="text-align: right">1,000</td><td style="text-align: right">0.231 s</td><td style="text-align: right">0.397 s</td><td style="text-align: right">8.0 million</td><td style="text-align: right">240.0 million</td></tr>
+</tbody>
+</table>
+</div>
+<p>With four keys the map was faster, because comparing against four short strings is cheaper than hashing each one. With a thousand keys it was about 1.7 times slower, and it allocated thirty times as much memory, because every update copies a path of about ten nodes. With all-different keys, the case Chapter 8 measured, <code>ch17/bench/map_bench.ml</code> found the two within five per cent of each other, at 8 ms for 40,000 keys and about 0.11 s for 400,000. So the world without mutation is not slow in the way Chapter 8 might suggest. The quadratic search was the real problem there. What immutability costs is allocation, and work for the garbage collector, that grows with the size of the structure. In return every old version stays valid, which is what made Chapter 10’s tests and replays so easy. A hash table gives up those old versions to avoid the copying.</p>
+<h2 id="building-a-string-with-a-buffer"><a class="header" href="#building-a-string-with-a-buffer">Building a string with a buffer</a></h2>
+<p>Joining strings with <code>^</code> copies both of them each time, so building a long string piece by piece with <code>^</code> takes time proportional to the square of its length. A <code>Buffer.t</code> is a growable piece of memory that you add text to in place, and <code>Buffer.contents</code> turns it into a string at the end.</p>
+<pre><code class="language-ocaml"># let b = Buffer.create 16;;
+val b : Buffer.t = &lt;abstr&gt;
+# Buffer.add_string b "open 2";;
+- : unit = ()
+# Buffer.add_string b ", ";;
+- : unit = ()
+# Buffer.add_string b "done 1";;
+- : unit = ()
+# Buffer.contents b;;
+- : string = "open 2, done 1"
+# Buffer.length b;;
+- : int = 14
+</code></pre>
+<h2 id="keeping-mutation-where-nobody-can-see-it"><a class="header" href="#keeping-mutation-where-nobody-can-see-it">Keeping mutation where nobody can see it</a></h2>
+<p>A function can use mutation inside itself and still behave, from the outside, exactly like a pure function. In this example <code>total</code> is created afresh on every call, and nothing outside <code>sum_to</code> can reach it.</p>
+<pre><code class="language-ocaml"># let sum_to n =
+    let total = ref 0 in
+    for i = 1 to n do total := !total + i done;
+    !total;;
+val sum_to : int -&gt; int = &lt;fun&gt;
+# sum_to 100;;
+- : int = 5050
+</code></pre>
+<p>Callers of <code>sum_to</code> cannot tell that it uses a reference. It always gives the same answer for the same argument, and it changes nothing they can see. This is the safest kind of mutation, and it is the kind to reach for first.</p>
+<p>A step further out, mutation can live inside a closure that outlives one call. <code>memo</code> takes a function and returns a version of it that remembers every answer it has computed.</p>
+<pre><code class="language-ocaml"># let calls = ref 0;;
+val calls : int ref = {contents = 0}
+# let slow_square n = incr calls; n * n;;
+val slow_square : int -&gt; int = &lt;fun&gt;
+# let memo f =
+    let seen = Hashtbl.create 16 in
+    fun x -&gt;
+      match Hashtbl.find_opt seen x with
+      | Some y -&gt; y
+      | None -&gt; let y = f x in Hashtbl.replace seen x y; y;;
+val memo : ('a -&gt; 'b) -&gt; 'a -&gt; 'b = &lt;fun&gt;
+# let square = memo slow_square;;
+val square : int -&gt; int = &lt;fun&gt;
+# square 12;;
+- : int = 144
+# square 12;;
+- : int = 144
+# !calls;;
+- : int = 1
+</code></pre>
+<p>The type of <code>memo</code> says nothing about the table, and the second call never reached <code>slow_square</code>. This is safe because <code>slow_square</code> gives the same answer every time it is called with the same number. A cache is only correct when the thing it remembers cannot change while the cache is in use, and that condition is easy to forget when what we remember comes from outside the program.</p>
+<p>A hand-written <code>memo</code> like this one is fine for teaching, and it is all that many programs need. A cache that has to stay within a size limit, or forget old answers, is better taken from a library than written again.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>lru</strong> (0.3.1 on opam) provides caches that keep a fixed number of entries and drop the least recently used one.</li>
+<li><strong>containers</strong> (3.18) extends the standard library with many more functions on hash tables, lists, vectors and other structures.</li>
+<li><strong>Base</strong> and <strong>Core</strong> from Jane Street (v0.17) replace the standard library. Their <code>Hashtbl</code> is created with a module that names how keys are compared and hashed, rather than relying on polymorphic comparison.</li>
+<li>The standard library’s <strong><code>Hashtbl</code></strong>, <strong><code>Buffer</code></strong> and <strong><code>Array</code></strong>, which this chapter uses, need no dependency and are enough for most counting and caching.</li>
+</ul>
+</div>
+
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>The program for this chapter is in <code>ch17/</code>. It keeps the shape that Part III gave the board. The library <code>board_core</code> holds the cards, the commands and the pure <code>step</code> from Chapter 10, and the library <code>board_store</code> reads and writes the board file. The executable <code>bb</code> has three commands. <code>bb report</code> prints the number of cards in each status, <code>bb claim</code> claims a card as in Chapter 10, and <code>bb watch N</code> prints the report once a second, <code>N</code> times.</p>
+<p>The report counts with a hash table and prints in a fixed order through a buffer.</p>
+<p class="source-path">Source: <code>ch17/bin/report.ml</code></p>
+
+<pre><code class="language-ocaml">open Board_core
+
+let status_name (card : card) =
+  match card.status with
+  | Open -&gt; "open"
+  | Doing _ -&gt; "doing"
+  | Done -&gt; "done"
+  | Blocked _ -&gt; "blocked"
+
+(* Count the cards in each status with a hash table, then print the
+   counts in a fixed order into a buffer. *)
+let render board =
+  let counts = Hashtbl.create 8 in
+  List.iter
+    (fun card -&gt;
+      let name = status_name card in
+      let n = Option.value ~default:0 (Hashtbl.find_opt counts name) in
+      Hashtbl.replace counts name (n + 1))
+    board;
+  let out = Buffer.create 64 in
+  List.iter
+    (fun name -&gt;
+      let n = Option.value ~default:0 (Hashtbl.find_opt counts name) in
+      if Buffer.length out &gt; 0 then Buffer.add_string out ", ";
+      Buffer.add_string out (Printf.sprintf "%s %d" name n))
+    [ "open"; "doing"; "done"; "blocked" ];
+  Buffer.contents out
+</code></pre>
+<p>The hash table and the buffer are created inside <code>render</code> on every call, so <code>render</code> is pure from the outside, in the same way as <code>sum_to</code>. We also timed counting with a hash table on the same lists that Chapter 8 used for its association-list version, with <code>ch17/bench/bench.ml</code>. With 40,000 different keys, the hash table took about 7 ms, the median of three runs on an Apple M4. Chapter 8’s association list took 6.2 seconds for the same list.</p>
+<p>For the store, we have chosen to keep every board we have read in a hash table, keyed by the file’s path, so that a second load in the same run skips parsing. The interface says nothing about this.</p>
+<p class="source-path">Source: <code>ch17/store/store.mli</code></p>
+
+<pre><code class="language-ocaml">(** Reading and writing the board file. *)
+
+val load : string -&gt; Board_core.card list
+(** [load path] reads the board stored at [path]. *)
+
+val save : string -&gt; Board_core.card list -&gt; unit
+(** [save path board] writes [board] to [path]. *)
+</code></pre>
+<p class="source-path">Source: <code>ch17/store/store.ml</code></p>
+
+<pre><code class="language-ocaml">(* Boards already read, keyed by path, so a second load does not
+   parse the file again. *)
+let cache : (string, Board_core.card list) Hashtbl.t = Hashtbl.create 4
+
+let load path =
+  match Hashtbl.find_opt cache path with
+  | Some board -&gt; board
+  | None -&gt;
+      let board = Codec.of_json (Yojson.Safe.from_file path) in
+      Hashtbl.replace cache path board;
+      board
+
+let save path board =
+  Yojson.Safe.to_file path (Codec.to_json board);
+  Hashtbl.replace cache path board
+</code></pre>
+<p>Unlike <code>memo</code>, the cache lives at the top level of the module. It is created once, when the program starts, and every call to <code>load</code> shares it for the rest of the run. A short session shows the commands at work.</p>
+<pre><code class="language-console">$ bb report
+open 2, doing 0, done 1, blocked 1
+$ bb claim c1 ana 60
+$ bb report
+open 1, doing 1, done 1, blocked 1
+</code></pre>
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The cache assumes that nobody else writes the board file while our program is running. Our own <code>save</code> keeps the cache up to date, but another process has no way to tell us about its changes. Suppose we run <code>bb watch 3</code> in one terminal, and a second process claims a card about a second and a half later, between the watch’s second and third rounds.</p>
+<pre><code class="language-console">$ bb watch 3 &amp; sleep 1.5; bb claim c1 ana 60; echo "claim exit $?"; wait
+1: open 2, doing 0, done 1, blocked 1
+2: open 2, doing 0, done 1, blocked 1
+claim exit 0
+3: open 2, doing 0, done 1, blocked 1
+$ bb report
+open 1, doing 1, done 1, blocked 1
+</code></pre>
+<p>The claim succeeded, and a fresh <code>bb report</code> shows it, but the third round of the watch still reports two open cards. Its first <code>load</code> put the board in the cache, and every later round was answered from there without looking at the file. Nothing in the type of <code>Store.load</code> warned us, because the interface describes a function from a path to a board and hides the table completely.</p>
+<div class="definition">
+<p class="definition-label">Definition: shared mutable state</p>
+
+<p>State is <em>shared and mutable</em> when more than one part of a program, or more than one program, can reach the same value and at least one of them can change it. Each reader then holds a copy or a view that another writer may make out of date at any moment. Most of the hard bugs in concurrent and distributed programs come from it, and most of the techniques in the second half of this book exist to control it.</p>
+</div>
+
+<p>A cache that sits in front of something another program can change needs a rule for deciding when its copy is out of date. It could ask the operating system when the file last changed, or keep each entry for only a short time, or not cache at all. For a board file that is small and quick to parse, the last choice is the right one, and the program in Chapter 18 drops the cache.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>Once two programs share state, every copy one of them holds is a snapshot that may already be out of date. The stale watch is the same problem we met in Chapter 10’s lost update, seen from the reading side instead of the writing side. Across machines the gap grows, because a value may have been read over a network a few seconds ago, and the system has to decide how stale an answer may be before it must be fetched again. Caches in front of databases and HTTP responses have the same question to answer, and they answer it with expiry times and version numbers.</p>
+<p>Inside one OCaml 5 program, mutable state raises a related question once several <em>domains</em> run in parallel. Two domains that update the same hash table at the same time can leave it in a broken state, because <code>Hashtbl</code> makes no promises about concurrent use. Chapter 26 looks at parallelism with domains and the tools for sharing state between them.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>Prefer immutable values, and when mutation makes code faster or clearer, keep it inside a function or behind an interface so callers cannot see it. Watch for aliasing, choose <code>replace</code> over <code>add</code> for counting, and only cache what cannot change while the cache is in use.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<ul>
+<li><code>lib/protocol/state_validate.ml</code> checks for duplicate ids with a hash table that lives only for one call, <code>let seen = Hashtbl.create (List.length rows) in</code>. Each row’s id is tested with <code>Hashtbl.mem seen id</code> and then added with <code>Hashtbl.add seen id ()</code>. The function is pure from the outside, like <code>sum_to</code>.</li>
+<li><code>bin/terminal.ml</code> makes text safe to print by building it in a buffer, <code>let buf = Buffer.create (String.length text) in</code>, adding each character with <code>Buffer.add_char</code> or an escape with <code>Buffer.add_string</code>, and returning <code>Buffer.contents buf</code>.</li>
+</ul>
+</div>
+
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li><code>runtime/limits.ml</code> declares <code>type gate = { capacity : int; mutable active : int }</code>, the same shape as our gate. A comment above it says “Only the main Lwt loop owns these counters”, which is how the module keeps shared mutable state safe without locks.</li>
+<li><code>runtime/pool.ml</code> keeps a module-level table, <code>let names = Hashtbl.create 8</code>, and refuses a pool whose name is already in it with <code>invalid_arg ("Invalid or duplicate pool name: " ^ name)</code>. Like our cache, the table lasts for the whole run. Pools are usually made by top-level definitions, such as <code>let compute = Pool.named "compute" ~concurrency:1 ~timeout:5 ~max_input_bytes:4096</code> in <code>examples/policies/policies.ml</code>, so the table is filled once while the program starts.</li>
+</ul>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Write <code>count_by : ('a -&gt; 'k) -&gt; 'a list -&gt; ('k * int) list</code> with a hash table, and use it to count cards by agent. What order do the results come out in, and how would you make it stable?</li>
+<li>Make a 3 by 3 grid with <code>Array.make_matrix</code>, set one element, and check whether the rows are shared.</li>
+<li>Rewrite the <code>while</code> loop that sums 0 to 4 as a recursive function with no references.</li>
+<li>Change <code>Store.load</code> so that it records the file’s modification time from <code>Unix.stat</code> alongside each cached board, and reads the file again when the time has changed. Run the <code>watch</code> experiment again.</li>
+<li>Use <code>Domain.spawn</code> to run two loops that each call <code>Hashtbl.replace</code> on one shared table a million times with different keys, then compare <code>Hashtbl.length</code> with what you expected. Run it a few times. Chapter 26 explains what went wrong and how to share state between domains safely.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch16-interface-owners.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch18-exceptions.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch16-interface-owners.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch18-exceptions.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

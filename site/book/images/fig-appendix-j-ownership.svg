@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 370" width="760" height="370" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-size="14" fill="#2a2520">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a2520"/></marker><marker id="arrow-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a4a1f"/></marker></defs>
+<text x="30" y="24" font-size="13" text-anchor="start" fill="#2f6b5e" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">OCaml heap</text>
+<rect x="45" y="42" width="260" height="52" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="175" y="74" font-size="17" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">Polars.t</text>
+<rect x="455" y="42" width="260" height="52" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="585" y="74" font-size="17" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">Polars.view</text>
+<line x1="175" y1="94" x2="175" y2="153" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="585" y1="94" x2="585" y2="153" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="380" y="137" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Native allocations in the same process</text>
+<rect x="45" y="155" width="260" height="72" rx="8" fill="#efe4d2" stroke="#2a2520" stroke-width="1.4"/>
+<text x="175" y="184" font-size="16" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Rust DataFrame</text>
+<text x="175" y="207" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">owns the column array</text>
+<rect x="455" y="155" width="260" height="72" rx="8" fill="#efe4d2" stroke="#2a2520" stroke-width="1.4"/>
+<text x="585" y="184" font-size="16" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">ArrowArray descriptor</text>
+<text x="585" y="207" font-size="13" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">owns a release callback</text>
+<line x1="175" y1="227" x2="300" y2="290" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<line x1="585" y1="227" x2="460" y2="290" stroke="#2a2520" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="175" y="264" font-size="12" text-anchor="middle" fill="#9a4a1f" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">retains</text>
+<text x="585" y="264" font-size="12" text-anchor="middle" fill="#9a4a1f" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">retains</text>
+<rect x="230" y="292" width="300" height="58" rx="8" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="380" y="316" font-size="16" text-anchor="middle" fill="#9a4a1f" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">One shared int64 buffer</text>
+<text x="380" y="338" font-size="14" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">200  |  300  |  250  |  250</text>
+</svg>

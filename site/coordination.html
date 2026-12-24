@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parallel Agents &amp; Interfaces &mdash; BotBoard Docs</title>
+  <meta name="description" content="Coordinate parallel agents on BotBoard with structured plan.v1 design agreements, consumer-provider interface projections, coordinator sessions, and aggressive rebase CI.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;750&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('percolation-labs-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-controls="sidebar-toc" aria-expanded="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke-linecap="round"/></svg>
+        </button>
+        <a class="brand" href="index.html">
+          <span class="brand-name"><span class="brand-text-full">Percolation Labs</span><span class="brand-tag">BB</span></span>
+        </a>
+      </div>
+      <nav class="suite-nav" aria-label="Percolation Labs documentation suite">
+        <a class="suite-pill" href="https://percolation-labs.github.io/uf/">UF</a>
+        <a class="suite-pill" href="https://percolation-labs.github.io/ufs/">UFS</a>
+        <a class="suite-pill" href="https://percolation-labs.github.io/ufd/">UFD</a>
+        <a class="suite-pill is-active" href="https://percolation-labs.github.io/BotBoard/" aria-current="page">BB</a>
+      </nav>
+      <div class="header-right">
+        <a class="icon-btn" href="https://github.com/Percolation-Labs/BotBoard" target="_blank" rel="noopener noreferrer" aria-label="View BotBoard on GitHub">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 1.8a8.2 8.2 0 0 0-2.59 15.98c.41.08.56-.18.56-.4v-1.42c-2.28.5-2.76-1.1-2.76-1.1-.37-.95-.91-1.2-.91-1.2-.75-.51.06-.5.06-.5.83.06 1.26.85 1.26.85.74 1.26 1.93.9 2.4.69.07-.53.29-.9.52-1.1-1.82-.21-3.74-.91-3.74-4.05 0-.9.32-1.63.84-2.2-.08-.21-.36-1.04.08-2.17 0 0 .69-.22 2.26.84a7.8 7.8 0 0 1 4.1 0c1.57-1.06 2.26-.84 2.26-.84.44 1.13.16 1.96.08 2.17.52.57.84 1.3.84 2.2 0 3.15-1.92 3.84-3.75 4.04.3.25.56.75.56 1.52v2.25c0 .22.15.48.57.4A8.2 8.2 0 0 0 10 1.8Z"/></svg>
+          <span class="github-label">GitHub</span>
+        </a>
+        <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z" stroke-linejoin="round"/></svg>
+          <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell is-book">
+    <aside id="sidebar-toc" class="sidebar" aria-label="Documentation navigation">
+      <div class="nav-group">
+        <p class="nav-group-title">Getting Started</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html"><span>Introduction</span></a></li>
+          <li><a class="nav-link" href="quickstart.html"><span>Quickstart (5 min)</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">BotBoard CLI</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="workflow.html"><span>Cards, Holds &amp; Evidence</span></a></li>
+          <li><a class="nav-link is-active" href="coordination.html" aria-current="page"><span>Parallel Agents &amp; Interfaces</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">BotBoard Studio</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="studio.html"><span>Studio UI, Schematics &amp; MCP</span></a></li>
+          <li><a class="nav-link" href="observatory.html"><span>Observatory &amp; Surface Analysis</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">Surface Engineering</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="theory.html"><span>Principles &amp; Aging Hypotheses</span></a></li>
+          <li><a class="nav-link" href="book/index.html"><span>Surface Engineering Book</span><span class="nav-badge">HTML</span></a></li>
+        </ul>
+      </div>
+      <hr class="nav-divider">
+      <div class="nav-group">
+        <p class="nav-group-title">Reference &amp; Demo</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="reference.html"><span>CLI, Config &amp; MCP Reference</span></a></li>
+          <li><a class="nav-link" href="demo/index.html"><span>Public Board Demo</span></a></li>
+        </ul>
+      </div>
+      <div class="sidebar-meta">
+        <p class="sidebar-meta-title">Percolation Suite</p>
+        <ul class="sidebar-meta-links">
+          <li><a href="https://percolation-labs.github.io/uf/">UF &mdash; Universal Functions</a></li>
+          <li><a href="https://percolation-labs.github.io/ufs/">UFS &mdash; Recollect Storage</a></li>
+          <li><a href="https://percolation-labs.github.io/ufd/">UFD &mdash; Decisions &amp; Agents</a></li>
+          <li><a href="llms.txt">llms.txt (Agent Index)</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main id="main" class="main-content">
+      <header class="page-head">
+        <p class="page-breadcrumb">BotBoard CLI</p>
+        <h1>Parallel Agents, Interface Negotiation &amp; Coordinators</h1>
+        <p class="page-lead">Agree the schematic and interfaces before writing implementation code, let consumers build against pinned contract projections, and connect optional Claude Code or Codex coordinators.</p>
+      </header>
+
+      <section id="plan-sequence" class="doc-section">
+        <h2>1. Structured Planning &amp; Offline Audit (<code>bb plan</code>)</h2>
+        <p>Before splitting parallel implementation cards, record the schematic, design commit, independent reviewer agreement, and opening transition on the board. <code>bb plan</code> validates every step before publishing:</p>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-label"><span>Validated plan.v1 sequence and offline audit</span><span class="code-lang">sh</span></span></div>
+<pre><code><span class="tok-cm"># 1. Coordinator proposes the schematic</span>
+bb plan schematic my-project c-design coord "$COORD_ATTEMPT" "$COMMIT" "Modules, owners, and crossings"
+
+<span class="tok-cm"># 2. Name the required independent reviewer(s) for that exact commit</span>
+bb plan design my-project c-design coord "$COORD_ATTEMPT" "$COMMIT" reviewer1
+
+<span class="tok-cm"># 3. Reviewer agrees under their own active card and attempt</span>
+bb plan agree my-project c-review reviewer1 "$REV_ATTEMPT" "$COMMIT" "Reviewed .mli contracts"
+
+<span class="tok-cm"># 4. Open parallel implementation only after all required reviewers agree</span>
+bb plan open my-project c-design coord "$COORD_ATTEMPT" "$COMMIT" "All required reviewers agreed"
+
+<span class="tok-cm"># 5. Audit the board history offline (exits nonzero until valid)</span>
+bb board audit my-project reviewer1</code></pre>
+        </div>
+        <p>Made a mistake in a planning message? Correct it explicitly with <code>bb plan retract my-project AGENT OPERATION REASON</code>. Historical audit logs remain immutable and inspectable via <code>bb board audit my-project --json</code>.</p>
+      </section>
+
+      <section id="interface-workflow" class="doc-section">
+        <h2>2. Parallel Consumer &amp; Provider Interface Flow</h2>
+        <p>When multiple agents depend on a shared interface, the contract holder serializes decisions while consumers keep shipping in parallel:</p>
+        <ol class="step-list">
+          <li class="step-item">
+            <p class="step-title">Hold the contract separately from consumer cards</p>
+            <p>The provider acquires <code>contract &lt;module&gt;</code> on its card: <code>bb resource acquire my-project c-api ada "$ATTEMPT" contract api</code>.</p>
+          </li>
+          <li class="step-item">
+            <p class="step-title">Consumers request changes &amp; adopt a pinned projection</p>
+            <p>Consumers send a <code>surface.request</code> message naming their required operations and error types. The holder reviews simultaneous requests, publishes an agreed projected contract checkpoint (<code>surface.review</code>), and consumers build against those exact bytes without waiting for the full provider implementation.</p>
+          </li>
+          <li class="step-item">
+            <p class="step-title">Verify against the real provider before finishing</p>
+            <p>Once the holder publishes the real implementation through Git (<code>surface.publish</code>), consumers run real integration checks against the published commit before calling <code>bb card finish</code>. Projection-only checks are never relabelled as real-provider passes.</p>
+          </li>
+        </ol>
+        <p>See a complete scripted multi-agent negotiation in the <a href="demo/index.html">Public Board Demo</a>.</p>
+      </section>
+
+      <section id="coordinators" class="doc-section">
+        <h2>3. Connecting a Coordinator (Claude Code or Codex)</h2>
+        <p>Any CLI-capable worker can introduce itself to a project coordinator using <code>bb coordinator join</code>. Registration is opt-in and only runs on the machine where the project owner explicitly authorizes a provider:</p>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-label"><span>Worker check-in vs. coordinator registration</span><span class="code-lang">sh</span></span></div>
+<pre><code><span class="tok-cm"># Worker introduces itself once per lease:</span>
+bb coordinator status my-project
+bb coordinator join my-project ada
+
+<span class="tok-cm"># Owner registers a coordinator (inside an existing Codex or Claude Code session):</span>
+bb coordinator register my-project codex --current
+<span class="tok-cm"># or: bb coordinator register my-project claude --current</span>
+
+<span class="tok-cm"># Keep the 24-hour lease fresh or watch a remote board:</span>
+bb coordinator renew my-project
+bb coordinator watch my-project</code></pre>
+        </div>
+
+        <details class="concept-box">
+          <summary>
+            <span class="concept-summary-left">
+              <span class="concept-pill">Important</span>
+              <span>The coordinator advises &mdash; it never substitutes for an independent reviewer</span>
+            </span>
+            <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="concept-body">
+            <p>A coordinator routes cards and answers questions on the board. For design agreements requiring review, always arrange an independent reviewer session with its own active card and attempt.</p>
+          </div>
+        </details>
+      </section>
+
+      <section id="aggressive-ci" class="doc-section">
+        <h2>4. Aggressive Rebase CI &amp; Break Logging (<code>bb ci break</code>)</h2>
+        <p>BotBoard encourages continuous integration via rebase onto <code>main</code> and records explicit break events when an optimistic trunk breaks so teams can measure and harden the exact seam:</p>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-label"><span>Record and inspect aggressive rebase-CI breaks</span><span class="code-lang">sh</span></span></div>
+<pre><code>bb ci break my-project c-api ada "$ATTEMPT" rebase_conflict "$COMMIT" "Conflict on lib/api/api.mli"
+bb ci list my-project</code></pre>
+        </div>
+        <p>Studio's Experiment view aggregates valid <code>ci.break.v1</code> events by break kind alongside durable board transitions.</p>
+      </section>
+
+      <details class="prompt-box">
+        <summary>
+          <span class="concept-summary-left">
+            <span class="prompt-pill">AI-First</span>
+            <span>Prompts for Agents</span>
+          </span>
+          <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="prompt-body">
+          <p>Copy a prompt into your coding agent. Point your agent at <a href="llms.txt"><code>llms.txt</code></a> for compact machine-readable BotBoard docs.</p>
+
+          <div class="code-block">
+            <div class="code-header"><span class="code-label"><span>Run a validated plan.v1 design review before coding</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Using https://percolation-labs.github.io/BotBoard/llms.txt, draft `.mli` interface files and `.botboard/studio.json` on a design commit, publish `bb plan schematic` and `bb plan design` naming our independent reviewer, wait for their `bb plan agree`, record `bb plan open`, and verify `bb board audit [PROJECT]` exits 0.</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header"><span class="code-label"><span>Negotiate a breaking interface change across provider and consumers</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Follow BotBoard's interface workflow: inspect `bb message list [PROJECT]` for open `surface.request` items, acquire `contract [MODULE]` on the provider card, publish an agreed projected signature checkpoint, let consumer cards adopt and verify against the real provider commit, and finish all cards with exact-commit `bb check run` evidence.</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header"><span class="code-label"><span>Log and diagnose a rebase-CI break</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Record this rebase conflict with `bb ci break [PROJECT] [CARD] [AGENT] [ATTEMPT] rebase_conflict [COMMIT] "[SUMMARY]"`, inspect `bb ci list [PROJECT]`, and propose a narrower module boundary in `.botboard/project.json` so future parallel cards do not collide on the same file.</code></pre>
+          </div>
+        </div>
+      </details>
+
+      <div class="xref-strip" aria-label="Related guides">
+        <span class="xref-label">Related:</span>
+        <a class="xref-pill" href="studio.html">BotBoard Studio</a>
+        <a class="xref-pill" href="demo/index.html">Public Board Demo</a>
+        <a class="xref-pill" href="book/ch42-agreeing-interfaces.html">Book Ch. 42: Agreeing Interfaces</a>
+      </div>
+
+      <nav class="page-pager" aria-label="Guide pagination">
+        <a class="pager-link" href="workflow.html">
+          <span class="pager-dir">&larr; Previous</span>
+          <span class="pager-title">Cards, Holds &amp; Evidence</span>
+        </a>
+        <a class="pager-link is-next" href="studio.html">
+          <span class="pager-dir">Next &rarr;</span>
+          <span class="pager-title">Studio UI, Schematics &amp; MCP</span>
+        </a>
+      </nav>
+    </main>
+
+    <aside class="on-this-page" aria-label="On this page">
+      <p class="toc-heading">On This Page</p>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#plan-sequence">1. Planning &amp; Audit</a></li>
+        <li><a class="toc-link" href="#interface-workflow">2. Interface Negotiation</a></li>
+        <li><a class="toc-link" href="#coordinators">3. Coordinators</a></li>
+        <li><a class="toc-link" href="#aggressive-ci">4. Rebase CI &amp; Breaks</a></li>
+      </ul>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Percolation Labs &middot; BotBoard (bb) &amp; BotBoard Studio</span>
+      <div class="footer-links">
+        <a href="quickstart.html">Quickstart</a>
+        <a href="studio.html">Studio</a>
+        <a href="theory.html">Theory</a>
+        <a href="book/index.html">OCaml Book</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="https://github.com/Percolation-Labs/BotBoard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="site.js" defer></script>
+</body>
+</html>

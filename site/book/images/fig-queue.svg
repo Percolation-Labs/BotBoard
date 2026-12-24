@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-size="14" fill="#2a2520">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a2520"/></marker><marker id="arrow-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a4a1f"/></marker></defs>
+<line x1="70" y1="270.0" x2="540" y2="270.0" stroke="#d9ccb6" stroke-width="0.8"/>
+<text x="62" y="274.0" font-size="11" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">0</text>
+<line x1="70" y1="218.88888888888889" x2="540" y2="218.88888888888889" stroke="#d9ccb6" stroke-width="0.8"/>
+<text x="62" y="222.88888888888889" font-size="11" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">1,000</text>
+<line x1="70" y1="167.77777777777777" x2="540" y2="167.77777777777777" stroke="#d9ccb6" stroke-width="0.8"/>
+<text x="62" y="171.77777777777777" font-size="11" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">2,000</text>
+<line x1="70" y1="116.66666666666669" x2="540" y2="116.66666666666669" stroke="#d9ccb6" stroke-width="0.8"/>
+<text x="62" y="120.66666666666669" font-size="11" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">3,000</text>
+<line x1="70" y1="65.55555555555557" x2="540" y2="65.55555555555557" stroke="#d9ccb6" stroke-width="0.8"/>
+<text x="62" y="69.55555555555557" font-size="11" text-anchor="end" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">4,000</text>
+<text x="70.0" y="288" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">1</text>
+<text x="148.33333333333331" y="288" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">2</text>
+<text x="226.66666666666666" y="288" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">4</text>
+<text x="305.0" y="288" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">8</text>
+<text x="383.3333333333333" y="288" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">16</text>
+<text x="461.6666666666667" y="288" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">32</text>
+<text x="540.0" y="288" font-size="11" text-anchor="middle" fill="#6f675b" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">64</text>
+<line x1="70" y1="270" x2="540" y2="270" stroke="#2a2520" stroke-width="1"/>
+<text x="305.0" y="308" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Workers (log scale)</text>
+<text x="62" y="26" font-size="12" text-anchor="start" fill="#2a2520" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Jobs finished per second</text>
+<polyline points="70.0,213.7 148.3,177.6 226.7,157.3 305.0,129.2 383.3,106.5 461.7,80.8 540.0,76.7" fill="none" stroke="#9a4a1f" stroke-width="2.4"/>
+<circle cx="70.0" cy="213.7" r="3.2" fill="#9a4a1f"/>
+<circle cx="148.3" cy="177.6" r="3.2" fill="#9a4a1f"/>
+<circle cx="226.7" cy="157.3" r="3.2" fill="#9a4a1f"/>
+<circle cx="305.0" cy="129.2" r="3.2" fill="#9a4a1f"/>
+<circle cx="383.3" cy="106.5" r="3.2" fill="#9a4a1f"/>
+<circle cx="461.7" cy="80.8" r="3.2" fill="#9a4a1f"/>
+<circle cx="540.0" cy="76.7" r="3.2" fill="#9a4a1f"/>
+<text x="550.0" y="80.6517777777778" font-size="12" text-anchor="start" fill="#9a4a1f" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">skip locked</text>
+<polyline points="70.0,223.7 148.3,181.8 226.7,168.1 305.0,176.1 383.3,189.7 461.7,188.8 540.0,192.8" fill="none" stroke="#2a2520" stroke-width="2.4"/>
+<circle cx="70.0" cy="223.7" r="3.2" fill="#2a2520"/>
+<circle cx="148.3" cy="181.8" r="3.2" fill="#2a2520"/>
+<circle cx="226.7" cy="168.1" r="3.2" fill="#2a2520"/>
+<circle cx="305.0" cy="176.1" r="3.2" fill="#2a2520"/>
+<circle cx="383.3" cy="189.7" r="3.2" fill="#2a2520"/>
+<circle cx="461.7" cy="188.8" r="3.2" fill="#2a2520"/>
+<circle cx="540.0" cy="192.8" r="3.2" fill="#2a2520"/>
+<text x="550.0" y="196.7762222222222" font-size="12" text-anchor="start" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">for update</text>
+<text x="70" y="330" font-size="12" text-anchor="start" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">Postgres 17 in Docker on a laptop; median of three runs. Each job is a claim and a ticket-checked finish.</text>
+<text x="70" y="348" font-size="12" text-anchor="start" fill="#2a2520" font-weight="normal" font-family="Iowan Old Style, Palatino, Georgia, serif" font-style="italic">No job finished twice in any run.</text>
+</svg>

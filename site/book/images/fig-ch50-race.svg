@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-size="14" fill="#2a2520">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a2520"/></marker><marker id="arrow-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a4a1f"/></marker></defs>
+<text x="200" y="24" font-size="13.5" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Through PATCH: two requests each</text>
+<text x="570" y="24" font-size="13.5" text-anchor="middle" fill="#2a2520" font-weight="600" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">Through claim_card: one request each</text>
+<rect x="60" y="42" width="280" height="30" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="200" y="62" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">ana  GET c3: open</text>
+<rect x="60" y="82" width="280" height="30" rx="8" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="200" y="102" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">bo  GET c3: open</text>
+<rect x="60" y="122" width="280" height="30" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="200" y="142" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">ana  PATCH holder=ana  204</text>
+<rect x="60" y="162" width="280" height="30" rx="8" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="200" y="182" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">bo  PATCH holder=bo  204</text>
+<rect x="60" y="218" width="280" height="34" rx="8" fill="#f6e3d9" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="200" y="240" font-size="12" text-anchor="middle" fill="#9a4a1f" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">c3 held by bo; ana believes she has it</text>
+<rect x="420" y="42" width="300" height="30" rx="8" fill="#fbf6ec" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="570" y="62" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">ana  claim_card c3 → claimed</text>
+<rect x="420" y="82" width="300" height="30" rx="8" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="570" y="102" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">bo  claim_card c3 at the same moment</text>
+<rect x="420" y="122" width="300" height="30" rx="8" fill="#fbf6ec" stroke="#9a4a1f" stroke-width="1.4"/>
+<text x="570" y="142" font-size="12" text-anchor="middle" fill="#2a2520" font-weight="normal" font-family="SF Mono, Menlo, monospace" font-style="normal">bo  → already taken by ana</text>
+<rect x="420" y="218" width="300" height="34" rx="8" fill="#e3efe9" stroke="#2f6b5e" stroke-width="1.4"/>
+<text x="570" y="240" font-size="12" text-anchor="middle" fill="#2f6b5e" font-weight="normal" font-family="Avenir Next, Helvetica Neue, Helvetica, sans-serif" font-style="normal">c3 held by ana; bo is told so</text>
+</svg>

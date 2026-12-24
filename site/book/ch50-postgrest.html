@@ -1,0 +1,543 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Calling Postgres functions through PostgREST - Learning OCaml: Surface Engineering from Functions to Infrastructure</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-4cf148ec.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "coal";
+            window.path_to_searchindex_js = "searchindex-6d9a2ad6.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-cd026525.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Learning OCaml: Surface Engineering from Functions to Infrastructure</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-50-calling-postgres-functions-through-postgrest"><a class="header" href="#chapter-50-calling-postgres-functions-through-postgrest"><span class="chapter-number">Chapter 50</span> Calling Postgres functions through PostgREST</a></h1>
+<p class="companion-path">Companion programs: <code>ch50/</code>. Run shell commands from this folder unless another directory is given.</p>
+
+<p>Suppose several agents, each with its own copy of the tool server from Chapter 49, all want to claim cards from one board. The claim rule has to run in one place that every copy reaches, and the obvious place is the database that already holds the cards. Chapter 21 put the rule in a transaction with <code>select … for update</code>, and Chapter 31 made the rows durable. The layer between the callers and the database is still missing. Something has to accept HTTP requests, check who is calling, run the right SQL and turn the answer into JSON. Chapter 29 wrote that layer by hand. This chapter hands it to PostgREST, a server that reads a Postgres schema and offers its tables, views and functions over HTTP, and then gives the OCaml side a typed module in front of it.</p>
+<h2 id="writing-the-http-layer-by-hand"><a class="header" href="#writing-the-http-layer-by-hand">Writing the HTTP layer by hand</a></h2>
+<p>The server in Chapter 29 is a fair picture of the hand-written approach. For each operation it reads a bearer token and checks it, decodes the body, calls the board code, encodes the result and chooses a status code. In <code>ch29/api/</code> and <code>ch29/bin/server.ml</code> that comes to 158 lines of OCaml for a board with a handful of operations, and every new operation adds a decoder, a case in the dispatcher and a test. When the rule lives in the database, most of those lines only carry a request from the socket to a SQL statement and carry the answer back. The decisions are all in the SQL.</p>
+<p>The other shortcut skips the hand-written layer and lets callers reach the table through a generic interface that reads a row, changes it and writes it back. PostgREST can offer exactly that, and the first run in this chapter shows what goes wrong with it. Both shortcuts lose something. The first costs code for every operation, and the second loses the transaction around the rule.</p>
+<div class="definition">
+<p class="definition-label">Definition: PostgREST</p>
+
+<p>PostgREST is a standalone web server, created by Joe Nelson and written in Haskell, that turns a Postgres schema into an HTTP API. Each table or view in the exposed schemas becomes a resource that can be read and, if the database role allows it, written. Each function becomes an endpoint at <code>/rpc/&lt;name&gt;</code> that takes its arguments as a JSON object. PostgREST keeps no state of its own. It runs every request as one transaction, under the database role named in the caller’s token, so the database’s own permissions decide what each caller may do. The root path returns an OpenAPI description of everything the caller’s role can see.</p>
+</div>
+
+<h2 id="who-the-request-runs-as"><a class="header" href="#who-the-request-runs-as">Who the request runs as</a></h2>
+<p>PostgREST logs in to Postgres as one role, usually called <code>authenticator</code>, which can do nothing by itself. For each request it checks the caller’s JSON Web Token against a shared secret, reads the <code>role</code> claim, and switches to that role for the length of the transaction. A request without a token runs as the anonymous role. The whole set of claims is also available to SQL through the setting <code>request.jwt.claims</code>, so a function can read the caller’s identity from the token instead of trusting an argument.</p>
+<figure>
+<img src="images/fig-ch50-roles.svg" alt="An agent with a bearer token whose claims are sub ana and role agent sends an HTTP request to PostgREST. PostgREST checks the signature, logs in as authenticator, sets the role agent and sets request.jwt.claims. It reaches the api schema in Postgres, which contains the view cards for reading and the function claim_card granted to role agent. Below it, the private board schema holds the tables cards and answers, reached only through the api schema. A caption says the token chooses the role, the role chooses what is visible, and the rows stay behind functions.">
+<figcaption>The token chooses the role, and the role decides what the caller can reach.</figcaption>
+</figure>
+<p>Our schema keeps the rows in a private schema, <code>board</code>, and exposes a second schema, <code>api</code>, that holds only what callers should see. Reading goes through a view. Claiming goes through a function.</p>
+<p class="source-path">Source excerpt: <code>ch50/sql/schema.sql</code></p>
+
+<pre><code class="language-sql">-- The rows live in a private schema. Callers only see the api schema.
+create schema board;
+create table board.cards (
+  id text primary key,
+  title text not null,
+  status text not null default 'open' check (status in ('open', 'doing', 'done')),
+  holder text
+);
+insert into board.cards (id, title) values
+  ('c1', 'Parse the config file'),
+  ('c2', 'Write the migration'),
+  ('c3', 'Add the health check');
+
+-- Answers already given, so that a retried request gets the same answer.
+create table board.answers (
+  agent text not null,
+  request_key text not null,
+  answer jsonb not null,
+  primary key (agent, request_key)
+);
+
+create schema api;
+
+-- Reading is a view; nobody gets to write the table through it.
+create view api.cards as select id, title, status, holder from board.cards;
+</code></pre>
+<p>The function is the claim rule from Chapter 21 moved inside the database. It reads the caller’s name from the signed token, locks the card’s row, checks its status and writes the change, all in the transaction PostgREST opened for the request. Refusals are raised as exceptions with the code <code>P0001</code>, which PostgREST passes back to the caller as a JSON error with the message and detail we chose. The table <code>answers</code> holds the reply to each request key, which is Chapter 32’s idempotency record.</p>
+<p class="source-path">Source excerpt: <code>ch50/sql/schema.sql</code></p>
+
+<pre><code class="language-sql">-- Claiming is a function, so the check and the write happen in one transaction.
+-- The agent comes from the signed token, never from an argument.
+create function api.claim_card(card text, request_key text default null)
+returns jsonb language plpgsql security definer set search_path = board as $$
+declare
+  me text := current_setting('request.jwt.claims', true)::json -&gt;&gt; 'sub';
+  row board.cards;
+  reply jsonb;
+begin
+  if me is null or me = '' then
+    raise exception using errcode = 'P0001', message = 'no_agent';
+  end if;
+  if request_key is not null then
+    select answer into reply from board.answers a
+     where a.agent = me and a.request_key = claim_card.request_key;
+    if found then return reply; end if;
+  end if;
+  select * into row from board.cards c where c.id = card for update;
+  if not found then
+    raise exception using errcode = 'P0001', message = 'no_such_card', detail = card;
+  end if;
+  if row.status &lt;&gt; 'open' then
+    raise exception using errcode = 'P0001', message = 'already_taken',
+      detail = coalesce(row.holder, row.status);
+  end if;
+  update board.cards set status = 'doing', holder = me where id = card;
+  reply := jsonb_build_object('card', card, 'holder', me);
+  if request_key is not null then
+    insert into board.answers values (me, request_key, reply);
+  end if;
+  return reply;
+end $$;
+</code></pre>
+<p>The roles come last. The anonymous role may read the view, the <code>agent</code> role may also run the function, and nobody may write the table directly.</p>
+<p class="source-path">Source excerpt: <code>ch50/sql/schema.sql</code></p>
+
+<pre><code class="language-sql">-- Roles: PostgREST logs in as authenticator and switches to the role named
+-- in the token, or to web_anon when there is no token.
+create role web_anon nologin;
+create role agent nologin;
+create role authenticator noinherit login password 'authenticator';
+grant web_anon, agent to authenticator;
+
+grant usage on schema api to web_anon, agent;
+grant select on api.cards to web_anon, agent;
+revoke execute on function api.claim_card(text, text) from public;
+grant execute on function api.claim_card(text, text) to agent;
+</code></pre>
+<p>The run used PostgREST 14.1 and Postgres 17 in two containers on one Docker network, with PostgREST listening on port 55650. A small program, <code>mint</code>, signs tokens with the <code>jose</code> library, because PostgREST verifies standard JSON Web Tokens and a library for them already exists. One detail cost a failed run. By default <code>jose</code> puts a key identifier in the token’s header, and PostgREST, which was given a single secret instead of a set of keys, refused those tokens with “No suitable key was found to decode the JWT”. <code>mint</code> therefore writes the header itself.</p>
+<p class="source-path">Source: <code>ch50/bin/mint.ml</code></p>
+
+<pre><code class="language-ocaml">(* mint SUBJECT ROLE: sign a token PostgREST accepts, with the shared secret
+   from PGRST_JWT_SECRET. One hour of validity. *)
+let () =
+  let sub = Sys.argv.(1) and role = Sys.argv.(2) in
+  let jwk = Jose.Jwk.make_oct (Sys.getenv "PGRST_JWT_SECRET") in
+  let exp = int_of_float (Unix.time ()) + 3600 in
+  let payload =
+    Jose.Jwt.empty_payload
+    |&gt; Jose.Jwt.add_claim "sub" (`String sub)
+    |&gt; Jose.Jwt.add_claim "role" (`String role)
+    |&gt; Jose.Jwt.add_claim "exp" (`Int exp)
+  in
+  (* A header without a key id: PostgREST has one secret, not a key set. *)
+  let header =
+    Result.get_ok (Jose.Header.of_json (`Assoc [ ("alg", `String "HS256"); ("typ", `String "JWT") ]))
+  in
+  match Jose.Jwt.sign ~header ~payload jwk with
+  | Ok jwt -&gt; print_endline (Jose.Jwt.to_string jwt)
+  | Error (`Msg m) -&gt; prerr_endline m; exit 1
+</code></pre>
+<p>The transcripts below use a few shell variables, set once.</p>
+<pre><code class="language-console">$ export PGRST_JWT_SECRET=…  API=http://127.0.0.1:55650
+$ ANA=$(./_build/default/bin/mint.exe ana agent)
+$ BO=$(./_build/default/bin/mint.exe bo agent)
+$ READER=$(./_build/default/bin/mint.exe rita web_anon)
+</code></pre>
+<h2 id="generic-writes-lose-the-rule"><a class="header" href="#generic-writes-lose-the-rule">Generic writes lose the rule</a></h2>
+<p>First the shortcut. A file <code>sql/naive.sql</code> grants the <code>agent</code> role permission to update the view’s <code>status</code> and <code>holder</code> columns. A view over a single table can be updated in Postgres, so PostgREST now accepts <code>PATCH /cards</code>. Two agents follow the obvious recipe. Each reads the card, sees that it is open and writes itself in as holder.</p>
+<pre><code class="language-console">$ curl -s "$API/cards?id=eq.c3&amp;select=id,status"          # ana reads
+[{"id":"c3","status":"open"}]
+$ curl -s "$API/cards?id=eq.c3&amp;select=id,status"          # bo reads
+[{"id":"c3","status":"open"}]
+$ curl -s -w 'HTTP %{http_code}\n' -X PATCH "$API/cards?id=eq.c3" -H "Authorization: Bearer $ANA" \
+    -H 'Content-Type: application/json' -d '{"status":"doing","holder":"ana"}'
+HTTP 204
+$ curl -s -w 'HTTP %{http_code}\n' -X PATCH "$API/cards?id=eq.c3" -H "Authorization: Bearer $BO" \
+    -H 'Content-Type: application/json' -d '{"status":"doing","holder":"bo"}'
+HTTP 204
+$ curl -s "$API/cards?id=eq.c3&amp;select=id,status,holder"
+[{"id":"c3","status":"doing","holder":"bo"}]
+</code></pre>
+<p>Both writes succeeded and ana still believes she holds <code>c3</code>. Each request was its own transaction, so the read and the write that depended on it were never inside one, which is the lost update of Chapter 10 travelling over HTTP. The grant also lets an agent write any value into any row.</p>
+<pre><code class="language-console">$ curl -s -w 'HTTP %{http_code}\n' -X PATCH "$API/cards?id=eq.c2" -H "Authorization: Bearer $ANA" \
+    -H 'Content-Type: application/json' -d '{"status":"done","holder":"bo"}'
+HTTP 204
+$ curl -s "$API/cards?id=eq.c2&amp;select=id,status,holder"
+[{"id":"c2","status":"done","holder":"bo"}]
+</code></pre>
+<p>Ana has marked a card done in bo’s name. The table’s <code>check</code> constraint keeps the status to one of three words, and nothing else stops this.</p>
+<h2 id="the-program"><a class="header" href="#the-program">The program</a></h2>
+<p>With the grant removed, the only way to change a card is the function. The same <code>PATCH</code> is now refused by the database, and PostgREST reports it.</p>
+<pre><code class="language-console">$ curl -s -w ' HTTP %{http_code}\n' -X PATCH "$API/cards?id=eq.c3" -H "Authorization: Bearer $ANA" \
+    -H 'Content-Type: application/json' -d '{"status":"doing","holder":"ana"}'
+{"code":"42501","details":null,"hint":null,"message":"permission denied for view cards"} HTTP 403
+</code></pre>
+<p>OCaml callers should not see URLs and JSON envelopes. The client library gives them a signature with a record for success and a variant for each failure the caller might act on.</p>
+<p class="source-path">Source: <code>ch50/client/reply.mli</code></p>
+
+<pre><code class="language-ocaml">(** Turning what PostgREST sends back into OCaml values. Pure, so it can be
+    tested without a server. *)
+
+type receipt = { card : string; holder : string }
+
+type error =
+  | No_such_card of string
+  | Already_taken of string
+  | Not_allowed  (** the token's role may not call this *)
+  | Unauthenticated  (** no token, or a bad one *)
+  | Unavailable of string  (** anything we did not expect; details go to the log *)
+
+val decode : status:int -&gt; string -&gt; (receipt, error) result
+</code></pre>
+<p class="source-path">Source: <code>ch50/client/claims.mli</code></p>
+
+<pre><code class="language-ocaml">(** The typed face of the claim_card function. Callers see records and
+    variants; the URL and the JSON stay in here. *)
+
+val claim :
+  base:string -&gt; token:string -&gt; ?request_key:string -&gt; string -&gt;
+  (Reply.receipt, Reply.error) result Lwt.t
+</code></pre>
+<p>The HTTP request goes through <code>cohttp-lwt-unix</code>, and turning the reply into a value is a pure function of the status code and the body, so it can be tested with replies recorded from a real server.</p>
+<p class="source-path">Source excerpt: <code>ch50/client/reply.ml</code></p>
+
+<pre><code class="language-ocaml">let decode ~status body =
+  match Yojson.Safe.from_string body with
+  | exception Yojson.Json_error _ -&gt; Error (Unavailable (Printf.sprintf "HTTP %d, not JSON" status))
+  | json when status = 200 -&gt; (
+      match (member "card" json, member "holder" json) with
+      | `String card, `String holder -&gt; Ok { card; holder }
+      | _ -&gt; Error (Unavailable "reply without card and holder"))
+  | json -&gt; (
+      match (status, text "code" json, text "message" json) with
+      | _, "P0001", "no_such_card" -&gt; Error (No_such_card (text "details" json))
+      | _, "P0001", "already_taken" -&gt; Error (Already_taken (text "details" json))
+      | _, "42501", _ -&gt; Error Not_allowed
+      | _, code, _ when String.starts_with ~prefix:"PGRST30" code -&gt; Error Unauthenticated
+      | 401, _, _ -&gt; Error Unauthenticated
+      | 403, _, _ -&gt; Error Not_allowed
+      | _, code, _ -&gt; Error (Unavailable (Printf.sprintf "HTTP %d, code %s" status code)))
+</code></pre>
+<p>The order of the cases came from the runs. PostgREST answers a valid token whose role may not run the function with HTTP 401 when that role is the anonymous role, the same status it uses for a malformed token, so the status alone cannot tell the two apart. The error code can. <code>42501</code> is Postgres’s code for a missing privilege, and codes beginning <code>PGRST30</code> are PostgREST’s own codes for token problems. Anything we did not expect becomes <code>Unavailable</code>, with the detail kept for the log and out of the caller’s hands.</p>
+<p>A small command, <code>agent</code>, uses the client with the token in <code>BB_TOKEN</code>. Two agents claim the same card at the same moment, then ana claims a card twice with the same request key, and bo twice without one.</p>
+<pre><code class="language-console">$ (BB_TOKEN=$ANA ./_build/default/bin/agent.exe c3 &amp; BB_TOKEN=$BO ./_build/default/bin/agent.exe c3 &amp; wait)
+claimed c3 for ana
+already taken by ana
+$ BB_TOKEN=$ANA ./_build/default/bin/agent.exe c1 k-17
+claimed c1 for ana
+$ BB_TOKEN=$ANA ./_build/default/bin/agent.exe c1 k-17
+claimed c1 for ana
+$ BB_TOKEN=$BO ./_build/default/bin/agent.exe c2
+claimed c2 for bo
+$ BB_TOKEN=$BO ./_build/default/bin/agent.exe c2
+already taken by bo
+$ BB_TOKEN=$READER ./_build/default/bin/agent.exe c2
+this token may not claim cards
+$ BB_TOKEN=nonsense ./_build/default/bin/agent.exe c2
+the token was refused
+</code></pre>
+<figure>
+<img src="images/fig-ch50-race.svg" alt="Two columns. On the left, through PATCH, ana and bo each read c3 as open, ana patches holder ana and gets 204, bo patches holder bo and gets 204, and c3 ends held by bo while ana believes she has it. On the right, through claim_card, ana claims c3 and gets claimed, bo claims c3 at the same moment and is told it is already taken by ana, and c3 ends held by ana with bo informed.">
+<figcaption>The same two agents, with the rule outside the transaction and inside it.</figcaption>
+</figure>
+<p>The race has one winner and a loser who is told why. The retry with a key returns the first answer, while the retry without a key reports the caller’s own earlier claim as a conflict, which is the case Chapter 32 described. The test <code>ch50/test/reply_test.ml</code> decodes seven recorded replies, including an HTML page from a proxy and an internal error, on every <code>dune test</code>.</p>
+<p>PostgREST also describes the API to each caller. Asked anonymously, the root path lists <code>/</code> and <code>/cards</code>. Asked with ana’s token, it also lists <code>/rpc/claim_card</code>, with a JSON Schema for its body taken from the function’s signature.</p>
+<pre><code class="language-console">$ curl -s -H "Authorization: Bearer $ANA" "$API/" | jq '.paths["/rpc/claim_card"].post.parameters[0].schema'
+{
+  "properties": {
+    "card": { "format": "text", "type": "string" },
+    "request_key": { "format": "text", "type": "string" }
+  },
+  "required": [ "card" ],
+  "type": "object"
+}
+</code></pre>
+<p>That description is good enough to generate a client or a tool for Chapter 49 from. It knows the argument types and nothing about the result or the errors, which the function returns as <code>jsonb</code> and raises as exceptions, so the OCaml side still states those in <code>Reply</code>.</p>
+<div class="options">
+<p class="options-label">Other options</p>
+
+<ul>
+<li><strong>PostgREST</strong> (14.1 in this chapter) is the long-established server for this approach, with roles, row-level security and OpenAPI output.</li>
+<li><strong>pg_graphql</strong>, a Postgres extension, offers the same schema as GraphQL from inside the database.</li>
+<li><strong>Hasura</strong> and <strong>PostGraphile</strong> generate GraphQL APIs from a Postgres schema, with their own permission layers.</li>
+<li><strong>Supabase</strong> runs PostgREST together with authentication and other services as a hosted platform.</li>
+<li><strong>A hand-written server</strong> with Dream and Caqti, as in Chapters 29 and 31, gives full control over every route at the price of writing each one.</li>
+</ul>
+</div>
+
+<h2 id="where-the-simple-version-fails"><a class="header" href="#where-the-simple-version-fails">Where the simple version fails</a></h2>
+<p>The grants in our schema are coarse. The <code>agent</code> role may read every row of the view and run the function on any card. Suppose some cards should be visible only to the agents of one team. A view with a <code>where</code> clause per team would need one view per team, and a check inside every function would need repeating in every function. Postgres can attach the rule to the table instead.</p>
+<div class="definition">
+<p class="definition-label">Definition: row-level security</p>
+
+<p>Row-level security is a Postgres feature, added in version 9.5 (released in January 2016), that filters the rows a role can see or change according to policies attached to the table with <code>CREATE POLICY</code>. Once a table has <code>ENABLE ROW LEVEL SECURITY</code>, a role with no applicable policy sees no rows at all. A policy can use the current role and settings such as <code>request.jwt.claims</code>, which is how PostgREST applications usually restrict each caller to their own rows.</p>
+</div>
+
+<p>Row-level security has a trap, and our schema walks into it. We enabled it on <code>board.cards</code> with a policy that lets nobody see any row, and asked again. In the commands below, <code>psql</code> stands for <code>docker exec</code> into the database container.</p>
+<pre><code class="language-console">$ psql -c "alter table board.cards enable row level security" \
+       -c "create policy nobody on board.cards using (false)"
+$ curl -s -H "Authorization: Bearer $ANA" "$API/cards?select=id"
+[{"id":"c3"},
+ {"id":"c1"},
+ {"id":"c2"}]
+$ psql -c "alter table board.cards force row level security"
+$ BB_TOKEN=$ANA ./_build/default/bin/agent.exe c1
+already taken by ana
+</code></pre>
+<p>The policy filtered nothing. A view runs its query with the privileges of the view’s owner, and the function is <code>security definer</code>, so it does the same. Both were created by <code>postgres</code>, a superuser, and superusers bypass row-level security even when the table is marked <code>FORCE ROW LEVEL SECURITY</code>. Since Postgres 15 a view can be created with <code>security_invoker = true</code>, which makes it run as the caller. With that option, and with the <code>agent</code> role allowed to read the table underneath, the same request returned <code>[]</code>. The function needs its own answer, either an owner that is not a superuser together with <code>FORCE ROW LEVEL SECURITY</code>, or the check written inside the function. Policies only protect what runs as the caller, so it is worth testing a policy the way we did here, with a rule that should hide everything.</p>
+<p>The second failure is the one every remote call shares. If the response to a claim is lost, the caller cannot tell whether the transaction committed. Our function handles a repeated request key, so a careful caller can retry safely, and a caller that does not send a key gets “already taken by bo” for its own claim.</p>
+<h2 id="what-changes-when-the-caller-is-far-away"><a class="header" href="#what-changes-when-the-caller-is-far-away">What changes when the caller is far away</a></h2>
+<p>Every claim now costs an HTTP request, a token check and a transaction. On one laptop that is a few milliseconds, and across a network it is a round trip that the caller waits for before it can send the next. A caller that claims one card at a time does not notice. An agent that wants to read and update hundreds of cards in a loop spends most of its time waiting, and the cost depends more on the shape of the conversation than on the work in the database.</p>
+<p>The token deserves the same care as in Chapter 29. Anyone holding the shared secret can mint a token for any subject and role, so the secret stays with the service that issues tokens, and a production deployment uses an identity provider whose public keys PostgREST fetches instead. A service that calls PostgREST on behalf of its own users with one highly privileged token takes on the job of checking those users itself, and that token must never reach a browser or an agent.</p>
+<h2 id="what-to-carry-forward"><a class="header" href="#what-to-carry-forward">What to carry forward</a></h2>
+<blockquote>
+<p>When a rule protects rows, put it next to the rows, in a function that runs inside one transaction, and expose that function instead of the table. Let the database’s roles decide who may call what, take the caller’s identity from a signed token instead of an argument, and keep the tables themselves out of reach. On the calling side, hide the HTTP and JSON behind a typed interface, decode replies with a pure function tested against recorded replies, and keep unexpected errors out of the caller’s types.</p>
+</blockquote>
+<h2 id="where-this-appears-in-the-real-systems"><a class="header" href="#where-this-appears-in-the-real-systems">Where this appears in the real systems</a></h2>
+<div class="system-note uf">
+<p class="system-note-label">In Universal Functions</p>
+
+<ul>
+<li>UF can <em>mount</em> PostgREST functions beside native OCaml ones (<code>docs/postgrest.md</code>, <code>cli/mount.ml</code>). <code>uf.json</code> names each RPC to expose with its group, scope and declared output fields, and the build imports the required arguments from PostgREST’s OpenAPI description of <code>POST /rpc/&lt;name&gt;</code>.</li>
+<li><code>cli/mount.ml</code> accepts only loopback PostgREST URLs, records the imported description in <code>uf.lock</code>, and refuses to build when the live description has drifted from the lock (“Contract drift. Review the RPC, run uf lock and inspect git diff.”). Arguments must be required strings or integers.</li>
+<li>A mounted function becomes an ordinary operation, so it appears as an HTTP route and an MCP tool like any other (<code>docs/postgrest.md</code>, “Compare HTTP and MCP access”). The generated decoder checks the declared output fields when the RPC returns and reports a mismatch as HTTP 502.</li>
+<li>In the bank example the runtime forwards the caller’s bearer token to <code>POST /rpc/capabilities</code> to learn the caller’s grants, and the bank’s SQL functions check the grant and the row’s owner again, so a direct call to PostgREST stays protected (<code>examples/bank/init.sql</code>).</li>
+<li>The platform example keeps its job queue behind PostgREST functions such as <code>api.uf_status</code> and <code>api.uf_submit</code> (<code>examples/platform/platform.sql</code>).</li>
+</ul>
+</div>
+
+<div class="system-note botboard">
+<p class="system-note-label">In BotBoard</p>
+
+<p>BotBoard has no database and no PostgREST. Its project rules forbid a coordinator server or a required database (<code>AGENTS.md</code>), and every change is a compare-and-swap on the board’s Git ref, as in Chapter 34. The claim rule therefore runs in each client against the ref instead of in a shared server.</p>
+</div>
+
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<ol>
+<li>Add a function <code>api.finish_card(card text)</code> that only the current holder may call, with its own <code>P0001</code> message, and a matching case in <code>Reply</code>. Record its replies and add them to <code>reply_test.ml</code>.</li>
+<li>Add a <code>team</code> column and a policy that shows each agent only cards whose <code>team</code> matches a <code>team</code> claim in the token. Make the view <code>security_invoker</code>, check that <code>GET /cards</code> is filtered, then show that <code>claim_card</code> can still claim a card from another team. Fix it by giving the function a non-superuser owner and forcing row-level security, and compare that with checking the team inside the function.</li>
+<li>Give the client a retry with backoff (Chapter 32) that always sends a request key, and show that cutting the connection after the request leaves exactly one claim.</li>
+<li>Generate the <code>claim_card</code> input schema for the Chapter 49 tool from PostgREST’s OpenAPI description instead of writing it by hand, and decide what to do about the result type that the description leaves out.</li>
+<li>Write a loop that claims 500 cards one request at a time through the client and time it. Then time the same 500 claims inside one SQL statement. Most of the difference is waiting for round trips, which Chapter 51 looks at along with other ways to call a function remotely.</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch49-offering-functions-mcp.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch51-remote-calls.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch49-offering-functions-mcp.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch51-remote-calls.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-02df1363.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/utop-d97e5e22.js"></script>
+        <script src="theme/table-syntax-bfaf0081.js"></script>
+        <script src="theme/print-chapters-0e955040.js"></script>
+
+
+
+    </div>
+    </body>
+</html>
