@@ -82,6 +82,7 @@ cooperative instructions; bb does not enforce them unless stated.
 |  | [SE-12 Verify at the level that was specified, and record what was observed](#se-12-verify-at-the-level-that-was-specified-and-record-what-was-observed) | Check at the level that was specified; record what you saw | [H7](#h7-defects-are-caught-earlier-over-time) |
 |  | [SE-13 Stop the line; make the wrong action impossible](#se-13-stop-the-line-make-the-wrong-action-impossible) | Refuse what breaks an invariant; fix causes early | [H4](#h4-collisions-are-refused-early-not-merged-late), [H7](#h7-defects-are-caught-earlier-over-time) |
 |  | [SE-16 State tolerances and inspect with gauges](#se-16-state-tolerances-and-inspect-with-gauges) | Rules state ranges; independent gauges decide | [H8](#h8-structure-does-not-erode) |
+|  | [SE-19 Sweep finite surface permutations up front](#se-19-sweep-finite-surface-permutations-up-front) | Sweep finite CLI, HTTP, auth and doc parameter matrices before release | [H7](#h7-defects-are-caught-earlier-over-time) |
 | Deliver | [SE-14 Small batches, integrated often](#se-14-small-batches-integrated-often) | One outcome per card; integrate often | [H1](#h1-change-cost-stays-flat-as-the-codebase-grows) |
 |  | [SE-15 Codes and standard parts govern the whole project](#se-15-codes-and-standard-parts-govern-the-whole-project) | Project-wide conventions are a written, pinned code | [H7](#h7-defects-are-caught-earlier-over-time) |
 | Continue | [SE-17 Design for continuation](#se-17-design-for-continuation) | Unfinished work survives its worker | [H9](#h9-work-is-cheap-to-continue) |
@@ -285,6 +286,17 @@ cooperative instructions; bb does not enforce them unless stated.
 
 - **BotBoard today:** [delivery-policy.md](../../defaults/bundle/delivery-policy.md): specification commits with clause references, ADR-shaped PRs and no review-round documents. Board messages are durable and replayable (PLAN-1 audit).
 - **Signal:** Context read per card (H2) and human decisions per card (H10).
+
+### SE-19 Sweep finite surface permutations up front
+
+> Wherever an external surface has a finite parameter space—CLI flag combinations, HTTP routes and methods, query parameters, malformed payloads, auth surfaces, and documented flags or endpoints—sweep the permutation matrix up front as a fast mechanical gauge rather than testing only hand-picked happy paths.
+
+**Origin.** Combinatorial testing, boundary-value analysis, and poka-yoke: silent flag ignores, partial-option footguns, missing input checks, and doc-to-binary drift cluster at parameter crossings that single examples miss.
+
+**Adaptation.** Agents add flags, endpoints, and doc examples quickly across parallel cards and rarely test every rejected combination or check whether documentation still matches `--help` and live route parsers. A sub-second matrix gauge turns the entire class of parameter and doc-drift defects into immediate CI failures.
+
+- **BotBoard today:** [test-policy.md](../../defaults/bundle/test-policy.md) TEST-10.
+- **Signal:** Parameter, flag-interaction, and doc-drift defects caught on push rather than after release (H7).
 
 ## Aging hypotheses
 
