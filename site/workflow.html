@@ -199,8 +199,31 @@ bb card reopen my-project c1 ada "$DELIVERY_SHA" "Regression found in integratio
         </div>
       </section>
 
+      <section id="specs-and-decisions" class="doc-section">
+        <h2>4. Spec Commits &amp; ADR Pull Requests (Zero Parallel Ceremony)</h2>
+        <p>
+          Surface engineering avoids bolting on external spec tools (OpenSpec, Spec Kit), standalone <code>docs/adr/</code> folders, RFC trees, or review-round markdown logs. Instead, <strong>commits carry specification language</strong> and <strong>PRs carry ADR decision language</strong> &mdash; using ordinary Git so history stays blameable, bisectable, and host-independent:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-label"><span>Spec-shaped Git commit (preserved via rebase, never squashed away)</span><span class="code-lang">text</span></span></div>
+<pre><code>store: rejected writes preserve the previous value
+
+A failed validation leaves the stored value unchanged. Callers receive the
+existing typed validation error and may safely retry a corrected request.
+
+Clause: STORE-7: Rejected writes leave stored values unchanged.
+Card: rejected-writes
+Agent: implementer
+Acceptance: An invalid write followed by a read returns the original value.
+Evidence: dune runtest (store_test.exe: 14 passed) on HEAD</code></pre>
+        </div>
+
+        <p>When replacing an obligation, cite <code>Supersedes: STORE-7</code> explicitly. On the Pull Request, record six concise ADR sections &mdash; <strong>Context</strong>, <strong>Decision</strong>, <strong>Consequences</strong>, <strong>Alternatives rejected</strong>, <strong>Acceptance criteria</strong>, and <strong>Observed acceptance</strong> &mdash; and copy the essential <code>Decision:</code> summary into the last substantive commit so Git alone remains self-contained. Integrate via rebase (<code>CI-REBASE-1</code>) so spec commits stay intact in trunk history.</p>
+      </section>
+
       <section id="handoff" class="doc-section">
-        <h2>4. Hand Off &amp; Recover Work with Checkpoints</h2>
+        <h2>5. Hand Off &amp; Recover Work with Checkpoints</h2>
         <p>Unfinished work must survive its worker (<code>SE-17</code>). Release a card with a scratch directory to capture its immutable draft tree and base commit on the board ref so another agent can restore and continue seamlessly:</p>
 
         <div class="code-block">
@@ -267,7 +290,8 @@ bb card restore my-project c1 ./recovered-c1</code></pre>
         <li><a class="toc-link" href="#module-map">1. Module Ownership Map</a></li>
         <li><a class="toc-link" href="#holds-and-guard">2. Holds &amp; bb guard</a></li>
         <li><a class="toc-link" href="#evidence-and-finish">3. Checks &amp; Evidence</a></li>
-        <li><a class="toc-link" href="#handoff">4. Handoff Checkpoints</a></li>
+        <li><a class="toc-link" href="#specs-and-decisions">4. Spec Commits &amp; ADR PRs</a></li>
+        <li><a class="toc-link" href="#handoff">5. Handoff Checkpoints</a></li>
       </ul>
     </aside>
   </div>

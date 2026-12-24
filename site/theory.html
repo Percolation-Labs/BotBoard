@@ -148,8 +148,33 @@
         <p>Also jump directly to <a href="book/notes-on-scale.html">Notes on Scale</a> (empirical Postgres, Git CAS, and KEDA benchmarks) and <a href="book/appendix-h-theory.html">Appendix H: Theory</a>.</p>
       </section>
 
+      <section id="git-not-ceremony" class="doc-section">
+        <h2>2. Core Git Primitives, Not Parallel Ceremony</h2>
+        <p>
+          Many AI-coding workflows bolt on extra layers of ceremony &mdash; <strong>OpenSpec</strong>, <strong>Spec Kit</strong>, standalone <strong><code>docs/adr/</code> ADR folders</strong>, <strong>RFC directories</strong>, <strong>review-round markdown reports</strong>, or <strong>agent memory-bank / task-plan files</strong>. Every parallel artifact tree creates a second source of truth that drifts out of sync with the code and doubles the context cost for every new agent (violating <code>SE-18</code>).
+        </p>
+        <p>
+          Surface engineering takes the opposite stance: <strong>use core Git principles without importing new things wherever possible.</strong> Everything already has a natural, immutable, content-addressed home in Git:
+        </p>
+
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr><th>Instead of Parallel Ceremony&hellip;</th><th>Surface Engineering Uses Core Git</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>OpenSpec / Spec Kit / shadow spec docs</td><td><strong>Specification commits</strong> &mdash; each commit states what is now true using stable <code>Clause:</code> IDs, <code>Supersedes:</code> links, and observed evidence, preserved via rebase (<code>CI-REBASE-1</code>).</td></tr>
+              <tr><td>Standalone <code>docs/adr/</code> or RFC folders</td><td><strong>ADR-shaped Pull Requests</strong> (plus a <code>Decision:</code> block in the final substantive commit) &mdash; recording Context, Decision, Consequences, Alternatives rejected, and Observed acceptance right on the merge.</td></tr>
+              <tr><td>Jira/Linear mirrors, lock servers, or DB trackers</td><td><strong>One Git ref (<code>refs/heads/botboard</code>)</strong> &mdash; cards, attempt leases, file/contract holds, planning agreements, and checkpoints as ordinary Git commits and trees.</td></tr>
+              <tr><td>Stale architecture wikis or agent memory banks</td><td><strong>Contracts beside code</strong> &mdash; opaque <code>.mli</code> / typed interfaces, <code>.botboard/project.json</code>, and <code>.botboard/studio.json</code> corrected in place as the single current truth.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>See concrete templates for spec commits and ADR-shaped PRs in <a href="workflow.html#specs-and-decisions">Cards, Holds &amp; Evidence &rarr; Spec Commits &amp; ADR Pull Requests</a>.</p>
+      </section>
+
       <section id="principles" class="doc-section">
-        <h2>2. The 18 Surface Engineering Principles</h2>
+        <h2>3. The 18 Surface Engineering Principles</h2>
         <p>Conventional multi-agent wisdom isolates every worker in its own Git worktree. BotBoard tests the opposite hypothesis: <strong>what changes when you require parallel agents to always coordinate around one shared state?</strong> Removing worktree isolation forces architectural honesty up front &mdash; crisp ownership, explicit contracts, and narrow crossings &mdash; unlocking huge downstream benefits in continuous integration, merge elimination, and bounded context. With parallel agents, <strong>context is the scarce resource</strong>, the written contract is the literal specification, preventing collisions beats late merges, and human attention belongs on decisions rather than mechanical detection:</p>
 
         <div class="table-wrap">
@@ -182,7 +207,7 @@
       </section>
 
       <section id="hypotheses" class="doc-section">
-        <h2>3. Ten Falsifiable Aging Hypotheses (<code>H1</code>&ndash;<code>H10</code>)</h2>
+        <h2>4. Ten Falsifiable Aging Hypotheses (<code>H1</code>&ndash;<code>H10</code>)</h2>
         <p>Surface engineering is treated as a testable scientific claim across project age (measured in finished cards) compared against an ad-hoc control arm:</p>
         <ul>
           <li><strong>H1 &amp; H2 (Cost &amp; Context):</strong> Change cost stays flat and required context per card stays bounded as repository size grows.</li>
@@ -244,8 +269,9 @@
       <p class="toc-heading">On This Page</p>
       <ul class="toc-list">
         <li><a class="toc-link" href="#the-book">1. Surface Engineering Book</a></li>
-        <li><a class="toc-link" href="#principles">2. 18 Principles (SE-1&ndash;18)</a></li>
-        <li><a class="toc-link" href="#hypotheses">3. Aging Hypotheses (H1&ndash;10)</a></li>
+        <li><a class="toc-link" href="#git-not-ceremony">2. Git, Not Parallel Ceremony</a></li>
+        <li><a class="toc-link" href="#principles">3. 18 Principles (SE-1&ndash;18)</a></li>
+        <li><a class="toc-link" href="#hypotheses">4. Aging Hypotheses (H1&ndash;10)</a></li>
       </ul>
     </aside>
   </div>
