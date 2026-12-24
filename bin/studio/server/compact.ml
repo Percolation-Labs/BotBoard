@@ -5,14 +5,7 @@ let encode = Yojson.Safe.to_string
 let limit = 4000
 
 (* Cut only at a UTF-8 boundary. The outer JSON encoding is measured separately. *)
-let prefix size s =
-  if size <= 0 then ""
-  else if String.length s <= size then s
-  else
-    let rec boundary i =
-      if i > 0 && Char.code s.[i] land 0xc0 = 0x80 then boundary (i - 1) else i
-    in
-    String.sub s 0 (boundary size)
+let prefix = Studio_safe.Board_events.utf8_prefix
 
 let clip n s = if String.length s <= n then s else prefix n s ^ "…"
 

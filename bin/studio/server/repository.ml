@@ -6,24 +6,16 @@ exception Invalid of string
 let invalid message = raise (Invalid message)
 
 let git ?(limit = 4_194_304) args =
-  let cmd = ("git", Array.of_list ("git" :: "--literal-pathspecs" :: args)) in
-  Lwt_process.with_process_in ~timeout:10. ~stdin:`Dev_null ~stderr:`Dev_null cmd
-    (fun p ->
-      let output = Buffer.create 4096 in
-      let rec read () =
-        let* chunk = Lwt_io.read ~count:8192 p#stdout in
-        if chunk = "" then Lwt.return_unit
-        else if Buffer.length output + String.length chunk > limit then (
-          p#terminate;
-          invalid "Too large to preview. Choose a smaller file or diff.")
-        else (Buffer.add_string output chunk; read ())
-      in
-      let* () = read () in
-      let+ status = p#status in
-      if status <> Unix.WEXITED 0 then invalid "Git object unavailable.";
-      let raw = Buffer.contents output in
+  let+ result =
+    Studio_safe.Git.capture ~timeout:10. ~limit "git" ("--literal-pathspecs" :: args)
+  in
+  match result with
+  | Error msg when msg = "Output exceeded size limit" ->
+      invalid "Too large to preview. Choose a smaller file or diff."
+  | Error _ -> invalid "Git object unavailable."
+  | Ok raw ->
       if not (String.is_valid_utf_8 raw) then invalid "Unsupported text encoding.";
-      raw)
+      raw
 
 let project_map ~git ~commit =
   let optional_file path =

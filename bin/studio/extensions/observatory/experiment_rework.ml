@@ -171,30 +171,12 @@ let compute ~classify ~file_sizes commits =
 let analyze ~root ~revision ~classify ~file_sizes =
   let args =
     [
-      "git"; "-c"; "core.quotepath=false"; "log"; "--first-parent"; "--no-renames";
+      "log"; "--first-parent"; "--no-renames";
       "--no-textconv"; "--no-ext-diff"; "--no-color"; "-n"; "400";
       "--format=@@@COMMIT %H %at"; "-U0"; "--end-of-options"; revision;
     ]
   in
-  Lwt.catch
-    (fun () ->
-      Lwt_process.with_process_in ~timeout:60. ~cwd:root ~stdin:`Dev_null ~stderr:`Dev_null
-        ("git", Array.of_list args) (fun proc ->
-          let buf = Buffer.create 65536 in
-          let truncated = ref false in
-          let rec read () =
-            let* chunk = Lwt_io.read ~count:16384 proc#stdout in
-            if chunk = "" then Lwt.return_unit
-            else if Buffer.length buf + String.length chunk > 67_108_864 then (
-              truncated := true;
-              proc#terminate;
-              Lwt.return_unit)
-            else (Buffer.add_string buf chunk; read ())
-          in
-          let* () = read () in
-          let+ status = proc#status in
-          match status with
-          | Unix.WEXITED 0 -> compute ~classify ~file_sizes (parse_diff (Buffer.contents buf))
-          | _ when !truncated -> compute ~classify ~file_sizes (parse_diff (Buffer.contents buf))
-          | _ -> compute ~classify ~file_sizes []))
-    (fun _ -> Lwt.return (compute ~classify ~file_sizes []))
+  let+ result = Studio_safe.Git.run_truncated ~timeout:60. ~cwd:root args in
+  match result with
+  | Ok (raw, _) -> compute ~classify ~file_sizes (parse_diff raw)
+  | Error _ -> compute ~classify ~file_sizes []

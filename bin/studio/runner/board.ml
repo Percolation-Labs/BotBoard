@@ -1,16 +1,12 @@
 open Lwt.Syntax
 
 let capture tool args =
-  let command = (tool, Array.of_list (tool :: args)) in
-  Lwt_process.with_process_in ~timeout:10. ~stdin:`Dev_null ~stderr:`Dev_null
-    command (fun process ->
-      let* output = Lwt_io.read process#stdout in
-      let* status = process#status in
-      match status with
-      | Unix.WEXITED 0 -> Lwt.return (String.trim output)
-      | _ -> Lwt.fail_with (tool ^ " unavailable"))
+  let* result = Studio_safe.Git.capture ~timeout:10. tool args in
+  match result with
+  | Ok output -> Lwt.return (String.trim output)
+  | Error _ -> Lwt.fail_with (tool ^ " unavailable")
 
-let bb () = Option.value (Sys.getenv_opt "BB_BIN") ~default:"bb"
+let bb = Studio_safe.Git.bb_bin
 
 let read project =
   let+ raw = capture (bb ()) [ "--json"; "board"; "status" ] in
