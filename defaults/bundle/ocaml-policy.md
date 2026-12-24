@@ -70,6 +70,16 @@ ownership, effects, typed errors and recovery where relevant.
 - Avoid I/O on library initialization.
 - Validate external values before constructing domain values.
 - Release resources on failure and cancellation.
+- Route subprocess and untrusted filesystem reads through one hardened wrapper
+  module rather than ad-hoc `Lwt_process.pread`, `with_process_full`, or raw
+  `Yojson.Safe.from_file` calls.
+- Before exposing any utility or Studio extension over HTTP or MCP, verify:
+  1. Untrusted revisions/identifiers are canonicalized and passed after
+     `--end-of-options`.
+  2. Untrusted Git repos disable `textconv`/`ext-diff` and enforce `lstat`
+     `S_REG` + byte caps and per-UID `0700` cache directories.
+  3. Subprocesses bound stdout, drain or discard stderr, and terminate cleanly
+     when hitting output caps.
 
 ### Restricting what a library exposes
 

@@ -2,7 +2,7 @@
  (name runner)
  (modules runner board check)
  (private_modules board check)
- (libraries lwt lwt.unix unix yojson))
+ (libraries studio_safe lwt lwt.unix unix yojson))
 
 (test
  (name test_runner)

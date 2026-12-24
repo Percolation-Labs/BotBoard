@@ -9,25 +9,9 @@ let cache_root =
     (Printf.sprintf "botboard-studio-experiments-%d" (Unix.getuid ()))
 
 let ensure_dir path =
-  let check_owner stat =
-    if stat.Unix.st_kind <> Unix.S_DIR then
-      invalid "Experiment cache path is not a directory";
-    if stat.Unix.st_uid <> Unix.getuid () || stat.Unix.st_perm land 0o077 <> 0 then
-      invalid "Experiment cache directory must be owned by you with 0700 permissions"
-  in
-  try check_owner (Unix.lstat path)
-  with Unix.Unix_error (Unix.ENOENT, _, _) ->
-    Unix.mkdir path 0o700;
-    check_owner (Unix.lstat path)
-
-let rec remove_tree path =
-  try
-    match (Unix.lstat path).Unix.st_kind with
-    | Unix.S_DIR ->
-        Array.iter (fun name -> remove_tree (Filename.concat path name)) (Sys.readdir path);
-        Unix.rmdir path
-    | _ -> Unix.unlink path
-  with _ -> ()
+  match Studio_safe.Fs.ensure_private_dir path with
+  | Ok () -> ()
+  | Error msg -> invalid ("Experiment cache: " ^ msg)
 
 let url_parts url =
   let prefix = "https://github.com/" in
@@ -61,42 +45,19 @@ let url_parts url =
   | _ -> invalid "Use https://github.com/owner/repository"
 
 let process ?(timeout = 30.) ?cwd args =
-  let command = ("git", Array.of_list ("git" :: args)) in
-  Lwt_process.with_process_in ?cwd ~timeout ~stdin:`Dev_null ~stderr:`Dev_null
-    command (fun process ->
-      let output = Buffer.create 4096 in
-      let rec read () =
-        let* chunk = Lwt_io.read ~count:8192 process#stdout in
-        if chunk = "" then Lwt.return_unit
-        else if Buffer.length output + String.length chunk > 67_108_864 then
-          Lwt.fail
-            (Invalid "Git history output is too large for this experiment")
-        else (
-          Buffer.add_string output chunk;
-          read ())
-      in
-      let* () = read () in
-      let+ status = process#status in
-      match status with
-      | Unix.WEXITED 0 -> String.trim (Buffer.contents output)
-      | _ ->
-          invalid
-            "Git could not read this repository. Check the URL and try again.")
+  let+ result = Studio_safe.Git.run ~timeout ?cwd args in
+  match result with
+  | Ok out -> String.trim out
+  | Error msg when msg = "Output exceeded size limit" ->
+      invalid "Git history output is too large for this experiment"
+  | Error _ ->
+      invalid "Git could not read this repository. Check the URL and try again."
 
 let resolve_revision ~root revision =
-  let rev = String.trim revision in
-  if
-    rev = "" || String.length rev > 256 || rev.[0] = '-'
-    || String.exists (fun c -> Char.code c < 32 || Char.code c = 127) rev
-  then invalid "Invalid Git revision";
-  let* oid =
-    process ~timeout:15. ~cwd:root
-      [ "rev-parse"; "--verify"; "--end-of-options"; rev ^ "^{commit}" ]
-  in
-  let hex = function '0' .. '9' | 'a' .. 'f' -> true | _ -> false in
-  if not (List.mem (String.length oid) [ 40; 64 ] && String.for_all hex oid) then
-    invalid "Invalid Git revision";
-  Lwt.return oid
+  let+ result = Studio_safe.Git.resolve_commit ~cwd:root revision in
+  match result with
+  | Ok oid -> oid
+  | Error msg -> invalid msg
 
 let analysis ?(revision = "HEAD") ?map_file root =
   let* revision = resolve_revision ~root revision in
@@ -205,7 +166,7 @@ let clone_locked ~refresh ?map_file url =
           in
           Unix.rename staging path)
         (fun error ->
-          remove_tree staging;
+          Studio_safe.Fs.remove_tree staging;
           Lwt.fail error)
   in
   let* remote = process ~cwd:path [ "remote"; "get-url"; "--"; "origin" ] in

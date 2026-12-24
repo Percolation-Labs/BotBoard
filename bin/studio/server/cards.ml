@@ -38,20 +38,18 @@ let validate s body =
 
 let submit project key (id, title, acceptance, modules) =
   let op = "studio-" ^ Digest.to_hex (Digest.string key) in
-  let bb = Option.value ~default:"bb" (Sys.getenv_opt "BB_BIN") in
-  let args = [bb; "--json"; "--operation"; op; "card"; "create"; project;
+  let bb = Studio_safe.Git.bb_bin () in
+  let args = ["--json"; "--operation"; op; "card"; "create"; project;
               id; title; acceptance] @ modules in
-  Lwt_process.with_process_in ~timeout:12. ~stdin:`Dev_null ~stderr:`Dev_null
-    (bb, Array.of_list args) (fun p ->
-      let* raw = Lwt_io.read p#stdout in
-      let+ status = p#status in
-      if status <> Unix.WEXITED 0 then false
-      else
-        let response = Yojson.Safe.from_string raw in
-        let result = member "result" response in
-        Catalog.str "operation_id" response = op
-        && Catalog.str "id" result = id && Catalog.str "project" result = project
-        && Catalog.str "status" result = "open" && member "holding" result = `Null)
+  let+ result = Studio_safe.Git.capture ~timeout:12. bb args in
+  match result with
+  | Error _ -> false
+  | Ok raw ->
+      let response = Yojson.Safe.from_string raw in
+      let result = member "result" response in
+      Catalog.str "operation_id" response = op
+      && Catalog.str "id" result = id && Catalog.str "project" result = project
+      && Catalog.str "status" result = "open" && member "holding" result = `Null
 
 let review_text body key limit required =
   let value = member key body |> to_string_option |> Option.value ~default:"" |> String.trim in

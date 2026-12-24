@@ -13,19 +13,7 @@ let is_interface_file path =
   || base = "types.ts" || base = "index.d.ts" || base = "__init__.py"
   || (String.starts_with ~prefix:"protocol/" path && Filename.check_suffix base ".md")
 
-let read_regular_capped ?(limit = 524_288) path =
-  try
-    let st = Unix.lstat path in
-    if st.Unix.st_kind <> Unix.S_REG || st.Unix.st_size > limit then None
-    else
-      let ic = open_in_bin path in
-      Fun.protect
-        ~finally:(fun () -> close_in_noerr ic)
-        (fun () ->
-          let buf = Bytes.create (min st.Unix.st_size limit) in
-          let n = input ic buf 0 (Bytes.length buf) in
-          Some (Bytes.sub_string buf 0 n))
-  with _ -> None
+let read_regular_capped = Studio_safe.Fs.read_regular_capped
 
 let project_modules_from config paths =
   match read_regular_capped config with

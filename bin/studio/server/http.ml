@@ -45,24 +45,16 @@ let protect token handler req =
 
 (* Availability is independent of view revisions and can never assign a card. *)
 let coordinator _ =
-  let path = ".bb-runtime/status.json" in
   let unavailable () = error 503 "Coordinator unavailable" in
-  try
-    let stat = Unix.lstat path in
-    if stat.st_kind <> Unix.S_REG || stat.st_size > 262144 then unavailable ()
-    else
-      let raw = In_channel.with_open_bin path In_channel.input_all in
-      let fields = Yojson.Safe.from_string raw |> Yojson.Safe.Util.to_assoc in
-      let keys = [ "checkedAt"; "state"; "ready"; "waiting"; "last" ] in
-      let body = `Assoc (List.map (fun k -> (k, List.assoc k fields)) keys) in
-      Dream.json
-        ~headers:[ ("Cache-Control", "no-store") ]
-        (Yojson.Safe.to_string body)
-  with
-  | Sys_error _ | Unix.Unix_error _ | Not_found | Yojson.Json_error _
-  | Yojson.Safe.Util.Type_error _
-  ->
-    unavailable ()
+  match Studio_safe.Fs.read_regular_capped ~limit:262144 ".bb-runtime/status.json" with
+  | None -> unavailable ()
+  | Some raw -> (
+      try
+        let fields = Yojson.Safe.from_string raw |> Yojson.Safe.Util.to_assoc in
+        let keys = [ "checkedAt"; "state"; "ready"; "waiting"; "last" ] in
+        let body = `Assoc (List.map (fun k -> (k, List.assoc k fields)) keys) in
+        Dream.json ~headers:[ ("Cache-Control", "no-store") ] (Yojson.Safe.to_string body)
+      with Not_found | Yojson.Json_error _ | Yojson.Safe.Util.Type_error _ -> unavailable ())
 
 let router (s : Session.t) mcp =
   let get _ = Dream.json (Session.snapshot s) in

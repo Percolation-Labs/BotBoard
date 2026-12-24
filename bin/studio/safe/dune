@@ -1,0 +1,10 @@
+(library
+ (name studio_safe)
+ (modules studio_safe fs git board_events)
+ (private_modules fs git board_events)
+ (libraries lwt lwt.unix unix))
+
+(test
+ (name test_safe)
+ (modules test_safe)
+ (libraries studio_safe lwt lwt.unix unix))

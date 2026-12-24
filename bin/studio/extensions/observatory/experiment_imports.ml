@@ -17,12 +17,7 @@ let is_test_file path =
   || Filename.check_suffix base ".test.tsx"
   || Filename.check_suffix base ".spec.ts"
 
-let read_capped path =
-  try
-    let st = Unix.lstat path in
-    if st.Unix.st_kind <> Unix.S_REG || st.Unix.st_size > 524_288 then None
-    else Some (In_channel.with_open_bin path In_channel.input_all)
-  with _ -> None
+let read_capped path = Studio_safe.Fs.read_regular_capped path
 
 let count_lines text =
   let len = String.length text in
