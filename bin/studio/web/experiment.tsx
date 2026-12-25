@@ -12,7 +12,9 @@ const recall=z.object({predicted:z.int().nonnegative(),hits:z.int().nonnegative(
 const touch=z.object({commits:z.int().nonnegative(),of:z.int().nonnegative(),fraction:z.number()})
 const localityWindow=z.object({commits:z.int().nonnegative(),local:z.int().nonnegative(),cross_boundary:z.int().nonnegative(),unmapped:z.int().nonnegative(),local_fraction:z.number(),classified:z.int().nonnegative()})
 const boardSchema=z.object({branch:z.string(),project:z.string(),records_scanned:z.int(),truncated:z.boolean(),
-  events:z.array(event),ci_breaks:z.array(event).optional(),agents_declared:z.int(),agents_undeclared:z.int()})
+  events:z.array(event),ci_breaks:z.array(event).optional(),
+  agents_declared:z.int().optional(),agents_undeclared:z.int().optional(),
+  agent_models:z.object({declared:z.int(),undeclared:z.int()}).optional()})
 const hotspot=z.object({left:z.string(),right:z.string(),cochanges:z.int().positive(),boundary:z.enum(['within','crosses','unmapped'])})
 const reportSchema=z.object({repository:z.string(),head:z.string(),commits:z.int(),commits_used:z.int(),
   excluded_commits:z.int(),excluded_by_rule:z.object({no_source_files:z.int(),more_than_40_source_paths:z.int(),noise_subject:z.int()}),
@@ -141,13 +143,16 @@ function Analysis({data}:{data:Report}){
     <div className="experiment-columns"><div><h3>Repair labels · H6 proxy</h3><p>{data.fix_proxy.candidate_fix_or_revert_commits.toLocaleString()} holdout commits have a fix or revert subject. This message heuristic is not verified defect or rework data.</p></div>
       <div><h3>Files touched by candidate repairs</h3><p>{Math.round(data.fix_proxy.touching_cross_boundary_linked_files.fraction*100)}% touched historically linked cross-boundary files · {Math.round(data.fix_proxy.touching_busy_files.fraction*100)}% touched busy files.</p></div></div>
     <h3>BotBoard protocol observability</h3>
-    {data.board_observability.length===0?<p className="experiment-intro">No matching BotBoard board ref was found in the clone. Protocol event metrics are unavailable for this repository snapshot.</p>:<div className="board-stream-grid">{data.board_observability.map(board=><div key={board.branch+'@'+board.project}>
+    {data.board_observability.length===0?<p className="experiment-intro">No matching BotBoard board ref was found in the clone. Protocol event metrics are unavailable for this repository snapshot.</p>:<div className="board-stream-grid">{data.board_observability.map((board,idx)=>{
+      const declared=board.agents_declared ?? board.agent_models?.declared ?? 0
+      const undeclared=board.agents_undeclared ?? board.agent_models?.undeclared ?? 0
+      return <div key={board.branch+'@'+board.project+'#'+idx}>
       <div className="experiment-heading"><b>{board.project}</b><code>{board.branch}</code></div>
-      <p>{board.records_scanned.toLocaleString()} board records scanned{board.truncated?' · scan reached 10,000 records':''} · {board.agents_declared} model declarations · {board.agents_undeclared} undeclared agents</p>
+      <p>{board.records_scanned.toLocaleString()} board records scanned{board.truncated?' · scan reached 10,000 records':''} · {declared} model declarations · {undeclared} undeclared agents</p>
       <div className="recorded-breaks"><b>Recorded CI breaks</b>{!board.ci_breaks?<span>Refresh snapshot for this metric.</span>:board.ci_breaks.length===0?<span>None recorded.</span>:board.ci_breaks.map(item=><span key={item.kind}>{item.kind} · {item.count}</span>)}</div>
       <p className="experiment-intro">These are explicit `bb ci break` reports. Rejected guards and pushes are not captured automatically.</p>
       <div className="event-grid">{board.events.map(row=><div key={row.kind}><code>{row.kind}</code><b>{row.count}</b></div>)}</div>
-    </div>)}</div>}
+    </div>})}</div>}
     <details><summary>Declared groups in sample</summary><p>{data.packages.join(' · ')||'No declared groups found.'}</p></details>
   </section>
 }

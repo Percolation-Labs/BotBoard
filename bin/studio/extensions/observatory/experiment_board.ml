@@ -102,6 +102,8 @@ let row root refname (project, declared, undeclared) =
       ("truncated", `Bool truncated);
       ("events", to_rows counts);
       ("ci_breaks", to_rows breaks);
+      ("agents_declared", `Int declared);
+      ("agents_undeclared", `Int undeclared);
       ( "agent_models",
         `Assoc [ ("declared", `Int declared); ("undeclared", `Int undeclared) ] );
     ]

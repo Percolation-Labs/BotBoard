@@ -28,9 +28,13 @@ let report ~root ~commits ~usable ~no_source ~large ~labelled ~paths ~packages
   let concurrency = Experiment_concurrency.report ~classify ~usable in
   let antifragility = Experiment_dynamics.antifragility_report ~classify ~usable in
   let test_taxonomy = Experiment_tests.report ~root ~paths ~usable in
+  let repo_name =
+    if root = "." then Filename.basename (Sys.getcwd ())
+    else Filename.basename root
+  in
   `Assoc
     [
-      ("repository", `String (Filename.basename root));
+      ("repository", `String repo_name);
       ("head", `String latest);
       ("commits", `Int (List.length commits));
       ("commits_used", `Int (List.length usable));
