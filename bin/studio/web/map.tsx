@@ -1,5 +1,5 @@
 import {Icon} from './cards.tsx'
-import {useEffect,useRef,useState,type CSSProperties} from 'react'
+import {Fragment,useEffect,useRef,useState,type CSSProperties} from 'react'
 import {
   ReactFlow,ReactFlowProvider,useReactFlow,useNodesInitialized,useUpdateNodeInternals,Handle,Position,BaseEdge,EdgeLabelRenderer,getBezierPath,
   MarkerType,type NodeProps,type Node,type EdgeProps,type Edge
@@ -36,9 +36,9 @@ function Module({data:{item,active,canExpand,weight,tone,badge,choose,expand}}:N
     : undefined
   const style=tone ? ({'--arr-tone':tone} as CSSProperties) : undefined
   return <>
-    {[Position.Top,Position.Right,Position.Bottom,Position.Left].map(position=><span key={position}>
+    {[Position.Top,Position.Right,Position.Bottom,Position.Left].map(position=><Fragment key={position}>
       <Handle type="source" position={position} id={'out-'+position}/><Handle type="target" position={position} id={'in-'+position}/>
-    </span>)}
+    </Fragment>)}
     <div className="module nodrag nopan" data-id={item.id} data-state={isDraft(item)?'draft':item.status} data-nested={nested} data-arranged={tone?'true':undefined} style={style}>
       <button onClick={choose} aria-pressed={active} className="module-main">
         <span className="module-heading"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
@@ -98,16 +98,16 @@ function ResizeFit({trigger,nodeIds}:{trigger:string,nodeIds:string[]}) {
   const ready=useNodesInitialized()
   useEffect(()=>{
     if(!ready) return
-    const raf=requestAnimationFrame(()=>{
+    const timer=window.setTimeout(()=>{
       for(const id of nodeIds) updateNodeInternals(id)
-      requestAnimationFrame(()=>{void fitView({padding:0.12,minZoom:0.08,maxZoom:1})})
-    })
-    return ()=>cancelAnimationFrame(raf)
+      requestAnimationFrame(()=>{void fitView({padding:0.08,minZoom:0.08,maxZoom:1})})
+    },60)
+    return ()=>clearTimeout(timer)
   },[fitView,updateNodeInternals,ready,trigger])
   useEffect(()=>{
     const viewport=anchor.current?.closest('.map-viewport')
     if(!viewport) return
-    const observer=new ResizeObserver(()=>{void fitView({padding:0.12,minZoom:0.08,maxZoom:1})})
+    const observer=new ResizeObserver(()=>{void fitView({padding:0.08,minZoom:0.08,maxZoom:1})})
     observer.observe(viewport)
     return ()=>observer.disconnect()
   },[fitView])
@@ -246,12 +246,14 @@ export function Graph({view,send,controls}:Screen & {controls:boolean}) {
     const p=placements.get(item.id) ?? {x:(index%columns)*430,y:Math.floor(index/columns)*260}
     return {
       id:item.id,type:'surface',position:{x:p.x,y:p.y},
+      width:card.width,height:card.height,
       initialWidth:card.width,initialHeight:card.height,sourcePosition:columns===1?Position.Bottom:Position.Right,
       targetPosition:columns===1?Position.Top:Position.Left,data:data(item),focusable:false
     }
   })
   const laneNodes:Node[] = lanes.map(lane=>({
     id:lane.id,type:'lane',position:{x:lane.x,y:lane.y},
+    width:lane.width,height:34,
     initialWidth:lane.width,initialHeight:34,data:{lane},
     selectable:false,draggable:false,focusable:false,
   }))
@@ -266,7 +268,7 @@ export function Graph({view,send,controls}:Screen & {controls:boolean}) {
       sourceHandle:'out-'+source,targetHandle:'in-'+target,
       markerEnd:{type:MarkerType.ArrowClosed,color:'var(--map-edge)',width:16,height:16}}
   })
-  const viewKey=view.scope+':'+arrangement+':'+columns+':'+surfaceNodes.length+':'+links.length
+  const viewKey=view.scope+':'+arrangement+':'+columns+':'+nodes.map(n=>`${n.id}@${n.position.x},${n.position.y}`).join('|')+':'+links.length
   const surfaceIds=surfaceNodes.map(n=>n.id)
   return <div className="graph" ref={root}>
     <ReactFlowProvider>
