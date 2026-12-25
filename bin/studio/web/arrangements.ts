@@ -16,9 +16,9 @@ export const ARRANGEMENTS:ReadonlyArray<{id:Arrangement,label:string,title:strin
 ]
 
 const PALETTE=['#0d9488','#2563eb','#7c3aed','#d97706','#059669','#e11d48','#0284c7','#64748b']
-const COL_STEP=390
-const ROW_STEP=250
-const LANE_GAP=86
+const COL_STEP=360
+const ROW_STEP=216
+const LANE_GAP=64
 const LANE_HEADER_H=34
 
 function titleCase(s:string) {
@@ -70,7 +70,7 @@ function packHorizontalLanes(
       y,
       width:Math.max(260,(cols-1)*COL_STEP+260),
     })
-    y+=LANE_HEADER_H+14
+    y+=LANE_HEADER_H+10
     g.items.forEach((item,idx)=>{
       const col=idx%cols
       const row=Math.floor(idx/cols)
@@ -82,7 +82,7 @@ function packHorizontalLanes(
       })
     })
     const rows=Math.ceil(g.items.length/cols)
-    y+=rows*ROW_STEP+LANE_GAP-70
+    y+=rows*ROW_STEP+LANE_GAP-56
   }
   return {placements,lanes}
 }

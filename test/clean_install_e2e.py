@@ -428,6 +428,25 @@ class CleanInstallE2E(unittest.TestCase):
         self.assertEqual("failed", failed_edge["status"], failed_edge)
         self.assertIn("edge-fail-sentinel", checks4["api-core-fail"]["detail"])
 
+        # 5. Conversational risk drafting via MCP draft_risk attaches risks to draft edges
+        dn = mcp_call(port, token, "tools/call", {
+            "name": "draft_node",
+            "arguments": {"revision": wait_studio(port)["revision"], "target": "reconciler", "query": "Async reconciler"},
+        }, req_id=10)
+        self.assertFalse(dn["result"].get("isError", False), dn)
+        dr = mcp_call(port, token, "tools/call", {
+            "name": "draft_risk",
+            "arguments": {
+                "revision": wait_studio(port)["revision"],
+                "target": "draft/reconciler",
+                "query": "Duplicate reconciliation under clock skew",
+            },
+        }, req_id=11)
+        self.assertFalse(dr["result"].get("isError", False), dr)
+        draft_node = next(i for i in wait_studio(port)["items"] if i["id"] == "draft/reconciler")
+        self.assertIn("Duplicate reconciliation under clock skew", draft_node.get("risks", []))
+        self.assertIn("Perceived risks", draft_node["detail"])
+
 
 if __name__ == "__main__":
     unittest.main()

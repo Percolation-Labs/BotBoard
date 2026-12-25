@@ -307,10 +307,70 @@ function DraftEdge({view,send,item}:Screen & {item:Item}) {
   </form>
 }
 
-function DraftDetail({item,send,controls}:Screen & {item:Item;controls:boolean}) {
+function cleanDraftId(id:string) {
+  return id.replace(/^draft\//,'')
+}
+
+function edgeSlug(id:string) {
+  return cleanDraftId(id).replaceAll(':','-to-').replaceAll('/','-').replace(/[^a-z0-9-_]/g,'-').slice(0,64)
+}
+
+function draftStudioSnippet(view:Snapshot) {
+  const drafts=view.items.filter(isDraft)
+  const nodes=drafts.filter(d=>d.kind==='node').map(d=>({
+    id:cleanDraftId(d.id),
+    name:d.name,
+    summary:d.summary,
+    ...((d.risks??[]).length ? {risks:d.risks} : {}),
+  }))
+  const checks:Record<string,{argv:string[];clock:string;kind:string;summary:string}>={}
+  const edges=drafts.filter(d=>d.kind==='edge').map(d=>{
+    const id=edgeSlug(d.id)
+    const risks=d.risks??[]
+    const acc=acceptance(d.detail).trim()
+    const checkName=`${id}-contract`
+    if(risks.length || acc) {
+      checks[checkName]={
+        argv:['./test/run',id],
+        clock:'push',
+        kind:'contract',
+        summary:acc || risks[0] || `Verify ${d.name} boundary`,
+      }
+    }
+    return {
+      id,
+      from:cleanDraftId(d.from),
+      to:cleanDraftId(d.to),
+      name:d.name,
+      summary:d.summary,
+      ...(checks[checkName] ? {checks:[checkName]} : {}),
+      ...(risks.length ? {risks} : {}),
+    }
+  })
+  const snippet:Record<string,unknown>={format:1}
+  if(Object.keys(checks).length) snippet.checks=checks
+  if(nodes.length) snippet.nodes=nodes
+  if(edges.length) snippet.edges=edges
+  return JSON.stringify(snippet,null,2)
+}
+
+function DraftDetail({item,view,send,controls}:Screen & {item:Item;controls:boolean}) {
+  const snippet=draftStudioSnippet(view)
   return <>
     {controls && <NewCard item={item}/>}
     <p className="draft-marker">Draft · Shared until restart or source change</p>
+    <BoundaryRisks item={item}/>
+
+    {controls && <form className="draft" onSubmit={e=>{
+      e.preventDefault()
+      const form=e.currentTarget
+      const risk=String(new FormData(form).get("risk")).trim()
+      if(risk) { send("draft_risk",item.id,risk); form.reset() }
+    }}>
+      <label>Add boundary risk<input name="risk" maxLength={256} required
+        placeholder="e.g. Timeout after remote capture leaves state Pending"/></label>
+      <button>Record risk</button>
+    </form>}
 
     {controls && <form className="draft" onSubmit={e=>{
       e.preventDefault()
@@ -320,6 +380,11 @@ function DraftDetail({item,send,controls}:Screen & {item:Item;controls:boolean})
         defaultValue={acceptance(item.detail)} placeholder="What observable result will verify this?"/></label>
       <button className="primary">Save acceptance</button>
     </form>}
+    <details className="raw-card">
+      <summary>Promote to .botboard/studio.json</summary>
+      <p className="evidence">{snippet}</p>
+      {controls && <CopySpec text={snippet} label="Copy studio.json snippet"/>}
+    </details>
     <div className="briefs">
       <h3>Handoff briefs</h3>
       <p className="evidence">{item.detail}</p>

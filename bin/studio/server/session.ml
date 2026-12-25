@@ -419,29 +419,51 @@ let proposed s action target query =
     make ~src:target ~dst:query "edge" ("draft/" ^ target ^ ":" ^ query)
       (src.name ^ " → " ^ dst.name) (src.name ^ " would use " ^ dst.name ^ "."))
 
+let existing_acceptance detail =
+  let marker = "\nAcceptance\n" in
+  let mlen = String.length marker and dlen = String.length detail in
+  let rec find pos =
+    if pos + mlen > dlen then ""
+    else if String.sub detail pos mlen = marker then
+      String.sub detail (pos + mlen) (dlen - pos - mlen)
+    else find (pos + 1)
+  in
+  find 0
+
 let edit s action target query =
   if action <> "draft_node" && (target = "" || target <> s.view.selected) then stale ();
-  let selected, items =
+  let selected, items, notice =
     match action with
     | "draft_node" | "draft_edge" ->
         let i = proposed s action target query in
-        (i.id, s.items @ [brief s.commit i ""])
+        (i.id, s.items @ [brief s.commit i ""], "Proposal updated.")
     | _ ->
         let i = match find s.items target with
           | Some i when draft i -> i
           | _ -> reject 400 "Choose a proposed change." in
         if action = "draft_note" then (
           if query = "" then reject 400 "Specify acceptance.";
-          (target, List.map (fun x -> if x.id = target then brief s.commit i query else x) s.items))
+          (target, List.map (fun x -> if x.id = target then brief s.commit i query else x) s.items, "Proposal updated."))
+        else if action = "draft_risk" then (
+          if query = "" || String.length query > 256 || String.contains query '\000'
+             || not (String.is_valid_utf_8 query) then
+            reject 400 "Specify a boundary risk (up to 256 bytes).";
+          let risks =
+            if List.mem query i.risks then i.risks
+            else if List.length i.risks >= 16 then reject 400 "Risk limit reached for this draft."
+            else i.risks @ [ query ]
+          in
+          let updated = brief s.commit { i with risks } (existing_acceptance i.detail) in
+          (target, List.map (fun x -> if x.id = target then updated else x) s.items, "Draft risk recorded."))
         else (
           if List.exists (fun x -> x.src = target || x.dst = target) s.items then
             reject 400 "Remove the proposed connections first.";
-          ("", List.filter (fun x -> x.id <> target) s.items))
+          ("", List.filter (fun x -> x.id <> target) s.items, "Draft removed."))
   in
   s.items <- items;
   s.view <- { Focus.initial with selected };
   s.mode <- action;
-  publish s (if selected = "" then "Draft removed." else "Proposal updated.")
+  publish s notice
 
 let command s action body =
   let revision = member "revision" body |> to_int in
@@ -467,7 +489,7 @@ let command s action body =
       if s.reader <> None && (action = "run_here" || action = "discard_draft"
         || String.starts_with ~prefix:"draft_" action) then reject 400 "Close the reader first.";
       (match action with
-       | "draft_node" | "draft_edge" | "draft_note" | "discard_draft" -> edit s action target query
+       | "draft_node" | "draft_edge" | "draft_note" | "draft_risk" | "discard_draft" -> edit s action target query
        | _ -> navigate s action body revision target query);
       s.reader <- None;
       Lwt.return_unit

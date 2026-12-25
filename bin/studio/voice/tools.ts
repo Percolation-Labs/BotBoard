@@ -50,7 +50,7 @@ function registrar(server: McpServer, studio: Studio) {
   function add(name: string, action: Action, description: string, shape: z.ZodRawShape) {
     const schema = z.strictObject(shape);
     server.registerTool(name, {
-      description, inputSchema: schema, annotations: { readOnlyHint: false, destructiveHint: ["run_here", "discard_draft", "draft_note", "create_card"].includes(action) },
+      description, inputSchema: schema, annotations: { readOnlyHint: false, destructiveHint: ["run_here", "discard_draft", "draft_note", "draft_risk", "create_card"].includes(action) },
     }, (args) => reply(() => studio.send(action, {
       ...args, requestId: args.requestId ?? randomUUID(),
     })));
@@ -83,6 +83,7 @@ function commands(server: McpServer, studio: Studio) {
     ...here, query: target.describe("Existing destination node ID"),
   });
   add("draft_note", "draft_note", "Replace acceptance text for the selected draft. Read test and implementation briefs in item detail.", { ...draft, query });
+  add("draft_risk", "draft_risk", "Record a perceived boundary risk on the selected draft node or edge. Pass the risk description in query.", { ...draft, query: commandSchema.shape.query.unwrap().trim().min(1).max(256).describe("Concise perceived failure mode or boundary risk.") });
   add("discard_draft", "discard_draft", "Remove a selected draft edge or isolated draft node when requested.", draft);
   add("search", "search", "Display search results on the shared canvas.", { ...write, query });
   add("show", "show", "Select a known node, edge or claim on the canvas.", here);

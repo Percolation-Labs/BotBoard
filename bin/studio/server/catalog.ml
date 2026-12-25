@@ -344,11 +344,15 @@ let brief commit i criterion =
       ("Test the public behavior and a rejected input.",
        "Define the module interface and implement its responsibility.")
   in
+  let risks =
+    if i.risks = [] then []
+    else "" :: "Perceived risks" :: List.map (fun r -> "- " ^ r) i.risks
+  in
   let detail = String.concat "\n"
-    ["Draft · " ^ subject; i.summary; "Base " ^ commit;
-     ""; "Test · " ^ i.name; test; "Record the failing case and the result after implementation.";
-     ""; "Implementation · " ^ i.name; code; "Run the agreed tests and cite the commit.";
-     ""; "Acceptance"; criterion]
+    (["Draft · " ^ subject; i.summary; "Base " ^ commit] @ risks @
+     [""; "Test · " ^ i.name; test; "Record the failing case and the result after implementation.";
+      ""; "Implementation · " ^ i.name; code; "Run the agreed tests and cite the commit.";
+      ""; "Acceptance"; criterion])
   in {i with detail}
 
 let explain i =

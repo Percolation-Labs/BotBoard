@@ -57,7 +57,7 @@ export const actionSchema = z.enum([
   "show","context","expand","explain","run_here","suggestions","suggest","search","back",
   "arrange","create_card",
   "files","source","diff","historical","close_reader",
-  "draft_node","draft_edge","draft_note","discard_draft","review_followup",
+  "draft_node","draft_edge","draft_note","draft_risk","discard_draft","review_followup",
 ]);
 export type CheckInfo = z.infer<typeof checkInfoSchema>;
 export type Item = z.infer<typeof itemSchema>;
