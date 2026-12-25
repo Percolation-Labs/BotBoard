@@ -142,6 +142,10 @@ lsof -nP -iTCP:7340 -sTCP:LISTEN</code></pre>
           <div class="code-header"><span class="code-label"><span>.botboard/studio.json</span><span class="code-lang">json</span></span></div>
 <pre><code>{
   <span class="tok-str">"format"</span>: 1,
+  <span class="tok-str">"checks"</span>: {
+    <span class="tok-str">"api"</span>: [<span class="tok-str">"dune"</span>, <span class="tok-str">"runtest"</span>],
+    <span class="tok-str">"api-store"</span>: { <span class="tok-str">"argv"</span>: [<span class="tok-str">"./test/run"</span>, <span class="tok-str">"contracts"</span>], <span class="tok-str">"timeout_seconds"</span>: 180 }
+  },
   <span class="tok-str">"nodes"</span>: [
     {
       <span class="tok-str">"id"</span>: <span class="tok-str">"project/api"</span>,
@@ -167,7 +171,7 @@ lsof -nP -iTCP:7340 -sTCP:LISTEN</code></pre>
       <span class="tok-str">"from"</span>: <span class="tok-str">"project/api"</span>,
       <span class="tok-str">"to"</span>: <span class="tok-str">"project/store"</span>,
       <span class="tok-str">"name"</span>: <span class="tok-str">"Persists requests"</span>,
-      <span class="tok-str">"checks"</span>: [<span class="tok-str">"api"</span>]
+      <span class="tok-str">"checks"</span>: [<span class="tok-str">"api-store"</span>]
     }
   ]
 }</code></pre>
@@ -201,7 +205,7 @@ curl -sS -X POST http://127.0.0.1:7340/mcp \
               <tr><td><strong>Code &amp; Diff Reader</strong></td><td><code>files</code>, <code>source</code>, <code>diff</code>, <code>historical</code>, <code>close_reader</code></td><td>List committed paths, read source/diffs safely, and view historical schematics at any commit.</td></tr>
               <tr><td><strong>Canvas &amp; Navigation</strong></td><td><code>search</code>, <code>show</code>, <code>switch_context</code>, <code>back</code>, <code>arrange</code>, <code>expand</code>, <code>explain</code></td><td>Navigate the shared UI canvas, switch map perspective (<code>grid</code>, <code>tiers</code>, <code>verticals</code>, <code>aspects</code>, <code>weight</code>), highlight nodes/edges/cards, and inspect details.</td></tr>
               <tr><td><strong>Drafting &amp; Cards</strong></td><td><code>create_card</code>, <code>draft_node</code>, <code>draft_edge</code>, <code>draft_note</code>, <code>discard_draft</code></td><td>Propose schematic nodes/edges/acceptance notes or create open cards on explicit user request.</td></tr>
-              <tr><td><strong>Checks &amp; Reviews</strong></td><td><code>run_here</code>, <code>ask_for_view</code>, <code>suggest</code>, <code>review_followup</code></td><td>Run approved checks on the selected node or stage/update UF durable run reviews.</td></tr>
+              <tr><td><strong>Checks &amp; Reviews</strong></td><td><code>run_here</code>, <code>ask_for_view</code>, <code>suggest</code>, <code>review_followup</code></td><td>Run approved boundary checks on the selected edge or node (declared under <code>checks</code> in <code>studio.json</code>) or stage/update UF durable run reviews.</td></tr>
             </tbody>
           </table>
         </div>

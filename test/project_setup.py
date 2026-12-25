@@ -246,22 +246,34 @@ class Setup(unittest.TestCase):
         path.write_text(json.dumps(settings))
         nodes = [{"id": "contracts/" + name, "parent": "contracts", "files": ["functions.ml"]}
                  for name in ["planning", "telemetry"]]
-        edge = {"id": "observes", "from": "contracts/planning", "to": "contracts/telemetry"}
+        edge = {"id": "observes", "from": "contracts/planning", "to": "contracts/telemetry", "checks": ["boundary"]}
+        checks = {
+            "boundary": ["python3", "-c", "print('ok')"],
+            "strict": {"argv": ["python3", "-c", "print('ok')"], "cwd": ".", "timeout_seconds": 60, "mode": "archive"},
+        }
         schematic = self.repo / ".botboard/studio.json"
-        schematic.write_text(json.dumps(dict(format=1, nodes=nodes, edges=[edge])))
+        schematic.write_text(json.dumps(dict(format=1, nodes=nodes, edges=[edge], checks=checks)))
         self.call("project", "configure")
         self.git("add", ".")
         before = self.git("rev-parse", "botboard")
         index = (self.repo / ".git/index").read_bytes()
         cases = [
-            ([{**nodes[0], "files": ["missing.ml"]}], [], ["contracts/planning", "missing.ml"]),
-            (nodes, [{**edge, "to": "contracts/missing"}], ["Edge observes", "contracts/missing"]),
-            ([nodes[0], nodes[0]], [], ["Duplicate node ID contracts/planning"]),
-            ([{**nodes[0], "parent": 17}], [], ["Node contracts/planning", "Invalid parent"]),
+            ([{**nodes[0], "files": ["missing.ml"]}], [], {}, ["contracts/planning", "missing.ml"]),
+            (nodes, [{**edge, "to": "contracts/missing"}], {}, ["Edge observes", "contracts/missing"]),
+            ([nodes[0], nodes[0]], [], {}, ["Duplicate node ID contracts/planning"]),
+            ([{**nodes[0], "parent": 17}], [], {}, ["Node contracts/planning", "Invalid parent"]),
+            (nodes, [edge], {"boundary": []}, ["Check boundary", "argv must not be empty"]),
+            (nodes, [edge], {"boundary": {"argv": ["echo"], "cwd": "../escape"}}, ["Check boundary", "Invalid cwd"]),
+            (nodes, [edge], {"boundary": {"argv": ["echo"], "timeout_seconds": 999}}, ["Check boundary", "timeout_seconds"]),
+            (nodes, [edge], {"boundary": {"argv": ["echo"], "mode": "shell"}}, ["Check boundary", "mode must be archive or worktree"]),
+            (nodes, [edge], {"BadName": ["echo"]}, ["Check BadName", "Invalid check name"]),
         ]
-        for declared, edges, errors in cases:
+        for declared, edges, check_defs, errors in cases:
             with self.subTest(errors=errors):
-                schematic.write_text(json.dumps(dict(format=1, nodes=declared, edges=edges)))
+                doc = dict(format=1, nodes=declared, edges=edges)
+                if check_defs:
+                    doc["checks"] = check_defs
+                schematic.write_text(json.dumps(doc))
                 result = self.call("project", "configure", code=2)
                 for error in errors:
                     self.assertIn(error, result.stderr)

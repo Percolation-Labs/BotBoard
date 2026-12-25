@@ -16,6 +16,7 @@ type t = {
   mutable scope : string;
   mutable scope_history : string list;
   mutable modules : string list;
+  mutable check_specs : (string * Project_map.check_spec) list;
   mutable map_warning : string;
   mutable message : string;
   mutable history : Focus.view list;
@@ -47,6 +48,7 @@ let create ?(project = "p001") () =
     scope = "";
     scope_history = [];
     modules = [];
+    check_specs = [];
     map_warning = "";
     message = "Choose a module or a crossing.";
     history = [];
@@ -95,14 +97,24 @@ let refresh_locked s =
     if find work i.parent = None then {i with parent=""} else i) records in
   let surfaces, warning = architecture graph in
   s.modules <- graph.modules;
+  s.check_specs <-
+    List.map (fun (spec : Project_map.check_spec) -> (spec.name, spec)) graph.checks;
   s.map_warning <- warning;
   let items = surfaces @ holdings s.project state @ work @ linked in
   let changed = commit <> s.commit in
   if changed then reset s commit;
   let from_board = evidence s.project state commit in
-  let in_flight = List.filter (fun (_, (status, _)) ->
-    status = "running" || status = "unrecorded") s.outcomes in
-  let all = in_flight @ from_board @ s.outcomes in
+  let keep_local =
+    List.filter
+      (fun (key, (status, _)) ->
+        status = "running" || status = "unrecorded"
+        ||
+        match List.assoc_opt key from_board with
+        | None -> true
+        | Some (board_status, _) -> board_status = status)
+      s.outcomes
+  in
+  let all = keep_local @ from_board in
   let drafts = if changed then [] else List.filter draft s.items in
   let next = List.map (project all) items @ List.map snd s.reviews @ drafts in
   if changed || next <> s.items then (
@@ -121,35 +133,78 @@ let update s key result =
   s.outcomes <- (key, result) :: List.remove_assoc key s.outcomes;
   s.items <- List.map (project s.outcomes) s.items
 
-let run s check =
+let to_runner_command (spec : Project_map.check_spec) : Runner.command =
+  {
+    Runner.argv = spec.argv;
+    cwd = spec.cwd;
+    timeout_seconds = spec.timeout_seconds;
+    mode =
+      (match spec.mode with
+      | Project_map.Archive -> Runner.Archive
+      | Project_map.Worktree -> Runner.Worktree);
+  }
+
+let run s checks =
   let commit = s.commit in
-  s.running <- Some check;
-  update s check ("running", "Checking committed source…");
+  let specs = s.check_specs in
+  s.running <- Some (List.hd checks);
+  List.iter
+    (fun check -> update s check ("running", "Checking committed source…"))
+    checks;
   Lwt.async (fun () ->
-      let* result =
-        Lwt.catch
-          (fun () -> Runner.run ~project:s.project ~commit ~check)
-          (fun _ -> Lwt.return ("unrecorded", "Runner interrupted."))
+      let rec step = function
+        | [] -> Lwt.return_unit
+        | check :: rest ->
+            let command =
+              List.assoc_opt check specs |> Option.map to_runner_command
+            in
+            let* result =
+              Lwt.catch
+                (fun () ->
+                  match command with
+                  | Some command ->
+                      Runner.run_command ~command ~project:s.project ~commit
+                        ~check
+                  | None -> Runner.run ~project:s.project ~commit ~check)
+                (fun _ -> Lwt.return ("unrecorded", "Runner interrupted."))
+            in
+            let* () =
+              Lwt_mutex.with_lock s.lock (fun () ->
+                  if commit = s.commit then (
+                    let status, detail = result in
+                    update s check (status, detail);
+                    let headline =
+                      match String.split_on_char '\n' detail with
+                      | line :: _ when String.trim line <> "" -> line
+                      | _ -> check ^ " " ^ status
+                    in
+                    publish s
+                      (if s.mode = "run_here" then headline else s.message));
+                  Lwt.return_unit)
+            in
+            step rest
       in
+      let* () = step checks in
       Lwt_mutex.with_lock s.lock (fun () ->
           s.running <- None;
-          if commit = s.commit then (
-            let status, detail = result in
-            let detail = if status = "unrecorded" then detail
-              else "Recorded by BotBoard for " ^ String.sub commit 0 8 in
-            update s check (status, detail);
-            publish s (if s.mode = "run_here" then snd result else s.message));
           Lwt.catch (fun () -> refresh_locked s) (fun _ -> Lwt.return_unit)))
 
 let detail s action (i : item) query =
   match action with
   | "run_here" -> (
       if s.running <> None then reject 409 "A check is already running.";
-      match i.checks with
-      | [ name ] ->
-          run s name;
-          "Running " ^ name ^ " on " ^ String.sub s.commit 0 8
-      | _ -> reject 400 "No single approved check for this selection.")
+      let selected =
+        match (i.checks, String.trim query) with
+        | [], _ -> reject 400 "No approved check for this selection."
+        | names, "" -> names
+        | names, wanted when List.mem wanted names -> [ wanted ]
+        | _, wanted ->
+            reject 400
+              ("Check " ^ wanted ^ " is not declared on this selection.")
+      in
+      run s selected;
+      "Running " ^ String.concat ", " selected ^ " on "
+      ^ String.sub s.commit 0 (min 8 (String.length s.commit)))
   | _ -> Catalog.detail action i query
 
 let text body key limit =

@@ -239,6 +239,15 @@ For example, if the `project` module in `.botboard/project.json` owns
 ```json
 {
   "format": 1,
+  "checks": {
+    "api": ["dune", "runtest"],
+    "api-store": {
+      "argv": ["./test/run", "contracts"],
+      "cwd": ".",
+      "timeout_seconds": 180,
+      "mode": "archive"
+    }
+  },
   "nodes": [
     {
       "id": "project/api",
@@ -266,20 +275,33 @@ For example, if the `project` module in `.botboard/project.json` owns
       "to": "project/store",
       "name": "Persists requests",
       "summary": "API calls the storage boundary",
-      "checks": ["api"]
+      "checks": ["api-store"]
     }
   ]
 }
 ```
 
 `format: 1` and the `nodes` array are required; `edges` defaults to an empty
-array. Each node requires an `id`; a non-root node also needs a `parent` in the
-same module. `module` defaults to the part of the ID before `/`. Names and
-summaries are optional; `files`, `interfaces`, `checks` and `clauses` default to
-empty arrays. Module roots are created automatically and include all mapped
-files; declaring a root customizes its labels, not its file ownership.
+array and `checks` defaults to an empty object. Each node requires an `id`; a
+non-root node also needs a `parent` in the same module. `module` defaults to
+the part of the ID before `/`. Names and summaries are optional; `files`,
+`interfaces`, `checks` and `clauses` default to empty arrays. Module roots are
+created automatically and include all mapped files; declaring a root customizes
+its labels, not its file ownership.
 Each edge requires a unique `id`, `from` and `to`; both endpoints must exist.
 Its `name`, `summary` and `checks` are optional.
+
+The optional top-level `checks` object maps check names referenced by nodes or
+edges to executable commands (either a non-empty `argv` string array, or an
+object with `argv`, optional relative `cwd`, optional `timeout_seconds` from
+1 to 600 defaulting to 120, and optional `mode`: `"archive"` default to run
+against an isolated `git archive` of `HEAD`, or `"worktree"` to run in a clean
+working tree verified before and after execution). Turn on **Controls** in
+Studio and click **Run here** on any edge or node (or call the MCP `run_here`
+tool) to run its boundary checks and inspect captured output. If an active
+`exercise` card is held by agent `studio`, Studio also records evidence on the
+board; evidence recorded by any card for `HEAD` via `bb check run` is projected
+onto matching edges and nodes automatically.
 
 Node IDs are unique. Child nodes may share file references within the same module;
 the module root remains the full inventory. A file still has exactly one owning

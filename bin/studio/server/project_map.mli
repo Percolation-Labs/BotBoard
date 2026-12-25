@@ -1,3 +1,13 @@
+type check_mode = Archive | Worktree
+
+type check_spec = {
+  name : string;
+  argv : string list;
+  cwd : string;
+  timeout_seconds : int;
+  mode : check_mode;
+}
+
 type node = {
   id : string;
   module_id : string;
@@ -19,7 +29,13 @@ type edge = {
   checks : string list;
 }
 
-type t = { modules : string list; nodes : node list; edges : edge list; warning : string }
+type t = {
+  modules : string list;
+  nodes : node list;
+  edges : edge list;
+  checks : check_spec list;
+  warning : string;
+}
 
 val load :
   project:Yojson.Safe.t -> topology:Yojson.Safe.t option -> legacy:Yojson.Safe.t option -> t

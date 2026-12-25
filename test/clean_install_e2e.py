@@ -270,6 +270,116 @@ class CleanInstallE2E(unittest.TestCase):
         )
         self.assertFalse(sim["result"].get("isError", False), sim)
 
+    def test_studio_edge_checks_execute_and_report_pass_and_fail(self):
+        """STUDIO-EDGE-CHECK-1: Studio runs declared edge checks against committed source."""
+        root = self.work / "edge-checks"
+        root.mkdir()
+        self.addCleanup(stop_studio, root)
+
+        bb(root, "init")
+        (root / "core").mkdir()
+        (root / "api").mkdir()
+        (root / "core/math.py").write_text("def add(a, b):\n    return a + b\n")
+        (root / "api/handler.py").write_text("from core.math import add\ndef handle(x):\n    return add(x, 1)\n")
+
+        cfg = json.loads((root / ".botboard/project.json").read_text())
+        cfg["modules"]["core"] = ["core/math.py"]
+        cfg["modules"]["api"] = ["api/handler.py"]
+        cfg["modules"]["project"].append(".botboard/studio.json")
+        (root / ".botboard/project.json").write_text(json.dumps(cfg, indent=2) + "\n")
+
+        studio_map = {
+            "format": 1,
+            "checks": {
+                "api-core-ok": [
+                    sys.executable, "-B", "-c",
+                    "from api.handler import handle; assert handle(2) == 3; print('edge-pass-sentinel')",
+                ],
+                "api-core-fail": [
+                    sys.executable, "-B", "-c",
+                    "import sys; sys.stderr.write('edge-fail-sentinel\\n'); sys.exit(3)",
+                ],
+            },
+            "nodes": [
+                {"id": "api", "name": "API", "summary": "HTTP boundary"},
+                {"id": "core", "name": "Core", "summary": "Domain math"},
+            ],
+            "edges": [
+                {
+                    "id": "api-uses-core",
+                    "from": "api",
+                    "to": "core",
+                    "name": "API -> Core",
+                    "summary": "Verified boundary call",
+                    "checks": ["api-core-ok"],
+                },
+                {
+                    "id": "api-broken-edge",
+                    "from": "api",
+                    "to": "core",
+                    "name": "Broken edge",
+                    "summary": "Expected failure",
+                    "checks": ["api-core-fail"],
+                },
+            ],
+        }
+        (root / ".botboard/studio.json").write_text(json.dumps(studio_map, indent=2) + "\n")
+        bb(root, "project", "configure")
+        git(root, "add", ".")
+        git(root, "commit", "-m", "map with edge checks")
+
+        # Dirty the worktree after commit to confirm archive isolation
+        (root / "core/math.py").write_text("def add(a, b):\n    return 999\n")
+
+        port = free_port()
+        bb(root, "studio", "--port", str(port), "--no-open", json_out=False)
+        view = wait_studio(port)
+        token = (root / ".studio-token").read_text().strip()
+
+        def post_view(action, payload):
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/v1/views/local/{action}",
+                data=json.dumps(payload).encode(),
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {token}",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=15) as r:
+                self.assertEqual(200, r.status)
+                return json.loads(r.read().decode())
+
+        def run_edge(edge_id, req_id):
+            cur = wait_studio(port)
+            shown = post_view("show", {
+                "revision": cur["revision"],
+                "requestId": f"{req_id}-show",
+                "target": edge_id,
+                "query": "",
+            })
+            post_view("run_here", {
+                "revision": shown["revision"],
+                "requestId": req_id,
+                "target": edge_id,
+                "query": "",
+            })
+            for _ in range(100):
+                snap = wait_studio(port)
+                item = next(i for i in snap["items"] if i["id"] == edge_id)
+                if item["status"] not in ("unknown", "running"):
+                    return item
+                time.sleep(0.1)
+            self.fail(f"Edge check {edge_id} did not finish")
+
+        passed_edge = run_edge("api-uses-core", "edge-run-1")
+        self.assertEqual("passed", passed_edge["status"], passed_edge)
+        self.assertIn("edge-pass-sentinel", passed_edge["detail"])
+
+        failed_edge = run_edge("api-broken-edge", "edge-run-2")
+        self.assertEqual("failed", failed_edge["status"], failed_edge)
+        self.assertIn("edge-fail-sentinel", failed_edge["detail"])
+
 
 if __name__ == "__main__":
     unittest.main()

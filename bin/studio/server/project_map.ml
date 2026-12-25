@@ -1,5 +1,15 @@
 open Yojson.Safe.Util
 
+type check_mode = Archive | Worktree
+
+type check_spec = {
+  name : string;
+  argv : string list;
+  cwd : string;
+  timeout_seconds : int;
+  mode : check_mode;
+}
+
 type node = {
   id : string;
   module_id : string;
@@ -21,7 +31,13 @@ type edge = {
   checks : string list;
 }
 
-type t = { modules : string list; nodes : node list; edges : edge list; warning : string }
+type t = {
+  modules : string list;
+  nodes : node list;
+  edges : edge list;
+  checks : check_spec list;
+  warning : string;
+}
 
 exception Invalid of string
 let invalid text = raise (Invalid text)
@@ -121,7 +137,7 @@ let basic modules legacy =
       let name = from.name ^ " → " ^ to_.name in
       { id=id ^ ":" ^ target; source=id; target; name;
         summary=name ^ " uses the provider interface."; checks=to_.checks })) modules in
-  { modules=List.map fst modules; nodes; edges; warning="" }
+  { modules=List.map fst modules; nodes; edges; checks=[]; warning="" }
 
 let only keys value =
   try List.iter (fun (key, _) -> if not (List.mem key keys) then invalid ("Unknown architecture field " ^ key)) (to_assoc value)
@@ -174,8 +190,53 @@ let parse_edge nodes raw =
     {id;source;target;name;summary=optional_string "summary" name raw;checks=optional_strings "checks" raw}
   with Invalid message -> invalid ("Edge " ^ id ^ ": " ^ message)
 
+let parse_argv raw =
+  let argv = try raw |> to_list |> List.map to_string with _ -> invalid "argv must be a string array" in
+  match argv with
+  | [] -> invalid "argv must not be empty"
+  | prog :: _ when String.trim prog = "" -> invalid "argv[0] must not be empty"
+  | _ ->
+      List.iter (fun arg ->
+        if String.contains arg '\000' then invalid "argv must not contain NUL bytes") argv;
+      argv
+
+let parse_check (name, raw) =
+  try
+    if not (slug name) then invalid "Invalid check name";
+    match raw with
+    | `List _ ->
+        { name; argv=parse_argv raw; cwd=""; timeout_seconds=120; mode=Archive }
+    | `Assoc _ ->
+        only ["argv";"cwd";"timeout_seconds";"mode"] raw;
+        let argv = parse_argv (field "argv" raw) in
+        let cwd = optional_string "cwd" "" raw in
+        if cwd <> "" && cwd <> "." && not (path cwd) then invalid "Invalid cwd";
+        let timeout_seconds =
+          match field "timeout_seconds" raw with
+          | `Null -> 120
+          | `Int n when n >= 1 && n <= 600 -> n
+          | _ -> invalid "timeout_seconds must be an integer between 1 and 600"
+        in
+        let mode =
+          match optional_string "mode" "archive" raw with
+          | "archive" -> Archive
+          | "worktree" -> Worktree
+          | _ -> invalid "mode must be archive or worktree"
+        in
+        { name; argv; cwd; timeout_seconds; mode }
+    | _ -> invalid "Check definition must be an argv array or object"
+  with Invalid message -> invalid ("Check " ^ name ^ ": " ^ message)
+
+let parse_checks doc =
+  match field "checks" doc with
+  | `Null -> []
+  | raw ->
+      let entries = try to_assoc raw with _ -> invalid "Architecture checks must be an object" in
+      unique "check name" (List.map fst entries);
+      List.map parse_check entries
+
 let custom modules doc fallback =
-  only ["format";"nodes";"edges"] doc;
+  only ["format";"nodes";"edges";"checks"] doc;
   if field "format" doc <> `Int 1 then invalid "Architecture format must be 1";
   let roots = List.map (fun (id, files) ->
     match List.find_opt (fun (node : node) -> node.id = id) fallback.nodes with
@@ -194,7 +255,8 @@ let custom modules doc fallback =
     try field "edges" doc |> to_list with _ -> invalid "Architecture edges must be an array" in
   let edges = List.map (parse_edge nodes) raw_edges in
   unique "edge ID" (List.map (fun edge -> edge.id) edges);
-  {fallback with nodes; edges}
+  let checks = parse_checks doc in
+  {fallback with nodes; edges; checks}
 
 let load ~project ~topology ~legacy =
   try
@@ -209,7 +271,7 @@ let load ~project ~topology ~legacy =
         (try custom modules doc fallback with Invalid message ->
           {fallback with warning="Schematic rejected: " ^ message ^
             ". Derived folders shown; custom relationships were not loaded."})
-  with Invalid warning | Type_error (warning, _) -> {modules=[];nodes=[];edges=[];warning}
+  with Invalid warning | Type_error (warning, _) -> {modules=[];nodes=[];edges=[];checks=[];warning}
 
 let validate ~project ~topology =
   try

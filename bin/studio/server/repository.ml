@@ -25,7 +25,7 @@ let project_map ~git ~commit =
   in
   let* map = optional_file ".botboard/project.json" in
   match map with
-  | None -> Lwt.return {Project_map.modules=[];nodes=[];edges=[];
+  | None -> Lwt.return {Project_map.modules=[];nodes=[];edges=[];checks=[];
       warning="Commit .botboard/project.json to show the project schematic."}
   | Some map ->
       let* topology = optional_file ".botboard/studio.json" in

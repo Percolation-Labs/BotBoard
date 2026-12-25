@@ -122,6 +122,8 @@ function ItemDetail({item,view,send,controls}:Screen & {item:Item;controls:boole
       (item.status==='running'?'Pending':item.status==='passed'?'Ready':item.status==='failed'?'Failed':'Unknown') : caption(item)}</div>}
     <Provenance view={view} send={send} item={item}/>
     {controls && item.id.startsWith('spec/') && item.detail && <CopySpec text={item.detail}/>}
+    {item.checks.length>0 && !controls &&
+      <p className="scope">Checks · {item.checks.join(', ')} on {view.commit.slice(0,8)} · Enable Controls to run</p>}
     {controls && <>
     <div className="pair">
       <button onClick={()=>send('expand',item.id)}>Expand</button>
@@ -243,7 +245,7 @@ function Provenance({view,send,item}:Screen & {item:Item}){
     </div>}
     {item.id.startsWith('card/') ? <details className="raw-card">
       <summary>Board record and checks</summary><p className="evidence">{text}</p>
-    </details> : !item.id.startsWith('agent/') && text && <details className="raw-card"><summary>Provenance and evidence</summary><p className="evidence">{text}</p></details>}
+    </details> : !item.id.startsWith('agent/') && text && <details className="raw-card" open={item.status==='failed' || item.status==='unrecorded'}><summary>Provenance and evidence</summary><p className="evidence">{text}</p></details>}
     {lines.length>0 && <>
       <h3>{commit?'Changed files':'Recent activity'}</h3>
       {commit ? <div className="changes">{lines.map(path=>

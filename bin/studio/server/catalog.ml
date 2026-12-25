@@ -97,25 +97,54 @@ let holdings project state =
   List.concat_map one (array "cards" state)
 
 let evidence project state commit =
+  let short = String.sub commit 0 (min 8 (String.length commit)) in
   let match_run e =
     str "project" e = project
-    && str "card" e = "exercise"
     && str "commit" e = commit
     && str "outcome" e <> "skipped"
   in
   array "evidence" state |> List.filter match_run
   |> List.map (fun e ->
-      ( str "check" e,
-        (str "outcome" e, "Recorded by BotBoard for " ^ String.sub commit 0 8)
-      ))
+      let card = str "card" e in
+      let detail =
+        if card = "exercise" then "Recorded by BotBoard for " ^ short
+        else "Recorded on card " ^ card ^ " for " ^ short
+      in
+      (str "check" e, (str "outcome" e, detail)))
 
 let project results i =
   match i.checks with
+  | [] -> i
   | [ key ] -> (
       match List.assoc_opt key results with
       | Some (status, detail) -> { i with status; detail }
       | None -> i)
-  | _ -> i
+  | keys ->
+      let entries =
+        List.map
+          (fun key ->
+            match List.assoc_opt key results with
+            | Some (status, detail) -> (key, status, detail)
+            | None -> (key, "unknown", "Not yet run."))
+          keys
+      in
+      let statuses = List.map (fun (_, s, _) -> s) entries in
+      let status =
+        if List.mem "running" statuses then "running"
+        else if List.mem "failed" statuses then "failed"
+        else if List.mem "unrecorded" statuses then "unrecorded"
+        else if List.for_all (( = ) "passed") statuses then "passed"
+        else "unknown"
+      in
+      let detail =
+        if List.for_all (fun (_, s, _) -> s = "unknown") entries then ""
+        else
+          entries
+          |> List.map (fun (key, st, d) ->
+                 if d = "" then key ^ ": " ^ st else key ^ ": " ^ d)
+          |> String.concat "\n\n"
+      in
+      { i with status; detail }
 
 let find items target = List.find_opt (fun i -> i.id = target) items
 
