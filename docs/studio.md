@@ -286,6 +286,7 @@ For example, if the `project` module in `.botboard/project.json` owns
       "to": "project/store",
       "name": "Persists requests",
       "summary": "API calls the storage boundary",
+      "kind": "sync",
       "checks": ["api-store", "api-ui-e2e"]
     }
   ]
@@ -300,7 +301,11 @@ the part of the ID before `/`. Names and summaries are optional; `files`,
 created automatically and include all mapped files; declaring a root customizes
 its labels, not its file ownership.
 Each edge requires a unique `id`, `from` and `to`; both endpoints must exist.
-Its `name`, `summary`, `checks` and `risks` are optional. Both nodes and edges
+Its `name`, `summary`, `kind` (`"sync"`, `"async"`, `"ui"`, `"aspect"`, or `"data"`),
+`checks` and `risks` are optional. Studio renders distinct crossing strokes and
+badges per `kind`, displays dimmed clickable external boundary ports when zoomed
+into a subsystem, and offers a left-to-right `flow` map arrangement alongside
+`grid`, `tiers`, `verticals`, `aspects`, and `weight`. Both nodes and edges
 may declare `risks` (a list of perceived boundary failure modes or assumptions);
 Studio renders risk pills directly on the map and flags any surface with
 perceived risks and zero boundary checks as unguarded.
@@ -322,10 +327,13 @@ per-check **Run** buttons trigger slower manual/UI/integration checks on
 demand; and **Exercise boundaries** on a node runs the automatic boundary
 checks across that node and every edge touching it (or pass `query` as `auto`,
 `all`, `boundaries`, `boundaries:all`, `clock:push|trunk|full`, or an exact
-check name via MCP `run_here`). If an active `exercise` card is held by agent
-`studio`, Studio also records evidence on the board; evidence recorded by any
-card for `HEAD` via `bb check run` is projected onto matching edges and nodes
-automatically.
+check name via MCP `run_here`). While a check runs, Studio streams live output
+chunks and records wall-clock `durationMs`; local results persist per exact
+commit in git-excluded `.studio-cache.json` across restarts. Click **Enable
+board recording** (or call MCP `enable_recording`) to register agent `studio`
+and claim the standing `exercise` card so check results also record durably on
+the board; evidence recorded by any card for `HEAD` via `bb check run` is
+projected onto matching edges and nodes automatically.
 
 Node IDs are unique. Child nodes may share file references within the same module;
 the module root remains the full inventory. A file still has exactly one owning

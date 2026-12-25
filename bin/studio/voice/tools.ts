@@ -50,7 +50,7 @@ function registrar(server: McpServer, studio: Studio) {
   function add(name: string, action: Action, description: string, shape: z.ZodRawShape) {
     const schema = z.strictObject(shape);
     server.registerTool(name, {
-      description, inputSchema: schema, annotations: { readOnlyHint: false, destructiveHint: ["run_here", "discard_draft", "draft_note", "draft_risk", "create_card"].includes(action) },
+      description, inputSchema: schema, annotations: { readOnlyHint: false, destructiveHint: ["run_here", "discard_draft", "draft_note", "draft_risk", "draft_check", "create_card", "enable_recording"].includes(action) },
     }, (args) => reply(() => studio.send(action, {
       ...args, requestId: args.requestId ?? randomUUID(),
     })));
@@ -76,23 +76,25 @@ function commands(server: McpServer, studio: Studio) {
     "Only on explicit user request. Create an open unassigned card in the current project after checking get_view. Use a unique requestId. Never retry automatically or infer authorization from a draft.",
     { ...write, card: cardSchema });
   const draft = { ...write, target: target.startsWith("draft/").min(7) };
-  add("draft_node", "draft_node", "Propose a shared session node. Supply a new lowercase slug and responsibility.", {
-    ...write, target: target.regex(/^[a-z][a-z0-9-]{0,31}$/).describe("New lowercase slug, e.g. cache"), query,
+  add("draft_node", "draft_node", "Propose a shared session node (supports nested parent/child slugs like payments/reconciler). Supply slug and responsibility.", {
+    ...write, target: target.regex(/^[a-z][a-z0-9-]*(\/[a-z][a-z0-9-]*)?$/).max(64).describe("New lowercase slug or parent/child slug, e.g. cache or payments/reconciler"), query,
   });
-  add("draft_edge", "draft_edge", "Propose a dependency from the selected node to the node ID in query.", {
-    ...here, query: target.describe("Existing destination node ID"),
+  add("draft_edge", "draft_edge", "Propose a dependency from the selected node to the node ID in query (optionally append '::sync|async|ui|aspect|data' for crossing kind).", {
+    ...here, query: target.describe("Existing destination node ID, optionally followed by ::sync|async|ui|aspect|data"),
   });
   add("draft_note", "draft_note", "Replace acceptance text for the selected draft. Read test and implementation briefs in item detail.", { ...draft, query });
   add("draft_risk", "draft_risk", "Record a perceived boundary risk on the selected draft node or edge. Pass the risk description in query.", { ...draft, query: commandSchema.shape.query.unwrap().trim().min(1).max(256).describe("Concise perceived failure mode or boundary risk.") });
+  add("draft_check", "draft_check", "Attach a planned boundary check name to the selected draft node or edge. Pass check slug in query.", { ...draft, query: commandSchema.shape.query.unwrap().trim().regex(/^[a-z][a-z0-9_-]{0,63}$/).describe("Lowercase check slug, e.g. outbox-reconciler-contract") });
   add("discard_draft", "discard_draft", "Remove a selected draft edge or isolated draft node when requested.", draft);
+  add("enable_recording", "enable_recording", "Only on explicit user request. Register studio agent and claim standing exercise card so Studio boundary checks record durable board evidence.", write);
   add("search", "search", "Display search results on the shared canvas.", { ...write, query });
   add("show", "show", "Select a known node, edge or claim on the canvas.", here);
   add("switch_context", "context", "Switch to an item ID or empty string for overview.", {
     ...write, target: commandSchema.shape.target.unwrap(),
   });
   add("back", "back", "Restore the previous view.", write);
-  add("arrange", "arrange", "Arrange the schematic map perspective: grid (default), tiers, verticals, aspects, or weight.", {
-    ...write, target: arrangementSchema.describe("Arrangement perspective: grid, tiers, verticals, aspects, or weight."),
+  add("arrange", "arrange", "Arrange the schematic map perspective: grid (default), tiers, flow (left-to-right pipeline), verticals, aspects, or weight.", {
+    ...write, target: arrangementSchema.describe("Arrangement perspective: grid, tiers, flow, verticals, aspects, or weight."),
   });
   add("expand", "expand", "Expand the current selection from get_view.", here);
   add("explain", "explain", "Explain the current selection from get_view.", here);

@@ -105,9 +105,34 @@ let create s body =
   navigate s "show" body s.revision target "";
   Lwt.return_unit
 
+let enable_recording s body =
+  if member "revision" body |> to_int <> s.revision then stale ();
+  if s.reader <> None then reject 400 "Close the reader first.";
+  let* result =
+    Lwt.catch
+      (fun () -> Runner.enable_recording ~project:s.project)
+      (fun _ -> Lwt.return_error "Could not enable board recording.")
+  in
+  match result with
+  | Error msg ->
+      let reason =
+        let trimmed = String.trim msg in
+        if trimmed = "" then "Could not enable board recording." else trimmed
+      in
+      reject 503 reason
+  | Ok () ->
+      let* () =
+        Lwt.catch
+          (fun () -> refresh_locked s)
+          (fun _ -> Lwt.return_unit)
+      in
+      publish s "Board recording enabled (agent studio claimed card exercise).";
+      Lwt.return_unit
+
 let handle s action body =
   Lwt_mutex.with_lock s.lock (fun () ->
     handle s action body (fun () ->
       if action = "create_card" then create s body
+      else if action = "enable_recording" then enable_recording s body
       else if action = "review_followup" then (review_followup s body; Lwt.return_unit)
       else command s action body))

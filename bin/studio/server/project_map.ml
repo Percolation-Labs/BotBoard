@@ -36,6 +36,7 @@ type edge = {
   target : string;
   name : string;
   summary : string;
+  kind : string;
   checks : string list;
   risks : string list;
 }
@@ -145,7 +146,7 @@ let basic modules legacy =
       let to_ = Option.get (List.find_opt (fun (node : node) -> node.id = target) nodes) in
       let name = from.name ^ " → " ^ to_.name in
       { id=id ^ ":" ^ target; source=id; target; name;
-        summary=name ^ " uses the provider interface."; checks=to_.checks; risks=[] })) modules in
+        summary=name ^ " uses the provider interface."; kind=""; checks=to_.checks; risks=[] })) modules in
   { modules=List.map fst modules; nodes; edges; checks=[]; warning="" }
 
 let only keys value =
@@ -197,14 +198,17 @@ let validate_parents nodes =
 let parse_edge nodes raw =
   let id = string "id" raw in
   try
-    only ["id";"from";"to";"name";"summary";"checks";"risks"] raw;
+    only ["id";"from";"to";"name";"summary";"kind";"checks";"risks"] raw;
     if not (slug id) then invalid "Invalid edge ID";
     let source=string "from" raw and target=string "to" raw in
     List.iter (fun endpoint ->
       if not (List.exists (fun (n : node) -> n.id=endpoint) nodes) then
         invalid (Printf.sprintf "unknown endpoint %S" endpoint)) [source; target];
     let name=optional_string "name" (source ^ " → " ^ target) raw in
-    {id;source;target;name;summary=optional_string "summary" name raw;
+    let kind=optional_string "kind" "" raw in
+    if not (List.mem kind ["";"sync";"async";"ui";"aspect";"data"]) then
+      invalid "kind must be sync, async, ui, aspect or data";
+    {id;source;target;name;summary=optional_string "summary" name raw;kind;
      checks=optional_strings "checks" raw; risks=optional_risks raw}
   with Invalid message -> invalid ("Edge " ^ id ^ ": " ^ message)
 

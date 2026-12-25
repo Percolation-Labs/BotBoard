@@ -34,6 +34,7 @@ type edge = {
   target : string;
   name : string;
   summary : string;
+  kind : string;
   checks : string list;
   risks : string list;
 }

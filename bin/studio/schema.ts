@@ -5,6 +5,7 @@ export const itemSchema = z.strictObject({
   id: text.min(1), kind: z.enum(["node","edge","claim"]), name: text,
   summary: text, from: text, to: text, parent: text, checks: z.array(text),
   risks: z.array(text).default([]),
+  edgeKind: z.enum(["","sync","async","ui","aspect","data"]).default(""),
   status: z.enum(["unknown","running","passed","failed","unrecorded"]), detail: text,
   module: text.optional(), files: z.array(text).optional(), interfaces: z.array(text).optional(),
 });
@@ -22,8 +23,9 @@ export const checkInfoSchema = z.strictObject({
   summary: text,
   status: z.enum(["unknown","running","passed","failed","unrecorded"]),
   detail: text,
+  durationMs: z.int().nonnegative().optional(),
 });
-export const arrangementSchema = z.enum(["grid","tiers","verticals","aspects","weight"]);
+export const arrangementSchema = z.enum(["grid","tiers","flow","verticals","aspects","weight"]);
 export const snapshotSchema = z.strictObject({
   revision: z.int().nonnegative(), commit: text, items: z.array(itemSchema),
   checks: z.array(checkInfoSchema).default([]),
@@ -55,9 +57,9 @@ export const commandSchema = z.strictObject({
 });
 export const actionSchema = z.enum([
   "show","context","expand","explain","run_here","suggestions","suggest","search","back",
-  "arrange","create_card",
+  "arrange","create_card","enable_recording",
   "files","source","diff","historical","close_reader",
-  "draft_node","draft_edge","draft_note","draft_risk","discard_draft","review_followup",
+  "draft_node","draft_edge","draft_note","draft_risk","draft_check","discard_draft","review_followup",
 ]);
 export type CheckInfo = z.infer<typeof checkInfoSchema>;
 export type Item = z.infer<typeof itemSchema>;

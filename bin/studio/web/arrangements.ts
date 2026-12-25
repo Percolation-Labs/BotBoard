@@ -1,6 +1,6 @@
 import type {Item} from '../schema.ts'
 
-export type Arrangement='grid'|'tiers'|'verticals'|'aspects'|'weight'
+export type Arrangement='grid'|'tiers'|'flow'|'verticals'|'aspects'|'weight'
 
 export type Weight={subnodes:number,descendants:number,depth:number}
 export type ResolvedEdge={item:Item,from:string,to:string}
@@ -10,6 +10,7 @@ export type NodePlacement={x:number,y:number,tone?:string,badge?:string}
 export const ARRANGEMENTS:ReadonlyArray<{id:Arrangement,label:string,title:string}>=[
   {id:'grid',label:'Grid',title:'Default generic grid layout'},
   {id:'tiers',label:'Tiers',title:'Stack horizontally by topological dependency tier'},
+  {id:'flow',label:'Flow',title:'Left-to-right topological pipeline flow'},
   {id:'verticals',label:'Verticals',title:'Group into vertical columns by domain family'},
   {id:'aspects',label:'Aspects',title:'Band by graph role: entrypoints, facades, and high fan-in aspects'},
   {id:'weight',label:'Weight',title:'Band by subtree nesting depth and descendant count'},
@@ -132,6 +133,47 @@ export function arrangeGraph(
       }
     })
     return packHorizontalLanes(groups,Math.max(3,columns))
+  }
+
+  if(mode==='flow') {
+    const depths=computeDepths(ids,edges)
+    const maxDepth=Math.max(0,...depths.values())
+    const byTier=new Map<number,Item[]>()
+    for(const item of children) {
+      const d=depths.get(item.id) ?? 0
+      const list=byTier.get(d) ?? []
+      list.push(item)
+      byTier.set(d,list)
+    }
+    const order=Array.from({length:maxDepth+1},(_,i)=>maxDepth-i).filter(d=>(byTier.get(d)?.length ?? 0)>0)
+    const placements=new Map<string,NodePlacement>()
+    const lanes:GroupLane[]=[]
+    const CARD_W=260
+    const FLOW_COL_STEP=CARD_W+160
+    order.forEach((d,colIdx)=>{
+      const items=(byTier.get(d) ?? []).sort((a,b)=>a.id.localeCompare(b.id))
+      const tone=PALETTE[colIdx%PALETTE.length]!
+      const role=d===0?'Foundation':d===maxDepth && maxDepth>0?'Ingress':'Layer '+d
+      const x=colIdx*FLOW_COL_STEP
+      lanes.push({
+        id:`lane:flow-${d}`,
+        label:`Tier ${d} · ${role}`,
+        detail:`${items.length} ${items.length===1?'surface':'surfaces'}`,
+        tone,
+        x,
+        y:0,
+        width:CARD_W,
+      })
+      items.forEach((item,rowIdx)=>{
+        placements.set(item.id,{
+          x,
+          y:LANE_HEADER_H+16+rowIdx*ROW_STEP,
+          tone,
+          badge:`T${d}`,
+        })
+      })
+    })
+    return {placements,lanes}
   }
 
   if(mode==='verticals') {

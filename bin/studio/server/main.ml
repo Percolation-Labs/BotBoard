@@ -36,7 +36,9 @@ let ensure_git_excludes () =
       in
       let lines = String.split_on_char '\n' existing |> List.map String.trim in
       let missing =
-        List.filter (fun entry -> not (List.mem entry lines)) [ "/.studio-log"; "/.studio-token" ]
+        List.filter
+          (fun entry -> not (List.mem entry lines))
+          [ "/.studio-log"; "/.studio-token"; "/.studio-cache.json" ]
       in
       if missing <> [] then (
         let prefix = if existing = "" || String.ends_with ~suffix:"\n" existing then "" else "\n" in

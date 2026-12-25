@@ -10,6 +10,7 @@ type item = {
   parent : string;
   checks : string list;
   risks : string list;
+  edge_kind : string;
   status : string;
   detail : string;
   module_id : string;
@@ -34,6 +35,7 @@ let json i : Yojson.Safe.t =
       ("parent", `String i.parent);
       ("checks", texts i.checks);
       ("risks", texts i.risks);
+      ("edgeKind", `String i.edge_kind);
       ("status", `String i.status);
       ("detail", `String i.detail);
       ("module", `String i.module_id);
@@ -42,7 +44,8 @@ let json i : Yojson.Safe.t =
     ]
 
 let make ?(src = "") ?(dst = "") ?(parent = "") ?(checks = []) ?(risks = [])
-    ?(module_id = "") ?(files = []) ?(interfaces = []) kind id name summary =
+    ?(edge_kind = "") ?(module_id = "") ?(files = []) ?(interfaces = []) kind id
+    name summary =
   {
     kind;
     id;
@@ -53,6 +56,7 @@ let make ?(src = "") ?(dst = "") ?(parent = "") ?(checks = []) ?(risks = [])
     parent;
     checks;
     risks;
+    edge_kind;
     status = "unknown";
     detail = "";
     module_id;
@@ -68,8 +72,8 @@ let architecture graph =
       ~files:n.files ~interfaces:n.interfaces "node" n.id n.name n.summary
   in
   let edge (e : Project_map.edge) =
-    make ~src:e.source ~dst:e.target ~checks:e.checks ~risks:e.risks "edge" e.id
-      e.name e.summary
+    make ~src:e.source ~dst:e.target ~checks:e.checks ~risks:e.risks
+      ~edge_kind:e.kind "edge" e.id e.name e.summary
   in
   let clauses = graph.Project_map.nodes |> List.concat_map (fun (n : Project_map.node) ->
     List.mapi (fun index summary ->
@@ -121,8 +125,12 @@ let is_auto specs key =
   | Some (spec : Project_map.check_spec) -> spec.auto
   | None -> true
 
+let draft i = String.starts_with ~prefix:"draft/" i.id
+
 let project ?(specs = []) results i =
-  match i.checks with
+  if draft i then i
+  else
+    match i.checks with
   | [] -> i
   | [ key ] -> (
       match List.assoc_opt key results with
@@ -159,7 +167,7 @@ let project ?(specs = []) results i =
       in
       { i with status; detail }
 
-let check_catalog ~specs ~items results =
+let check_catalog ?(durations = []) ~specs ~items results =
   let seen = Hashtbl.create 32 in
   let ordered = ref [] in
   let add name =
@@ -182,7 +190,7 @@ let check_catalog ~specs ~items results =
            | Some pair -> pair
            | None -> ("unknown", "")
          in
-         `Assoc
+         let base =
            [
              ("name", `String name);
              ("clock", `String clock);
@@ -191,7 +199,14 @@ let check_catalog ~specs ~items results =
              ("summary", `String summary);
              ("status", `String status);
              ("detail", `String detail);
-           ])
+           ]
+         in
+         let fields =
+           match List.assoc_opt name durations with
+           | Some ms when ms >= 0 -> base @ [ ("durationMs", `Int ms) ]
+           | _ -> base
+         in
+         `Assoc fields)
 
 let find items target = List.find_opt (fun i -> i.id = target) items
 
@@ -328,14 +343,17 @@ let search items query =
     (fun i ->
       Focus.matches query
         (String.concat " "
-           [ i.name; i.summary; i.id; i.kind; i.status; i.detail; i.module_id;
+           [ i.name; i.summary; i.id; i.kind; i.edge_kind; i.status; i.detail; i.module_id;
              String.concat " " i.files; String.concat " " i.interfaces ]))
     items
 
-let draft i = String.starts_with ~prefix:"draft/" i.id
-
 let brief commit i criterion =
   let subject = if i.kind = "edge" then i.src ^ " → " ^ i.dst else i.id in
+  let subject =
+    if i.kind = "edge" && i.edge_kind <> "" then
+      subject ^ " (" ^ i.edge_kind ^ ")"
+    else subject
+  in
   let test, code =
     if i.kind = "edge" then
       ("Exercise the consumer against the provider. Cover success and a provider failure.",
@@ -348,8 +366,12 @@ let brief commit i criterion =
     if i.risks = [] then []
     else "" :: "Perceived risks" :: List.map (fun r -> "- " ^ r) i.risks
   in
+  let checks =
+    if i.checks = [] then []
+    else "" :: "Planned checks" :: List.map (fun c -> "- " ^ c) i.checks
+  in
   let detail = String.concat "\n"
-    (["Draft · " ^ subject; i.summary; "Base " ^ commit] @ risks @
+    (["Draft · " ^ subject; i.summary; "Base " ^ commit] @ risks @ checks @
      [""; "Test · " ^ i.name; test; "Record the failing case and the result after implementation.";
       ""; "Implementation · " ^ i.name; code; "Run the agreed tests and cite the commit.";
       ""; "Acceptance"; criterion])

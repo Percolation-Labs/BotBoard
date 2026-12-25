@@ -24,7 +24,18 @@ let fixture () =
   Unix.chmod "edge_ok.sh" 0o755;
   write "edge_fail.sh" "#!/bin/sh\necho edge-contract-broken >&2\nexit 2\n";
   Unix.chmod "edge_fail.sh" 0o755;
-  exec "git" [ "add"; "web/test.mjs"; "voice/test.mjs"; "edge_ok.sh"; "edge_fail.sh" ];
+  write "edge_stream.sh"
+    "#!/bin/sh\necho stream-step-1\nsleep 0.25\necho stream-step-2\nexit 0\n";
+  Unix.chmod "edge_stream.sh" 0o755;
+  exec "git"
+    [
+      "add";
+      "web/test.mjs";
+      "voice/test.mjs";
+      "edge_ok.sh";
+      "edge_fail.sh";
+      "edge_stream.sh";
+    ];
   exec "git"
     [
       "-c";
@@ -42,11 +53,15 @@ let fixture () =
 
 let expect ?command commit check expected =
   let status, detail =
-    Lwt_main.run
-      (match command with
-      | Some command ->
-          Runner.run_command ~command ~project:"p001" ~commit ~check
-      | None -> Runner.run ~project:"p001" ~commit ~check)
+    match command with
+    | Some command ->
+        let outcome =
+          Lwt_main.run
+            (Runner.run_command ~command ~project:"p001" ~commit ~check ())
+        in
+        assert (outcome.duration_ms >= 0);
+        (outcome.status, outcome.detail)
+    | None -> Lwt_main.run (Runner.run ~project:"p001" ~commit ~check)
   in
   if status <> expected then
     failwith (check ^ " returned " ^ status ^ " · " ^ detail);
@@ -59,10 +74,12 @@ let contains ~sub text =
   in
   loop 0
 
-let evidence () =
+let evidence_for project =
   let open Yojson.Safe.Util in
-  Lwt_main.run (Runner.read "p001")
+  Lwt_main.run (Runner.read project)
   |> member "state" |> member "evidence" |> to_list
+
+let evidence () = evidence_for "p001"
 
 let verify () =
   let commit = fixture () in
@@ -71,6 +88,14 @@ let verify () =
   in
   let edge_fail : Runner.command =
     { argv = [ "./edge_fail.sh" ]; cwd = ""; timeout_seconds = 30; mode = Archive }
+  in
+  let edge_stream : Runner.command =
+    {
+      argv = [ "./edge_stream.sh" ];
+      cwd = "";
+      timeout_seconds = 30;
+      mode = Archive;
+    }
   in
   let edge_worktree : Runner.command =
     { argv = [ "./edge_ok.sh" ]; cwd = ""; timeout_seconds = 30; mode = Worktree }
@@ -84,6 +109,32 @@ let verify () =
   assert (contains ~sub:"edge-contract-broken" local_fail);
   let dirty_wt = expect ~command:edge_worktree commit "edge-wt" "unrecorded" in
   assert (contains ~sub:"uncommitted changes" dirty_wt);
+
+  (* Live streaming delivers incremental bounded output and wall-clock duration_ms. *)
+  let chunks = ref [] in
+  let stream_outcome =
+    Lwt_main.run
+      (Runner.run_command
+         ~on_output:(fun text -> chunks := text :: !chunks)
+         ~command:edge_stream ~project:"p001" ~commit ~check:"edge-stream" ())
+  in
+  assert (stream_outcome.status = "passed");
+  assert (stream_outcome.duration_ms >= 100);
+  let streamed = List.rev !chunks in
+  assert (streamed <> []);
+  assert (List.exists (contains ~sub:"stream-step-1") streamed);
+  assert (List.exists (contains ~sub:"stream-step-2") streamed);
+  assert (contains ~sub:"stream-step-2" stream_outcome.detail);
+
+  (* Exceptions raised inside on_output never break check execution. *)
+  let callback_err_outcome =
+    Lwt_main.run
+      (Runner.run_command
+         ~on_output:(fun _ -> failwith "ignored callback error")
+         ~command:edge_ok ~project:"p001" ~commit ~check:"edge-ok" ())
+  in
+  assert (callback_err_outcome.status = "passed");
+  assert (callback_err_outcome.duration_ms >= 0);
   assert (evidence () = []);
 
   (* Legacy built-in checks still require an active studio/exercise card. *)
@@ -112,21 +163,90 @@ let verify () =
   List.iter
     (fun entry ->
       assert (Yojson.Safe.Util.member "commit" entry = `String commit))
-    entries;
-  print_endline
-    "Runner verified rejection, snapshot isolation, project edge checks and recorded outcomes"
+    entries
 
-let () =
-  List.iter
-    (fun key ->
-      if Option.is_some (Sys.getenv_opt key) then failwith ("Unset " ^ key))
-    [ "GIT_DIR"; "GIT_WORK_TREE"; "GIT_COMMON_DIR"; "GIT_INDEX_FILE" ];
+let verify_enable_recording () =
+  exec "git" [ "init"; "-q" ];
+  exec bb [ "board"; "init"; "p002" ];
+  write "edge_ok.sh" "#!/bin/sh\necho recording-boundary-ok\nexit 0\n";
+  Unix.chmod "edge_ok.sh" 0o755;
+  exec "git" [ "add"; "edge_ok.sh" ];
+  exec "git"
+    [
+      "-c";
+      "user.name=Fixture";
+      "-c";
+      "user.email=test@localhost";
+      "commit";
+      "-qm";
+      "snapshot";
+    ];
+  let commit =
+    Lwt_main.run (Lwt_process.pread ("git", [| "git"; "rev-parse"; "HEAD" |]))
+    |> String.trim
+  in
+  let cmd : Runner.command =
+    { argv = [ "./edge_ok.sh" ]; cwd = ""; timeout_seconds = 30; mode = Archive }
+  in
+  let before =
+    Lwt_main.run
+      (Runner.run_command ~command:cmd ~project:"p002" ~commit ~check:"edge-ok" ())
+  in
+  assert (before.status = "passed");
+  assert (before.duration_ms >= 0);
+  assert (contains ~sub:"not recorded on board" before.detail);
+  assert (evidence_for "p002" = []);
+
+  (* enable_recording registers studio and creates+claims exercise idempotently. *)
+  assert (Lwt_main.run (Runner.enable_recording ~project:"p002") = Ok ());
+  assert (Lwt_main.run (Runner.enable_recording ~project:"p002") = Ok ());
+
+  (* Subsequent run_command records durable evidence on the board. *)
+  let after =
+    Lwt_main.run
+      (Runner.run_command ~command:cmd ~project:"p002" ~commit ~check:"edge-ok" ())
+  in
+  assert (after.status = "passed");
+  assert (after.duration_ms >= 0);
+  assert (contains ~sub:"recorded" after.detail);
+  assert (not (contains ~sub:"not recorded" after.detail));
+  assert (not (contains ~sub:"unrecorded" after.detail));
+  let entries = evidence_for "p002" in
+  assert (List.length entries = 1);
+  assert (Yojson.Safe.Util.member "commit" (List.hd entries) = `String commit);
+  assert (Yojson.Safe.Util.member "check" (List.hd entries) = `String "edge-ok");
+  assert (Yojson.Safe.Util.member "outcome" (List.hd entries) = `String "passed")
+
+let verify_enable_recording_conflict () =
+  exec "git" [ "init"; "-q" ];
+  exec bb [ "board"; "init"; "p003" ];
+  exec bb [ "agent"; "register"; "p003"; "other"; "Other" ];
+  exec bb
+    [ "card"; "create"; "p003"; "exercise"; "Exercise"; "Test"; "project" ];
+  exec bb [ "card"; "claim"; "p003"; "exercise"; "other" ];
+  match Lwt_main.run (Runner.enable_recording ~project:"p003") with
+  | Error msg -> assert (contains ~sub:"another agent" msg)
+  | Ok () -> failwith "Expected conflict when exercise is held by another agent"
+
+let with_temp_dir prefix f =
   let original = Sys.getcwd () in
-  let root = Filename.temp_dir "runner-test-" "" in
+  let root = Filename.temp_dir prefix "" in
   Fun.protect
     ~finally:(fun () ->
       Sys.chdir original;
       exec "/bin/rm" [ "-rf"; root ])
     (fun () ->
       Sys.chdir root;
-      verify ())
+      f ())
+
+let () =
+  List.iter
+    (fun key ->
+      if Option.is_some (Sys.getenv_opt key) then failwith ("Unset " ^ key))
+    [ "GIT_DIR"; "GIT_WORK_TREE"; "GIT_COMMON_DIR"; "GIT_INDEX_FILE" ];
+  with_temp_dir "runner-test-" verify;
+  with_temp_dir "runner-test-rec-" verify_enable_recording;
+  with_temp_dir "runner-test-conflict-" verify_enable_recording_conflict;
+  print_endline
+    "Runner verified rejection, snapshot isolation, live streaming, timing, \
+     enable_recording and recorded outcomes"

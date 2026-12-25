@@ -14,7 +14,10 @@ import './map.css'
 
 type Data={item:Item,active:boolean,canExpand:boolean,weight?:Weight,tone?:string,badge?:string,autoChecks:number,manualChecks:number,choose:()=>void,expand:()=>void}
 type LaneData={lane:GroupLane}
+type PortData={externalId:string,name:string,direction:'in'|'out',active:boolean,state?:string,summary?:string,choose:()=>void,enter:()=>void}
+type HandleSide='top'|'right'|'bottom'|'left'
 const card={width:260,height:152}
+const portCard={width:210,height:78}
 function weightLabel(w?:Weight) {
   if(!w || w.subnodes===0) return ''
   return w.descendants>w.subnodes
@@ -58,33 +61,60 @@ function Module({data:{item,active,canExpand,weight,tone,badge,choose,expand}}:N
     </div>
   </>
 }
+function Port({data:{externalId,name,direction,active,state,summary,choose,enter}}:NodeProps<Node<PortData>>) {
+  return <>
+    {[Position.Top,Position.Right,Position.Bottom,Position.Left].map(position=><Fragment key={position}>
+      <Handle type="source" position={position} id={'out-'+position}/><Handle type="target" position={position} id={'in-'+position}/>
+    </Fragment>)}
+    <button type="button" className={'port-node nodrag nopan is-'+direction} data-id={externalId} data-direction={direction} data-state={state}
+      aria-pressed={active} title={summary ? `${name} · ${summary}` : `${name} · External boundary`}
+      onClick={choose} onDoubleClick={enter}>
+      <span className="port-badge">{direction==='in' ? '← Incoming' : 'Outgoing →'}</span>
+      <strong className="port-title">{name}</strong>
+      <span className="port-subtitle">External boundary</span>
+    </button>
+  </>
+}
 function Crossing(props:EdgeProps<Edge<Data>>) {
   const [path,x,y]=getBezierPath(props)
   if(!props.data) return null
   const {item,active,autoChecks,manualChecks,choose}=props.data
   const state=isDraft(item)?'draft':item.status
+  const edgeKind=item.edgeKind ?? ''
   const risks=item.risks??[]
   const unguarded=risks.length>0 && item.checks.length===0
   const layerHint=autoChecks>0 && manualChecks>0 ? `${autoChecks} auto · ${manualChecks} manual`
     : manualChecks>0 ? `${manualChecks} manual`
     : autoChecks>0 ? `${autoChecks} auto` : ''
   const sub=layerHint ? `${caption(item)} · ${layerHint}` : (unguarded ? 'Unguarded' : caption(item))
+  const strokeDasharray=state==='draft'?'6 5'
+    : edgeKind==='async'?'8 4'
+    : edgeKind==='ui'?'3 4'
+    : edgeKind==='aspect'?'2 4'
+    : state==='unrecorded'?'3 5':undefined
+  const strokeWidth=active?(edgeKind==='data'?2.9:2.5):(edgeKind==='data'?2.3:1.6)
   return <>
     <BaseEdge path={path} markerEnd={props.markerEnd} interactionWidth={44}
-      style={{strokeDasharray:state==='draft'?'6 5':state==='unrecorded'?'3 5':undefined,
-        stroke:active?'var(--accent)':unguarded?'var(--warning)':`var(--edge-${state},var(--map-edge))`,strokeWidth:active?2.5:1.6}}/>
+      style={{strokeDasharray,
+        stroke:active?'var(--accent)':unguarded?'var(--warning)':`var(--edge-${state},var(--map-edge))`,strokeWidth}}/>
     <EdgeLabelRenderer>
-      <button className={'crossing nodrag nopan '+state+(unguarded?' unguarded':'')} aria-pressed={active}
-        title={[item.name,sub,...risks].join(' · ')} aria-label={item.name+' · '+sub} data-id={item.id} onClick={choose}
+      <button className={'crossing nodrag nopan '+state+(unguarded?' unguarded':'')+(edgeKind?' has-kind':'')} aria-pressed={active}
+        title={[item.name,edgeKind,sub,...risks].filter(Boolean).join(' · ')}
+        aria-label={[item.name,edgeKind,sub].filter(Boolean).join(' · ')} data-id={item.id} onClick={choose}
         style={{transform:`translate(-50%, -50%) translate(${x}px, ${y}px)`}}>
-        <Icon name={state} size={16}/><span><strong>{item.name}</strong><small>{sub}</small>
+        <Icon name={state} size={16}/><span>
+          <span className="crossing-head">
+            <strong>{item.name}</strong>
+            {edgeKind && <span className={`edge-kind-pill kind-${edgeKind}`}>{edgeKind}</span>}
+          </span>
+          <small>{sub}</small>
           {risks.length>0 && <em className={'risk-pill'+(unguarded?' is-unguarded':'')}>⚠ {risks.length} {risks.length===1?'risk':'risks'}</em>}
         </span>
       </button>
     </EdgeLabelRenderer>
   </>
 }
-const nodeTypes={surface:Module,lane:LaneHeader},edgeTypes={use:Crossing}
+const nodeTypes={surface:Module,lane:LaneHeader,port:Port},edgeTypes={use:Crossing}
 function trail(items:Item[],scope:string) {
   const result:Item[]=[]
   let item=items.find(row=>row.id===scope)
@@ -98,16 +128,18 @@ function ResizeFit({trigger,nodeIds}:{trigger:string,nodeIds:string[]}) {
   const ready=useNodesInitialized()
   useEffect(()=>{
     if(!ready) return
-    const timer=window.setTimeout(()=>{
+    const runFit=()=>{
       for(const id of nodeIds) updateNodeInternals(id)
-      requestAnimationFrame(()=>{void fitView({padding:0.08,minZoom:0.08,maxZoom:1})})
-    },60)
-    return ()=>clearTimeout(timer)
+      requestAnimationFrame(()=>{void fitView({padding:0.12,minZoom:0.08,maxZoom:1})})
+    }
+    const timer=window.setTimeout(runFit,60)
+    const settle=window.setTimeout(()=>{void fitView({padding:0.12,minZoom:0.08,maxZoom:1})},220)
+    return ()=>{clearTimeout(timer);clearTimeout(settle)}
   },[fitView,updateNodeInternals,ready,trigger])
   useEffect(()=>{
     const viewport=anchor.current?.closest('.map-viewport')
     if(!viewport) return
-    const observer=new ResizeObserver(()=>{void fitView({padding:0.08,minZoom:0.08,maxZoom:1})})
+    const observer=new ResizeObserver(()=>{void fitView({padding:0.12,minZoom:0.08,maxZoom:1})})
     observer.observe(viewport)
     return ()=>observer.disconnect()
   },[fitView])
@@ -194,6 +226,30 @@ function visibleAncestor(id:string,visible:Set<string>,parentOf:Map<string,strin
   }
   return ''
 }
+function inSubtree(id:string,scope:string,parentOf:Map<string,string>) {
+  let cur:string|undefined=id
+  const seen=new Set<string>()
+  while(cur && !seen.has(cur)) {
+    if(cur===scope) return true
+    seen.add(cur)
+    cur=parentOf.get(cur)
+  }
+  return false
+}
+function handles(
+  from:{x:number,y:number},
+  to:{x:number,y:number},
+  arrangement:Arrangement,
+  forceHorizontal=false,
+):{source:HandleSide,target:HandleSide} {
+  const dx=to.x-from.x
+  const dy=to.y-from.y
+  const horizontal=forceHorizontal || (arrangement==='flow' ? dx!==0 : Math.abs(dx)>=Math.abs(dy))
+  if(horizontal) {
+    return dx>=0 ? {source:'right',target:'left'} : {source:'left',target:'right'}
+  }
+  return dy>=0 ? {source:'bottom',target:'top'} : {source:'top',target:'bottom'}
+}
 export function Graph({view,send,controls}:Screen & {controls:boolean}) {
   const root=useRef<HTMLDivElement>(null)
   const [width,setWidth]=useState(900)
@@ -257,19 +313,136 @@ export function Graph({view,send,controls}:Screen & {controls:boolean}) {
     initialWidth:lane.width,initialHeight:34,data:{lane},
     selectable:false,draggable:false,focusable:false,
   }))
-  const nodes=[...laneNodes,...surfaceNodes]
-  const positions=new Map(surfaceNodes.map(node=>[node.id,node.position]))
-  const links=resolvedEdges.map(({item,from:src,to:dst})=>{
+  const nodeById=new Map<string,Item>(view.items.filter(i=>i.kind==='node').map(i=>[i.id,i]))
+  const portNodes:Node[]=[]
+  const portEdges:ResolvedEdge[]=[]
+  if(view.scope!=='' && surfaceNodes.length>0) {
+    const internalIn=new Map<string,number>(children.map(c=>[c.id,0]))
+    const internalOut=new Map<string,number>(children.map(c=>[c.id,0]))
+    for(const e of resolvedEdges) {
+      internalOut.set(e.from,(internalOut.get(e.from) ?? 0)+1)
+      internalIn.set(e.to,(internalIn.get(e.to) ?? 0)+1)
+    }
+    const posOf=new Map(surfaceNodes.map(n=>[n.id,n.position]))
+    const fallbackIn=[...children].sort((a,b)=>
+      (internalIn.get(a.id) ?? 0)-(internalIn.get(b.id) ?? 0) ||
+      (internalOut.get(b.id) ?? 0)-(internalOut.get(a.id) ?? 0) ||
+      (posOf.get(a.id)?.x ?? 0)-(posOf.get(b.id)?.x ?? 0) ||
+      (posOf.get(a.id)?.y ?? 0)-(posOf.get(b.id)?.y ?? 0)
+    )[0]!.id
+    const fallbackOut=[...children].sort((a,b)=>
+      (internalOut.get(a.id) ?? 0)-(internalOut.get(b.id) ?? 0) ||
+      (internalIn.get(b.id) ?? 0)-(internalIn.get(a.id) ?? 0) ||
+      (posOf.get(b.id)?.x ?? 0)-(posOf.get(a.id)?.x ?? 0) ||
+      (posOf.get(b.id)?.y ?? 0)-(posOf.get(a.id)?.y ?? 0)
+    )[0]!.id
+
+    type CrossingCandidate={item:Item,direction:'in'|'out',externalId:string,insideId:string,isScopeFallback:boolean}
+    const candidates:CrossingCandidate[]=[]
+    for(const item of view.items) {
+      if(item.kind!=='edge' || !item.from || !item.to) continue
+      const fromInside=inSubtree(item.from,view.scope,parentOf)
+      const toInside=inSubtree(item.to,view.scope,parentOf)
+      if(fromInside===toInside) continue
+      if(!fromInside && toInside) {
+        const mapped=visibleAncestor(item.to,visible,parentOf)
+        candidates.push({item,direction:'in',externalId:item.from,insideId:mapped || fallbackIn,isScopeFallback:!mapped})
+      } else {
+        const mapped=visibleAncestor(item.from,visible,parentOf)
+        candidates.push({item,direction:'out',externalId:item.to,insideId:mapped || fallbackOut,isScopeFallback:!mapped})
+      }
+    }
+    candidates.sort((a,b)=>Number(a.isScopeFallback)-Number(b.isScopeFallback) || a.item.id.localeCompare(b.item.id))
+
+    const portPairs=new Set<string>()
+    const inTargets=new Map<string,number[]>()
+    const outSources=new Map<string,number[]>()
+    for(const c of candidates) {
+      const portId=`port/${c.direction}/${c.externalId}`
+      const from=c.direction==='in'?portId:c.insideId
+      const to=c.direction==='in'?c.insideId:portId
+      const pair=`${from}->${to}`
+      if(portPairs.has(pair)) continue
+      portPairs.add(pair)
+      portEdges.push({item:c.item,from,to})
+      const insideY=posOf.get(c.insideId)?.y ?? 0
+      const bucket=c.direction==='in'?inTargets:outSources
+      const ys=bucket.get(c.externalId) ?? []
+      ys.push(insideY)
+      bucket.set(c.externalId,ys)
+    }
+
+    const shiftX=inTargets.size>0 ? portCard.width+150 : 0
+    if(shiftX>0) {
+      for(const n of surfaceNodes) n.position={x:n.position.x+shiftX,y:n.position.y}
+      for(const n of laneNodes) n.position={x:n.position.x+shiftX,y:n.position.y}
+    }
+
+    const xs=[...surfaceNodes.map(n=>n.position.x),...laneNodes.map(n=>n.position.x)]
+    const rightXs=[
+      ...surfaceNodes.map(n=>n.position.x+(n.width ?? card.width)),
+      ...laneNodes.map(n=>n.position.x+(n.width ?? 0)),
+    ]
+    const minX=Math.min(...xs)
+    const maxX=Math.max(...rightXs)
+    const minY=Math.min(...surfaceNodes.map(n=>n.position.y))
+    const maxY=Math.max(...surfaceNodes.map(n=>n.position.y+(n.height ?? card.height)))
+    const centerY=(minY+maxY)/2
+    const portStep=portCard.height+28
+
+    const placePorts=(entries:Map<string,number[]>,direction:'in'|'out',x:number)=>{
+      const ordered=[...entries.entries()].sort(([idA,ysA],[idB,ysB])=>{
+        const avgA=ysA.reduce((s,v)=>s+v,0)/ysA.length
+        const avgB=ysB.reduce((s,v)=>s+v,0)/ysB.length
+        return avgA-avgB || idA.localeCompare(idB)
+      })
+      if(ordered.length===0) return
+      const totalH=(ordered.length-1)*portStep+portCard.height
+      const startY=Math.round(centerY-totalH/2)
+      ordered.forEach(([externalId],idx)=>{
+        const ext=nodeById.get(externalId)
+        const state=ext ? (isDraft(ext)?'draft':ext.status) : undefined
+        portNodes.push({
+          id:`port/${direction}/${externalId}`,
+          type:'port',
+          position:{x,y:startY+idx*portStep},
+          width:portCard.width,
+          height:portCard.height,
+          initialWidth:portCard.width,
+          initialHeight:portCard.height,
+          sourcePosition:Position.Right,
+          targetPosition:Position.Left,
+          data:{
+            externalId,
+            name:ext?.name || externalId,
+            direction,
+            active:externalId===focus,
+            state,
+            summary:ext?.summary || undefined,
+            choose:()=>send('show',externalId),
+            enter:()=>send('context',externalId),
+          } satisfies PortData,
+          focusable:false,
+        })
+      })
+    }
+
+    placePorts(inTargets,'in',Math.max(0,minX-portCard.width-150))
+    placePorts(outSources,'out',maxX+150)
+  }
+  const nodes=[...laneNodes,...portNodes,...surfaceNodes]
+  const positions=new Map([...surfaceNodes,...portNodes].map(node=>[node.id,node.position]))
+  const portIds=new Set(portNodes.map(n=>n.id))
+  const links=[...resolvedEdges,...portEdges].map(({item,from:src,to:dst})=>{
     const from=positions.get(src)!,to=positions.get(dst)!
-    const vertical=from.y!==to.y
-    const source=vertical?(from.y<to.y?'bottom':'top'):(from.x<to.x?'right':'left')
-    const target=vertical?(from.y<to.y?'top':'bottom'):(from.x<to.x?'left':'right')
+    const isPortLink=portIds.has(src) || portIds.has(dst)
+    const {source,target}=handles(from,to,arrangement,isPortLink)
     return {id:item.id,source:src,target:dst,type:'use',data:data(item),focusable:false,
       sourceHandle:'out-'+source,targetHandle:'in-'+target,
       markerEnd:{type:MarkerType.ArrowClosed,color:'var(--map-edge)',width:16,height:16}}
   })
   const viewKey=view.scope+':'+arrangement+':'+columns+':'+nodes.map(n=>`${n.id}@${n.position.x},${n.position.y}`).join('|')+':'+links.length
-  const surfaceIds=surfaceNodes.map(n=>n.id)
+  const surfaceIds=[...surfaceNodes.map(n=>n.id),...portNodes.map(n=>n.id)]
   return <div className="graph" ref={root}>
     <ReactFlowProvider>
       <MapHeading view={view} send={send} count={surfaceNodes.length} edges={links.length} descendants={totalDescendants} arrangement={arrangement} onArrange={setArrangement}/>

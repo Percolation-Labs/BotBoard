@@ -29,11 +29,27 @@
 .module[data-state=draft]{border-style:dashed;border-color:var(--warning)}
 .module[data-state=failed]{border-left-color:var(--negative)}
 .module[data-state=passed]{border-left-color:var(--positive)}
-.crossing{pointer-events:auto;position:absolute;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:154px;max-width:215px;padding:6px 10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 2px 6px var(--card-shadow);text-align:left}
+.crossing{pointer-events:auto;position:absolute;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:154px;max-width:236px;padding:6px 10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 2px 6px var(--card-shadow);text-align:left}
 .crossing>svg{flex:none;color:var(--map-edge)}
 .crossing>span{min-width:0;font-size:10px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.crossing>span>strong{display:block;font-weight:580;overflow:hidden;text-overflow:ellipsis}
+.crossing-head{display:flex;align-items:center;gap:5px;min-width:0}
+.crossing-head>strong{font-weight:580;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .crossing small{display:block;font:8px/1.5 ui-monospace,monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.edge-kind-pill{flex:none;display:inline-flex;align-items:center;padding:0 4px;border-radius:2px;font:7.5px/1.45 ui-monospace,monospace;letter-spacing:.03em;text-transform:uppercase;border:1px solid var(--line);background:var(--soft);color:var(--muted)}
+.edge-kind-pill.kind-sync{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 42%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.edge-kind-pill.kind-async{color:var(--code-keyword);border-color:color-mix(in srgb,var(--code-keyword) 45%,var(--line));background:color-mix(in srgb,var(--code-keyword) 10%,var(--surface))}
+.edge-kind-pill.kind-ui{color:var(--code-title);border-color:color-mix(in srgb,var(--code-title) 45%,var(--line));background:color-mix(in srgb,var(--code-title) 10%,var(--surface))}
+.edge-kind-pill.kind-aspect{color:var(--code-number);border-color:color-mix(in srgb,var(--code-number) 45%,var(--line));background:color-mix(in srgb,var(--code-number) 10%,var(--surface))}
+.edge-kind-pill.kind-data{color:var(--positive);border-color:color-mix(in srgb,var(--positive) 45%,var(--line));background:color-mix(in srgb,var(--positive) 11%,var(--surface))}
+.port-node{pointer-events:auto;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:3px;width:210px;height:78px;padding:10px 12px;text-align:left;border:1px dashed color-mix(in srgb,var(--map-edge) 72%,var(--line));background:color-mix(in srgb,var(--surface) 84%,var(--canvas));color:var(--ink);opacity:.84;box-shadow:0 2px 6px var(--card-shadow);cursor:pointer;transition:opacity 120ms ease,border-color 120ms ease,background-color 120ms ease}
+.port-node.is-in{border-right:2px dashed color-mix(in srgb,var(--accent) 70%,var(--line))}
+.port-node.is-out{border-left:2px dashed color-mix(in srgb,var(--accent) 70%,var(--line))}
+.port-node:hover{opacity:1;border-color:var(--accent);background:var(--surface)}
+.port-node[aria-pressed=true]{opacity:1;border-style:solid;border-color:var(--accent);background:var(--selected);box-shadow:0 0 0 1px var(--accent),0 3px 10px var(--card-shadow)}
+.port-node[data-state=draft]{border-color:var(--warning)}
+.port-badge{font:8.5px/1.3 ui-monospace,monospace;letter-spacing:.02em;color:var(--accent);white-space:nowrap}
+.port-title{font-size:12px;font-weight:560;letter-spacing:-.02em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.port-subtitle{font:8.5px/1.3 ui-monospace,monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .crossing[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .crossing.passed>svg{color:var(--positive)}
 .crossing.failed>svg{color:var(--negative)}

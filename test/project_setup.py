@@ -246,7 +246,7 @@ class Setup(unittest.TestCase):
         path.write_text(json.dumps(settings))
         nodes = [{"id": "contracts/" + name, "parent": "contracts", "files": ["functions.ml"]}
                  for name in ["planning", "telemetry"]]
-        edge = {"id": "observes", "from": "contracts/planning", "to": "contracts/telemetry", "checks": ["boundary"], "risks": ["Duplicate telemetry event on retry"]}
+        edge = {"id": "observes", "from": "contracts/planning", "to": "contracts/telemetry", "kind": "async", "checks": ["boundary"], "risks": ["Duplicate telemetry event on retry"]}
         checks = {
             "boundary": ["python3", "-c", "print('ok')"],
             "strict": {
@@ -275,6 +275,7 @@ class Setup(unittest.TestCase):
         cases = [
             ([{**nodes[0], "files": ["missing.ml"]}], [], {}, ["contracts/planning", "missing.ml"]),
             (nodes, [{**edge, "to": "contracts/missing"}], {}, ["Edge observes", "contracts/missing"]),
+            (nodes, [{**edge, "kind": "graphql"}], {}, ["Edge observes", "kind must be"]),
             ([nodes[0], nodes[0]], [], {}, ["Duplicate node ID contracts/planning"]),
             ([{**nodes[0], "parent": 17}], [], {}, ["Node contracts/planning", "Invalid parent"]),
             (nodes, [edge], {"boundary": []}, ["Check boundary", "argv must not be empty"]),

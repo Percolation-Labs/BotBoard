@@ -143,8 +143,39 @@ function BoundaryRisks({item}:{item:Item}) {
   </section>
 }
 
+function formatDuration(ms?:number) {
+  if (ms===undefined) return ''
+  return ms<1000 ? `${ms}ms` : `${(ms/1000).toFixed(1)}s`
+}
+
+function CheckRow({c,itemId,controls,busy,send,showSummary}:{
+  c:CheckInfo; itemId:string; controls:boolean; busy:boolean; send:Screen['send']; showSummary?:boolean
+}) {
+  const live=useRef<HTMLPreElement>(null)
+  useEffect(()=>{
+    if (live.current) live.current.scrollTop=live.current.scrollHeight
+  },[c.detail])
+  return <li data-state={c.status} title={c.status!=='running' && c.detail ? c.detail : undefined}>
+    <div className="check-row">
+      <span className="check-name"><Icon name={c.status} size={15}/><strong>{c.name}</strong></span>
+      <span className="check-tags">
+        <span className={'tag clock-'+c.clock}>{c.clock}</span>
+        <span className={'tag '+(c.auto?'layer-auto':'layer-manual')}>{c.auto?'auto':'manual'}</span>
+        {c.kind && <span className="tag">{c.kind}</span>}
+        <span className="check-state">{labels[c.status]}</span>
+        {c.durationMs!==undefined && <span className="check-duration">{formatDuration(c.durationMs)}</span>}
+      </span>
+      {controls && <button className="check-run" disabled={busy}
+        onClick={()=>send('run_here',itemId,c.name)}>Run</button>}
+    </div>
+    {showSummary && c.summary && <p className="check-summary">{c.summary}</p>}
+    {c.status==='running' && c.detail && <pre ref={live} className="check-live" aria-live="polite">{c.detail}</pre>}
+  </li>
+}
+
 function CheckLayers({item,view,send,controls}:Screen & {item:Item;controls:boolean}) {
   const busy=Boolean(activeCheck(view))
+  const recordingEnabled=view.items.some(standingCheck)
   const own=item.checks.map(name=>lookupCheck(view, name))
   const ownAuto=own.filter(c=>c.auto)
   const ownManual=own.filter(c=>!c.auto)
@@ -157,20 +188,7 @@ function CheckLayers({item,view,send,controls}:Screen & {item:Item;controls:bool
     {own.length>0 && <>
       <p className="scope">Boundary checks on {view.commit.slice(0,8)}{!controls?' · Enable Controls to run':''}</p>
       <ul className="check-list">{own.map(c=>
-        <li key={c.name} data-state={c.status}>
-          <div className="check-row">
-            <span className="check-name"><Icon name={c.status} size={15}/><strong>{c.name}</strong></span>
-            <span className="check-tags">
-              <span className={'tag clock-'+c.clock}>{c.clock}</span>
-              <span className={'tag '+(c.auto?'layer-auto':'layer-manual')}>{c.auto?'auto':'manual'}</span>
-              {c.kind && <span className="tag">{c.kind}</span>}
-              <span className="check-state">{labels[c.status]}</span>
-            </span>
-            {controls && <button className="check-run" disabled={busy}
-              onClick={()=>send('run_here',item.id,c.name)}>Run</button>}
-          </div>
-          {c.summary && <p className="check-summary">{c.summary}</p>}
-        </li>)}</ul>
+        <CheckRow key={c.name} c={c} itemId={item.id} controls={controls} busy={busy} send={send} showSummary/>)}</ul>
       {controls && <div className="pair check-actions">
         {ownAuto.length>0 && ownManual.length>0 ? <>
           <button className="primary" disabled={busy}
@@ -184,24 +202,17 @@ function CheckLayers({item,view,send,controls}:Screen & {item:Item;controls:bool
     {extraBoundaries.length>0 && <div className="boundary-exercise">
       <p className="scope">Incident boundary checks · {boundaryAuto.length} auto{boundaryManual.length>0?` · ${boundaryManual.length} manual`:''}</p>
       <ul className="check-list">{extraBoundaries.map(c=>
-        <li key={c.name} data-state={c.status}>
-          <div className="check-row">
-            <span className="check-name"><Icon name={c.status} size={15}/><strong>{c.name}</strong></span>
-            <span className="check-tags">
-              <span className={'tag clock-'+c.clock}>{c.clock}</span>
-              <span className={'tag '+(c.auto?'layer-auto':'layer-manual')}>{c.auto?'auto':'manual'}</span>
-              {c.kind && <span className="tag">{c.kind}</span>}
-            </span>
-            {controls && <button className="check-run" disabled={busy}
-              onClick={()=>send('run_here',item.id,c.name)}>Run</button>}
-          </div>
-        </li>)}</ul>
+        <CheckRow key={c.name} c={c} itemId={item.id} controls={controls} busy={busy} send={send}/>)}</ul>
       {controls && <div className="pair check-actions">
         {boundaryAuto.length>0 && <button className="primary" disabled={busy}
           onClick={()=>send('run_here',item.id,'boundaries')}>Exercise boundaries ({boundaryAuto.length})</button>}
         {boundaryManual.length>0 && <button disabled={busy}
           onClick={()=>send('run_here',item.id,'boundaries:all')}>All layers ({boundaries.length})</button>}
       </div>}
+    </div>}
+    {controls && !recordingEnabled && <div className="enable-recording">
+      <button disabled={busy} onClick={()=>send('enable_recording')}>Enable board recording</button>
+      <p>Registers studio agent &amp; claims exercise card so checks record durably on the board.</p>
     </div>}
   </section>
 }
@@ -212,6 +223,10 @@ function ItemDetail({item,view,send,controls}:Screen & {item:Item;controls:boole
   return <>
     {item.id.startsWith('card/') ? <div className="card-status">
       <AssignmentState card={item} view={view}/><code>{item.id.slice(5)}</code>
+    </div> : item.kind==='edge' ? <div className="edge-meta">
+      <small>Selected edge</small>
+      {item.edgeKind && <span className={`edge-kind-pill kind-${item.edgeKind}`}>{item.edgeKind}</span>}
+      {item.from && item.to && <code className="edge-route">{cleanDraftId(item.from)} → {cleanDraftId(item.to)}</code>}
     </div> : <small>Selected {work(item)?.label.toLowerCase() ?? item.kind}</small>}
     <h2>{agent && <Icon name="agent"/>} {item.name}</h2>
     {item.id.startsWith('card/') ? <CardFacts item={item}/> : <p>{agent?item.summary.split(' · ')[0]:timestamp(item.summary)}</p>}
@@ -262,7 +277,11 @@ export function Detail(screen:Screen) {
   const item=selected(screen.view)
   if(!item) return <List {...screen}/>
   return <section className="card">
-    <small>Detail · {item.kind}</small><h2>{item.name}</h2>
+    <div className="edge-meta">
+      <small>Detail · {item.kind}</small>
+      {item.kind==='edge' && item.edgeKind && <span className={`edge-kind-pill kind-${item.edgeKind}`}>{item.edgeKind}</span>}
+    </div>
+    <h2>{item.name}</h2>
     <p>{screen.view.mode==="explain" ? screen.view.message : item.summary}</p>
     {screen.view.mode === "expand" && <>
       <h3>Connected items</h3>
@@ -273,6 +292,8 @@ export function Detail(screen:Screen) {
   </section>
 }
 
+const edgeKinds = ['sync', 'async', 'ui', 'aspect', 'data'] as const
+
 function DraftNode({send}:Screen) {
   const [open,setOpen]=useState(false)
   return <div className="node-create">
@@ -280,10 +301,12 @@ function DraftNode({send}:Screen) {
     {open && <form className="draft" onSubmit={e=>{
       e.preventDefault()
       const data = new FormData(e.currentTarget)
-      send('draft_node',String(data.get('slug')),String(data.get('responsibility')))
+      send('draft_node',String(data.get('slug')).trim(),String(data.get('responsibility')).trim())
     }}>
-      <label>Module ID<input name="slug" required maxLength={32}
-        placeholder="event-log" pattern="[a-z][a-z0-9\-]{0,31}"/></label>
+      <label>Module ID<input name="slug" required maxLength={64}
+        placeholder="slug or parent/child (e.g. payments/reconciler)"
+        pattern="[a-z][a-z0-9-]{0,31}(/[a-z][a-z0-9-]{0,31})*"/></label>
+      <p className="draft-hint">Supports top-level slugs (<code>event-log</code>) or nested <code>parent/child</code> paths (<code>payments/reconciler</code>).</p>
       <label>Responsibility<textarea name="responsibility" required maxLength={1024}
         placeholder="What will this module own?"/></label>
       <button className="primary">Add node</button>
@@ -295,15 +318,24 @@ function DraftNode({send}:Screen) {
 function DraftEdge({view,send,item}:Screen & {item:Item}) {
   return <form className="draft link" onSubmit={e=>{
     e.preventDefault()
-    const target = String(new FormData(e.currentTarget).get("destination"))
-    send("draft_edge",item.id,target)
+    const data = new FormData(e.currentTarget)
+    const dest = String(data.get("destination"))
+    const kind = String(data.get("kind") ?? "")
+    const query = kind ? `${dest}::${kind}` : dest
+    send("draft_edge",item.id,query)
   }}>
     <label>Destination<select required name="destination" defaultValue="">
       <option value="" disabled>Choose module</option>
       {view.items.filter(i=>i.kind==="node" && i.id!==item.id)
         .map(i=><option key={i.id} value={i.id}>{i.name}</option>)}
     </select></label>
-    <button>Add edge</button>
+    <div className="draft-link-row">
+      <label>Crossing kind<select name="kind" defaultValue="">
+        <option value="">kind (optional)</option>
+        {edgeKinds.map(k=><option key={k} value={k}>{k}</option>)}
+      </select></label>
+      <button>Add edge</button>
+    </div>
   </form>
 }
 
@@ -317,24 +349,45 @@ function edgeSlug(id:string) {
 
 function draftStudioSnippet(view:Snapshot) {
   const drafts=view.items.filter(isDraft)
-  const nodes=drafts.filter(d=>d.kind==='node').map(d=>({
-    id:cleanDraftId(d.id),
-    name:d.name,
-    summary:d.summary,
-    ...((d.risks??[]).length ? {risks:d.risks} : {}),
-  }))
   const checks:Record<string,{argv:string[];clock:string;kind:string;summary:string}>={}
+  const nodes=drafts.filter(d=>d.kind==='node').map(d=>{
+    const id=cleanDraftId(d.id)
+    const parent=d.parent ? cleanDraftId(d.parent) : ''
+    const mod=parent ? (d.module ? cleanDraftId(d.module) : parent.split('/')[0]) : ''
+    const risks=d.risks??[]
+    const acc=acceptance(d.detail).trim()
+    for(const checkName of d.checks) {
+      if(!checks[checkName]) {
+        checks[checkName]={
+          argv:['./test/run',checkName],
+          clock:'push',
+          kind:'contract',
+          summary:acc || risks[0] || `Verify ${d.name}`,
+        }
+      }
+    }
+    return {
+      id,
+      ...(parent ? {parent, module:mod} : {}),
+      name:d.name,
+      summary:d.summary,
+      ...(d.checks.length ? {checks:d.checks} : {}),
+      ...(risks.length ? {risks} : {}),
+    }
+  })
   const edges=drafts.filter(d=>d.kind==='edge').map(d=>{
     const id=edgeSlug(d.id)
     const risks=d.risks??[]
     const acc=acceptance(d.detail).trim()
-    const checkName=`${id}-contract`
-    if(risks.length || acc) {
-      checks[checkName]={
-        argv:['./test/run',id],
-        clock:'push',
-        kind:'contract',
-        summary:acc || risks[0] || `Verify ${d.name} boundary`,
+    const edgeChecks=d.checks.length ? d.checks : (risks.length || acc) ? [`${id}-contract`] : []
+    for(const checkName of edgeChecks) {
+      if(!checks[checkName]) {
+        checks[checkName]={
+          argv:['./test/run',d.checks.length ? checkName : id],
+          clock:'push',
+          kind:'contract',
+          summary:acc || risks[0] || `Verify ${d.name} boundary`,
+        }
       }
     }
     return {
@@ -343,7 +396,8 @@ function draftStudioSnippet(view:Snapshot) {
       to:cleanDraftId(d.to),
       name:d.name,
       summary:d.summary,
-      ...(checks[checkName] ? {checks:[checkName]} : {}),
+      ...(d.edgeKind ? {kind:d.edgeKind} : {}),
+      ...(edgeChecks.length ? {checks:edgeChecks} : {}),
       ...(risks.length ? {risks} : {}),
     }
   })
@@ -360,6 +414,25 @@ function DraftDetail({item,view,send,controls}:Screen & {item:Item;controls:bool
     {controls && <NewCard item={item}/>}
     <p className="draft-marker">Draft · Shared until restart or source change</p>
     <BoundaryRisks item={item}/>
+
+    {item.checks.length>0 && <section className="planned-checks" aria-label="Planned checks">
+      <strong>Planned checks</strong>
+      <div className="planned-check-list">
+        {item.checks.map(name=><span key={name} className="tag layer-auto">{name}</span>)}
+      </div>
+    </section>}
+
+    {controls && <form className="draft draft-check-form" onSubmit={e=>{
+      e.preventDefault()
+      const form=e.currentTarget
+      const slug=String(new FormData(form).get("check")).trim()
+      if(slug) { send("draft_check",item.id,slug); form.reset() }
+    }}>
+      <label>Add planned check<input name="check" maxLength={64} required
+        pattern="[a-z][a-z0-9_-]{0,63}"
+        placeholder="e.g. outbox-contract"/></label>
+      <button>Add check</button>
+    </form>}
 
     {controls && <form className="draft" onSubmit={e=>{
       e.preventDefault()

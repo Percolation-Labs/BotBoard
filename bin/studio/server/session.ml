@@ -23,6 +23,8 @@ type t = {
   mutable running : string option;
   mutable outcomes : (string * (string * string)) list;
   mutable check_results : (string * (string * string)) list;
+  mutable check_durations : (string * int) list;
+  mutable cache_loaded : bool;
   mutable replies : (string * (string * string)) list;
   mutable reviews : (string * item) list;
 }
@@ -56,18 +58,118 @@ let create ?(project = "p001") () =
     running = None;
     outcomes = [];
     check_results = [];
+    check_durations = [];
+    cache_loaded = false;
     replies = [];
     reviews = [];
   }
 
 let snapshot s =
   let checks =
-    Catalog.check_catalog ~specs:s.check_specs ~items:s.items s.check_results
+    Catalog.check_catalog ~durations:s.check_durations ~specs:s.check_specs
+      ~items:s.items s.check_results
   in
   Catalog.snapshot ~reader:s.reader ~revision:s.revision ~commit:s.commit
     ~project:s.project ~scope:s.scope ~modules:s.modules
     ~map_warning:s.map_warning ~items:s.items ~checks ~view:s.view ~mode:s.mode
     ~message:s.message ~arrangement:s.arrangement
+
+let cache_path = ".studio-cache.json"
+let cache_tmp = ".studio-cache.json.tmp"
+
+let is_terminal_status = function
+  | "passed" | "failed" | "unrecorded" -> true
+  | _ -> false
+
+let load_cache commit =
+  if commit = "" then ([], [])
+  else
+    match Studio_safe.Fs.read_regular_capped cache_path with
+    | None -> ([], [])
+    | Some raw -> (
+        try
+          let doc = Yojson.Safe.from_string raw in
+          match (member "commit" doc, member "checks" doc) with
+          | `String sha, `Assoc entries when sha = commit ->
+              List.fold_left
+                (fun (outcomes, durations) (name, entry) ->
+                  if name = "" then (outcomes, durations)
+                  else
+                    match entry with
+                    | `Assoc _ -> (
+                        match member "status" entry |> to_string_option with
+                        | Some status when is_terminal_status status ->
+                            let detail =
+                              member "detail" entry |> to_string_option
+                              |> Option.value ~default:""
+                            in
+                            let durations =
+                              match member "durationMs" entry with
+                              | `Int ms when ms >= 0 -> (name, ms) :: durations
+                              | _ -> durations
+                            in
+                            ((name, (status, detail)) :: outcomes, durations)
+                        | _ -> (outcomes, durations))
+                    | _ -> (outcomes, durations))
+                ([], []) entries
+              |> fun (outcomes, durations) ->
+              (List.rev outcomes, List.rev durations)
+          | _ -> ([], [])
+        with _ -> ([], []))
+
+let save_cache s =
+  if s.commit <> "" then
+    try
+      let seen = Hashtbl.create 16 in
+      let entries =
+        s.outcomes
+        |> List.filter_map (fun (name, (status, detail)) ->
+               if
+                 name = "" || Hashtbl.mem seen name
+                 || not (is_terminal_status status)
+               then None
+               else (
+                 Hashtbl.add seen name ();
+                 let base =
+                   [ ("status", `String status); ("detail", `String detail) ]
+                 in
+                 let fields =
+                   match List.assoc_opt name s.check_durations with
+                   | Some ms when ms >= 0 -> base @ [ ("durationMs", `Int ms) ]
+                   | _ -> base
+                 in
+                 Some (name, `Assoc fields)))
+      in
+      let payload =
+        Yojson.Safe.to_string
+          (`Assoc [ ("commit", `String s.commit); ("checks", `Assoc entries) ])
+      in
+      (try Unix.unlink cache_tmp with _ -> ());
+      let fd =
+        Unix.openfile cache_tmp
+          [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_EXCL ]
+          0o600
+      in
+      let write_all fd buf =
+        let len = String.length buf in
+        let rec loop off =
+          if off < len then
+            let n = Unix.write_substring fd buf off (len - off) in
+            loop (off + n)
+        in
+        loop 0
+      in
+      try
+        Fun.protect
+          ~finally:(fun () -> try Unix.close fd with _ -> ())
+          (fun () ->
+            Unix.fchmod fd 0o600;
+            write_all fd payload);
+        Unix.rename cache_tmp cache_path
+      with exn ->
+        (try Unix.unlink cache_tmp with _ -> ());
+        raise exn
+    with _ -> ()
 
 let publish s message =
   s.revision <- s.revision + 1;
@@ -84,6 +186,8 @@ let reset s commit =
   s.scope_history <- [];
   s.outcomes <- [];
   s.check_results <- [];
+  s.check_durations <- [];
+  s.cache_loaded <- false;
   s.commit <- commit;
   s.replies <- []
 
@@ -112,6 +216,26 @@ let refresh_locked s =
   let changed = commit <> s.commit in
   if changed then reset s commit;
   let from_board = evidence s.project state commit in
+  if not s.cache_loaded && s.commit <> "" && s.check_results = [] && s.outcomes = [] then (
+    s.cache_loaded <- true;
+    let cached_outcomes, cached_durations = load_cache s.commit in
+    let cached_only =
+      List.filter
+        (fun (key, _) -> List.assoc_opt key from_board = None)
+        cached_outcomes
+    in
+    let usable_durations =
+      List.filter
+        (fun (key, _) ->
+          match (List.assoc_opt key from_board, List.assoc_opt key cached_outcomes) with
+          | None, _ -> true
+          | Some (board_status, _), Some (cached_status, _) ->
+              board_status = cached_status
+          | Some _, None -> false)
+        cached_durations
+    in
+    if cached_only <> [] then s.outcomes <- cached_only;
+    if usable_durations <> [] then s.check_durations <- usable_durations);
   let keep_local =
     List.filter
       (fun (key, (status, _)) ->
@@ -218,7 +342,9 @@ let run s checks =
   let specs = s.check_specs in
   s.running <- Some (List.hd checks);
   List.iter
-    (fun check -> update s check ("running", "Checking committed source…"))
+    (fun check ->
+      s.check_durations <- List.remove_assoc check s.check_durations;
+      update s check ("running", "Checking committed source…"))
     checks;
   Lwt.async (fun () ->
       let rec step = function
@@ -227,21 +353,48 @@ let run s checks =
             let command =
               List.assoc_opt check specs |> Option.map to_runner_command
             in
-            let* result =
+            let started = Unix.gettimeofday () in
+            let* status, detail, duration_ms =
               Lwt.catch
                 (fun () ->
                   match command with
                   | Some command ->
-                      Runner.run_command ~command ~project:s.project ~commit
-                        ~check
-                  | None -> Runner.run ~project:s.project ~commit ~check)
-                (fun _ -> Lwt.return ("unrecorded", "Runner interrupted."))
+                      let on_output live =
+                        if commit = s.commit then (
+                          let live_detail =
+                            if live = "" then "Running…"
+                            else "Running…\n" ^ live
+                          in
+                          update s check ("running", live_detail);
+                          Events.notify ())
+                      in
+                      let+ (out : Runner.outcome) =
+                        Runner.run_command ~on_output ~command ~project:s.project
+                          ~commit ~check ()
+                      in
+                      (out.status, out.detail, Some (max 0 out.duration_ms))
+                  | None ->
+                      let+ status, detail =
+                        Runner.run ~project:s.project ~commit ~check
+                      in
+                      let ms =
+                        int_of_float
+                          ((Unix.gettimeofday () -. started) *. 1000.)
+                      in
+                      (status, detail, Some (max 0 ms)))
+                (fun _ -> Lwt.return ("unrecorded", "Runner interrupted.", None))
             in
             let* () =
               Lwt_mutex.with_lock s.lock (fun () ->
                   if commit = s.commit then (
-                    let status, detail = result in
+                    (match duration_ms with
+                    | Some ms ->
+                        s.check_durations <-
+                          (check, ms)
+                          :: List.remove_assoc check s.check_durations
+                    | None -> ());
                     update s check (status, detail);
+                    save_cache s;
                     let headline =
                       match String.split_on_char '\n' detail with
                       | line :: _ when String.trim line <> "" -> line
@@ -400,24 +553,81 @@ let node s id =
   | Some i when i.kind = "node" -> i
   | _ -> reject 400 "Choose a module."
 
+let valid_slug s =
+  let valid = function 'a'..'z' | '0'..'9' | '-' -> true | _ -> false in
+  s <> "" && s.[0] >= 'a' && s.[0] <= 'z' && String.for_all valid s
+
+let valid_check_slug s =
+  let len = String.length s in
+  let valid = function 'a'..'z' | '0'..'9' | '_' | '-' -> true | _ -> false in
+  len >= 1 && len <= 64 && s.[0] >= 'a' && s.[0] <= 'z' && String.for_all valid s
+
+let valid_edge_kinds = [ ""; "sync"; "async"; "ui"; "aspect"; "data" ]
+
+let split_edge_query query =
+  let len = String.length query in
+  let rec find pos =
+    if pos + 2 > len then None
+    else if query.[pos] = ':' && query.[pos + 1] = ':' then Some pos
+    else find (pos + 1)
+  in
+  match find 0 with
+  | None -> (String.trim query, "")
+  | Some pos ->
+      let dest = String.sub query 0 pos |> String.trim in
+      let kind = String.sub query (pos + 2) (len - pos - 2) |> String.trim in
+      (dest, kind)
+
 let proposed s action target query =
   if query = "" then reject 400 "Supply a responsibility or destination.";
   if List.length (List.filter draft s.items) >= 32 then reject 400 "Draft limit reached.";
   if action = "draft_node" then (
-    let valid = function 'a'..'z' | '0'..'9' | '-' -> true | _ -> false in
-    if target = "" || String.length target > 32 || target.[0] < 'a'
-       || target.[0] > 'z' || not (String.for_all valid target) then
-      reject 400 "Use a lowercase module ID starting with a letter.";
-    let id = "draft/" ^ target in
-    if find s.items target <> None || find s.items id <> None then
-      reject 400 "Module already exists.";
-    make "node" id (title target) query)
+    if target = "" || String.length target > 64 then
+      reject 400 "Use a lowercase module ID starting with a letter (or parent/child, up to 64 chars).";
+    match String.split_on_char '/' target with
+    | [ slug ] ->
+        if not (valid_slug slug) then
+          reject 400 "Use a lowercase module ID starting with a letter.";
+        let id = "draft/" ^ slug in
+        if find s.items slug <> None || find s.items id <> None then
+          reject 400 "Module already exists.";
+        make "node" id (title slug) query
+    | [ parent_slug; child_slug ] ->
+        if not (valid_slug parent_slug) || not (valid_slug child_slug) then
+          reject 400 "Use a lowercase parent/child module ID starting with a letter.";
+        let parent_node =
+          match find s.items parent_slug with
+          | Some p when p.kind = "node" -> p
+          | _ -> (
+              match find s.items ("draft/" ^ parent_slug) with
+              | Some p when p.kind = "node" -> p
+              | _ ->
+                  reject 400
+                    ("Parent module " ^ parent_slug ^ " does not exist."))
+        in
+        let id = "draft/" ^ target in
+        if find s.items target <> None || find s.items id <> None then
+          reject 400 "Module already exists.";
+        make ~parent:parent_node.id ~module_id:parent_node.module_id "node" id
+          (title child_slug) query
+    | _ ->
+        reject 400 "Use a lowercase module ID or parent/child slug.")
   else (
-    let src = node s target and dst = node s query in
-    if target = query || List.exists (fun i -> i.src = target && i.dst = query) s.items
+    let dest_id, raw_kind = split_edge_query query in
+    if not (List.mem raw_kind valid_edge_kinds) then
+      reject 400 "Crossing kind must be sync, async, ui, aspect, or data.";
+    let src = node s target and dst = node s dest_id in
+    if target = dest_id || List.exists (fun i -> i.src = target && i.dst = dest_id) s.items
     then reject 400 "Choose a different, unconnected destination.";
-    make ~src:target ~dst:query "edge" ("draft/" ^ target ^ ":" ^ query)
-      (src.name ^ " → " ^ dst.name) (src.name ^ " would use " ^ dst.name ^ "."))
+    let summary =
+      if raw_kind = "" then src.name ^ " would use " ^ dst.name ^ "."
+      else
+        Printf.sprintf "%s would use %s (%s crossing)." src.name dst.name
+          raw_kind
+    in
+    make ~src:target ~dst:dest_id ~edge_kind:raw_kind "edge"
+      ("draft/" ^ target ^ ":" ^ dest_id)
+      (src.name ^ " → " ^ dst.name) summary)
 
 let existing_acceptance detail =
   let marker = "\nAcceptance\n" in
@@ -436,7 +646,12 @@ let edit s action target query =
     match action with
     | "draft_node" | "draft_edge" ->
         let i = proposed s action target query in
-        (i.id, s.items @ [brief s.commit i ""], "Proposal updated.")
+        let msg =
+          if action = "draft_edge" && i.edge_kind <> "" then
+            Printf.sprintf "Proposed %s crossing %s." i.edge_kind i.name
+          else "Proposal updated."
+        in
+        (i.id, s.items @ [brief s.commit i ""], msg)
     | _ ->
         let i = match find s.items target with
           | Some i when draft i -> i
@@ -455,9 +670,26 @@ let edit s action target query =
           in
           let updated = brief s.commit { i with risks } (existing_acceptance i.detail) in
           (target, List.map (fun x -> if x.id = target then updated else x) s.items, "Draft risk recorded."))
+        else if action = "draft_check" then (
+          if i.kind <> "node" && i.kind <> "edge" then
+            reject 400 "Choose a proposed node or crossing.";
+          if not (valid_check_slug query) then
+            reject 400 "Use a lowercase check slug starting with a letter (up to 64 chars).";
+          let checks =
+            if List.mem query i.checks then i.checks
+            else if List.length i.checks >= 16 then
+              reject 400 "Planned check limit reached for this draft."
+            else i.checks @ [ query ]
+          in
+          let updated = brief s.commit { i with checks } (existing_acceptance i.detail) in
+          (target,
+           List.map (fun x -> if x.id = target then updated else x) s.items,
+           "Attached planned check " ^ query ^ " to " ^ target ^ "."))
         else (
           if List.exists (fun x -> x.src = target || x.dst = target) s.items then
             reject 400 "Remove the proposed connections first.";
+          if List.exists (fun x -> x.parent = target) s.items then
+            reject 400 "Remove the nested proposed nodes first.";
           ("", List.filter (fun x -> x.id <> target) s.items, "Draft removed."))
   in
   s.items <- items;
@@ -480,8 +712,8 @@ let command s action body =
       publish s "Returned to selection.";
       Lwt.return_unit
   | "arrange" ->
-      if not (List.mem target [ "grid"; "tiers"; "verticals"; "aspects"; "weight" ]) then
-        reject 400 "Arrangement must be grid, tiers, verticals, aspects, or weight.";
+      if not (List.mem target [ "grid"; "tiers"; "flow"; "verticals"; "aspects"; "weight" ]) then
+        reject 400 "Arrangement must be grid, tiers, flow, verticals, aspects, or weight.";
       s.arrangement <- target;
       publish s ("Arranged map by " ^ target ^ ".");
       Lwt.return_unit
@@ -489,7 +721,8 @@ let command s action body =
       if s.reader <> None && (action = "run_here" || action = "discard_draft"
         || String.starts_with ~prefix:"draft_" action) then reject 400 "Close the reader first.";
       (match action with
-       | "draft_node" | "draft_edge" | "draft_note" | "draft_risk" | "discard_draft" -> edit s action target query
+       | "draft_node" | "draft_edge" | "draft_note" | "draft_risk" | "draft_check" | "discard_draft" ->
+           edit s action target query
        | _ -> navigate s action body revision target query);
       s.reader <- None;
       Lwt.return_unit

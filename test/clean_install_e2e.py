@@ -331,6 +331,7 @@ class CleanInstallE2E(unittest.TestCase):
                     "to": "core",
                     "name": "API -> Core",
                     "summary": "Verified boundary call",
+                    "kind": "sync",
                     "checks": ["api-core-ok", "api-ui-slow"],
                 },
                 {
@@ -339,6 +340,7 @@ class CleanInstallE2E(unittest.TestCase):
                     "to": "core",
                     "name": "Broken edge",
                     "summary": "Expected failure",
+                    "kind": "async",
                     "checks": ["api-core-fail"],
                 },
             ],
@@ -401,7 +403,10 @@ class CleanInstallE2E(unittest.TestCase):
         snap1, checks1 = run_selection("api-uses-core", "edge-auto-1", query="", wait_check="api-core-ok")
         edge1 = next(i for i in snap1["items"] if i["id"] == "api-uses-core")
         self.assertEqual("passed", edge1["status"], edge1)
+        self.assertEqual("sync", edge1.get("edgeKind"), edge1)
         self.assertEqual("passed", checks1["api-core-ok"]["status"])
+        self.assertIsInstance(checks1["api-core-ok"].get("durationMs"), int)
+        self.assertGreaterEqual(checks1["api-core-ok"]["durationMs"], 0)
         self.assertEqual("push", checks1["api-core-ok"]["clock"])
         self.assertTrue(checks1["api-core-ok"]["auto"])
         self.assertEqual("contract", checks1["api-core-ok"]["kind"])
@@ -422,18 +427,60 @@ class CleanInstallE2E(unittest.TestCase):
         self.assertEqual("passed", checks3["api-core-ok"]["status"])
         self.assertEqual("unknown", checks3["api-core-fail"]["status"])
 
-        # 4. Manual-only failing edge still runs on demand and reports stderr
+        # 4. Manual-only failing edge still runs on demand and reports stderr + edgeKind
         snap4, checks4 = run_selection("api-broken-edge", "edge-fail-1", query="", wait_check="api-core-fail")
         failed_edge = next(i for i in snap4["items"] if i["id"] == "api-broken-edge")
         self.assertEqual("failed", failed_edge["status"], failed_edge)
+        self.assertEqual("async", failed_edge.get("edgeKind"), failed_edge)
         self.assertIn("edge-fail-sentinel", checks4["api-core-fail"]["detail"])
 
-        # 5. Conversational risk drafting via MCP draft_risk attaches risks to draft edges
+        # 5. Flow arrangement & deeper conversational drafting via MCP
+        arr = mcp_call(port, token, "tools/call", {
+            "name": "arrange",
+            "arguments": {"revision": wait_studio(port)["revision"], "target": "flow"},
+        }, req_id=9)
+        self.assertFalse(arr["result"].get("isError", False), arr)
+        self.assertEqual("flow", wait_studio(port)["arrangement"])
+
         dn = mcp_call(port, token, "tools/call", {
             "name": "draft_node",
             "arguments": {"revision": wait_studio(port)["revision"], "target": "reconciler", "query": "Async reconciler"},
         }, req_id=10)
         self.assertFalse(dn["result"].get("isError", False), dn)
+        dn_nested = mcp_call(port, token, "tools/call", {
+            "name": "draft_node",
+            "arguments": {"revision": wait_studio(port)["revision"], "target": "reconciler/worker", "query": "Nested worker"},
+        }, req_id=101)
+        self.assertFalse(dn_nested["result"].get("isError", False), dn_nested)
+        nested = next(i for i in wait_studio(port)["items"] if i["id"] == "draft/reconciler/worker")
+        self.assertEqual("draft/reconciler", nested["parent"])
+
+        de = mcp_call(port, token, "tools/call", {
+            "name": "draft_edge",
+            "arguments": {"revision": wait_studio(port)["revision"], "target": "draft/reconciler/worker", "query": "core::async"},
+        }, req_id=102)
+        self.assertFalse(de["result"].get("isError", False), de)
+        draft_edge = next(i for i in wait_studio(port)["items"] if i["id"] == "draft/draft/reconciler/worker:core")
+        self.assertEqual("async", draft_edge.get("edgeKind"), draft_edge)
+
+        dc = mcp_call(port, token, "tools/call", {
+            "name": "draft_check",
+            "arguments": {
+                "revision": wait_studio(port)["revision"],
+                "target": draft_edge["id"],
+                "query": "outbox-contract",
+            },
+        }, req_id=103)
+        self.assertFalse(dc["result"].get("isError", False), dc)
+        draft_edge = next(i for i in wait_studio(port)["items"] if i["id"] == draft_edge["id"])
+        self.assertIn("outbox-contract", draft_edge.get("checks", []))
+        self.assertIn("Planned checks", draft_edge["detail"])
+
+        show_rec = mcp_call(port, token, "tools/call", {
+            "name": "show",
+            "arguments": {"revision": wait_studio(port)["revision"], "target": "draft/reconciler"},
+        }, req_id=104)
+        self.assertFalse(show_rec["result"].get("isError", False), show_rec)
         dr = mcp_call(port, token, "tools/call", {
             "name": "draft_risk",
             "arguments": {
@@ -446,6 +493,31 @@ class CleanInstallE2E(unittest.TestCase):
         draft_node = next(i for i in wait_studio(port)["items"] if i["id"] == "draft/reconciler")
         self.assertIn("Duplicate reconciliation under clock skew", draft_node.get("risks", []))
         self.assertIn("Perceived risks", draft_node["detail"])
+
+        # 6. Per-commit local check cache persists across Studio restart & stays git-excluded
+        self.assertTrue((root / ".studio-cache.json").exists())
+        self.assertIn("/.studio-cache.json", (root / ".git/info/exclude").read_text())
+        stop_studio(root)
+        port = free_port()
+        bb(root, "studio", "--port", str(port), "--no-open", json_out=False)
+        restarted = wait_studio(port)
+        token = (root / ".studio-token").read_text().strip()
+        restarted_checks = {c["name"]: c for c in restarted.get("checks", [])}
+        self.assertEqual("passed", restarted_checks["api-core-ok"]["status"])
+        self.assertIsInstance(restarted_checks["api-core-ok"].get("durationMs"), int)
+
+        # 7. enable_recording sets up studio/exercise so checks record durable board evidence
+        rec = mcp_call(port, token, "tools/call", {
+            "name": "enable_recording",
+            "arguments": {"revision": restarted["revision"]},
+        }, req_id=12)
+        self.assertFalse(rec["result"].get("isError", False), rec)
+        snap_rec, checks_rec = run_selection("api-uses-core", "edge-recorded-1", query="api-core-ok", wait_check="api-core-ok")
+        self.assertEqual("passed", checks_rec["api-core-ok"]["status"])
+        self.assertIn("recorded", checks_rec["api-core-ok"]["detail"])
+        self.assertNotIn("not recorded", checks_rec["api-core-ok"]["detail"])
+        board_evidence = bb(root, "board", "status")["state"]["evidence"]
+        self.assertTrue(any(e.get("check") == "api-core-ok" and e.get("outcome") == "passed" for e in board_evidence), board_evidence)
 
 
 if __name__ == "__main__":
