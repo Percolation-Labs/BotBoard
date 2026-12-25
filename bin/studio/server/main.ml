@@ -117,14 +117,14 @@ let () =
   (try Unix.lockf lock Unix.F_TLOCK 0
    with Unix.Unix_error _ ->
      failwith "Studio already running for this project");
-  let address = string_of_int port ^ "\n" in
-  Unix.ftruncate lock 0;
-  if Unix.write_substring lock address 0 (String.length address) <> String.length address then
-    failwith "Could not record Studio port";
   let s = Session.create ~project:(project_id ()) () in
   Lwt_main.run (Session.refresh s);
   let entries = Mcp.definitions () in
   let token = secret () in
+  let address = string_of_int port ^ "\n" in
+  Unix.ftruncate lock 0;
+  if Unix.write_substring lock address 0 (String.length address) <> String.length address then
+    failwith "Could not record Studio port";
   Lwt.async (fun () -> watch s);
   Dream.run ~interface:"127.0.0.1" ~port
     (Http.protect token (Http.router s (Mcp.endpoint s token entries)))

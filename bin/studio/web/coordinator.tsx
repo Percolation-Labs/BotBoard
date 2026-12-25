@@ -13,7 +13,14 @@ function useCoordinator(){
         const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(4500)])
         const response=await fetch('/v1/coordinator',{cache:'no-store',signal})
         if(!response.ok) throw new Error('Unavailable')
-        const data=coordinatorSchema.parse(await response.json())
+        const raw:unknown=await response.json()
+        if(raw && typeof raw==='object' && 'state' in raw && (raw as {state?:unknown}).state==='offline'){
+          if(controller.signal.aborted) return
+          clearTimeout(expiry)
+          setReport(previous=>({state:'offline',data:previous.data}))
+          return
+        }
+        const data=coordinatorSchema.parse(raw)
         if(controller.signal.aborted) return
         clearTimeout(expiry)
         const state=pulseState(data,Date.now())

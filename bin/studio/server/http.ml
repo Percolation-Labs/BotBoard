@@ -46,15 +46,25 @@ let protect token handler req =
 (* Availability is independent of view revisions and can never assign a card. *)
 let coordinator _ =
   let unavailable () = error 503 "Coordinator unavailable" in
-  match Studio_safe.Fs.read_regular_capped ~limit:262144 ".bb-runtime/status.json" with
-  | None -> unavailable ()
-  | Some raw -> (
-      try
-        let fields = Yojson.Safe.from_string raw |> Yojson.Safe.Util.to_assoc in
-        let keys = [ "checkedAt"; "state"; "ready"; "waiting"; "last" ] in
-        let body = `Assoc (List.map (fun k -> (k, List.assoc k fields)) keys) in
-        Dream.json ~headers:[ ("Cache-Control", "no-store") ] (Yojson.Safe.to_string body)
-      with Not_found | Yojson.Json_error _ | Yojson.Safe.Util.Type_error _ -> unavailable ())
+  let offline () =
+    Dream.json ~headers:[ ("Cache-Control", "no-store") ] {|{"state":"offline"}|}
+  in
+  let path = ".bb-runtime/status.json" in
+  match
+    try Some (Unix.lstat path)
+    with Unix.Unix_error (Unix.ENOENT, _, _) -> None
+  with
+  | None -> offline ()
+  | Some _ -> (
+      match Studio_safe.Fs.read_regular_capped ~limit:262144 path with
+      | None -> unavailable ()
+      | Some raw -> (
+          try
+            let fields = Yojson.Safe.from_string raw |> Yojson.Safe.Util.to_assoc in
+            let keys = [ "checkedAt"; "state"; "ready"; "waiting"; "last" ] in
+            let body = `Assoc (List.map (fun k -> (k, List.assoc k fields)) keys) in
+            Dream.json ~headers:[ ("Cache-Control", "no-store") ] (Yojson.Safe.to_string body)
+          with Not_found | Yojson.Json_error _ | Yojson.Safe.Util.Type_error _ -> unavailable ()))
 
 let router (s : Session.t) mcp =
   let get _ = Dream.json (Session.snapshot s) in

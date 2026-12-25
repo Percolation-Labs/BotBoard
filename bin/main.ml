@@ -78,11 +78,27 @@ let spawn_detached program argv =
     ~finally:(fun () -> Unix.close devnull)
     (fun () -> Unix.create_process program argv devnull devnull devnull)
 
-let await_studio root pid =
+let studio_listening port =
+  let socket = Unix.socket Unix.PF_INET Unix.SOCK_STREAM 0 in
+  Fun.protect
+    ~finally:(fun () -> Unix.close socket)
+    (fun () ->
+      try
+        Unix.connect socket (Unix.ADDR_INET (Unix.inet_addr_loopback, port));
+        true
+      with Unix.Unix_error _ -> false)
+
+let await_studio port pid =
   let rec poll remaining =
     match Unix.waitpid [ Unix.WNOHANG ] pid with
     | 0, _ ->
-        if remaining <= 0 || studio_running root <> None then ()
+        if studio_listening port then ()
+        else if remaining <= 0 then
+          Botboard.Fault.io
+            (Printf.sprintf
+               "Studio did not become ready on port %d; check .studio-log or ensure HEAD has a \
+                commit"
+               port)
         else (
           Unix.sleepf 0.025;
           poll (remaining - 1))
@@ -93,7 +109,7 @@ let await_studio root pid =
     | _, (Unix.WSIGNALED _ | Unix.WSTOPPED _) ->
         Botboard.Fault.io "Studio terminated unexpectedly during startup"
   in
-  poll 40
+  poll 160
 
 let open_browser url =
   let program =
@@ -136,7 +152,7 @@ let launch_studio args =
           spawn_detached server
             [| server; "--root"; root; "--port"; string_of_int port; "--assets"; assets |]
         in
-        await_studio root pid;
+        await_studio port pid;
         if not no_open then open_browser url;
         print_endline ("Starting BotBoard Studio at " ^ url);
         flush stdout;
