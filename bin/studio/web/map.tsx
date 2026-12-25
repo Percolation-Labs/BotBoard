@@ -1,10 +1,10 @@
 import {Icon} from './cards.tsx'
 import {useEffect,useRef,useState,type CSSProperties} from 'react'
 import {
-  ReactFlow,ReactFlowProvider,useReactFlow,useNodesInitialized,Handle,Position,BaseEdge,EdgeLabelRenderer,getBezierPath,
+  ReactFlow,ReactFlowProvider,useReactFlow,useNodesInitialized,useUpdateNodeInternals,Handle,Position,BaseEdge,EdgeLabelRenderer,getBezierPath,
   MarkerType,type NodeProps,type Node,type EdgeProps,type Edge
 } from '@xyflow/react'
-import type {Item} from '../schema.ts'
+import type {CheckInfo,Item} from '../schema.ts'
 import {isDraft,caption,visibleFocus,type Screen} from './view.ts'
 import {
   ARRANGEMENTS,arrangeGraph,type Arrangement,type GroupLane,type ResolvedEdge,type Weight
@@ -12,7 +12,7 @@ import {
 import '@xyflow/react/dist/style.css'
 import './map.css'
 
-type Data={item:Item,active:boolean,canExpand:boolean,weight?:Weight,tone?:string,badge?:string,choose:()=>void,expand:()=>void}
+type Data={item:Item,active:boolean,canExpand:boolean,weight?:Weight,tone?:string,badge?:string,autoChecks:number,manualChecks:number,choose:()=>void,expand:()=>void}
 type LaneData={lane:GroupLane}
 const card={width:260,height:152}
 function weightLabel(w?:Weight) {
@@ -48,6 +48,7 @@ function Module({data:{item,active,canExpand,weight,tone,badge,choose,expand}}:N
         <span className="module-meta">
           <span>{(item.files??[]).length} {(item.files??[]).length===1?'file':'files'}</span>
           {wText && <span className="module-weight" title={wTitle}>{wText}</span>}
+          {(item.risks??[]).length>0 && <span className="risk-pill" title={item.risks.join(' · ')}>⚠ {item.risks.length} {item.risks.length===1?'risk':'risks'}</span>}
           <span>{caption(item)}</span>
         </span>
       </button>
@@ -60,17 +61,25 @@ function Module({data:{item,active,canExpand,weight,tone,badge,choose,expand}}:N
 function Crossing(props:EdgeProps<Edge<Data>>) {
   const [path,x,y]=getBezierPath(props)
   if(!props.data) return null
-  const {item,active,choose}=props.data
+  const {item,active,autoChecks,manualChecks,choose}=props.data
   const state=isDraft(item)?'draft':item.status
+  const risks=item.risks??[]
+  const unguarded=risks.length>0 && item.checks.length===0
+  const layerHint=autoChecks>0 && manualChecks>0 ? `${autoChecks} auto · ${manualChecks} manual`
+    : manualChecks>0 ? `${manualChecks} manual`
+    : autoChecks>0 ? `${autoChecks} auto` : ''
+  const sub=layerHint ? `${caption(item)} · ${layerHint}` : (unguarded ? 'Unguarded' : caption(item))
   return <>
     <BaseEdge path={path} markerEnd={props.markerEnd} interactionWidth={44}
       style={{strokeDasharray:state==='draft'?'6 5':state==='unrecorded'?'3 5':undefined,
-        stroke:active?'var(--accent)':`var(--edge-${state},var(--map-edge))`,strokeWidth:active?2.5:1.5}}/>
+        stroke:active?'var(--accent)':unguarded?'var(--warning)':`var(--edge-${state},var(--map-edge))`,strokeWidth:active?2.5:1.6}}/>
     <EdgeLabelRenderer>
-      <button className={'crossing nodrag nopan '+state} aria-pressed={active}
-        title={item.name+' · '+caption(item)} aria-label={item.name+' · '+caption(item)} data-id={item.id} onClick={choose}
+      <button className={'crossing nodrag nopan '+state+(unguarded?' unguarded':'')} aria-pressed={active}
+        title={[item.name,sub,...risks].join(' · ')} aria-label={item.name+' · '+sub} data-id={item.id} onClick={choose}
         style={{transform:`translate(-50%, -50%) translate(${x}px, ${y}px)`}}>
-        <Icon name={state} size={16}/><span>{item.name}<small>{caption(item)}</small></span>
+        <Icon name={state} size={16}/><span><strong>{item.name}</strong><small>{sub}</small>
+          {risks.length>0 && <em className={'risk-pill'+(unguarded?' is-unguarded':'')}>⚠ {risks.length} {risks.length===1?'risk':'risks'}</em>}
+        </span>
       </button>
     </EdgeLabelRenderer>
   </>
@@ -82,19 +91,23 @@ function trail(items:Item[],scope:string) {
   while(item?.kind==='node'){result.unshift(item);item=items.find(row=>row.id===item?.parent)}
   return result
 }
-function ResizeFit({trigger}:{trigger:string}) {
+function ResizeFit({trigger,nodeIds}:{trigger:string,nodeIds:string[]}) {
   const anchor=useRef<HTMLSpanElement>(null)
   const {fitView}=useReactFlow()
+  const updateNodeInternals=useUpdateNodeInternals()
   const ready=useNodesInitialized()
   useEffect(()=>{
     if(!ready) return
-    const raf=requestAnimationFrame(()=>{void fitView({padding:28,minZoom:0.08,maxZoom:1})})
+    const raf=requestAnimationFrame(()=>{
+      for(const id of nodeIds) updateNodeInternals(id)
+      requestAnimationFrame(()=>{void fitView({padding:0.12,minZoom:0.08,maxZoom:1})})
+    })
     return ()=>cancelAnimationFrame(raf)
-  },[fitView,ready,trigger])
+  },[fitView,updateNodeInternals,ready,trigger])
   useEffect(()=>{
     const viewport=anchor.current?.closest('.map-viewport')
     if(!viewport) return
-    const observer=new ResizeObserver(()=>{void fitView({padding:28,minZoom:0.08,maxZoom:1})})
+    const observer=new ResizeObserver(()=>{void fitView({padding:0.12,minZoom:0.08,maxZoom:1})})
     observer.observe(viewport)
     return ()=>observer.disconnect()
   },[fitView])
@@ -110,20 +123,35 @@ function MapControls({controls}:{controls:boolean}) {
     </div>
   </footer>
 }
+function StoryBeat({view}:{view:Screen['view']}) {
+  const drafts=view.items.filter(isDraft)
+  const idle=/^Choose a module or a? ?crossing\.?$/i.test(view.message.trim())
+  const risks=view.items.reduce((sum,i)=>sum+(i.risks??[]).length,0)
+  const unguarded=view.items.filter(i=>(i.risks??[]).length>0 && i.checks.length===0).length
+  if (!drafts.length && idle && !risks) return null
+  return <div className={'story-beat'+(drafts.length?' has-drafts':'')}>
+    {drafts.length>0 && <span className="beat-pill is-draft">Draft evolution · {drafts.length} staged</span>}
+    {risks>0 && <span className={'beat-pill'+(unguarded?' is-risk':'')}>⚠ {risks} boundary {risks===1?'risk':'risks'}{unguarded?` · ${unguarded} unguarded`:''}</span>}
+    {!idle && <span className="beat-message">{view.message}</span>}
+  </div>
+}
 function MapHeading({view,send,count,edges,descendants,arrangement,onArrange}:Screen & {count:number,edges:number,descendants:number,arrangement:Arrangement,onArrange:(a:Arrangement)=>void}) {
   const crumbs=trail(view.items,view.scope)
-  return <div className="maptitle">
-    <nav aria-label="Schematic location"><button onClick={()=>send('context','')}>{view.project}</button>
-      {crumbs.map((item,index)=><span key={item.id}><span aria-hidden="true">/</span>
-        <button onClick={()=>index===crumbs.length-1?send('show',item.id):send('context',item.id)}>{item.name}</button>
-      </span>)}</nav>
-    <div className="arrangement-bar" role="group" aria-label="Map arrangement">
-      {ARRANGEMENTS.map(a=><button key={a.id} type="button" title={a.title}
-        aria-pressed={arrangement===a.id} className={arrangement===a.id?'is-active':undefined}
-        onClick={()=>onArrange(a.id)}>{a.label}</button>)}
+  return <>
+    <div className="maptitle">
+      <nav aria-label="Schematic location"><button onClick={()=>send('context','')}>{view.project}</button>
+        {crumbs.map((item,index)=><span key={item.id}><span aria-hidden="true">/</span>
+          <button onClick={()=>index===crumbs.length-1?send('show',item.id):send('context',item.id)}>{item.name}</button>
+        </span>)}</nav>
+      <div className="arrangement-bar" role="group" aria-label="Map arrangement">
+        {ARRANGEMENTS.map(a=><button key={a.id} type="button" title={a.title}
+          aria-pressed={arrangement===a.id} className={arrangement===a.id?'is-active':undefined}
+          onClick={()=>onArrange(a.id)}>{a.label}</button>)}
+      </div>
+      <span>{count} components{descendants>0?` · ${descendants} descendants`:''} · {edges} connections</span><code>{view.commit.slice(0,8)}</code>
     </div>
-    <span>{count} components{descendants>0?` · ${descendants} descendants`:''} · {edges} connections</span><code>{view.commit.slice(0,8)}</code>
-  </div>
+    <StoryBeat view={view}/>
+  </>
 }
 function computeWeights(items:Item[]) {
   const byParent=new Map<string,string[]>()
@@ -200,9 +228,17 @@ export function Graph({view,send,controls}:Screen & {controls:boolean}) {
   }
   const {placements,lanes}=arrangeGraph(arrangement,children,resolvedEdges,weights,columns)
   const totalDescendants=children.reduce((sum,c)=>sum+(weights.get(c.id)?.descendants ?? 0),0)
+  const checkByName=new Map<string,CheckInfo>((view.checks??[]).map(c=>[c.name,c]))
   const data=(item:Item)=>{
     const p=placements.get(item.id)
+    let autoChecks=0,manualChecks=0
+    for(const name of item.checks) {
+      const info=checkByName.get(name)
+      if(info && !info.auto) manualChecks++
+      else autoChecks++
+    }
     return {item,active:item.id===focus,weight:weights.get(item.id),tone:p?.tone,badge:p?.badge,
+      autoChecks,manualChecks,
       canExpand:(weights.get(item.id)?.subnodes ?? 0)>0,
       choose:()=>send('show',item.id),expand:()=>send('expand',item.id)}
   }
@@ -230,15 +266,16 @@ export function Graph({view,send,controls}:Screen & {controls:boolean}) {
       sourceHandle:'out-'+source,targetHandle:'in-'+target,
       markerEnd:{type:MarkerType.ArrowClosed,color:'var(--map-edge)',width:16,height:16}}
   })
-  const viewKey=view.scope+':'+arrangement+':'+columns+':'+surfaceNodes.length
+  const viewKey=view.scope+':'+arrangement+':'+columns+':'+surfaceNodes.length+':'+links.length
+  const surfaceIds=surfaceNodes.map(n=>n.id)
   return <div className="graph" ref={root}>
-    <ReactFlowProvider key={viewKey}>
+    <ReactFlowProvider>
       <MapHeading view={view} send={send} count={surfaceNodes.length} edges={links.length} descendants={totalDescendants} arrangement={arrangement} onArrange={setArrangement}/>
-      <div className="map-viewport" style={{minHeight:Math.max(440,Math.ceil(surfaceNodes.length/columns)*200)}}>
+      <div className="map-viewport">
         <ReactFlow nodes={nodes} edges={links} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
           onEdgeClick={(_,edge)=>send('show',edge.id)} nodesConnectable={false} elementsSelectable={false}
-          nodesDraggable={false} fitView minZoom={0.08} maxZoom={2} fitViewOptions={{padding:28,minZoom:0.08,maxZoom:1}} zoomOnDoubleClick={false}>
-          <ResizeFit trigger={viewKey}/>
+          nodesDraggable={false} fitView minZoom={0.08} maxZoom={2} fitViewOptions={{padding:0.12,minZoom:0.08,maxZoom:1}} zoomOnDoubleClick={false}>
+          <ResizeFit trigger={viewKey} nodeIds={surfaceIds}/>
         </ReactFlow>
       </div>
       <MapControls controls={controls}/>

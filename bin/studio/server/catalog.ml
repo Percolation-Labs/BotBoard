@@ -9,6 +9,7 @@ type item = {
   dst : string;
   parent : string;
   checks : string list;
+  risks : string list;
   status : string;
   detail : string;
   module_id : string;
@@ -32,6 +33,7 @@ let json i : Yojson.Safe.t =
       ("to", `String i.dst);
       ("parent", `String i.parent);
       ("checks", texts i.checks);
+      ("risks", texts i.risks);
       ("status", `String i.status);
       ("detail", `String i.detail);
       ("module", `String i.module_id);
@@ -39,7 +41,7 @@ let json i : Yojson.Safe.t =
       ("interfaces", texts i.interfaces);
     ]
 
-let make ?(src = "") ?(dst = "") ?(parent = "") ?(checks = [])
+let make ?(src = "") ?(dst = "") ?(parent = "") ?(checks = []) ?(risks = [])
     ?(module_id = "") ?(files = []) ?(interfaces = []) kind id name summary =
   {
     kind;
@@ -50,6 +52,7 @@ let make ?(src = "") ?(dst = "") ?(parent = "") ?(checks = [])
     dst;
     parent;
     checks;
+    risks;
     status = "unknown";
     detail = "";
     module_id;
@@ -61,11 +64,12 @@ let title = String.capitalize_ascii
 
 let architecture graph =
   let node (n : Project_map.node) =
-    make ~parent:n.parent ~checks:n.checks ~module_id:n.module_id ~files:n.files
-      ~interfaces:n.interfaces "node" n.id n.name n.summary
+    make ~parent:n.parent ~checks:n.checks ~risks:n.risks ~module_id:n.module_id
+      ~files:n.files ~interfaces:n.interfaces "node" n.id n.name n.summary
   in
   let edge (e : Project_map.edge) =
-    make ~src:e.source ~dst:e.target ~checks:e.checks "edge" e.id e.name e.summary
+    make ~src:e.source ~dst:e.target ~checks:e.checks ~risks:e.risks "edge" e.id
+      e.name e.summary
   in
   let clauses = graph.Project_map.nodes |> List.concat_map (fun (n : Project_map.node) ->
     List.mapi (fun index summary ->

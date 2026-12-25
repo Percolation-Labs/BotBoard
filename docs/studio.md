@@ -300,7 +300,10 @@ the part of the ID before `/`. Names and summaries are optional; `files`,
 created automatically and include all mapped files; declaring a root customizes
 its labels, not its file ownership.
 Each edge requires a unique `id`, `from` and `to`; both endpoints must exist.
-Its `name`, `summary` and `checks` are optional.
+Its `name`, `summary`, `checks` and `risks` are optional. Both nodes and edges
+may declare `risks` (a list of perceived boundary failure modes or assumptions);
+Studio renders risk pills directly on the map and flags any surface with
+perceived risks and zero boundary checks as unguarded.
 
 The optional top-level `checks` object maps check names referenced by nodes or
 edges to executable commands (either a non-empty `argv` string array, or an

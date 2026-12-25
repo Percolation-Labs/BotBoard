@@ -25,6 +25,7 @@ type node = {
   interfaces : string list;
   checks : string list;
   clauses : string list;
+  risks : string list;
 }
 
 type edge = {
@@ -34,6 +35,7 @@ type edge = {
   name : string;
   summary : string;
   checks : string list;
+  risks : string list;
 }
 
 type t = {

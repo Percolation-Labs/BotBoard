@@ -27,6 +27,7 @@ type node = {
   interfaces : string list;
   checks : string list;
   clauses : string list;
+  risks : string list;
 }
 
 type edge = {
@@ -36,6 +37,7 @@ type edge = {
   name : string;
   summary : string;
   checks : string list;
+  risks : string list;
 }
 
 type t = {
@@ -105,7 +107,7 @@ let root_node id files ?legacy () =
       ~default:(Printf.sprintf "%d mapped files" (List.length files)) in
   { id; module_id=id; parent=""; name=title id;
     summary; files; interfaces=(if source = `Null then interfaces files else optional_strings "interfaces" source);
-    checks=optional_strings "checks" source; clauses=optional_strings "clauses" source }
+    checks=optional_strings "checks" source; clauses=optional_strings "clauses" source; risks=[] }
 
 let directory_parts file =
   let parts = String.split_on_char '/' file in
@@ -127,7 +129,7 @@ let module_tree id files ?legacy () =
     let children = List.length (List.filter (fun other -> Filename.dirname other = dir) dirs) in
     { id=id ^ "/" ^ dir; module_id=id; parent; name=title (Filename.basename dir);
       summary=Printf.sprintf "%d files · %d folders" (List.length direct) children;
-      files=direct; interfaces=interfaces direct; checks=[]; clauses=[] }
+      files=direct; interfaces=interfaces direct; checks=[]; clauses=[]; risks=[] }
   in
   root :: List.map folder dirs
 
@@ -143,17 +145,25 @@ let basic modules legacy =
       let to_ = Option.get (List.find_opt (fun (node : node) -> node.id = target) nodes) in
       let name = from.name ^ " → " ^ to_.name in
       { id=id ^ ":" ^ target; source=id; target; name;
-        summary=name ^ " uses the provider interface."; checks=to_.checks })) modules in
+        summary=name ^ " uses the provider interface."; checks=to_.checks; risks=[] })) modules in
   { modules=List.map fst modules; nodes; edges; checks=[]; warning="" }
 
 let only keys value =
   try List.iter (fun (key, _) -> if not (List.mem key keys) then invalid ("Unknown architecture field " ^ key)) (to_assoc value)
   with Invalid _ as error -> raise error | _ -> invalid "Architecture entry must be an object"
 
+let optional_risks raw =
+  let items = optional_strings "risks" raw |> List.map String.trim in
+  List.iter (fun r ->
+    if r = "" || String.length r > 256 || String.contains r '\000'
+       || not (String.is_valid_utf_8 r) then
+      invalid "Invalid risk entry") items;
+  items
+
 let parse_node modules raw =
   let id = string "id" raw in
   try
-    only ["id";"parent";"module";"name";"summary";"files";"interfaces";"checks";"clauses"] raw;
+    only ["id";"parent";"module";"name";"summary";"files";"interfaces";"checks";"clauses";"risks"] raw;
     let parent = optional_string "parent" "" raw in
     let module_id = optional_string "module" (List.hd (String.split_on_char '/' id)) raw in
     if not (slug id) || not (slug module_id) || not (List.mem_assoc module_id modules) then invalid "Invalid architecture node ID or module";
@@ -166,7 +176,7 @@ let parse_node modules raw =
     { id; module_id; parent; name=optional_string "name" (title id) raw;
       summary=optional_string "summary" "" raw; files;
       interfaces=optional_strings "interfaces" raw; checks=optional_strings "checks" raw;
-      clauses=optional_strings "clauses" raw }
+      clauses=optional_strings "clauses" raw; risks=optional_risks raw }
   with Invalid message -> invalid ("Node " ^ id ^ ": " ^ message)
 
 let validate_parents nodes =
@@ -187,14 +197,15 @@ let validate_parents nodes =
 let parse_edge nodes raw =
   let id = string "id" raw in
   try
-    only ["id";"from";"to";"name";"summary";"checks"] raw;
+    only ["id";"from";"to";"name";"summary";"checks";"risks"] raw;
     if not (slug id) then invalid "Invalid edge ID";
     let source=string "from" raw and target=string "to" raw in
     List.iter (fun endpoint ->
       if not (List.exists (fun (n : node) -> n.id=endpoint) nodes) then
         invalid (Printf.sprintf "unknown endpoint %S" endpoint)) [source; target];
     let name=optional_string "name" (source ^ " → " ^ target) raw in
-    {id;source;target;name;summary=optional_string "summary" name raw;checks=optional_strings "checks" raw}
+    {id;source;target;name;summary=optional_string "summary" name raw;
+     checks=optional_strings "checks" raw; risks=optional_risks raw}
   with Invalid message -> invalid ("Edge " ^ id ^ ": " ^ message)
 
 let parse_argv raw =

@@ -129,6 +129,20 @@ function boundaryCheckNames(view:Snapshot, item:Item): string[] {
   return names
 }
 
+function BoundaryRisks({item}:{item:Item}) {
+  const risks=item.risks??[]
+  if (!risks.length) return null
+  const unguarded=item.checks.length===0
+  return <section className={'risk-box'+(unguarded?' is-unguarded':'')} aria-label="Perceived boundary risks">
+    <div className="risk-head">
+      <strong>Perceived boundary risks</strong>
+      {unguarded && <span className="tag layer-manual">Unguarded</span>}
+    </div>
+    <ul>{risks.map((risk,i)=><li key={i}>⚠ {risk}</li>)}</ul>
+    {unguarded && <p className="risk-hint">No boundary check guards this surface yet. Declare a check in .botboard/studio.json.</p>}
+  </section>
+}
+
 function CheckLayers({item,view,send,controls}:Screen & {item:Item;controls:boolean}) {
   const busy=Boolean(activeCheck(view))
   const own=item.checks.map(name=>lookupCheck(view, name))
@@ -209,6 +223,7 @@ function ItemDetail({item,view,send,controls}:Screen & {item:Item;controls:boole
       (item.status==='running'?'Pending':item.status==='passed'?'Ready':item.status==='failed'?'Failed':'Unknown') : caption(item)}</div>}
     <Provenance view={view} send={send} item={item}/>
     {controls && item.id.startsWith('spec/') && item.detail && <CopySpec text={item.detail}/>}
+    <BoundaryRisks item={item}/>
     <CheckLayers item={item} view={view} send={send} controls={controls}/>
     {controls && <>
     <div className="pair">

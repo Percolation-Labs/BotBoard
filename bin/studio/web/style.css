@@ -89,6 +89,10 @@ form{flex:1}form input{flex:1;min-width:0;width:60px}
 .inspect-tools{display:flex;gap:3px;margin:0 0 8px}
 .inspect-tools button{color:var(--teal);background:var(--hover)}
 .check-layers{margin:10px 0;padding-top:8px;border-top:1px solid var(--line)}
+.risk-box{margin:10px 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--warning) 45%,var(--line));border-left:3px solid var(--warning);background:var(--warning-soft)}
+.risk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink)}
+.risk-box ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:12px;line-height:1.45;color:var(--ink)}
+.risk-hint{margin:6px 0 0;font-size:11px;color:var(--warning)}
 .check-list{list-style:none;margin:6px 0 8px;padding:0;display:grid;gap:6px}
 .check-list li{border:1px solid var(--line);background:var(--paper);padding:8px 10px}
 .check-list li[data-state=passed]{border-left:3px solid var(--positive)}

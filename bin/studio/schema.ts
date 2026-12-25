@@ -4,6 +4,7 @@ const text = z.string();
 export const itemSchema = z.strictObject({
   id: text.min(1), kind: z.enum(["node","edge","claim"]), name: text,
   summary: text, from: text, to: text, parent: text, checks: z.array(text),
+  risks: z.array(text).default([]),
   status: z.enum(["unknown","running","passed","failed","unrecorded"]), detail: text,
   module: text.optional(), files: z.array(text).optional(), interfaces: z.array(text).optional(),
 });

@@ -246,7 +246,7 @@ class Setup(unittest.TestCase):
         path.write_text(json.dumps(settings))
         nodes = [{"id": "contracts/" + name, "parent": "contracts", "files": ["functions.ml"]}
                  for name in ["planning", "telemetry"]]
-        edge = {"id": "observes", "from": "contracts/planning", "to": "contracts/telemetry", "checks": ["boundary"]}
+        edge = {"id": "observes", "from": "contracts/planning", "to": "contracts/telemetry", "checks": ["boundary"], "risks": ["Duplicate telemetry event on retry"]}
         checks = {
             "boundary": ["python3", "-c", "print('ok')"],
             "strict": {
