@@ -1,7 +1,7 @@
 import {Icon,NewCard,AssignmentState,BoardStatus} from "./cards.tsx"
 import {useState, useEffect, useRef} from "react"
-import type { Item } from '../schema.ts'
-import { workCards, standingCheck, cardInfo, splitDetail, isDraft, acceptance, related, selected, section, work, matching, caption, type Screen } from './view.ts'
+import type { CheckInfo, Item, Snapshot } from '../schema.ts'
+import { workCards, standingCheck, cardInfo, splitDetail, isDraft, acceptance, related, selected, section, work, matching, caption, labels, activeCheck, type Screen } from './view.ts'
 
 function timestamp(text:string){
   const pattern=/(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2}))/g
@@ -104,9 +104,96 @@ function NodeLinks({item,view,send,children}:Screen & {item:Item,children:boolea
   </>
 }
 
+function lookupCheck(view:Snapshot, name:string): CheckInfo {
+  const hit=(view.checks??[]).find(c=>c.name===name)
+  return hit ?? {name, clock:'push', auto:true, kind:'', summary:'', status:'unknown', detail:''}
+}
+
+function boundaryCheckNames(view:Snapshot, item:Item): string[] {
+  if (item.kind!=='node') return []
+  const nodes=new Set<string>()
+  const walk=(id:string)=>{
+    if (nodes.has(id)) return
+    nodes.add(id)
+    for (const row of view.items)
+      if (row.kind==='node' && row.parent===id) walk(row.id)
+  }
+  walk(item.id)
+  const seen=new Set<string>()
+  const names:string[]=[]
+  const add=(n:string)=>{ if (!seen.has(n)) { seen.add(n); names.push(n) } }
+  for (const row of view.items) {
+    if (row.kind==='node' && nodes.has(row.id)) row.checks.forEach(add)
+    else if (row.kind==='edge' && (nodes.has(row.from) || nodes.has(row.to))) row.checks.forEach(add)
+  }
+  return names
+}
+
+function CheckLayers({item,view,send,controls}:Screen & {item:Item;controls:boolean}) {
+  const busy=Boolean(activeCheck(view))
+  const own=item.checks.map(name=>lookupCheck(view, name))
+  const ownAuto=own.filter(c=>c.auto)
+  const ownManual=own.filter(c=>!c.auto)
+  const boundaries=boundaryCheckNames(view, item).map(name=>lookupCheck(view, name))
+  const extraBoundaries=boundaries.filter(c=>!item.checks.includes(c.name))
+  const boundaryAuto=boundaries.filter(c=>c.auto)
+  const boundaryManual=boundaries.filter(c=>!c.auto)
+  if (!own.length && !extraBoundaries.length) return null
+  return <section className="check-layers" aria-label="Surface checks">
+    {own.length>0 && <>
+      <p className="scope">Boundary checks on {view.commit.slice(0,8)}{!controls?' · Enable Controls to run':''}</p>
+      <ul className="check-list">{own.map(c=>
+        <li key={c.name} data-state={c.status}>
+          <div className="check-row">
+            <span className="check-name"><Icon name={c.status} size={15}/><strong>{c.name}</strong></span>
+            <span className="check-tags">
+              <span className={'tag clock-'+c.clock}>{c.clock}</span>
+              <span className={'tag '+(c.auto?'layer-auto':'layer-manual')}>{c.auto?'auto':'manual'}</span>
+              {c.kind && <span className="tag">{c.kind}</span>}
+              <span className="check-state">{labels[c.status]}</span>
+            </span>
+            {controls && <button className="check-run" disabled={busy}
+              onClick={()=>send('run_here',item.id,c.name)}>Run</button>}
+          </div>
+          {c.summary && <p className="check-summary">{c.summary}</p>}
+        </li>)}</ul>
+      {controls && <div className="pair check-actions">
+        {ownAuto.length>0 && ownManual.length>0 ? <>
+          <button className="primary" disabled={busy}
+            onClick={()=>send('run_here',item.id,'auto')}>Run auto ({ownAuto.length})</button>
+          <button disabled={busy}
+            onClick={()=>send('run_here',item.id,'all')}>Run all layers ({own.length})</button>
+        </> : <button className="primary" disabled={busy}
+          onClick={()=>send('run_here',item.id)}>Run here</button>}
+      </div>}
+    </>}
+    {extraBoundaries.length>0 && <div className="boundary-exercise">
+      <p className="scope">Incident boundary checks · {boundaryAuto.length} auto{boundaryManual.length>0?` · ${boundaryManual.length} manual`:''}</p>
+      <ul className="check-list">{extraBoundaries.map(c=>
+        <li key={c.name} data-state={c.status}>
+          <div className="check-row">
+            <span className="check-name"><Icon name={c.status} size={15}/><strong>{c.name}</strong></span>
+            <span className="check-tags">
+              <span className={'tag clock-'+c.clock}>{c.clock}</span>
+              <span className={'tag '+(c.auto?'layer-auto':'layer-manual')}>{c.auto?'auto':'manual'}</span>
+              {c.kind && <span className="tag">{c.kind}</span>}
+            </span>
+            {controls && <button className="check-run" disabled={busy}
+              onClick={()=>send('run_here',item.id,c.name)}>Run</button>}
+          </div>
+        </li>)}</ul>
+      {controls && <div className="pair check-actions">
+        {boundaryAuto.length>0 && <button className="primary" disabled={busy}
+          onClick={()=>send('run_here',item.id,'boundaries')}>Exercise boundaries ({boundaryAuto.length})</button>}
+        {boundaryManual.length>0 && <button disabled={busy}
+          onClick={()=>send('run_here',item.id,'boundaries:all')}>All layers ({boundaries.length})</button>}
+      </div>}
+    </div>}
+  </section>
+}
+
 function ItemDetail({item,view,send,controls}:Screen & {item:Item;controls:boolean}) {
   const agent=item.id.startsWith('agent/')
-  const run = item.checks.length>0 && item.status!=='running'
   const children=item.kind==='node' && view.items.some(row=>row.kind==='node' && row.parent===item.id)
   return <>
     {item.id.startsWith('card/') ? <div className="card-status">
@@ -122,18 +209,12 @@ function ItemDetail({item,view,send,controls}:Screen & {item:Item;controls:boole
       (item.status==='running'?'Pending':item.status==='passed'?'Ready':item.status==='failed'?'Failed':'Unknown') : caption(item)}</div>}
     <Provenance view={view} send={send} item={item}/>
     {controls && item.id.startsWith('spec/') && item.detail && <CopySpec text={item.detail}/>}
-    {item.checks.length>0 && !controls &&
-      <p className="scope">Checks · {item.checks.join(', ')} on {view.commit.slice(0,8)} · Enable Controls to run</p>}
+    <CheckLayers item={item} view={view} send={send} controls={controls}/>
     {controls && <>
     <div className="pair">
       <button onClick={()=>send('expand',item.id)}>Expand</button>
       <button onClick={()=>send('explain',item.id)}>Explain</button>
     </div>
-    {item.checks.length>0 && <>
-      <button className="primary" disabled={!run}
-        onClick={()=>send('run_here',item.id)}>Run here</button>
-      <p className="scope">Checks · {item.checks.join(', ')} on {view.commit.slice(0,8)}</p>
-    </>}
     <button className="ask" disabled={Boolean(view.pending)}
       onClick={()=>send('suggestions',item.id,'Which view best explains this selection?')}>
       {view.pending?'Awaiting an agent reply…':'Ask for a view suggestion'}

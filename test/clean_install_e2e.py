@@ -291,14 +291,34 @@ class CleanInstallE2E(unittest.TestCase):
         studio_map = {
             "format": 1,
             "checks": {
-                "api-core-ok": [
-                    sys.executable, "-B", "-c",
-                    "from api.handler import handle; assert handle(2) == 3; print('edge-pass-sentinel')",
-                ],
-                "api-core-fail": [
-                    sys.executable, "-B", "-c",
-                    "import sys; sys.stderr.write('edge-fail-sentinel\\n'); sys.exit(3)",
-                ],
+                "api-core-ok": {
+                    "argv": [
+                        sys.executable, "-B", "-c",
+                        "from api.handler import handle; assert handle(2) == 3; print('edge-pass-sentinel')",
+                    ],
+                    "clock": "push",
+                    "kind": "contract",
+                    "summary": "Fast API -> Core contract check",
+                },
+                "api-ui-slow": {
+                    "argv": [
+                        sys.executable, "-B", "-c",
+                        "print('edge-ui-slow-sentinel')",
+                    ],
+                    "clock": "full",
+                    "auto": False,
+                    "kind": "ui",
+                    "summary": "Slower UI surface flow",
+                },
+                "api-core-fail": {
+                    "argv": [
+                        sys.executable, "-B", "-c",
+                        "import sys; sys.stderr.write('edge-fail-sentinel\\n'); sys.exit(3)",
+                    ],
+                    "clock": "full",
+                    "auto": False,
+                    "kind": "integration",
+                },
             },
             "nodes": [
                 {"id": "api", "name": "API", "summary": "HTTP boundary"},
@@ -311,7 +331,7 @@ class CleanInstallE2E(unittest.TestCase):
                     "to": "core",
                     "name": "API -> Core",
                     "summary": "Verified boundary call",
-                    "checks": ["api-core-ok"],
+                    "checks": ["api-core-ok", "api-ui-slow"],
                 },
                 {
                     "id": "api-broken-edge",
@@ -333,7 +353,7 @@ class CleanInstallE2E(unittest.TestCase):
 
         port = free_port()
         bb(root, "studio", "--port", str(port), "--no-open", json_out=False)
-        view = wait_studio(port)
+        wait_studio(port)
         token = (root / ".studio-token").read_text().strip()
 
         def post_view(action, payload):
@@ -350,35 +370,63 @@ class CleanInstallE2E(unittest.TestCase):
                 self.assertEqual(200, r.status)
                 return json.loads(r.read().decode())
 
-        def run_edge(edge_id, req_id):
+        def run_selection(target_id, req_id, query="", wait_check=None):
             cur = wait_studio(port)
             shown = post_view("show", {
                 "revision": cur["revision"],
                 "requestId": f"{req_id}-show",
-                "target": edge_id,
+                "target": target_id,
                 "query": "",
             })
             post_view("run_here", {
                 "revision": shown["revision"],
                 "requestId": req_id,
-                "target": edge_id,
-                "query": "",
+                "target": target_id,
+                "query": query,
             })
             for _ in range(100):
                 snap = wait_studio(port)
-                item = next(i for i in snap["items"] if i["id"] == edge_id)
-                if item["status"] not in ("unknown", "running"):
-                    return item
+                checks = {c["name"]: c for c in snap.get("checks", [])}
+                if wait_check:
+                    if checks[wait_check]["status"] not in ("unknown", "running"):
+                        return snap, checks
+                else:
+                    item = next(i for i in snap["items"] if i["id"] == target_id)
+                    if item["status"] not in ("unknown", "running"):
+                        return snap, checks
                 time.sleep(0.1)
-            self.fail(f"Edge check {edge_id} did not finish")
+            self.fail(f"Check run on {target_id} ({query!r}) did not finish")
 
-        passed_edge = run_edge("api-uses-core", "edge-run-1")
-        self.assertEqual("passed", passed_edge["status"], passed_edge)
-        self.assertIn("edge-pass-sentinel", passed_edge["detail"])
+        # 1. Default run_here on a layered edge runs ONLY the automatic push layer
+        snap1, checks1 = run_selection("api-uses-core", "edge-auto-1", query="", wait_check="api-core-ok")
+        edge1 = next(i for i in snap1["items"] if i["id"] == "api-uses-core")
+        self.assertEqual("passed", edge1["status"], edge1)
+        self.assertEqual("passed", checks1["api-core-ok"]["status"])
+        self.assertEqual("push", checks1["api-core-ok"]["clock"])
+        self.assertTrue(checks1["api-core-ok"]["auto"])
+        self.assertEqual("contract", checks1["api-core-ok"]["kind"])
+        self.assertIn("edge-pass-sentinel", checks1["api-core-ok"]["detail"])
+        # Slow manual UI check must NOT have run automatically
+        self.assertEqual("unknown", checks1["api-ui-slow"]["status"])
+        self.assertEqual("full", checks1["api-ui-slow"]["clock"])
+        self.assertFalse(checks1["api-ui-slow"]["auto"])
+        self.assertEqual("ui", checks1["api-ui-slow"]["kind"])
 
-        failed_edge = run_edge("api-broken-edge", "edge-run-2")
+        # 2. Explicit run of the slower manual UI check succeeds on demand
+        snap2, checks2 = run_selection("api-uses-core", "edge-ui-1", query="api-ui-slow", wait_check="api-ui-slow")
+        self.assertEqual("passed", checks2["api-ui-slow"]["status"])
+        self.assertIn("edge-ui-slow-sentinel", checks2["api-ui-slow"]["detail"])
+
+        # 3. Exercising node boundaries runs only auto checks across incident edges
+        snap3, checks3 = run_selection("api", "node-boundaries-1", query="boundaries", wait_check="api-core-ok")
+        self.assertEqual("passed", checks3["api-core-ok"]["status"])
+        self.assertEqual("unknown", checks3["api-core-fail"]["status"])
+
+        # 4. Manual-only failing edge still runs on demand and reports stderr
+        snap4, checks4 = run_selection("api-broken-edge", "edge-fail-1", query="", wait_check="api-core-fail")
+        failed_edge = next(i for i in snap4["items"] if i["id"] == "api-broken-edge")
         self.assertEqual("failed", failed_edge["status"], failed_edge)
-        self.assertIn("edge-fail-sentinel", failed_edge["detail"])
+        self.assertIn("edge-fail-sentinel", checks4["api-core-fail"]["detail"])
 
 
 if __name__ == "__main__":

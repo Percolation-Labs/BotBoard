@@ -249,7 +249,22 @@ class Setup(unittest.TestCase):
         edge = {"id": "observes", "from": "contracts/planning", "to": "contracts/telemetry", "checks": ["boundary"]}
         checks = {
             "boundary": ["python3", "-c", "print('ok')"],
-            "strict": {"argv": ["python3", "-c", "print('ok')"], "cwd": ".", "timeout_seconds": 60, "mode": "archive"},
+            "strict": {
+                "argv": ["python3", "-c", "print('ok')"],
+                "cwd": ".",
+                "timeout_seconds": 60,
+                "mode": "archive",
+                "clock": "push",
+                "auto": True,
+                "kind": "contract",
+                "summary": "Fast boundary check",
+            },
+            "ui-slow": {
+                "argv": ["python3", "-c", "print('ui')"],
+                "clock": "full",
+                "kind": "ui",
+                "summary": "Slow browser test",
+            },
         }
         schematic = self.repo / ".botboard/studio.json"
         schematic.write_text(json.dumps(dict(format=1, nodes=nodes, edges=[edge], checks=checks)))
@@ -266,6 +281,9 @@ class Setup(unittest.TestCase):
             (nodes, [edge], {"boundary": {"argv": ["echo"], "cwd": "../escape"}}, ["Check boundary", "Invalid cwd"]),
             (nodes, [edge], {"boundary": {"argv": ["echo"], "timeout_seconds": 999}}, ["Check boundary", "timeout_seconds"]),
             (nodes, [edge], {"boundary": {"argv": ["echo"], "mode": "shell"}}, ["Check boundary", "mode must be archive or worktree"]),
+            (nodes, [edge], {"boundary": {"argv": ["echo"], "clock": "hourly"}}, ["Check boundary", "clock must be push, trunk or full"]),
+            (nodes, [edge], {"boundary": {"argv": ["echo"], "auto": "yes"}}, ["Check boundary", "auto must be a boolean"]),
+            (nodes, [edge], {"boundary": {"argv": ["echo"], "kind": "smoke"}}, ["Check boundary", "kind must be"]),
             (nodes, [edge], {"BadName": ["echo"]}, ["Check BadName", "Invalid check name"]),
         ]
         for declared, edges, check_defs, errors in cases:

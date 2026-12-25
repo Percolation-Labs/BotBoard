@@ -1,4 +1,5 @@
 type check_mode = Archive | Worktree
+type check_clock = Push | Trunk | Full
 
 type check_spec = {
   name : string;
@@ -6,7 +7,13 @@ type check_spec = {
   cwd : string;
   timeout_seconds : int;
   mode : check_mode;
+  clock : check_clock;
+  auto : bool;
+  kind : string;
+  summary : string;
 }
+
+val clock_to_string : check_clock -> string
 
 type node = {
   id : string;

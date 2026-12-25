@@ -112,7 +112,12 @@ let evidence project state commit =
       in
       (str "check" e, (str "outcome" e, detail)))
 
-let project results i =
+let is_auto specs key =
+  match List.assoc_opt key specs with
+  | Some (spec : Project_map.check_spec) -> spec.auto
+  | None -> true
+
+let project ?(specs = []) results i =
   match i.checks with
   | [] -> i
   | [ key ] -> (
@@ -129,11 +134,15 @@ let project results i =
           keys
       in
       let statuses = List.map (fun (_, s, _) -> s) entries in
+      let autos = List.filter (fun (k, _, _) -> is_auto specs k) entries in
       let status =
         if List.mem "running" statuses then "running"
         else if List.mem "failed" statuses then "failed"
         else if List.mem "unrecorded" statuses then "unrecorded"
-        else if List.for_all (( = ) "passed") statuses then "passed"
+        else if autos <> [] && List.for_all (fun (_, s, _) -> s = "passed") autos
+        then "passed"
+        else if autos = [] && List.for_all (fun (_, s, _) -> s = "passed") entries
+        then "passed"
         else "unknown"
       in
       let detail =
@@ -145,6 +154,40 @@ let project results i =
           |> String.concat "\n\n"
       in
       { i with status; detail }
+
+let check_catalog ~specs ~items results =
+  let seen = Hashtbl.create 32 in
+  let ordered = ref [] in
+  let add name =
+    if name <> "" && not (Hashtbl.mem seen name) then (
+      Hashtbl.add seen name ();
+      ordered := name :: !ordered)
+  in
+  List.iter (fun (name, _) -> add name) specs;
+  List.iter (fun (i : item) -> List.iter add i.checks) items;
+  List.rev !ordered
+  |> List.map (fun name ->
+         let clock, auto, kind, summary =
+           match List.assoc_opt name specs with
+           | Some (spec : Project_map.check_spec) ->
+               (Project_map.clock_to_string spec.clock, spec.auto, spec.kind, spec.summary)
+           | None -> ("push", true, "", "")
+         in
+         let status, detail =
+           match List.assoc_opt name results with
+           | Some pair -> pair
+           | None -> ("unknown", "")
+         in
+         `Assoc
+           [
+             ("name", `String name);
+             ("clock", `String clock);
+             ("auto", `Bool auto);
+             ("kind", `String kind);
+             ("summary", `String summary);
+             ("status", `String status);
+             ("detail", `String detail);
+           ])
 
 let find items target = List.find_opt (fun i -> i.id = target) items
 
@@ -183,7 +226,7 @@ let request_key action body =
     | _ -> Error "A request ID is required"
 
 let snapshot ~reader ~revision ~commit ~project ~scope ~modules ~map_warning
-    ~items ~view ~mode ~message ~arrangement =
+    ~items ~checks ~view ~mode ~message ~arrangement =
   let v = view in
   Yojson.Safe.to_string
     (`Assoc (Option.to_list (Option.map (fun value -> ("reader",value)) reader) @
@@ -191,6 +234,7 @@ let snapshot ~reader ~revision ~commit ~project ~scope ~modules ~map_warning
          ("project", `String project); ("scope", `String scope);
          ("modules", `List (List.map (fun id -> `Assoc ["id",`String id;"name",`String (title id)]) modules));
          ("mapWarning", `String map_warning); ("items", `List (List.map json items));
+         ("checks", `List checks);
          ("selected", `String v.Focus.selected); ("mode", `String mode);
          ("query", `String v.query); ("results", texts v.results);
          ("message", `String message); ("pending", `String v.pending);

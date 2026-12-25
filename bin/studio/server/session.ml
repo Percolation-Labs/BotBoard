@@ -22,6 +22,7 @@ type t = {
   mutable history : Focus.view list;
   mutable running : string option;
   mutable outcomes : (string * (string * string)) list;
+  mutable check_results : (string * (string * string)) list;
   mutable replies : (string * (string * string)) list;
   mutable reviews : (string * item) list;
 }
@@ -54,13 +55,19 @@ let create ?(project = "p001") () =
     history = [];
     running = None;
     outcomes = [];
+    check_results = [];
     replies = [];
     reviews = [];
   }
 
-let snapshot s = Catalog.snapshot ~reader:s.reader ~revision:s.revision ~commit:s.commit
-    ~project:s.project ~scope:s.scope ~modules:s.modules ~map_warning:s.map_warning
-    ~items:s.items ~view:s.view ~mode:s.mode ~message:s.message ~arrangement:s.arrangement
+let snapshot s =
+  let checks =
+    Catalog.check_catalog ~specs:s.check_specs ~items:s.items s.check_results
+  in
+  Catalog.snapshot ~reader:s.reader ~revision:s.revision ~commit:s.commit
+    ~project:s.project ~scope:s.scope ~modules:s.modules
+    ~map_warning:s.map_warning ~items:s.items ~checks ~view:s.view ~mode:s.mode
+    ~message:s.message ~arrangement:s.arrangement
 
 let publish s message =
   s.revision <- s.revision + 1;
@@ -76,6 +83,7 @@ let reset s commit =
   s.scope <- "";
   s.scope_history <- [];
   s.outcomes <- [];
+  s.check_results <- [];
   s.commit <- commit;
   s.replies <- []
 
@@ -115,8 +123,12 @@ let refresh_locked s =
       s.outcomes
   in
   let all = keep_local @ from_board in
+  s.check_results <- all;
   let drafts = if changed then [] else List.filter draft s.items in
-  let next = List.map (project all) items @ List.map snd s.reviews @ drafts in
+  let next =
+    List.map (project ~specs:s.check_specs all) items
+    @ List.map snd s.reviews @ drafts
+  in
   if changed || next <> s.items then (
     s.items <- next;
     if s.view.query <> "" then
@@ -131,7 +143,64 @@ let refresh s = Lwt_mutex.with_lock s.lock (fun () -> refresh_locked s)
 
 let update s key result =
   s.outcomes <- (key, result) :: List.remove_assoc key s.outcomes;
-  s.items <- List.map (project s.outcomes) s.items
+  s.check_results <- (key, result) :: List.remove_assoc key s.check_results;
+  s.items <- List.map (project ~specs:s.check_specs s.check_results) s.items
+
+let clock_rank s name =
+  match List.assoc_opt name s.check_specs with
+  | Some { Project_map.clock = Push; _ } | None -> 0
+  | Some { Project_map.clock = Trunk; _ } -> 1
+  | Some { Project_map.clock = Full; _ } -> 2
+
+let check_clock s name =
+  match List.assoc_opt name s.check_specs with
+  | Some (spec : Project_map.check_spec) -> spec.clock
+  | None -> Project_map.Push
+
+let is_auto_check s name =
+  match List.assoc_opt name s.check_specs with
+  | Some (spec : Project_map.check_spec) -> spec.auto
+  | None -> true
+
+let order_checks s names =
+  let seen = Hashtbl.create 16 in
+  let unique =
+    List.filter
+      (fun name ->
+        if Hashtbl.mem seen name then false
+        else (
+          Hashtbl.add seen name ();
+          true))
+      names
+  in
+  List.stable_sort (fun a b -> compare (clock_rank s a) (clock_rank s b)) unique
+
+let subtree_nodes items root_id =
+  let seen = Hashtbl.create 32 in
+  let rec walk id =
+    if not (Hashtbl.mem seen id) then (
+      Hashtbl.add seen id ();
+      List.iter
+        (fun (item : item) ->
+          if item.kind = "node" && item.parent = id then walk item.id)
+        items)
+  in
+  walk root_id;
+  seen
+
+let boundary_checks s node_id =
+  let nodes = subtree_nodes s.items node_id in
+  let checks =
+    s.items
+    |> List.concat_map (fun (item : item) ->
+           if item.kind = "node" && Hashtbl.mem nodes item.id then item.checks
+           else if
+             item.kind = "edge"
+             && (Hashtbl.mem nodes item.src || Hashtbl.mem nodes item.dst)
+           then item.checks
+           else [])
+  in
+  order_checks s checks
 
 let to_runner_command (spec : Project_map.check_spec) : Runner.command =
   {
@@ -194,13 +263,68 @@ let detail s action (i : item) query =
   | "run_here" -> (
       if s.running <> None then reject 409 "A check is already running.";
       let selected =
-        match (i.checks, String.trim query) with
-        | [], _ -> reject 400 "No approved check for this selection."
-        | names, "" -> names
-        | names, wanted when List.mem wanted names -> [ wanted ]
-        | _, wanted ->
-            reject 400
-              ("Check " ^ wanted ^ " is not declared on this selection.")
+        match String.trim query with
+        | "" -> (
+            match i.checks with
+            | [] -> reject 400 "No approved check for this selection."
+            | names ->
+                let autos = List.filter (is_auto_check s) names in
+                order_checks s (if autos <> [] then autos else names))
+        | "auto" -> (
+            match i.checks with
+            | [] -> reject 400 "No approved check for this selection."
+            | names -> (
+                match List.filter (is_auto_check s) names with
+                | [] ->
+                    reject 400
+                      "No automatic checks on this selection. Run a specific \
+                       check or all layers."
+                | autos -> order_checks s autos))
+        | "all" -> (
+            match i.checks with
+            | [] -> reject 400 "No approved check for this selection."
+            | names -> order_checks s names)
+        | "clock:push" | "clock:trunk" | "clock:full" as scope -> (
+            let target_clock =
+              match scope with
+              | "clock:push" -> Project_map.Push
+              | "clock:trunk" -> Project_map.Trunk
+              | _ -> Project_map.Full
+            in
+            let matched =
+              List.filter (fun name -> check_clock s name = target_clock) i.checks
+            in
+            if matched = [] then
+              reject 400 ("No checks at " ^ scope ^ " on this selection.")
+            else order_checks s matched)
+        | "boundaries" ->
+            if i.kind <> "node" then
+              reject 400 "Boundary exercise requires a module or subsystem node.";
+            let all = boundary_checks s i.id in
+            let autos = List.filter (is_auto_check s) all in
+            if all = [] then
+              reject 400 "No boundary checks declared for this surface."
+            else if autos = [] then
+              reject 400
+                "Only manual checks are declared on these boundaries. Use \
+                 boundaries:all to run them."
+            else autos
+        | "boundaries:all" ->
+            if i.kind <> "node" then
+              reject 400 "Boundary exercise requires a module or subsystem node.";
+            let all = boundary_checks s i.id in
+            if all = [] then
+              reject 400 "No boundary checks declared for this surface."
+            else all
+        | wanted ->
+            let allowed =
+              List.mem wanted i.checks
+              || (i.kind = "node" && List.mem wanted (boundary_checks s i.id))
+            in
+            if allowed then [ wanted ]
+            else
+              reject 400
+                ("Check " ^ wanted ^ " is not declared on this selection.")
       in
       run s selected;
       "Running " ^ String.concat ", " selected ^ " on "

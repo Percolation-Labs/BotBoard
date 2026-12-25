@@ -1,6 +1,7 @@
 open Yojson.Safe.Util
 
 type check_mode = Archive | Worktree
+type check_clock = Push | Trunk | Full
 
 type check_spec = {
   name : string;
@@ -8,7 +9,13 @@ type check_spec = {
   cwd : string;
   timeout_seconds : int;
   mode : check_mode;
+  clock : check_clock;
+  auto : bool;
+  kind : string;
+  summary : string;
 }
+
+let clock_to_string = function Push -> "push" | Trunk -> "trunk" | Full -> "full"
 
 type node = {
   id : string;
@@ -205,9 +212,10 @@ let parse_check (name, raw) =
     if not (slug name) then invalid "Invalid check name";
     match raw with
     | `List _ ->
-        { name; argv=parse_argv raw; cwd=""; timeout_seconds=120; mode=Archive }
+        { name; argv=parse_argv raw; cwd=""; timeout_seconds=120; mode=Archive;
+          clock=Push; auto=true; kind=""; summary="" }
     | `Assoc _ ->
-        only ["argv";"cwd";"timeout_seconds";"mode"] raw;
+        only ["argv";"cwd";"timeout_seconds";"mode";"clock";"auto";"kind";"summary"] raw;
         let argv = parse_argv (field "argv" raw) in
         let cwd = optional_string "cwd" "" raw in
         if cwd <> "" && cwd <> "." && not (path cwd) then invalid "Invalid cwd";
@@ -223,7 +231,27 @@ let parse_check (name, raw) =
           | "worktree" -> Worktree
           | _ -> invalid "mode must be archive or worktree"
         in
-        { name; argv; cwd; timeout_seconds; mode }
+        let clock =
+          match optional_string "clock" "push" raw with
+          | "push" -> Push
+          | "trunk" -> Trunk
+          | "full" -> Full
+          | _ -> invalid "clock must be push, trunk or full"
+        in
+        let auto =
+          match field "auto" raw with
+          | `Null -> clock = Push
+          | `Bool value -> value
+          | _ -> invalid "auto must be a boolean"
+        in
+        let kind = optional_string "kind" "" raw in
+        if not (List.mem kind ["";"contract";"relation";"ui";"integration";"promise";"mutation"]) then
+          invalid "kind must be contract, relation, ui, integration, promise or mutation";
+        let summary = optional_string "summary" "" raw |> String.trim in
+        if String.length summary > 256 || String.contains summary '\000'
+           || not (String.is_valid_utf_8 summary) then
+          invalid "Invalid summary";
+        { name; argv; cwd; timeout_seconds; mode; clock; auto; kind; summary }
     | _ -> invalid "Check definition must be an argv array or object"
   with Invalid message -> invalid ("Check " ^ name ^ ": " ^ message)
 

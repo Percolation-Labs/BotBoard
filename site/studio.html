@@ -144,7 +144,8 @@ lsof -nP -iTCP:7340 -sTCP:LISTEN</code></pre>
   <span class="tok-str">"format"</span>: 1,
   <span class="tok-str">"checks"</span>: {
     <span class="tok-str">"api"</span>: [<span class="tok-str">"dune"</span>, <span class="tok-str">"runtest"</span>],
-    <span class="tok-str">"api-store"</span>: { <span class="tok-str">"argv"</span>: [<span class="tok-str">"./test/run"</span>, <span class="tok-str">"contracts"</span>], <span class="tok-str">"timeout_seconds"</span>: 180 }
+    <span class="tok-str">"api-store"</span>: { <span class="tok-str">"argv"</span>: [<span class="tok-str">"./test/run"</span>, <span class="tok-str">"contracts"</span>], <span class="tok-str">"clock"</span>: <span class="tok-str">"push"</span>, <span class="tok-str">"kind"</span>: <span class="tok-str">"contract"</span> },
+    <span class="tok-str">"api-ui-e2e"</span>: { <span class="tok-str">"argv"</span>: [<span class="tok-str">"node"</span>, <span class="tok-str">"test/browser.mjs"</span>], <span class="tok-str">"clock"</span>: <span class="tok-str">"full"</span>, <span class="tok-str">"auto"</span>: <span class="tok-kw">false</span>, <span class="tok-str">"kind"</span>: <span class="tok-str">"ui"</span> }
   },
   <span class="tok-str">"nodes"</span>: [
     {

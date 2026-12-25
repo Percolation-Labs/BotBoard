@@ -13,9 +13,19 @@ export const readerSchema = z.strictObject({
   files: z.array(text), changed: z.array(text), items: z.array(itemSchema),
 });
 export type Reader = z.infer<typeof readerSchema>;
+export const checkInfoSchema = z.strictObject({
+  name: text.min(1),
+  clock: z.enum(["push","trunk","full"]),
+  auto: z.boolean(),
+  kind: text,
+  summary: text,
+  status: z.enum(["unknown","running","passed","failed","unrecorded"]),
+  detail: text,
+});
 export const arrangementSchema = z.enum(["grid","tiers","verticals","aspects","weight"]);
 export const snapshotSchema = z.strictObject({
   revision: z.int().nonnegative(), commit: text, items: z.array(itemSchema),
+  checks: z.array(checkInfoSchema).default([]),
   project: text.default("p001"), scope: text.default(""),
   modules: z.array(z.object({id:text,name:text})).default([]), mapWarning:text.default(""),
   reader: readerSchema.optional(),
@@ -48,6 +58,7 @@ export const actionSchema = z.enum([
   "files","source","diff","historical","close_reader",
   "draft_node","draft_edge","draft_note","discard_draft","review_followup",
 ]);
+export type CheckInfo = z.infer<typeof checkInfoSchema>;
 export type Item = z.infer<typeof itemSchema>;
 export type Snapshot = z.infer<typeof snapshotSchema>;
 export type Command = z.infer<typeof commandSchema>;

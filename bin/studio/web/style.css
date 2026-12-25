@@ -88,6 +88,22 @@ form{flex:1}form input{flex:1;min-width:0;width:60px}
 .discard{color:var(--negative);padding-left:0}
 .inspect-tools{display:flex;gap:3px;margin:0 0 8px}
 .inspect-tools button{color:var(--teal);background:var(--hover)}
+.check-layers{margin:10px 0;padding-top:8px;border-top:1px solid var(--line)}
+.check-list{list-style:none;margin:6px 0 8px;padding:0;display:grid;gap:6px}
+.check-list li{border:1px solid var(--line);background:var(--paper);padding:8px 10px}
+.check-list li[data-state=passed]{border-left:3px solid var(--positive)}
+.check-list li[data-state=failed]{border-left:3px solid var(--negative)}
+.check-list li[data-state=running]{border-left:3px solid var(--accent)}
+.check-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.check-name{display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-right:auto}
+.check-tags{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
+.check-state{font:500 10px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
+.tag.layer-auto{color:var(--teal);border-color:var(--teal)}
+.tag.layer-manual{color:var(--warning);border-color:var(--warning)}
+.check-run{min-height:32px;padding:4px 10px;font-size:12px;background:var(--hover);color:var(--teal)}
+.check-summary{margin:4px 0 0;font-size:11px;color:var(--muted)}
+.check-actions{margin:6px 0 10px;flex-wrap:wrap}
+.boundary-exercise{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
 .changes button{display:block;font:12px ui-monospace,monospace;text-align:left;overflow-wrap:anywhere;color:var(--teal);border-bottom:1px solid var(--line);width:100%;border-radius:0}
 aside .evidence{white-space:pre-wrap;overflow-wrap:anywhere}
 .activity{margin:8px 0 16px;padding:0 0 0 13px;border-left:1px solid var(--line);list-style:none}

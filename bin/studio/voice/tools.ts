@@ -95,7 +95,10 @@ function commands(server: McpServer, studio: Studio) {
   });
   add("expand", "expand", "Expand the current selection from get_view.", here);
   add("explain", "explain", "Explain the current selection from get_view.", here);
-  add("run_here", "run_here", "Only on explicit user request. Run approved checks on the exact selection from get_view and record evidence.", here);
+  add("run_here", "run_here", "Only on explicit user request. Run approved boundary checks on the exact selection from get_view. Defaults to automatic fast checks; pass query='all', 'boundaries', 'boundaries:all', 'clock:push|trunk|full', or an exact check name.", {
+    ...here,
+    query: query.optional().describe("Optional layer or check selector: auto, all, boundaries, boundaries:all, clock:push|trunk|full, or exact check name."),
+  });
   add("ask_for_view", "suggestions", "Request layout advice for this selection. Pass the question in query.", { ...here, query });
   add("suggest", "suggest", "Answer a pending question with a supported layout and rationale in query.", { ...here, layout, query });
   add("review_followup", "review_followup",

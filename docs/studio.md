@@ -244,8 +244,19 @@ For example, if the `project` module in `.botboard/project.json` owns
     "api-store": {
       "argv": ["./test/run", "contracts"],
       "cwd": ".",
+      "clock": "push",
+      "kind": "contract",
+      "summary": "Fast contract check across the API -> Storage boundary",
       "timeout_seconds": 180,
       "mode": "archive"
+    },
+    "api-ui-e2e": {
+      "argv": ["node", "test/browser.mjs"],
+      "clock": "full",
+      "auto": false,
+      "kind": "ui",
+      "summary": "Full browser UI flow (manual / on-demand)",
+      "timeout_seconds": 300
     }
   },
   "nodes": [
@@ -275,7 +286,7 @@ For example, if the `project` module in `.botboard/project.json` owns
       "to": "project/store",
       "name": "Persists requests",
       "summary": "API calls the storage boundary",
-      "checks": ["api-store"]
+      "checks": ["api-store", "api-ui-e2e"]
     }
   ]
 }
@@ -294,14 +305,24 @@ Its `name`, `summary` and `checks` are optional.
 The optional top-level `checks` object maps check names referenced by nodes or
 edges to executable commands (either a non-empty `argv` string array, or an
 object with `argv`, optional relative `cwd`, optional `timeout_seconds` from
-1 to 600 defaulting to 120, and optional `mode`: `"archive"` default to run
-against an isolated `git archive` of `HEAD`, or `"worktree"` to run in a clean
-working tree verified before and after execution). Turn on **Controls** in
-Studio and click **Run here** on any edge or node (or call the MCP `run_here`
-tool) to run its boundary checks and inspect captured output. If an active
-`exercise` card is held by agent `studio`, Studio also records evidence on the
-board; evidence recorded by any card for `HEAD` via `bb check run` is projected
-onto matching edges and nodes automatically.
+1 to 600 defaulting to 120, optional `mode`: `"archive"` default to run
+against an isolated `git archive` of `HEAD` or `"worktree"` to run in a clean
+working tree verified before and after execution, and optional layer metadata:
+`clock`: `"push"` default / `"trunk"` / `"full"`, `auto`: boolean defaulting
+to `true` for `"push"` and `false` for `"trunk"`/`"full"`, `kind`: `"contract"`
+/ `"relation"` / `"ui"` / `"integration"` / `"promise"` / `"mutation"`, and
+`summary`).
+
+Turn on **Controls** in Studio to run checks by layer: **Run auto** runs only
+the fast automatic layer on the selected edge or node; **Run all layers** or
+per-check **Run** buttons trigger slower manual/UI/integration checks on
+demand; and **Exercise boundaries** on a node runs the automatic boundary
+checks across that node and every edge touching it (or pass `query` as `auto`,
+`all`, `boundaries`, `boundaries:all`, `clock:push|trunk|full`, or an exact
+check name via MCP `run_here`). If an active `exercise` card is held by agent
+`studio`, Studio also records evidence on the board; evidence recorded by any
+card for `HEAD` via `bb check run` is projected onto matching edges and nodes
+automatically.
 
 Node IDs are unique. Child nodes may share file references within the same module;
 the module root remains the full inventory. A file still has exactly one owning
