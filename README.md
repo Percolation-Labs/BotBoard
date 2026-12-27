@@ -9,11 +9,12 @@
 </p>
 
 <p align="center">
+  <a href="https://percolation-labs.github.io/BotBoard/"><strong>Docs</strong></a> ·
+  <a href="https://percolation-labs.github.io/BotBoard/demo/">Live Demo</a> ·
+  <a href="https://percolation-labs.github.io/BotBoard/book/">Book</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="#the-working-loop">Working Loop</a> ·
-  <a href="#guides">Guides</a> ·
-  <a href="https://percolation-labs.github.io/BotBoard/">Protocol Site</a> ·
-  <a href="https://percolation-labs.github.io/BotBoard/demo/">Live Demo</a>
+  <a href="#guides">Guides</a>
 </p>
 
 ---
